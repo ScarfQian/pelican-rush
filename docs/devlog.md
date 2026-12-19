@@ -14,7 +14,9 @@ V4 的单文件可以直接发送给朋友，但调整卡片、修正图标之�
 
 ![从车后看阳光海岸赛道](https://scarfqian.github.io/pelican-rush/media/chase.jpg)
 
-这次在桌面浏览器中打开了游戏菜单、起手选卡和两种骑行视角，也核对了线上游戏文件与打包结果。手机实机、长时间游玩和整场首领战仍需要更多反馈。[参与首轮兼容性记录](https://github.com/ScarfQian/pelican-rush/issues/1)
+首发后，用桌面 Chrome 从首页进入在线版，确认菜单列出三种模式，无限模式可以进入起手三选一。首页的第一人称、第三人称和选卡截图来自同版游戏。网站直接下载、[V4.0.0 发行附件](https://github.com/ScarfQian/pelican-rush/releases/tag/v4.0.0)与线上游戏文件内容一致。
+
+在 390 像素宽的浏览器窗口中检查了导航和文档排版，调整了窄屏标题换行。浏览器禁止写入剪贴板时，分享按钮会显示可手动复制的游戏地址。手机实机、长时间游玩和整场首领战仍需要更多反馈。[参与首轮兼容性记录](https://github.com/ScarfQian/pelican-rush/issues/1)
 
 ## 2026-12-19 · 为什么把选卡放进无限模式
 

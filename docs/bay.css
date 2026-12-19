@@ -24,7 +24,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
 .git{justify-content:center;gap:9px;border:2px solid var(--navy);border-radius:35px;line-height:1;background:white;padding:11px 19px;box-shadow:0 3px 0 var(--navy)}
 .git:hover{background:var(--gold)}
 #toggle{display:none}
-.hero{position:relative;height:clamp(555px,52vw,calc(100svh - 75px));max-height:63vw;display:flex;align-items:center;background:#56d1f1;isolation:isolate;overflow:hidden}
+.hero{position:relative;height:clamp(50vw,52vw,calc(100svh - 75px));max-height:63vw;display:flex;align-items:center;background:#56d1f1;isolation:isolate;overflow:hidden}
 .coast{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
 .hero:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:clamp(12px,1.8vw,30px);background:radial-gradient(ellipse 52% 100% at 50% 100%,var(--cream) 98%,transparent 100%) 0 0 / clamp(48px,6.5vw,99px) 100% repeat-x}
 .bill{width:49%;margin-left:2.4%;text-align:center;display:flex;align-items:center;flex-direction:column;transform:translateY(-1%)}
@@ -121,7 +121,7 @@ article .back{text-decoration:none}
  .bar nav{order:4;flex:1 0 100%;padding:5px 0 16px;gap:10px 18px;flex-wrap:wrap}
  .bar nav.collapsible{display:none}.bar nav.shown{display:flex}
  .wrap{width:89%}.intro,.tips,.modeGrid,.news>.wrap{grid-template-columns:1fr;gap:34px;padding-block:50px}
- .intro br{display:none}.news nav a{font-size:15px}
+ .news nav a{font-size:15px}
  footer .wrap,footer nav{flex-wrap:wrap;justify-content:center}
  footer nav{width:100%;margin:0;gap:12px 20px}
  body{font-size:16px}
@@ -131,7 +131,9 @@ article .back{text-decoration:none}
  .coast{height:88vw;object-position:100% 40%}
  .hero:before{content:"";position:absolute;inset:66vw 0 auto;height:22.1vw;background:linear-gradient(transparent,#264d68);z-index:-1}
  .bill{width:100%;margin:0;transform:none;padding-bottom:41px}
- .bill h1{width:45%;position:absolute;top:-69vw;left:3vw}
+ .bill h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .intro h2{font-size:min(7.6vw,32px)}
+ .articleTop p,article p,.intro p{text-wrap:pretty}
  .pitch{font-size:clamp(13px,3.6vw,18px);margin:0 0 19px}
  .actions{gap:13px}.actions .button{height:48px;font-size:16px;padding:0 1.12em;border-width:2px}.actions .yellow{height:53px;font-size:19px}
  .download{margin-top:20px}.keys{padding:19px}.keys dl{font-size:14px}
