@@ -3,67 +3,65 @@ layout: bay
 key: roadmap
 title: 更新计划
 en: ROADMAP
-description: 当前可玩版本为 V4「无限进化」。接下来先处理兼容性，再分四步制作 V5「海湾传奇」的局外养成。
+description: V5.0.0「海湾传奇」合并发布了原计划分阶段制作的局外养成。以下日期用于整理反馈和复核，不代表新版本发布日期。
 ---
 
-## 版本排期
+## 2026-12-19 · V5 已合并发布
 
-以下是 2026-12-19 拟定的目标日期，可根据试玩反馈和开发进度调整。点击每个版本查看任务清单和最新状态。功能正式开放后会写入[版本更新](https://scarfqian.github.io/pelican-rush/changes.html)。
+原计划中的金币与存档、三线强化、角色装扮、基地与成就已合并到 [V5.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.0.0)。旧计划里 V5.1 至 V5.3 的编号只表示原先的分工，没有单独发行。V4.1 原定的兼容性事项继续跟踪。
 
-| 目标日期 | 版本与任务 | 预期结果 |
+本次没有进行游戏测试。以往的目标日期现用作各项反馈与复核的时间节点。问题处理状态以 [GitHub 里程碑](https://github.com/ScarfQian/pelican-rush/milestones) 和对应议题为准。
+
+| 目标日期 | 议题 | 本轮关注点 |
 | --- | --- | --- |
-| 2026-12-26 | [V4.1 · 发布与兼容性](https://github.com/ScarfQian/pelican-rush/issues/1) | 跟踪首发反馈，核对在线版和离线版的键鼠、触屏、暂停与选卡流程。 |
-| 2027-01-09 | [V5.0 · 金币与本地存档](https://github.com/ScarfQian/pelican-rush/issues/2) | 先实现对局结算、钱包与存档迁移。确认金币只发放一次，再开放消费。 |
-| 2027-01-23 | [V5.1 · 训练、车库与武器](https://github.com/ScarfQian/pelican-rush/issues/3) | 接入三条永久强化线，并提供统一基础属性的公平挑战。 |
-| 2027-02-06 | [V5.2 · 角色与装扮](https://github.com/ScarfQian/pelican-rush/issues/4) | 完成角色被动、外观、双视角预览和收藏界面。 |
-| 2027-02-20 | [V5.3 · 海湾基地与成就](https://github.com/ScarfQian/pelican-rush/issues/5) | 把成长、商店、成就和骑手等级接入海湾基地，依据试玩结果调整经济。 |
+| 2026-12-26 | [兼容性与操作体验](https://github.com/ScarfQian/pelican-rush/issues/1) | 收集键鼠和触屏下的开局、暂停、选卡和返航反馈 |
+| 2027-01-09 | [金币结算与存档迁移](https://github.com/ScarfQian/pelican-rush/issues/2) | 复核主动返航的 10 秒边界、正常失败、冒险获胜与挑战结束的奖励 |
+| 2027-01-23 | [永久强化与公平挑战](https://github.com/ScarfQian/pelican-rush/issues/3) | 核对 24 项强化在各等级的数值与实际效果 |
+| 2027-02-06 | [骑手与双视角装扮](https://github.com/ScarfQian/pelican-rush/issues/4) | 逐位复核技能触发、角色轮廓及骑手价格 |
+| 2027-02-20 | [成长节奏与成就奖励](https://github.com/ScarfQian/pelican-rush/issues/5) | 收集首购需要的局数、金币来源与升级顺序，不采集浏览器存档 |
 
-[查看全部里程碑](https://github.com/ScarfQian/pelican-rush/milestones) · [查看所有议题](https://github.com/ScarfQian/pelican-rush/issues?q=is%3Aissue)
+## 下一步如何调整
 
-## 各阶段完成条件
+遇到无法开局、存档丢失、重复扣款或结算异常，先处理影响进度的问题。[反馈问题](https://github.com/ScarfQian/pelican-rush/issues/new)时，请说明设备、浏览器、在线版或离线版、选择的赛程和组别，并写下操作步骤。公开讨论请勿附带个人存档。
 
-### [V4.1　核对在线与离线版的操作和首轮兼容性](https://github.com/ScarfQian/pelican-rush/issues/1)
+### [兼容性与操作体验](https://github.com/ScarfQian/pelican-rush/issues/1)
 
-记录浏览器、设备和窗口方向，分别覆盖 GitHub Pages 与下载的单文件。
+V5 在原有三种赛程上增加海湾基地和手机版面，V4 原版保留独立入口。
 
-- 键鼠完成开局、选卡、刷新、暂停与恢复，记录结果。
-- 触屏检查横屏布局、摇杆和二次确认，记录测试机型。
-- 核对本地最高分、离线打开和 WebGL 不可用时的提示，列出已知限制。
+- 收集键鼠和触屏下的开局、暂停、选卡和返航反馈。
+- 核对小屏幕上基地滚动、旋转及双视角预览。
+- 记录浏览器环境、离线启动和 WebGL 限制。
 
-### [V5.0　实现单局金币结算、钱包与本地存档](https://github.com/ScarfQian/pelican-rush/issues/2)
+### [金币结算与存档迁移](https://github.com/ScarfQian/pelican-rush/issues/2)
 
-先把一局收入算清楚，让玩家知道每一笔金币的来源。
+V5.0.0 已实现对局明细、钱包、旧纪录保留、JSON 备份预览和重置确认。
 
-- 定义有效对局、命中上限、主动退出与失败的收益，展示逐项明细。
-- 结算仅入账一次，覆盖重试、刷新、重复点击等场景。
-- 提供带版本号的本地存档、旧成绩迁移、导出、导入及重置确认。
+- 复核主动返航的 10 秒边界、正常失败、冒险获胜与挑战结束的奖励。
+- 复核重复点击、重开与刷新时的入账次数。
+- 核对 V4 成绩迁移、存档覆盖确认、异常数据与存储受限时的提示。
 
-### [V5.1　接入三条永久强化线与公平挑战](https://github.com/ScarfQian/pelican-rush/issues/3)
+### [永久强化与公平挑战](https://github.com/ScarfQian/pelican-rush/issues/3)
 
-金币结算稳定后，支持鹈鹕、自行车、水炮的独立升级。
+V5.0.0 已接入训练场、车库和水炮工坊的 24 项强化，并将公平成绩与成长成绩分开记录。
 
-- 每条线有 8 个升级项目，各 5 级，购买前展示效果差异。
-- 检查余额不足、满级、重复购买与重新加载。
-- 公平挑战禁用永久加成和角色被动，分开记录成绩，保留局内选卡。
+- 核对 24 项强化在各等级的数值与实际效果。
+- 复核余额不足、升级到顶、连续点击和重载后的购买结果。
+- 确认公平组禁用骑手被动和永久加成，外观和无限选卡保留。
 
-### [V5.2　制作可解锁骑手、皮肤与双视角预览](https://github.com/ScarfQian/pelican-rush/issues/4)
+### [骑手与双视角装扮](https://github.com/ScarfQian/pelican-rush/issues/4)
 
-让玩家能先看清效果再决定是否花费金币。
+V5.0.0 已加入 8 位骑手、10 款骑手皮肤、8 款车身涂装和 6 款水炮外观，支持旋转试装。
 
-- 逐个核对 8 名骑手的被动效果、价格与解锁状态。
-- 提供骑手、车身、水炮外观和两种视角预览，纯外观不改变属性。
-- 保存装备选择，重复进入时恢复，已拥有物品不会重复扣款。
+- 逐位复核技能触发、角色轮廓及骑手价格。
+- 对照第一人称和第三人称的预览及实战外观，收集遮挡反馈。
+- 确认试装不扣款、装备跨局保留、已购项目不会重复收费。
 
-### [V5.3　整合海湾基地、成就与骑手等级](https://github.com/ScarfQian/pelican-rush/issues/5)
+### [成长节奏与成就奖励](https://github.com/ScarfQian/pelican-rush/issues/5)
 
-把训练、收藏和出发入口放在同一个可旋转的海滨车库中。
+V5.0.0 已加入 100 级骑手档案与 12 枚自动领奖的勋章，首版经济参数已公开。
 
-- 支持从基地直接开局，移动端可操作并可减少动态效果。
-- 接入 12 项成就与 100 级骑手经验，奖励只领取一次。
-- 依据实际对局检查首购时间、金币收入和强化收益，把修改依据写入开发日志。
+- 复核勋章条件、一次性奖励和满级边界。
+- 收集首购需要的局数、金币来源与升级顺序，不采集浏览器存档。
+- 根据实际反馈决定是否调整价格和收益，并把依据写入开发日志。
 
-## 反馈会怎样影响排期
-
-如果出现无法开局、触屏不能操作、结算重复扣款或存档丢失等问题，优先修复，再安排下一项功能。涉及强度、价格和掉落频率的调整会在开发日志中说明依据。
-
-[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)时，请写下设备、浏览器、游戏模式、操作步骤、预期和实际结果。截图请先遮住个人信息。
+[查看版本记录](https://scarfqian.github.io/pelican-rush/changes.html) · [阅读现行设计](https://scarfqian.github.io/pelican-rush/design.html)

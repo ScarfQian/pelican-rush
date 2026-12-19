@@ -1,12 +1,24 @@
 # 鹈鹕飞骑 · Pelican Rush
 
-[**立即开玩**](https://scarfqian.github.io/pelican-rush/play/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
+[**立即开玩 V5**](https://scarfqian.github.io/pelican-rush/play/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
 
 一只戴头盔的鹈鹕，一辆自行车，一门水炮。沿着海滨公路自动骑行，打靶连击，跳过巨浪，闪开蟹群，最后迎战机械章鱼。可以贴着车把瞄准，也可以切到车后看路。
 
 [![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/)
 
-## V4 无限进化
+## V5.0.0 海湾传奇
+
+每局结束会获得金币和经验。回到海湾基地，可以升级鹈鹕、自行车和水炮，也能预览骑手的被动与外观，旋转查看车身，切换到第一人称检查车把和水炮。
+
+- **成长组与公平挑战**　三个赛程均可切换。成长组启用永久强化和骑手被动，公平组保留外观与局内技能。两个组别分开记录成绩。
+- **3 条强化线**　训练场、车库、水炮工坊各有 8 项强化，每项最高 5 级。
+- **收藏**　8 位骑手、10 款骑手皮肤、8 款自行车涂装、6 款水炮外观，均含默认款。
+- **骑手档案**　100 级经验与 12 枚成就勋章。有效对局自动结算，主动返航需骑满 10 秒。刷新或关闭页面会放弃未完成的对局。
+- **本地存档**　首次使用 V5 时保留同站点可读取的 V4 成绩。换设备前从海湾基地导出 JSON，再到另一端预览并导入。导入会替换 V5 进度。
+
+[全部玩法与数值](https://scarfqian.github.io/pelican-rush/design.html)　·　[下载 V5.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.0.0)　·　[下载 V4.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v4.0.0)
+
+## 三种赛程
 
 - **无限模式**　开局、每生存 30 秒、每次击败首领都可以三选一。12 种技能，每局携带 6 种，重复叠到 5 级。两项未配对的搭档各到 2 级自动进化，每局最多 3 对。过圈保留，新局重置。
 - **海湾冒险**　初始 180 秒，冲过三段公路，先击破机械章鱼的四处关节，再集中火力打双眼。
@@ -32,11 +44,13 @@
 | [开发日志](docs/devlog.md) | 设计取舍、开发过程和已知限制 | [阅读](https://scarfqian.github.io/pelican-rush/devlog.html) |
 | [版本更新](docs/changes.md) | 每次公开发行的变化和修正 | [阅读](https://scarfqian.github.io/pelican-rush/changes.html) |
 | [更新计划](docs/roadmap.md) | 目标日期、阶段任务与验收条件 | [阅读](https://scarfqian.github.io/pelican-rush/roadmap.html) |
-| [游戏设计](docs/design.md) | V4 的 12 组配方和 V5 局外养成草案 | [阅读](https://scarfqian.github.io/pelican-rush/design.html) |
+| [游戏设计](docs/design.md) | V5 结算、养成、勋章和 12 组进化配方 | [阅读](https://scarfqian.github.io/pelican-rush/design.html) |
 
-[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。V5 的金币、永久升级、角色和装扮尚处于设计阶段。
+[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。V5.0.0 合并交付原计划中的四组养成功能。本次没有运行游戏测试，兼容性和数值平衡仍待反馈。
 
 ## 维护游戏
+
+[养成配置](config/bay.json) 管理金币、经验、升级、商店与勋章。[基地模块](src/bay/) 负责结算、存档和交互，[3D 试装](src/render/garage.js) 负责两种视角的外观同步。商店索引写入存档，扩充时在末尾追加，调整顺序需同步迁移。
 
 游戏代码在 [src](src)，运行时资源和第三方声明在 [assets](assets)。[成长节奏](config/progression.json)、[技能](config/skills.json)和[进化配方](config/evolutions.json)分别配置。修改技能标识时同步检查 [技能逻辑](src/roguelike)、[选卡](src/ui/selection.js)与配方引用。
 
@@ -47,7 +61,7 @@ python3 tools/build.py --check-config
 python3 tools/build.py --web
 ```
 
-第二条命令会核对配置并重新生成 [docs/play/index.html](docs/play/index.html)，这是在线游戏和单文件下载共用的产物。提交时将它和修改过的源码、配置一起提交。需要单独保留一个候选包时，执行 `python3 tools/build.py --name Pelican-Rush-preview.html`，输出到本机 `releases/V4/`，同名文件不会覆盖。
+第二条命令会核对配置并重新生成 [docs/play/index.html](docs/play/index.html)，这是在线游戏和单文件下载共用的产物。提交时将它和修改过的源码、配置一起提交。需要单独保留一个候选包时，执行 `python3 tools/build.py --name Pelican-Rush-preview.html`，输出到本机 `releases/V5/`，同名文件不会覆盖。[docs/v4/index.html](docs/v4/index.html) 固定保留首个公开版本，不随 V5 打包更新。
 
 ## 维护网站与发行
 

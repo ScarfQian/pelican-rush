@@ -148,4 +148,22 @@ article .back{text-decoration:none}
  .wrap{width:91%}.pitch{font-size:12px}.keys dl{font-size:13px}.news nav a{gap:8px;font-size:13px}
  figure button{font-size:13px;padding:4px 7px}
 }
+.bayNews{background:var(--cream)}
+.bayNews>.wrap{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:8%;padding-block:clamp(54px,6vw,90px);border-bottom:2px dashed #a3c5c8}
+.pass{background:#ffef98;border:3px solid var(--navy);border-radius:22px;box-shadow:5px 6px var(--navy);padding:24px 32px;transform:rotate(1.2deg)}
+.passTop,.pass dl div{display:flex;align-items:center;gap:14px}
+.passTop{font:400 26px/1 Lilita,sans-serif;padding-bottom:15px;border-bottom:2px dashed var(--navy)}
+.passTop strong{margin-left:auto;font-weight:400;border-radius:10px;padding:6px 12px;background:var(--navy);color:var(--gold)}
+.pass dl div{justify-content:space-between;padding:.55em 0;border-bottom:1px solid #98752166}
+.pass dd{font-weight:900}.pass p{font-size:.9em;line-height:1.62;margin:16px 0 0}
+.shotOrigin{display:block;font-size:14px;font-weight:700;color:var(--sea);margin-bottom:12px;text-align:center}
+@media(max-width:950px){
+ .pass{padding:19px 20px}.passTop{font-size:22px}
+ footer .wrap,footer nav{flex-wrap:wrap;justify-content:center}
+}
+@media(max-width:820px){
+ .bayNews>.wrap{grid-template-columns:1fr;gap:32px}
+ .pass{font-size:15px;transform:none}
+}
+@media(max-width:370px){.pass{font-size:14px;padding:15px}.passTop{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

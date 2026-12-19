@@ -6,9 +6,27 @@ en: RELEASE NOTES
 description: 面向玩家的改动清单。公开版本提供在线入口和下载，早期本地版本仅记录玩法沿革。
 ---
 
+## V5.0.0 · 海湾传奇
+
+**2026-12-19**　[开始 V5](https://scarfqian.github.io/pelican-rush/play/) · [下载单文件](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.0.0) · [保留的 V4 原版](https://scarfqian.github.io/pelican-rush/v4/)
+
+### 每局结束后有了新的选择
+
+- 自动结算金币与经验，逐项列出生存、命中、首领、完成和拾取收益。主动返航或重开需要骑满 10 秒才能结算，刷新页面会放弃未结算收益。
+- 海湾基地新增训练场、自行车库和水炮工坊。24 个项目均可升级 5 次，可在购买前查看下一等级效果与余额。
+- 加入 8 位拥有不同被动的骑手、10 款骑手皮肤、8 款车身涂装和 6 款水炮外观，均含默认款。购买前可旋转试装，切换视角查看。
+- 新增 100 级骑手经验和 12 枚成就勋章，首次达成时自动发放金币。
+- 无限、冒险、限时挑战均支持成长和公平两个组别。公平组屏蔽永久强化和骑手被动，保留外观及原有局内玩法。两组分别记分。
+
+### 开始前了解存档
+
+首次进入会读取当前浏览器已有的 V4 纪录，单独保存在档案里。V5 支持导出、预览导入和重置。进度只保存在本机。换浏览器、换设备或清除数据前请导出 JSON。
+
+本次发行未运行游戏测试。操作兼容性、存档边界和经济数值列入[后续复核](https://scarfqian.github.io/pelican-rush/roadmap.html)。[查看结算与角色规则](https://scarfqian.github.io/pelican-rush/design.html)
+
 ## V4.0.0 · 无限进化
 
-**2026-12-19 · 首个公开版本**　[在线游玩](https://scarfqian.github.io/pelican-rush/play/) · [下载与发行记录](https://github.com/ScarfQian/pelican-rush/releases/tag/v4.0.0)
+**2026-12-19 · 首个公开版本**　[在线游玩原版 V4](https://scarfqian.github.io/pelican-rush/v4/) · [下载与发行记录](https://github.com/ScarfQian/pelican-rush/releases/tag/v4.0.0)
 
 ### 无限模式新增技能选择
 
@@ -25,7 +43,7 @@ description: 面向玩家的改动清单。公开版本提供在线入口和下�
 
 ### 使用限制
 
-游戏需要支持 WebGL 的浏览器。最高分和无限模式生存纪录保存在本机浏览器，清除网站数据可能丢失纪录。没有账号、云同步或在线排行榜。金币和永久强化尚未上线。[已公开的后续工作](https://github.com/ScarfQian/pelican-rush/milestones)
+游戏需要支持 WebGL 的浏览器。最高分和无限模式生存纪录保存在本机浏览器，清除网站数据可能丢失纪录。没有账号、云同步或在线排行榜。该版本没有局外养成。[已公开的后续工作](https://github.com/ScarfQian/pelican-rush/milestones)
 
 ## 本地版本回顾
 

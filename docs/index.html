@@ -1,10 +1,10 @@
 ---
 layout: bay
 key: home
-title: 无限进化
-description: 骑上自行车，举起水炮！在 3D 海滨公路上躲巨浪、集技能、迎战机械章鱼。打开浏览器即可玩，也可以下载单文件离线玩。
+title: 海湾传奇
+description: 骑着自行车沿海岸打靶、躲巨浪、战章鱼。V5 加入金币、8 位骑手和海湾基地。打开浏览器直接玩，也可下载单文件离线玩。
 ---
-<section class="hero" aria-label="鹈鹕飞骑 · 无限进化">
+<section class="hero" aria-label="鹈鹕飞骑 · 海湾传奇">
   <img class="coast" src="./media/hero.jpg" width="1440" height="810" fetchpriority="high" alt="戴头盔、系红围巾的鹈鹕骑着装有水炮的红色自行车，驶过海边的灯塔">
   <div class="bill">
     <h1>{% include logotype.svg %}</h1>
@@ -17,7 +17,16 @@ description: 骑上自行车，举起水炮！在 3D 海滨公路上躲巨浪、
     <a class="download" href="./play/index.html" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载离线版 · 单个 HTML</a>
   </div>
 </section>
-<section class="wrap intro" id="guide">
+<section class="bayNews" id="guide"><div class="wrap">
+  <div><span class="eyebrow">NEW IN V5</span><h2>骑完一局，回海湾改车。</h2>
+  <p>第一次出发，先用海湾新星多刷新一次技能。打完一局，打开结算页的船锚，就能用金币升级水炮、给自行车换涂装，或攒 500 枚解锁赤焰骑士。</p>
+  <p>成长组带着强化出发。想和朋友比成绩，选同一赛程的公平挑战，双方都用基础属性，照样可以穿喜欢的皮肤。</p>
+  <a class="link" href="./design.html">查看 8 位骑手与全部强化 →</a></div>
+  <div class="pass"><div class="passTop"><img src="./media/helmet.svg" alt="" width="58" height="48"> BAY LEGENDS <strong>V5</strong></div>
+    <dl><div><dt>永久强化</dt><dd>3 条路线 · 24 项</dd></div><div><dt>收藏</dt><dd>8 位骑手 · 24 款外观</dd></div><div><dt>骑手档案</dt><dd>100 级 · 12 枚勋章</dd></div></dl>
+    <p>在「存档」导出 JSON，换设备后再导入。离线版也能用同一份备份。</p>
+  </div></div></section>
+<section class="wrap intro">
   <div class="story">
     <span class="eyebrow">HOW TO PLAY</span>
     <h2>一只鹈鹕，两只车轮，<br>一门水炮。</h2>
@@ -25,6 +34,7 @@ description: 骑上自行车，举起水炮！在 3D 海滨公路上躲巨浪、
     <p>想看清前面的路障？按 <kbd>C</kbd> 切到第三人称。想瞄得更准？再按一次，回到车把后面。</p>
   </div>
   <figure id="gallery">
+    <small class="shotOrigin">V4 实机记录 · V5 延续骑行与选卡玩法</small>
     <img loading="lazy" width="1120" height="630" src="./media/fps.jpg" alt="第一人称视角，准星对准阳光海岸的靶子。">
     <div role="group" aria-label="查看游戏截图">
       <button type="button" aria-pressed="true" data-src="./media/fps.jpg" data-alt="第一人称视角，准星对准阳光海岸的靶子。">第一人称</button>
@@ -65,13 +75,13 @@ description: 骑上自行车，举起水炮！在 3D 海滨公路上躲巨浪、
 </section>
 <section class="news"><div class="wrap">
   <div><span class="eyebrow">FROM THE BAY</span><h2>海湾开发手记</h2>
-  <p>现在可以玩 {{ site.release }}「{{ site.version_name }}」。下一步先收集不同设备的游玩反馈，再制作局外养成。金币、车库和皮肤还在设计中。</p>
-  <a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a></div>
+  <p>{{ site.release }}「{{ site.version_name }}」加入局外养成。接下来关注不同设备的操作、首次升级需要几局，以及成长组和公平组的体验。</p>
+  <a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a>　<a class="link" href="./v4/">玩原版 V4 →</a></div>
   <nav aria-label="开发文档">
-    <a href="./devlog.html"><b>开发日志</b>从骑行试作到网页版 <span>↗</span></a>
-    <a href="./changes.html"><b>版本更新</b>V4 公开版的新增与修正 <span>↗</span></a>
+    <a href="./devlog.html"><b>开发日志</b>从无限进化到海湾基地 <span>↗</span></a>
+    <a href="./changes.html"><b>版本更新</b>V5 的新玩法与存档说明 <span>↗</span></a>
     <a href="./roadmap.html"><b>更新计划</b>目标日期与 GitHub 进度 <span>↗</span></a>
     <a href="./design.html"><b>设计方案</b>技能进化与 V5 海湾传奇 <span>↗</span></a>
   </nav>
 </div></section>
-<div class="note wrap">单人游戏，浏览器需支持 WebGL。最高分保存在当前浏览器，在线版和离线版的纪录可能不同，换设备不会自动同步。</div>
+<div class="note wrap">单人游戏，浏览器需支持 WebGL。进度保存在当前浏览器。换设备或清理网站数据前，请在海湾基地导出存档。</div>
