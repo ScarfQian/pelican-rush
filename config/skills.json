@@ -126,7 +126,7 @@
       "id": "stamp",
       "name": "重锤踏板",
       "category": "骑行",
-      "icon": "arrow-fat-up",
+      "icon": "arrow-up",
       "trigger": "land",
       "parameter": "damagePct",
       "values": [

@@ -82,12 +82,20 @@ def assemble(data):
 def main():
     parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V4，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
+    parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
     parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-无限进化-V4.html')
     args = parser.parse_args()
     rules = load_rules()
-    if args.check_config:
+    if args.check_config or args.web:
         check_rules(rules)
         print('配置引用检查完成')
+    if args.check_config:
+        return
+    if args.web:
+        output = ROOT / 'docs' / 'play' / 'index.html'
+        output.parent.mkdir(exist_ok=True, parents=True)
+        output.write_text(assemble(rules), encoding='utf-8')
+        print(output)
         return
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
