@@ -1,0 +1,169 @@
+// 一次购买或结算只写一份完整存档。局内技能、临时状态和未完成的对局不入档。
+const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5', bayParts=Object.keys(BAY.shop);
+const bayItems=BAY.facilities.flatMap(f=>f.items);
+const bayStatKeys=['runs','hits','dodges','fish','combo','supers','bosses','wins','pairs','survival','meters','earned'];
+const bayModes=['endless','adventure','quick','seconds'];
+const zeroes=keys=>Object.fromEntries(keys.map(k=>[k,0]));
+const bayNum=n=>n.toLocaleString('zh-CN');
+const bayClone=x=>JSON.parse(JSON.stringify(x));
+const bayRunMode=()=>endless?'endless':quick?'quick':'adventure';
+const bayRules=()=>fairRide?'fair':'growth';
+let bayStorage='',bayFile=null;
+function cleanBay(){
+  return {game:'pelican-rush',version:BAY.version,coins:0,xp:0,revision:0,
+    equipped:zeroes(bayParts),owned:Object.fromEntries(bayParts.map(k=>[k,[0]])),
+    upgrades:zeroes(bayItems.map(u=>u.id)),stats:zeroes(bayStatKeys),badges:[],
+    records:{growth:zeroes(bayModes),fair:zeroes(bayModes),legacy:zeroes(bayModes)},
+    fair:false,still:matchMedia('(prefers-reduced-motion: reduce)').matches};
+}
+function xpFor(level){
+  const n=level-1;
+  return BAY.xp.base*n+BAY.xp.step*n*(n-1)/2;
+}
+function bayLevel(xp){
+  let lv=1;
+  while(lv<BAY.xp.maxLevel&&xp>=xpFor(lv+1))lv++;
+  return lv;
+}
+// 导入只复制白名单内的字段，拒绝无效等级、重复解锁或未拥有的装备。
+function readBay(data){
+  const p=cleanBay();
+  const requireField=ok=>{if(!ok)throw new Error('存档格式、版本或数值无效')};
+  const number=(n,max=1e12)=>{requireField(Number.isSafeInteger(n)&&n>=0&&n<=max);return n};
+  requireField(data?.game===p.game&&data.version===p.version);
+  for(const k of ['coins','revision'])p[k]=number(data[k]);
+  p.xp=number(data.xp,xpFor(BAY.xp.maxLevel));
+  for(const k of ['fair','still']){requireField(typeof data[k]==='boolean');p[k]=data[k]}
+  for(const k of bayStatKeys)p.stats[k]=number(data.stats[k]);
+  for(const mode of Object.keys(p.records))for(const k of bayModes)p.records[mode][k]=number(data.records[mode][k]);
+  for(const item of bayItems)p.upgrades[item.id]=number(data.upgrades[item.id],BAY.prices.length);
+  for(const k of bayParts){
+    const list=data.owned[k],max=BAY.shop[k].length-1;
+    requireField(Array.isArray(list)&&list.includes(0)&&list.length===new Set(list).size&&list.length<=max+1);
+    p.owned[k]=list.map(i=>number(i,max));
+    p.equipped[k]=number(data.equipped[k],max);
+    requireField(list.includes(p.equipped[k]));
+  }
+  requireField(Array.isArray(data.badges)&&data.badges.length===new Set(data.badges).size);
+  for(const id of data.badges){
+    requireField(BAY.achievements.some(a=>a.id===id));p.badges.push(id);
+  }
+  return p;
+}
+function loadBay(){
+  const fresh=cleanBay();
+  try{
+    bayFile=localStorage.getItem(bayKey);
+    if(bayFile!==null){
+      try{return readBay(JSON.parse(bayFile))}
+      catch{bayStorage='存档异常，原数据已保留。请导入备份或重置，当前进度仅本次有效。';return fresh}
+    }
+    // 旧纪录单独展示，避免将旧成绩混入成长或公平组。V4 数据完全保留。
+    for(const [key,old] of Object.entries({endless:'endless3',adventure:'bay2',quick:'quick2',seconds:'endlessTime3'})){
+      const n=Number(localStorage.getItem('pelican.rush.best.'+old));
+      if(Number.isSafeInteger(n)&&n>0&&n<=1e12)fresh.records.legacy[key]=n;
+    }
+  }catch{bayStorage='本浏览器无法读取存档，离开前请导出进度。'}
+  return fresh;
+}
+let profile=loadBay(),fairRide=profile.fair;
+reduced=profile.still;
+function commitBay(next,replace=false){
+  next.revision=profile.revision+1;
+  if(replace)bayStorage='';
+  if(!bayStorage){
+    try{
+      const raw=JSON.stringify(next);
+      localStorage.setItem(bayKey,raw);
+      bayFile=raw;
+    }catch{bayStorage='无法写入浏览器，当前进度只在本页有效。离开前请导出。'}
+  }
+  profile=next;
+}
+if(!bayStorage&&bayFile===null)commitBay(profile);
+function refreshBay(){
+  if(bayStorage)return false;
+  try{
+    const raw=localStorage.getItem(bayKey);
+    if(raw===bayFile)return false;
+    if(!raw)throw new Error('missing');
+    profile=readBay(JSON.parse(raw));bayFile=raw;return true;
+  }catch{bayStorage='其他页面的存档发生变化，当前进度仅本页有效，请先导出。';return false}
+}
+function syncBayRecords(){
+  const group=profile.records[bayRules()];
+  best=group[bayRunMode()];longestRun=group.seconds;
+  $('record').textContent=bayNum(best);$('runBest').textContent=timeLabel(longestRun);
+}
+function rememberBayScore(){
+  refreshBay();
+  const group=profile.records[bayRules()],mode=bayRunMode(),seconds=endless?Math.floor(G.elapsed):0;
+  if(G.score>group[mode]||seconds>group.seconds){
+    const next=bayClone(profile),r=next.records[bayRules()];
+    r[mode]=Math.max(r[mode],G.score);r.seconds=Math.max(r.seconds,seconds);
+    commitBay(next);
+  }
+  syncBayRecords();
+}
+// 开局冻结装备，避免其他窗口的购物改变本局属性。
+let rideLoadout={perks:{},hero:-1};
+const perk=id=>rideLoadout.perks[id]||0;
+const isRider=index=>rideLoadout.hero===index;
+const baySteps=Object.fromEntries(bayItems.map(u=>[u.id,u.step]));
+const boostOf=id=>perk(id)*baySteps[id];
+const bayCoinKinds={coin:1,stack:10,chest:30};
+function beginBayRide(){
+  refreshBay();
+  rideLoadout=fairRide?{perks:{},hero:-1}:{perks:{...profile.upgrades},hero:profile.equipped.hero};
+  paintGarage(profile.equipped);
+  G.maxHp=(endless?baseRules.maxHp:5)+boostOf('vitality')+(isRider(4)?2:0);
+  G.hp=(endless?baseRules.startHp:5)+boostOf('vitality')+(isRider(4)?2:0);
+  G.maxNitro=100+boostOf('tank');G.nitro=G.maxNitro;
+  G.energy=boostOf('energy');G.superDuration=10+boostOf('transform');
+  G.spoils=0;G.caught=0;G.tally=null;G.retired=false;
+  if(endless&&isRider(0))R.rolls=Math.min(offerRules.rerollCap,R.rolls+1);
+}
+function bayRewards(){
+  const e=BAY.earn,seconds=Math.floor(G.elapsed);
+  const bosses=endless?G.voyages:Number(champion);
+  const won=champion||(quick&&!G.retired&&G.time<=0);
+  const lines=[['出发',e.finish],['生存',Math.floor(seconds/e.timeStep)],
+    ['命中',Math.min(Math.floor(G.hits/e.hitsStep),Math.floor(seconds/e.hitCapSeconds))],
+    ['首领',bosses*e.boss],['完成',won?e.win:0],['拾取',G.spoils]];
+  let coins=lines.reduce((total,row)=>total+row[1],0);
+  if(isRider(6)){
+    const bonus=Math.floor(coins*e.piratePct/100);lines.push(['船长',bonus]);coins+=bonus;
+  }
+  return {lines,coins,bosses,seconds,xp:10+seconds+Math.floor(G.hits/2)+bosses*50};
+}
+function settleBay(){
+  if(G.tally)return G.tally;
+  refreshBay();
+  const next=bayClone(profile),s=next.stats,t=bayRewards();
+  t.from=bayLevel(next.xp);t.xp=Math.min(t.xp,xpFor(BAY.xp.maxLevel)-next.xp);
+  next.xp+=t.xp;t.to=bayLevel(next.xp);
+  s.runs++;s.hits+=G.hits;s.dodges+=G.perfect;s.fish+=G.caught;s.combo=Math.max(s.combo,G.longest);
+  s.supers+=G.ultCount;s.bosses+=t.bosses;s.wins+=Number(champion);s.meters+=Math.floor(G.distance);
+  if(endless){s.pairs=Math.max(s.pairs,R.evolved.length);s.survival=Math.max(s.survival,t.seconds)}
+  t.badges=[];t.bonus=0;
+  for(const a of BAY.achievements){
+    const value=a.stat==='level'?t.to:s[a.stat];
+    if(value>=a.target&&!next.badges.includes(a.id)){
+      next.badges.push(a.id);t.badges.push(a);t.bonus+=a.reward;
+    }
+  }
+  t.total=t.coins+t.bonus;next.coins+=t.total;s.earned+=t.total;
+  const r=next.records[bayRules()],mode=bayRunMode();
+  r[mode]=Math.max(r[mode],G.score);
+  if(endless)r.seconds=Math.max(r.seconds,t.seconds);
+  G.tally=t;commitBay(next);syncBayRecords();
+  return t;
+}
+function bayReceipt(){
+  const t=settleBay();
+  return '<section class="payout"><div>'+icon('coins')+'<strong>+'+bayNum(t.total)+'</strong> 金币　余额 '+bayNum(profile.coins)+'</div>'+
+    '<div class="coinRows">'+t.lines.map(([label,n])=>'<span>'+label+' <b>+'+n+'</b></span>').join('')+'</div>'+
+    t.badges.map(a=>'<p>'+icon(a.icon)+' 解锁「'+a.name+'」 +'+a.reward+' 金币</p>').join('')+
+    '<p>骑手 Lv.'+t.from+(t.to>t.from?' → Lv.'+t.to:'')+'　'+(t.to===BAY.xp.maxLevel?'已满级':'经验 +'+t.xp)+'</p>'+
+    (bayStorage?'<small>'+bayStorage+'</small>':'')+'</section>';
+}

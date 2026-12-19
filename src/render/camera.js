@@ -35,6 +35,33 @@ function previewCamera(){
   yacht.position.y=-.696+.046*sin(homeT*1.32);
   yacht.rotation.x=.04*cos(homeT*1.2);
 }
+// 展厅沿用首页的海岸机位。按可见区域的宽、高分别约束取景，避免窄屏裁掉翼尖或车轮。
+function garageCamera(first,tall){
+  const portrait=aspect<1,w=portrait?1:.53,h=portrait?.41:1;
+  const dx=(w-1)*W/2,dy=(1-h)*H/2;
+  if(first){
+    // 从车把后上方俯看，保留两翼原有的比例。span 是单位视距处的完整画面高度。
+    const span=Math.max(1.46/(w*aspect),.83/h);
+    firstCam.position.set(0,-.055,.55);
+    firstCam.rotation.set(-.295,0,0);
+    firstCam.fov=2*Math.atan(span/2)*180/PI;
+    firstCam.setViewOffset(W,H,dx,dy,W,H);
+  }else{
+    const mid=tall?2.06:1.9,p=view.position;
+    const distance=Math.hypot(p.x,p.y-mid,p.z);
+    const height=Math.max(5.28/(w*aspect),(2*mid+1.12)/h);
+    view.lookAt(0,mid,0);
+    view.fov=2*Math.atan(height/(2*distance))*180/PI;
+  }
+  view.setViewOffset(W,H,dx,dy,W,H);
+}
+function restoreGarageCamera(){
+  firstCam.position.set(0,0,0);firstCam.rotation.set(0,0,0);
+  firstCam.aspect=aspect;firstCam.fov=aspect<1?76:64;
+  firstCam.clearViewOffset();
+  if(G.state==='home')previewCamera();
+  else view.clearViewOffset();
+}
 function cameraRace(dt){
   view.clearViewOffset();
   const moving=game.v/8, sway=reduced?0:1;

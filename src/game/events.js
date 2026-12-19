@@ -141,9 +141,15 @@ function progress(dt,dz){
   }
   if(G.nextLoot<=0){
     const n=G.dropIdx++,x=pick([-3.04,0,3.04]),dist=48;
-    const k=n%4===0?'core':n%9===3?'duck':n%11===7?'feather':pick(rand()<.14+.11*G.stage?premium:regular);
+    const k=n%4===0?'core':n%9===3?'duck':n%11===7?'feather':pick(rand()<.14+.11*G.stage+boostOf('luck')/100?premium:regular);
     if(!split(dist)&&!rainbowH(dist)){
       loot(k,x,dist,n%7===4?3.38:1.19);
+      // 单独的金币行不会替换原有武器核心和补给。
+      if(n%2===1){
+        const roll=rand(),kind=roll<.035?'chest':roll<.19?'stack':'coin';
+        loot(kind,x,dist-4,1.29);
+        if(kind==='coin')loot('coin',x,dist-6.55,1.29);
+      }
       if(n%2===0)for(let i=1;i<=3;i++)loot('fish',x,dist-2.33*i);
     }
     G.nextLoot+=range(15,21);

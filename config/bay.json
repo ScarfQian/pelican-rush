@@ -1,0 +1,533 @@
+{
+  "version": 5,
+  "earn": {
+    "finish": 5,
+    "timeStep": 2,
+    "hitsStep": 3,
+    "hitCapSeconds": 2,
+    "boss": 40,
+    "win": 15,
+    "minimumExit": 10,
+    "piratePct": 15
+  },
+  "xp": {
+    "maxLevel": 100,
+    "base": 80,
+    "step": 8
+  },
+  "prices": [
+    50,
+    90,
+    150,
+    250,
+    400
+  ],
+  "facilities": [
+    {
+      "name": "训练场",
+      "icon": "bird",
+      "items": [
+        {
+          "id": "vitality",
+          "name": "体魄",
+          "stat": "起始与最大生命",
+          "step": 1,
+          "unit": " 点"
+        },
+        {
+          "id": "tough",
+          "name": "坚韧",
+          "stat": "受伤后保护",
+          "step": 0.12,
+          "unit": " 秒"
+        },
+        {
+          "id": "glide",
+          "name": "滑翔",
+          "stat": "滑翔下沉速度",
+          "step": -5,
+          "unit": "%"
+        },
+        {
+          "id": "energy",
+          "name": "能量",
+          "stat": "出发时充能",
+          "step": 8,
+          "unit": " 点"
+        },
+        {
+          "id": "transform",
+          "name": "变身",
+          "stat": "超级鹈鹕时长",
+          "step": 0.6,
+          "unit": " 秒"
+        },
+        {
+          "id": "dash",
+          "name": "闪避",
+          "stat": "闪避冷却",
+          "step": -5,
+          "unit": "%"
+        },
+        {
+          "id": "feast",
+          "name": "吃鱼",
+          "stat": "每条鱼多充能",
+          "step": 1,
+          "unit": " 点"
+        },
+        {
+          "id": "luck",
+          "name": "幸运",
+          "stat": "普通补给升级概率",
+          "step": 3,
+          "unit": " 个百分点"
+        }
+      ]
+    },
+    {
+      "name": "车库",
+      "icon": "wind",
+      "items": [
+        {
+          "id": "frame",
+          "name": "车架",
+          "stat": "碰撞保留速度",
+          "step": 5,
+          "unit": " 个百分点"
+        },
+        {
+          "id": "tire",
+          "name": "轮胎",
+          "stat": "横向操控速度",
+          "step": 4,
+          "unit": "%"
+        },
+        {
+          "id": "pedal",
+          "name": "脚踏",
+          "stat": "加速响应",
+          "step": 8,
+          "unit": "%"
+        },
+        {
+          "id": "brake",
+          "name": "刹车",
+          "stat": "制动响应",
+          "step": 10,
+          "unit": "%"
+        },
+        {
+          "id": "tank",
+          "name": "氮气容量",
+          "stat": "氮气上限",
+          "step": 10,
+          "unit": " 点"
+        },
+        {
+          "id": "turbo",
+          "name": "涡轮",
+          "stat": "冲刺速度",
+          "step": 0.55,
+          "unit": " 米/秒"
+        },
+        {
+          "id": "shocks",
+          "name": "避震",
+          "stat": "碰撞减速时间",
+          "step": -10,
+          "unit": "%"
+        },
+        {
+          "id": "hub",
+          "name": "轮毂",
+          "stat": "每秒恢复氮气",
+          "step": 1,
+          "unit": " 点"
+        }
+      ]
+    },
+    {
+      "name": "水炮工坊",
+      "icon": "crosshair",
+      "items": [
+        {
+          "id": "pump",
+          "name": "水泵",
+          "stat": "主弹伤害",
+          "step": 5,
+          "unit": "%"
+        },
+        {
+          "id": "rapid",
+          "name": "连发",
+          "stat": "射速",
+          "step": 4,
+          "unit": "%"
+        },
+        {
+          "id": "nozzle",
+          "name": "喷嘴",
+          "stat": "命中半径",
+          "step": 0.035,
+          "unit": " 米"
+        },
+        {
+          "id": "crit",
+          "name": "暴击率",
+          "stat": "主弹暴击概率",
+          "step": 3,
+          "unit": " 个百分点"
+        },
+        {
+          "id": "critPower",
+          "name": "暴击伤害",
+          "stat": "暴击倍率",
+          "step": 0.15,
+          "unit": " 倍"
+        },
+        {
+          "id": "boom",
+          "name": "爆破",
+          "stat": "重炮溅射半径",
+          "step": 5,
+          "unit": "%"
+        },
+        {
+          "id": "chargeSpeed",
+          "name": "蓄力",
+          "stat": "蓄力速度",
+          "step": 8,
+          "unit": "%"
+        },
+        {
+          "id": "magazine",
+          "name": "特殊弹仓",
+          "stat": "特殊武器威力",
+          "step": 6,
+          "unit": "%"
+        }
+      ]
+    }
+  ],
+  "shop": {
+    "hero": [
+      {
+        "name": "海湾新星",
+        "price": 0,
+        "color": "#008998",
+        "trim": "#ed3846",
+        "description": "无限模式开局多 1 次免费刷新。"
+      },
+      {
+        "name": "赤焰骑士",
+        "price": 500,
+        "color": "#ed462d",
+        "trim": "#ffbd23",
+        "description": "连击窗口延长 1 秒，达到 5 连击后伤害提高 12%。"
+      },
+      {
+        "name": "冰川旅者",
+        "price": 800,
+        "color": "#5acaff",
+        "trim": "#eef9ff",
+        "description": "主弹短暂冰冻移动目标，对首领主弹伤害提高 8%。"
+      },
+      {
+        "name": "雷霆队长",
+        "price": 1000,
+        "color": "#2444a0",
+        "trim": "#ffdb22",
+        "description": "每 6 次主弹命中向附近至多两个目标放电。"
+      },
+      {
+        "name": "钢铁胖胖",
+        "price": 1200,
+        "color": "#697e95",
+        "trim": "#26e0d7",
+        "description": "起始生命和最大生命各多 2 点。"
+      },
+      {
+        "name": "幻影忍者",
+        "price": 1500,
+        "color": "#432879",
+        "trim": "#e67df9",
+        "description": "闪避留下分身，复制下一次射击。"
+      },
+      {
+        "name": "海盗船长",
+        "price": 2000,
+        "color": "#202d44",
+        "trim": "#ffc756",
+        "description": "对局金币增加 15%，成就奖励单独结算。"
+      },
+      {
+        "name": "黄金鹈鹕",
+        "price": 3000,
+        "color": "#ffbc18",
+        "trim": "#fff3a5",
+        "description": "变身能量获取提高 25%。"
+      }
+    ],
+    "skin": [
+      {
+        "name": "骑手原装",
+        "price": 0,
+        "color": "#008998",
+        "trim": "#ed3846"
+      },
+      {
+        "name": "草莓汽水",
+        "price": 150,
+        "color": "#fa647c",
+        "trim": "#ffdfb9"
+      },
+      {
+        "name": "薄荷海盐",
+        "price": 180,
+        "color": "#19c998",
+        "trim": "#fff5bd"
+      },
+      {
+        "name": "落日橘",
+        "price": 220,
+        "color": "#fa7021",
+        "trim": "#722142"
+      },
+      {
+        "name": "薰衣草",
+        "price": 260,
+        "color": "#ae83f2",
+        "trim": "#552daa"
+      },
+      {
+        "name": "蓝莓奶盖",
+        "price": 320,
+        "color": "#435ec0",
+        "trim": "#e1fbff"
+      },
+      {
+        "name": "礁石黑",
+        "price": 400,
+        "color": "#26354a",
+        "trim": "#e6edff"
+      },
+      {
+        "name": "热带青柠",
+        "price": 480,
+        "color": "#9acb21",
+        "trim": "#154c45"
+      },
+      {
+        "name": "珊瑚潜水员",
+        "price": 560,
+        "color": "#00717d",
+        "trim": "#ff7943"
+      },
+      {
+        "name": "极光夜航",
+        "price": 800,
+        "color": "#4b2392",
+        "trim": "#4dffeb"
+      }
+    ],
+    "bike": [
+      {
+        "name": "海湾红",
+        "price": 0,
+        "color": "#ed3620",
+        "trim": "#fff6dd"
+      },
+      {
+        "name": "青苹果",
+        "price": 120,
+        "color": "#84d01b",
+        "trim": "#eee840"
+      },
+      {
+        "name": "晴空蓝",
+        "price": 180,
+        "color": "#168af5",
+        "trim": "#fcfbef"
+      },
+      {
+        "name": "粉色泡泡",
+        "price": 240,
+        "color": "#ff72af",
+        "trim": "#8e3bb4"
+      },
+      {
+        "name": "环岛黄",
+        "price": 300,
+        "color": "#ffc51a",
+        "trim": "#212330"
+      },
+      {
+        "name": "松林绿",
+        "price": 380,
+        "color": "#107556",
+        "trim": "#fbba5d"
+      },
+      {
+        "name": "暗夜紫",
+        "price": 460,
+        "color": "#42258b",
+        "trim": "#e89aff"
+      },
+      {
+        "name": "熔岩橙",
+        "price": 620,
+        "color": "#ff5218",
+        "trim": "#111b34"
+      }
+    ],
+    "gun": [
+      {
+        "name": "潮汐原型",
+        "price": 0,
+        "color": "#03bbcb",
+        "trim": "#ff9e12"
+      },
+      {
+        "name": "西瓜冰",
+        "price": 150,
+        "color": "#ff4853",
+        "trim": "#04a17c"
+      },
+      {
+        "name": "白鲸",
+        "price": 200,
+        "color": "#e6f6ff",
+        "trim": "#3576aa"
+      },
+      {
+        "name": "紫电",
+        "price": 300,
+        "color": "#7a31d5",
+        "trim": "#f8ed2a"
+      },
+      {
+        "name": "深渊",
+        "price": 420,
+        "color": "#18223b",
+        "trim": "#00f2ea"
+      },
+      {
+        "name": "日冕",
+        "price": 650,
+        "color": "#ffa30a",
+        "trim": "#ea3612"
+      }
+    ]
+  },
+  "achievements": [
+    {
+      "id": "first",
+      "name": "海湾报到",
+      "goal": "结算 1 局",
+      "stat": "runs",
+      "target": 1,
+      "reward": 40,
+      "icon": "flag-checkered"
+    },
+    {
+      "id": "steady",
+      "name": "百发入魂",
+      "goal": "累计命中 100 次",
+      "stat": "hits",
+      "target": 100,
+      "reward": 50,
+      "icon": "target"
+    },
+    {
+      "id": "dash",
+      "name": "浪尖舞者",
+      "goal": "累计极限闪避 10 次",
+      "stat": "dodges",
+      "target": 10,
+      "reward": 60,
+      "icon": "wind"
+    },
+    {
+      "id": "shoal",
+      "name": "鱼群好友",
+      "goal": "累计吃到 100 条鱼",
+      "stat": "fish",
+      "target": 100,
+      "reward": 80,
+      "icon": "fish"
+    },
+    {
+      "id": "chain",
+      "name": "一气呵成",
+      "goal": "单局达到 20 连击",
+      "stat": "combo",
+      "target": 20,
+      "reward": 80,
+      "icon": "lightning"
+    },
+    {
+      "id": "morph",
+      "name": "超级飞骑",
+      "goal": "累计变身 5 次",
+      "stat": "supers",
+      "target": 5,
+      "reward": 80,
+      "icon": "feather"
+    },
+    {
+      "id": "beast",
+      "name": "深海猎手",
+      "goal": "击败 1 只机械章鱼",
+      "stat": "bosses",
+      "target": 1,
+      "reward": 100,
+      "icon": "anchor"
+    },
+    {
+      "id": "pass",
+      "name": "海湾冠军",
+      "goal": "赢得 1 局冒险",
+      "stat": "wins",
+      "target": 1,
+      "reward": 120,
+      "icon": "trophy"
+    },
+    {
+      "id": "trio",
+      "name": "进化大师",
+      "goal": "同一局完成 3 对进化",
+      "stat": "pairs",
+      "target": 3,
+      "reward": 150,
+      "icon": "sparkle"
+    },
+    {
+      "id": "time",
+      "name": "乘风破浪",
+      "goal": "无限模式单局坚持 300 秒",
+      "stat": "survival",
+      "target": 300,
+      "reward": 180,
+      "icon": "clock"
+    },
+    {
+      "id": "distance",
+      "name": "环岛骑士",
+      "goal": "累计骑行 50 千米",
+      "stat": "meters",
+      "target": 50000,
+      "reward": 200,
+      "icon": "mountains"
+    },
+    {
+      "id": "veteran",
+      "name": "海湾传奇",
+      "goal": "骑手等级达到 30 级",
+      "stat": "level",
+      "target": 30,
+      "reward": 300,
+      "icon": "star"
+    }
+  ]
+}

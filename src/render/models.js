@@ -23,6 +23,10 @@ function tokenFace(k,c){
     const name=lootInfo[k][2],el=$('ic-'+name),path=el.querySelector('path');
     const map=texture(128,128,(g,w,h)=>{
       g.fillStyle='#'+c.toString(16).padStart(6,'0');g.fillRect(0,0,w,h);
+      if(bayCoinKinds[k]){
+        g.fillStyle='#fff9ce';g.font='900 72px sans-serif';g.textAlign='center';g.textBaseline='middle';
+        g.fillText(String(bayCoinKinds[k]),64,69);return;
+      }
       g.fillStyle='#fff';g.save();g.translate(13,13);g.scale(.397,.397);
       if(path)g.fill(new Path2D(path.getAttribute('d')));g.restore();
     });
@@ -80,7 +84,7 @@ function build(kind){
     const k=kind.slice(5),c=lootInfo[k][1];
     if(k==='fish')makeFish(g,slick(0xffc51b));
     else{
-      const radius=k==='core'?.625:.522;
+      const radius=k==='core'||k==='chest'?.625:.522;
       rod(g,ink,[0,0,-.118],[0,0,.076],radius,radius,32);
       torus(g,flat(k==='core'?0x65ffff:0xffed8c),0,0,.086,radius-.041,.055,'z',32);
       const face=mesh(g,geom('token',()=>new T.CircleGeometry(1,32)),tokenFace(k,c),0,0,.091);face.scale.setScalar(radius-.062);

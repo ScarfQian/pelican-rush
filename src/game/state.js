@@ -17,7 +17,8 @@ const lootInfo={
   fish:['小鱼',0xffba1a,'fish'],core:['武器核心',0x018aff,'crosshair'],shield:['护盾',0x13d9ff,'shield'],magnet:['磁铁',0xfd4053,'magnet'],
   boost:['氮气',0x11cadb,'lightning'],heart:['红心',0xff3352,'heart'],clock:['时间 +5 秒',0x16b687,'timer'],star:['无敌',0xffad00,'star'],
   box:['神秘箱',0xc864ff,'gift'],gem:['钻石',0x00cedf,'diamond'],feather:['彩虹羽毛',0xfe5fcb,'feather'],duck:['小鸭骑手',0xe79618,'bird'],
-  ice:[mods[0],0x62ccff,'snowflake'],bolt:[mods[1],0xffb517,'lightning'],fishgun:[mods[2],0x108ed3,'rocket'],laser:[mods[3],0xeb32a3,'shooting-star'],vortex:[mods[4],0x7554f8,'tornado']
+  ice:[mods[0],0x62ccff,'snowflake'],bolt:[mods[1],0xffb517,'lightning'],fishgun:[mods[2],0x108ed3,'rocket'],laser:[mods[3],0xeb32a3,'shooting-star'],vortex:[mods[4],0x7554f8,'tornado'],
+  coin:['金币',0xf4a20b,'coins'],stack:['金币袋',0xd97313,'coins'],chest:['海湾宝箱',0x9144d9,'gift']
 };
 const specials=['ice','bolt','fishgun','laser','vortex'];
 const premium=['core','core','heart','star','shield','duck','feather',...specials];
@@ -25,20 +26,13 @@ const regular=['fish','fish','gem','shield','magnet','clock','boost','box','hear
 const hazards=[],items=[],rays=[],echoes=[],ringFX=[],fireworks=[],missiles=[];
 const G=game;
 let endless=true,quick=false,champion=false,reason='',modeSeed=0,longestRun=0;
-const modeKey=()=>endless?'pelican.rush.best.endless3':quick?'pelican.rush.best.quick2':'pelican.rush.best.bay2';
-const timeKey='pelican.rush.best.endlessTime3';
 const unitTime=baseRules.rankSeconds,routeLength=baseRules.roadSecondsPerBoss,rateLimit=baseRules.fireRateCapPct;
 const timeLabel=seconds=>{
   const s=Math.floor(seconds),h=Math.floor(s/3600),m=Math.floor(s/60)%60;
   return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0');
 };
 function rememberRun(){
-  if(!endless)return;
-  const score=Math.max(best,G.score),duration=Math.max(longestRun,Math.floor(G.elapsed));
-  if(score===best&&duration===longestRun)return;
-  best=score;longestRun=duration;
-  $('record').textContent=best;$('runBest').textContent=timeLabel(longestRun);
-  try{localStorage.setItem(modeKey(),String(best));localStorage.setItem(timeKey,String(longestRun))}catch{}
+  if(endless)rememberBayScore();
 }
 // 两个时钟分别控制难度和关卡。首领战期间生存计时、成长都继续，下一段赛道在击败首领后开始。
 function grow(dt){
@@ -73,8 +67,8 @@ function nextVoyage(){
   G.stage=0;G.roadSeconds=0;G.bossWon=false;G.fork=-9999;G.skyStart=-9999;
   G.rampDue=travel+71;G.forkDue=travel+142;
   G.spawn=11;G.nextWall=6;G.nextLoot=3;G.eventDue=G.elapsed+8;G.thiefDue=G.elapsed+24;
-  G.inked=G.claw=G.slip=0;G.ifr=2.5;G.shield=baseRules.afterBoss.shield;G.hp=Math.min(baseRules.maxHp,G.hp+baseRules.afterBoss.heal);R.shieldTime=0;
-  G.nitro=baseRules.afterBoss.nitro;gain(baseRules.afterBoss.addEnergy);G.bossDrop=0;
+  G.inked=G.claw=G.slip=0;G.ifr=2.5;G.shield=baseRules.afterBoss.shield;G.hp=Math.min(G.maxHp,G.hp+baseRules.afterBoss.heal);R.shieldTime=0;
+  G.nitro=Math.min(G.maxNitro,baseRules.afterBoss.nitro+boostOf("tank"));gain(baseRules.afterBoss.addEnergy);G.bossDrop=0;
   resetBoss();musicNext=0;
   for(const d of [17,29,41,53])spawnTarget(d);
   loot('gem',G.x,10);loot('core',G.x,16);loot('box',G.x,22);
@@ -96,6 +90,7 @@ function initRun(){
     forkDue:152,rampDue:79,paths:0,bag:[],eventDue:quick?5:9,event:null,eventCount:0,thiefDue:quick?24:30,weather:0,sting:0,
     lockedLane:0,warning:'',comboLabel:'',lean:0,touchBoost:false,faceWin:false,bossWon:false,ultCount:0,flips:0,perfect:0,ring:0,hot:false});
   for(const k of timerKeys)G[k]=0;
+  beginBayRide();
   sim=travel=0;champion=false;reason='';
   seed=(Date.now()^Math.floor(Math.random()*0xffffffff)^++modeSeed)>>>0;
   for(const arr of [hazards,items,missiles,ringFX,echoes]){for(const e of arr)retire(e);arr.length=0}
@@ -110,10 +105,10 @@ function warn(msg,seconds=2,bad=false,symbol='seal-warning'){
   $('alert').innerHTML=icon(symbol)+msg;$('alert').hidden=false;
   if(bad){note(529,341,.18,.04,'triangle');note(612,423,.21,.042,'triangle',.22)}
 }
-function gain(n){if(!G.super)G.energy=Math.min(100,G.energy+n*(1+mastery("charge")))}
+function gain(n){if(!G.super)G.energy=Math.min(100,G.energy+n*(1+mastery("charge"))*(isRider(7)?1.25:1))}
 function multiplier(){return G.combo>=40?8:G.combo>=20?5:G.combo>=10?3:G.combo>=5?2:1}
 function combo(){
-  G.combo++;G.comboLife=3.2;G.longest=Math.max(G.longest,G.combo);
+  G.combo++;G.comboLife=isRider(1)?4.2:3.2;G.longest=Math.max(G.longest,G.combo);
   gain(1.75+Math.min(2,G.combo*.072));
 }
 function points(n,withCombo=false){
@@ -127,25 +122,28 @@ function raiseLevel(){
 }
 function transform(){
   if(G.state!=='race'||G.super||G.energy<100)return;
-  G.super=10;G.ultCount++;G.energy=0;G.ultFlash=.7;G.ifr=0;G.inked=G.slip=G.claw=0;
+  G.super=G.superDuration;G.ultCount++;G.energy=0;G.ultFlash=.7;G.ifr=0;G.inked=G.slip=G.claw=0;
   G.gliding=G.glided=false;G.vy=0;G.trick=false;G.saved=0;
   warn('超级鹈鹕 · 海神炮',1.56,false,'feather');sound('gold');musicNext=0;
   burst(0,2.1,-1,3.7,0xffdb29);
 }
 function take(kind){
   sound('loot');const info=lootInfo[kind];
-  if(kind==='fish'){fishCredit();G.fish++;gain(6);points(35);G.nitro=Math.min(100,G.nitro+6);return}
+  if(bayCoinKinds[kind]){
+    const n=bayCoinKinds[kind];G.spoils+=n;pop('+'+n+' 金币','#ffe04e',.37);return;
+  }
+  if(kind==='fish'){fishCredit();G.fish++;G.caught++;gain(6+boostOf('feast'));points(35);G.nitro=Math.min(G.maxNitro,G.nitro+6);return}
   if(kind==='box')return take(pick(premium));
-  if(kind==='feather'){G.energy=100;if(G.super){G.super=10;G.energy=0}else transform();return}
+  if(kind==='feather'){G.energy=100;if(G.super){G.super=G.superDuration;G.energy=0}else transform();return}
   if(kind==='core'){raiseLevel();return}
   if(kind==='shield'){G.shield=1;R.shieldTime=0}
-  if(kind==='heart'){if(G.hp<(endless?baseRules.maxHp:5))G.hp++;else points(350)}
+  if(kind==='heart'){if(G.hp<G.maxHp)G.hp++;else points(350)}
   if(kind==='clock'){
     if(endless){G.overdrive=baseRules.clockDoubleDamageSeconds;pop('超载 · '+G.overdrive+' 秒双倍伤害','#a5faff');return}
     G.time+=5;
   }
   if(kind==='magnet')G.mag=12;
-  if(kind==='boost'){G.nitro=100;G.nitroLock=0}
+  if(kind==='boost'){G.nitro=G.maxNitro;G.nitroLock=0}
   if(kind==='gem')points(1000);
   if(kind==='star')G.inv=5;
   if(kind==='duck'){if(G.pet)points(650);G.pet=true}
@@ -158,7 +156,8 @@ function hurt(amount,msg,force=false){
   if(G.state!=='race')return false;
   if(amount>0)R.shieldTime=0;
   G.hp=Math.max(0,G.hp-amount);G.combo=G.comboLife=0;
-  G.ifr=amount?1.5:.64;G.v=Math.max(2.28,G.v*(amount?.26:.52));G.slow=amount?.85:.45;
+  G.ifr=(amount?1.5:.64)+boostOf('tough');G.v=Math.max(2.28,G.v*((amount?.26:.52)+boostOf('frame')/100));
+  G.slow=(amount?.85:.45)*(1+boostOf('shocks')/100);
   G.damage=amount?.62:.31;G.flash=amount?.6:.34;G.jolt=.39;pop(msg,'#ffab72',.56);sound('bump');
   if(!G.hp)endGame('体力耗尽');
   return true;
@@ -188,7 +187,7 @@ function dodge(s){
   const perfect=near&&abs(G.dodgeTo-G.dodgeFrom)>1.7;
   startDash(perfect);
   if(perfect){
-    G.slomo=.55;G.nitro=Math.min(100,G.nitro+36);gain(15);combo();G.perfect++;points(400,true);pop('极限闪避！','#91ffff');sound('gold');
+    G.slomo=.55;G.nitro=Math.min(G.maxNitro,G.nitro+36);gain(15);combo();G.perfect++;points(400,true);pop('极限闪避！','#91ffff');sound('gold');
   }else sound('wing');
 }
 function moveRider(dt){
@@ -197,13 +196,13 @@ function moveRider(dt){
   const throttle=clamp(key('KeyW','ArrowUp')-key('KeyS','ArrowDown')+G.throttle,-1,1);
   if(throttle<-.68&&G.v>7&&!G.brake&&!G.boosting)G.brake=.67;
   G.boosting=(keys.has('ShiftLeft')||keys.has('ShiftRight')||G.touchBoost)&&!G.nitroLock&&G.nitro>0&&!G.claw;
-  G.nitro=clamp(G.nitro+dt*(G.boosting?-31:9.5+G.pressure*4.5),0,100);
+  G.nitro=clamp(G.nitro+dt*(G.boosting?-31:9.5+G.pressure*4.5+boostOf('hub')),0,G.maxNitro);
   if(!G.nitro)G.nitroLock=1.54;
-  const targetV=G.saved?4.5:G.claw?2:G.slow?4.1:G.boosting?17.8:G.super?14:8.1+3.34*G.pressure+throttle*4.04+(G.tailwind?3.3:0);
-  G.v=approach(G.v,targetV,throttle<0?5:3.76,dt);
+  const targetV=G.saved?4.5:G.claw?2:G.slow?4.1:G.boosting?17.8+boostOf('turbo'):G.super?14:8.1+3.34*G.pressure+throttle*4.04+(G.tailwind?3.3:0);
+  G.v=approach(G.v,targetV,throttle<0?5*(1+boostOf('brake')/100):3.76*(1+boostOf('pedal')/100),dt);
   const wind=eventIs(4)?2.53*sin(sim*2.67):0;
   const drift=G.slip?4.3*sin(sim*8):0;
-  G.dx=approach(G.dx,(G.claw?.17:1)*turn*(3.94+G.v*.22)+wind+drift,G.slip?4:G.weather>.47?4.8:10.4,dt);
+  G.dx=approach(G.dx,(G.claw?.17:1)*turn*(3.94+G.v*.22)*(1+boostOf('tire')/100)+wind+drift,G.slip?4:G.weather>.47?4.8:10.4,dt);
   const before=G.x,limit=widthAt(0)-.69;
   G.x=clamp(G.dodge?mix(G.dodgeFrom,G.dodgeTo,ease(1-G.dodge/.275)):G.x+G.dx*dt,-limit,limit);
   const forkWidth=split(0);
@@ -219,7 +218,7 @@ function moveRider(dt){
   }else if(G.super){G.air=approach(G.air,1.77+.14*sin(sim*4),6,dt);G.vy=0}
   else if(G.air>0||G.vy>0){
     G.vy-=dt*(G.gliding?6.3:17.8);
-    if(G.gliding)G.vy=Math.max(-2.28,G.vy);
+    if(G.gliding)G.vy=Math.max(-2.28*(1+boostOf('glide')/100),G.vy);
     G.air+=G.vy*dt;
     if(G.trick)G.spin+=dt;
     if(G.air<=0){
@@ -235,5 +234,5 @@ function moveRider(dt){
     }
   }
   G.land=Math.max(0,G.land-dt);
-  if(G.charging)G.charge=Math.min(1,G.charge+dt*G.cadence/.94);
+  if(G.charging)G.charge=Math.min(1,G.charge+dt*G.cadence*(1+boostOf('chargeSpeed')/100)/.94);
 }

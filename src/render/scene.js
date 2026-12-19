@@ -22,7 +22,7 @@ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/429496
 const range=(a,b)=>mix(a,b,rand()), pick=xs=>xs[Math.floor(rand()*xs.length)];
 const scene=new T.Scene(), view=new T.PerspectiveCamera(48,1,.055,340);
 const cockpit=new T.Scene(), firstCam=new T.PerspectiveCamera(64,1,.02,12);
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let touch=matchMedia('(pointer:coarse)').matches;
 document.body.classList.toggle('touch',touch);
 scene.background=new T.Color(0x81dcff);

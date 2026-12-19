@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#39bfea">
-<title>鹈鹕飞骑 V4 · 无限进化 | PELICAN RUSH</title>
+<title>鹈鹕飞骑 V5 · 海湾传奇 | PELICAN RUSH</title>
 <style>
 {{STYLE}}
 </style>
@@ -23,9 +23,10 @@
   <button id="pause" class="bubble" aria-label="暂停" title="暂停 Esc" hidden><svg class="ico" aria-hidden="true"><use href="#ic-pause"/></svg></button>
 </div>
 <section id="home" class="layer" aria-label="主菜单">
-  <div class="topLeft"><div class="scoreBoard"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg><span>最高分</span><b id="record">0</b><b id="runBest" aria-label="最长生存时间" title="最长生存时间">0:00</b></div></div>
+  <div class="topLeft"><div class="scoreBoard"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg><span>最高分</span><b id="record">0</b><b id="runBest" aria-label="最长生存时间" title="最长生存时间">0:00</b></div>
+    <button id="wallet" data-bay-open="port" aria-label="查看海湾基地、骑手等级与金币"></button></div>
   <div id="intro">
-    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 无限进化">
+    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 海湾传奇">
       <defs>
         <linearGradient id="ice" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".54" stop-color="#fffef7"/><stop offset="1" stop-color="#b9eeff"/></linearGradient>
         <linearGradient id="gold" x2="0" y2="100%"><stop stop-color="#fff595"/><stop offset=".32" stop-color="#ffe450"/><stop offset=".69" stop-color="#ffce27"/><stop offset="1" stop-color="#ff9d21"/></linearGradient>
@@ -50,16 +51,18 @@
         <use href="#rush" fill="url(#gold)" stroke="#ffeb77" stroke-width="4"/>
       </g>
       <path d="M141 288L468 288L451 353L133 351Z" fill="#102e4c" stroke="#102e4c" stroke-width="12" stroke-linejoin="round"/>
-      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">无限进化</text></g>
+      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">海湾传奇</text></g>
       <path d="M150 315h34l-4 9h-34Zm266 0h34l-4 9h-34Z" fill="#ffda30"/>
       <g stroke="#112f4c" stroke-width="5" stroke-linejoin="round" fill="#fff"><use href="#spark" transform="translate(73 40) scale(.93)"/><use href="#spark" transform="translate(554 282) scale(1.13)"/></g>
       <use href="#spark" fill="white" transform="translate(572 249) scale(.43)"/>
       <use href="#spark" fill="white" transform="translate(47 72) scale(.42)"/>
     </svg>
     <div id="modePick" aria-label="选择模式"><button id="endless" aria-pressed="true"><b>∞</b>无限</button><button id="adventure" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ic-flag-checkered"/></svg>冒险 <b>180s</b></button><button id="quick" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ic-timer"/></svg>挑战 <b>60s</b></button></div>
+    <div id="rulesPick" aria-label="选择成绩组别"><button id="growRide" aria-pressed="true">成长</button><button id="fairRide" aria-pressed="false">公平挑战</button><span id="currentHero"></span></div>
     <div id="actions"><button id="start" class="mainButton"><svg class="ico" aria-hidden="true"><use href="#ic-play"/></svg>开始游戏</button><button id="guide" class="bubble" aria-label="玩法指南" title="玩法指南"><svg class="ico" aria-hidden="true"><use href="#ic-game-controller"/></svg></button></div>
   </div>
-  <div id="hints"><div><kbd>A</kbd><kbd>D</kbd><span>转向</span></div><div><kbd>SPACE</kbd><span>跳跃</span></div><div><kbd>Q</kbd><kbd>E</kbd><span>闪避</span></div><div><svg class="ico" aria-hidden="true"><use href="#ic-mouse-left-click"/></svg>瞄准射击</div><div><kbd>C</kbd><span>切换视角</span></div></div>
+  <nav id="marinaDock" aria-label="海湾基地"></nav>
+  <div id="saveAlert" hidden></div>
 </section>
 <section id="hud" class="layer" hidden aria-label="比赛信息">
   <div class="topLeft"><div class="scoreBoard"><svg class="ico" aria-hidden="true"><use href="#ic-target"/></svg><b id="gameScore">0</b></div></div>
@@ -82,13 +85,15 @@
     <h2 id="heading"></h2><div id="copy"></div>
     <div id="dialogActions">
       <button id="back" class="bubble" aria-label="返回主菜单" title="主菜单"><svg class="ico" aria-hidden="true"><use href="#ic-house"/></svg></button>
+      <button id="resultPort" class="bubble" title="海湾基地" aria-label="前往海湾基地" hidden><svg class="ico" aria-hidden="true"><use href="#ic-anchor"/></svg></button>
       <button id="primary" class="mainButton"></button>
       <button id="restart" class="bubble" title="重新开始" aria-label="重新开始"><svg class="ico" aria-hidden="true"><use href="#ic-arrow-counter-clockwise"/></svg></button>
     </div>
   </section>
 </div>
 {{CARDS}}
-<div id="boot"><b>PELICAN RUSH</b><span id="loading">正在准备无限进化…</span><noscript>请先启用浏览器的 JavaScript。</noscript></div>
+{{BAY}}
+<div id="boot"><b>PELICAN RUSH</b><span id="loading">正在准备海湾传奇…</span><noscript>请先启用浏览器的 JavaScript。</noscript></div>
 <script type="text/plain" id="credits">{{NOTES}}</script>
 <script>{{ENGINE}}</script>
 <script>

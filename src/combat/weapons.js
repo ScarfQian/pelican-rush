@@ -68,15 +68,24 @@ function burst(x,y,z,r,c){
 function alive(q){return q.type==='target'?q.ref.active:q.type==='boss'?boss.visible&&(!q.part||q.part.life>0):q.ref.live}
 function damage(q,power,source='gun'){
   if(!alive(q)||G.state!=='race')return false;
-  power*=G.strength*(G.overdrive?2:1);
-  if(endless){
-    if(source==='gun'){
-      chill(q);
+  power*=G.strength*(G.overdrive?2:1)*(isRider(1)&&G.combo>=5?1.12:1);
+  if(source==='gun'||source==='riderCopy'){
+    power*=1+boostOf('pump')/100;
+    const crit=perk('crit'),critPower=perk('critPower');
+    if((crit||critPower)&&rand()<.04+boostOf('crit')/100)power*=1.5+boostOf('critPower');
+    if(source==='gun'&&isRider(2)){
+      if(q.type==='boss')power*=1.08;
+      else if(q.type==='target'||q.ref.dx||q.ref.dv||['crab','bird','shark','ball','drop'].includes(q.ref.kind)){
+        q.ref.ice=Math.max(q.ref.ice||0,.65);
+      }
+    }
+    if(endless){
+      if(source==='gun')chill(q);
       power*=1+mastery('aim')+(wingBuff()?amount('sail')/100:0);
       if(q.type==='boss')power*=1+amount('frost')*combatRules.baseFrozenBossDamageConversion/100;
     }
-    if(q.type==='boss')power*=1+mastery('hunter');
   }
+  if(endless&&q.type==='boss')power*=1+mastery('hunter');
   const t=q.ref,p=q.p,[u,v]=project(p);
   let n=0,big=false;
   if(q.type==='boss'){
@@ -118,25 +127,41 @@ function tracer(a,b,style,scale=1){
 function spray(charged=false){
   if(G.state!=='race'||!charged&&(G.wait>0||G.charging))return;
   const [x,y]=cross(),level=G.super?5:G.level,style=G.super?'ocean':G.special?G.fxMode:level===5?'ocean':'water';
-  const heavy=charged||style==='ocean',list=shootables();
+  const heavy=charged||style==='ocean';
   G.wait=charged?.34:style==='laser'?.083:style==='fishgun'?.265:style==='ocean'?.154:[.185,.156,.14,.096][level-1]||.16;
+  G.wait/=1+boostOf('rapid')/100;
   G.recoil=heavy?1.25:.83;G.shots++;sound(heavy?'boom':'spray');
   if(style==='laser')note(769,213,.091,.019,'triangle');
   const gunPoint=G.chase?gun:fpGun;
   const shotOrigin=gunPoint.localToWorld(new V(0,0,-.675));
   const origin=G.chase?project(shotOrigin):(()=>{const p=shotOrigin.project(firstCam);return [(1+p.x)/2,(1-p.y)/2]})();
+  const shot={x,y,level,style,charged,heavy};
+  const main=fireWeaponVolley(shot,origin);
+  if(main)primaryConnected(main);
+  extraShots(origin,shot);
+}
+// 分身复用同一轮武器参数，只由玩家射击结算命中次数和技能触发。
+function fireWeaponVolley(shot,origin,copyFrom=null){
+  const {x,y,level,style,charged,heavy}=shot,list=shootables();
+  const nozzle=boostOf('nozzle'),width=(heavy?.49:style==='laser'?.312:.024)+nozzle;
+  const radiusScale=heavy?1+boostOf('boom')/100:1;
+  const specialPower=specials.includes(style)?1+boostOf('magazine')/100:1;
+  const power=(charged?6:style==='ocean'?3.75:level>=4?1.57:1)*specialPower;
+  const source=copyFrom?'riderCopy':'gun';
   const spread=heavy||style==='laser'||style==='fishgun'?[0]:level===2?[-.009,.009]:level>=3?[0,-.069,.069]:[0];
-  let hit=false,firstImpact=null;const seen=new Set();
+  let firstImpact=null;const seen=new Set();
   for(const step of spread){
     const ax=clamp(x+step*H,0,W);
     const a=[origin[0]+Math.sign(step)*.021,origin[1]];
-    let b=[ax/W,y/H],victims=cast(ax,y,list,heavy?.49:style==='laser'?.312:.024);
+    let b=[ax/W,y/H],victims=cast(ax,y,list,width);
     const aim=ray.ray.at(24,new V());
     if(style==='fishgun'&&!charged){
       const q=victims[0]||list.sort((a,b)=>ray.ray.distanceSqToPoint(a.p)-ray.ray.distanceSqToPoint(b.p))[0];
       if(q){
-        const o=grab('torpedo');o.position.set(G.x+.25,G.air+1.77,-1.38);
-        missiles.push({o,live:true,age:0,ref:q.ref,part:q.part,kind:q.type,generation:q.ref?.generation,p:q.p.clone()});
+        const o=grab('torpedo');
+        if(copyFrom)o.position.copy(copyFrom);else o.position.set(G.x+.25,G.air+1.77,-1.38);
+        missiles.push({o,live:true,age:0,ref:q.ref,part:q.part,kind:q.type,generation:q.ref?.generation,p:q.p.clone(),
+          source,power:3.57*specialPower,radius:.6+nozzle});
         continue;
       }
     }
@@ -159,28 +184,30 @@ function spray(charged=false){
     for(const q of victims){
       if(!alive(q)||seen.has(q))continue;
       seen.add(q);
-      firstImpact=firstImpact||q;
-      hit=damage(q,charged?6:style==='ocean'?3.75:level>=4?1.57:1)||hit;
+      if(damage(q,power,source)&&!firstImpact)firstImpact=q;
       if(heavy){
-        blast(q.p,charged?5.18:3.9,3.78,q.ref);burst(q.p.x,q.p.y,q.p.z,charged?4.42:3.33,0x76fdff);
+        blast(q.p,(charged?5.18:3.9)*radiusScale,3.78*specialPower,q.ref);
+        burst(q.p.x,q.p.y,q.p.z,(charged?4.42:3.33)*radiusScale,0x76fdff);
       }
       if(style==='bolt'){
         let prev=q;
         for(let n=0;n<4;n++){
           const next=list.filter(k=>alive(k)&&!seen.has(k)&&k.p.distanceTo(prev.p)<15.84).sort((a,b)=>a.p.distanceTo(prev.p)-b.p.distanceTo(prev.p))[0];
           if(!next)break;
-          tracer(project(prev.p),project(next.p),'bolt');seen.add(next);damage(next,1.82,'chain');prev=next;
+          tracer(project(prev.p),project(next.p),'bolt');seen.add(next);damage(next,1.82*specialPower,'chain');prev=next;
         }
       }
     }
     if(!victims.length&&ray.ray.direction.y<-.052){
       const p=ray.ray.at(Math.max(.1,-ray.ray.origin.y/ray.ray.direction.y),new V());
-      if(p.z<-.67&&abs(p.x)<7){splash(p,heavy);if(heavy){burst(p.x,.15,p.z,4.21,0x6ffbff);blast(p,4.28,3)}}
+      if(p.z<-.67&&abs(p.x)<7){
+        splash(p,heavy);
+        if(heavy){burst(p.x,.15,p.z,4.21*radiusScale,0x6ffbff);blast(p,4.28*radiusScale,3*specialPower)}
+      }
     }
     tracer(a,b,G.overdrive?'gold':charged?'ocean':style,(charged?2.66:heavy?1.98:1)*(1+.29*G.pressure));
   }
-  if(hit){G.hits++;primaryConnected(firstImpact)}
-  extraShots(origin,x,y);
+  return firstImpact;
 }
 function weaponTick(dt,dz){
   for(const update of attachments)update();
@@ -201,7 +228,10 @@ function weaponTick(dt,dz){
     const v=q.p.clone().sub(m.o.position);const d=v.length();
     m.o.position.addScaledVector(v,Math.min(1,54*dt/Math.max(.001,d)));
     m.o.rotation.y=Math.atan2(-v.x,-v.z);
-    if(d<54*dt+.6){if(damage(q,3.57)){G.hits++;primaryConnected(q)}m.live=false;burst(q.p.x,q.p.y,q.p.z,2.66,0xffd447)}
+    if(d<54*dt+m.radius){
+      if(damage(q,m.power,m.source)&&m.source==='gun')primaryConnected(q);
+      m.live=false;burst(q.p.x,q.p.y,q.p.z,2.66,0xffd447);
+    }
   }
   sweep(missiles);
   for(const e of ringFX){

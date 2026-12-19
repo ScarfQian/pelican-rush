@@ -27,11 +27,11 @@ function drawHud(){
     $('bossName').textContent=num?(endless?'首领 '+(G.voyages+1)+' · 关节 × '+num:'关节 × '+num+' · 深海之王'):'攻击双眼';
     $('bossLife').style.width=clamp((B.eye+tentacles.slice(0,4).reduce((r,a)=>r+a.life,0))*100/(102*B.armor),0,100)+'%';
   }
-  $('energy').style.width=(G.super?G.super*10:G.energy)+'%';
-  $('nitro').style.width=G.nitro+'%';
+  $('energy').style.width=(G.super?100*G.super/G.superDuration:G.energy)+'%';
+  $('nitro').style.width=(100*G.nitro/G.maxNitro)+'%';
   $('percent').textContent=G.super?Math.ceil(G.super)+'s':Math.floor(G.energy)+'%';
   $('ult').classList.toggle('ready',G.energy>=100||G.super>0);
-  htmlIf($('hearts'),icon('heart').repeat(G.hp)+icon('heart').replace('class="ico"','class="ico lost"').repeat((endless?baseRules.maxHp:5)-G.hp));
+  htmlIf($('hearts'),icon('heart').repeat(G.hp)+icon('heart').replace('class="ico"','class="ico lost"').repeat(Math.max(0,G.maxHp-G.hp)));
   htmlIf($('model'),'<b>Lv.'+(G.super?5:G.level)+'</b>'+(G.super?guns[4]:G.special?lootInfo[G.fxMode][0]:guns[G.level-1]));
   const tags=[];
   const tag=(i,label)=>tags.push('<span>'+icon(i)+label+'</span>');
@@ -43,6 +43,8 @@ function drawHud(){
   if(G.pet||ability('duck'))tag('bird',G.pet&&ability('duck')?'双炮':'小鸭');
   if(ability('shell')&&!G.shield)tag('shield',Math.ceil(Math.max(0,amount('shell')-R.shieldTime))+'s');
   if(G.fish)tag('fish',G.fish);
+  tag('coins',G.spoils);
+  if(fairRide)tag('flag-checkered','公平');
   htmlIf($('buffs'),tags.join(''));
   $('jump').lastChild.nodeValue=G.gliding?'滑翔中':G.air>.06?'展翼':'跳跃';
   $('slideL').style.opacity=$('slideR').style.opacity=G.dodgeCD?.44:1;

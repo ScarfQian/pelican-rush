@@ -44,14 +44,14 @@ function resize(){
   fx.width=Math.round(W*pixelRatio);fx.height=Math.round(H*pixelRatio);
   ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
   view.aspect=firstCam.aspect=aspect;
-  if(game.state==='home'){previewCamera()}
+  if(game.state==='home'){previewCamera();if(bayOpen)garagePreview(portFirst,portAngle)}
   else if(G.state==='victory'||champion){view.aspect=aspect;view.updateProjectionMatrix()}
   else{cameraRace(0);drawEffects(0)}
   render();
 }
 function render(){
   renderer.clear();renderer.render(scene,view);
-  if(game.state!=='home'&&!game.chase){renderer.clearDepth();renderer.render(cockpit,firstCam)}
+  if((game.state!=='home'&&!game.chase)||(bayOpen&&portFirst)){renderer.clearDepth();renderer.render(cockpit,firstCam)}
 }
 let lastNow=0;
 function frame(now){
@@ -60,7 +60,9 @@ function frame(now){
     if(game.state==='home'){
       const hdt=reduced?0:dt;
       homeT+=hdt;previewCamera();pedal(hdt,4.52,homeT,0);pose(hdt,true);
-      coast(hdt*4.52,hdt,true);render();
+      coast(hdt*4.52,hdt,true);
+      if(bayOpen)garagePreview(portFirst,portAngle);
+      render();
     }else if(G.state==='victory'){
       celebration(dt);render();
     }else if(game.state==='race'){

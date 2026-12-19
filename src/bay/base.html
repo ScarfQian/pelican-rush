@@ -1,0 +1,28 @@
+<section id="bay" aria-label="海湾基地" hidden>
+  <div id="showroom">
+    <div id="swivel" aria-label="左右拖动旋转自行车"></div>
+    <div id="lookLabel"></div>
+    <div id="viewTools">
+      <button type="button" id="turnLeft" aria-label="向左旋转">↶</button>
+      <button type="button" id="garageCam"></button>
+      <button type="button" id="turnRight" aria-label="向右旋转">↷</button>
+    </div>
+  </div>
+  <div id="portPanel">
+    <header class="pierHead">
+      <button id="exitPort" title="返回主菜单" aria-label="返回主菜单"></button>
+      <div><small>BAY LEGENDS · V5</small><h2>海湾基地</h2></div>
+      <button id="portMoney" aria-label="骑手经验和金币"></button>
+    </header>
+    <nav id="portNav" aria-label="基地功能"></nav>
+    <div id="portBody" tabindex="-1"></div>
+    <div id="portNotice" role="status" hidden></div>
+    <div id="portActions"></div>
+  </div>
+  <input type="file" accept=".json,application/json" id="bayFile" hidden>
+</section>
+<dialog id="bayAsk" aria-labelledby="askTitle">
+  <h3 id="askTitle"></h3>
+  <div id="askDetails"></div>
+  <div class="bayPair"><button id="askCancel">取消</button><button id="askOK" class="sunBtn">确认</button></div>
+</dialog>

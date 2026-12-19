@@ -13,9 +13,10 @@ ASSETS = ROOT / 'assets'
 CONFIG = ROOT / 'config'
 MODULES = (
     'render/scene', 'render/rider', 'render/coast', 'render/track', 'render/cockpit',
-    'combat/targets', 'roguelike/build', 'game/state', 'render/models', 'game/events',
+    'combat/targets', 'roguelike/build', 'game/state', 'bay/profile', 'render/models', 'game/events',
     'combat/boss', 'render/camera', 'combat/weapons', 'render/effects',
-    'roguelike/combat', 'render/skills', 'ui/controls', 'ui/hud', 'ui/selection', 'game/loop',
+    'roguelike/combat', 'render/skills', 'render/garage', 'ui/controls', 'ui/hud', 'ui/selection',
+    'bay/base', 'game/loop',
 )
 
 
@@ -25,7 +26,7 @@ def read(path):
 
 def load_rules():
     return {key: json.loads(read(CONFIG / (key + '.json')))
-            for key in ('progression', 'skills', 'evolutions')}
+            for key in ('progression', 'skills', 'evolutions', 'bay')}
 
 
 def check_rules(data):
@@ -66,12 +67,12 @@ def check_rules(data):
 
 def assemble(data):
     font = base64.b64encode((ASSETS / 'lilita-one.woff2').read_bytes()).decode('ascii')
-    css = read(SOURCE / 'ui/base.css').replace('{{FONT}}', font) + '\n' + read(SOURCE / 'ui/draft.css')
+    css = read(SOURCE / 'ui/base.css').replace('{{FONT}}', font) + '\n' + read(SOURCE / 'ui/draft.css') + '\n' + read(SOURCE / 'bay/base.css')
     js = '\n\n'.join('// --- ' + part + '.js ---\n' + read(SOURCE / (part + '.js'))
                      for part in MODULES)
     chunks = {
         'STYLE': css, 'ICONS': read(ASSETS / 'icons.svg'),
-        'CARDS': read(SOURCE / 'ui/draft.html'), 'NOTES': read(ASSETS / 'licenses.txt'),
+        'BAY': read(SOURCE / 'bay/base.html'), 'CARDS': read(SOURCE / 'ui/draft.html'), 'NOTES': read(ASSETS / 'licenses.txt'),
         'ENGINE': read(ASSETS / 'three.r160.min.js'),
         'CONFIG': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c'),
         'CODE': js,
@@ -80,10 +81,10 @@ def assemble(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V4，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-无限进化-V4.html')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-海湾传奇-V5.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:
@@ -100,7 +101,7 @@ def main():
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
     html = assemble(rules)
-    folder = ROOT / 'releases' / 'V4'
+    folder = ROOT / 'releases' / 'V5'
     folder.mkdir(exist_ok=True, parents=True)
     output = folder / args.name
     with output.open('x', encoding='utf-8') as stream:

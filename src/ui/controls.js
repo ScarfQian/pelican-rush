@@ -112,12 +112,7 @@ function modeSelect(mode){
   $('clock').classList.toggle('endless',endless);
   $('endlessMark').hidden=$('rankBox').hidden=!endless;
   $('rankFlash').hidden=true;
-  if(endless){
-    try{longestRun=Math.max(0,Number(localStorage.getItem(timeKey))||0)}catch{}
-    $('runBest').textContent=timeLabel(longestRun);
-  }
-  try{best=Math.max(0,Number(localStorage.getItem(modeKey()))||0)}catch{}
-  $('record').textContent=best;
+  syncBayRecords();
   $('adventure').setAttribute('aria-pressed',String(!quick&&!endless));
   $('quick').setAttribute('aria-pressed',String(quick));
 }
@@ -135,7 +130,8 @@ function guideTab(tab){
     (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒伤害加成提高 '+baseRules.damagePctPerRank+' 个百分点，射速加成提高 '+baseRules.fireRatePctPerRank+' 个百分点，射速加成最高 '+rateLimit+'%。每 '+baseRules.autoWeaponSeconds+' 秒水枪自动升一级，满级后每次补充 '+baseRules.energyAtAutoCap+' 点变身能量。</p>':'')+'<p>收集蓝色核心，水枪逐级升级。本局内保留等级，特殊武器到时自动恢复。蓄力超过半圈再松开，可以引爆高压水弹。</p>'+
     guns.map((v,i)=>row('Lv.'+(i+1)+' '+v,['基础直射','双发齐射','扇形三连射','快速穿透','爆裂水弹'][i])).join('')+
     mods.map((v,i)=>row(v,['冰冻弹 8 秒','连锁电击 8 秒','自动追踪 10 秒','持续穿透 6 秒','聚拢飞靶 8 秒'][i])).join(''),
-    Object.keys(lootInfo).slice(0,12).map((k,i)=>row(icon(lootInfo[k][2])+(endless&&k==='clock'?'超载时钟':lootInfo[k][0]),['加能量、氮气与积分','提升一级火力','抵挡一次碰撞','吸附道具 12 秒','立即补满氮气','恢复 1 点生命',endless?'双倍伤害 '+baseRules.clockDoubleDamageSeconds+' 秒':'延长本局时间','无敌 5 秒','随机高级补给','获得 1,000 分','立刻变身 10 秒','自动跟随射击'][i])).join('')+
+    Object.keys(lootInfo).slice(0,12).map((k,i)=>row(icon(lootInfo[k][2])+(endless&&k==='clock'?'超载时钟':lootInfo[k][0]),['加能量、氮气与积分','提升一级火力','抵挡一次碰撞','吸附道具 12 秒','立即补满氮气','恢复 1 点生命',endless?'双倍伤害 '+baseRules.clockDoubleDamageSeconds+' 秒':'延长本局时间','无敌 5 秒','随机高级补给','获得 1,000 分','立即触发超级变身','自动跟随射击'][i])).join('')+
+    '<p>带数字的圆形金币可拾取 1、10 或 30 枚，结束时一起结算。成长组可使用永久升级和骑手被动，公平组只保留外观。两组的金币和经验进入同一存档，纪录分开保存。</p>'+
     '<p>收集小鱼、连击、特技和极限闪避都能充能。变身后可悬浮、吸附道具和撞碎障碍，火力满级，积分翻倍。</p>',
     '<p>瞄准红靶得 100 分，金靶得 250 分。起跳射击有双倍基础分，3.2 秒内连续命中可延续连击。</p>'+
     row('5 / 10 / 20 / 40 连击','×2 / ×3 / ×5 / ×8')+
@@ -155,7 +151,8 @@ function showDialog(kind){
   currentDialog=kind;
   if($('modal').hidden)rememberFocus=document.activeElement;
   $('modal').hidden=false;$('home').inert=$('tools').inert=$('hud').inert=true;
-  $('back').hidden=kind==='help';$('restart').hidden=kind!=='paused';$('close').hidden=kind==='end';
+  $('back').hidden=kind==='help';$('restart').hidden=kind!=='paused';$('resultPort').hidden=kind!=='end';
+  $('back').title=kind==='paused'?'结束本局':'主菜单';$('close').hidden=kind==='end';
   const copy=$('copy');
   const line=(a,b)=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b></div>';
   const pointsDiv='<div id="points">'+G.score+'</div>';
@@ -166,19 +163,18 @@ function showDialog(kind){
     copy.innerHTML=pointsDiv+(endless?line('生存时间 · 第 '+(G.voyages+1)+' 圈',timeLabel(G.elapsed))+line('当前难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages)+line('伤害 / 射速','+'+(G.rank*baseRules.damagePctPerRank)+'% / +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%'):line(stages[G.stage],Math.ceil(G.time)+'s'))+line('武器等级','Lv.'+G.level)+line('命中次数',G.hits)+
     '<div id="pauseOptions"><button id="pauseSound">'+icon(muted?'speaker-slash':'speaker-high')+'音效</button><button id="pauseView">'+icon('camera-rotate')+(G.chase?'第一人称':'第三人称')+'</button></div>'+
     '<p style="text-align:center">'+(touch?'拖动摇杆骑行，点按飞靶射击。':'空格跳跃，Q / E 闪避，Shift 冲刺，R 变身。')+'</p>';
+    const leave=document.createElement('button');leave.className='catalogAction';
+    leave.textContent=G.elapsed>=BAY.earn.minimumExit?'结束并结算 · +'+bayRewards().coins+' 金币起':'结束骑行 · 未满 '+BAY.earn.minimumExit+' 秒无奖励';
+    leave.onclick=()=>leaveBayRide(false);copy.appendChild(leave);
     $('pauseSound').onclick=()=>{toggleSound();$('pauseSound').innerHTML=icon(muted?'speaker-slash':'speaker-high')+'音效'};
     $('pauseView').onclick=()=>{resume();switchView()};
     primary('play','继续游戏');
   }else{
     const higher=G.score>best;
     const survived=Math.floor(G.elapsed)>longestRun;
-    if(endless)rememberRun();
-    else if(higher){
-      best=G.score;$('record').textContent=best;
-      try{localStorage.setItem(modeKey(),String(best))}catch{}
-    }
-    $('heading').textContent=reason;
-    copy.innerHTML=pointsDiv+(endless?line('生存时间'+(survived?' · 新纪录！':''),timeLabel(G.elapsed))+line('最长生存时间',timeLabel(longestRun))+line('难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages):'')+line((endless?'无限模式':quick?'快速挑战':'海湾冒险')+(higher?' · 新纪录！':' · 最高分'),best)+
+    const payout=bayReceipt();
+    $('heading').textContent=reason+' · '+(fairRide?'公平':'成长');
+    copy.innerHTML=payout+pointsDiv+(endless?line('生存时间'+(survived?' · 新纪录！':''),timeLabel(G.elapsed))+line('最长生存时间',timeLabel(longestRun))+line('难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages):'')+line((endless?'无限模式':quick?'快速挑战':'海湾冒险')+(higher?' · 新纪录！':' · 最高分'),best)+
       line('命中次数 / 射击次数',G.hits+' / '+G.shots)+line('最长连击',G.longest)+line('极限闪避 / 空翻',G.perfect+' / '+G.flips)+
       line('武器等级 / 变身次数','Lv.'+G.level+' / '+G.ultCount)+line('骑行距离',Math.round(G.distance)+' m')+
       (!endless&&!quick&&!champion?'<p style="text-align:center">'+(G.hp?'击破关节后，集中火力攻击双眼。':'留意红心、护盾和无敌星。')+'</p>':'');
@@ -201,12 +197,14 @@ function showDialog(kind){
   $('primary').focus({preventScroll:true});document.querySelector('.sheet').scrollTop=0;
 }
 function start(){
+  if(!$('bayAsk').open&&bayOpen)closePort();
+  if($('bayAsk').open||!['home','end'].includes(G.state))return;
   eventOff();hideDialog();audioOn();clearInput();initRun();
   lastNow=performance.now();musicNext=0;G.bossDrop=138;
   $('tools').hidden=false;$('draft').hidden=true;
   for(const d of [15,27,39,50])spawnTarget(d);
   spawn('cone',-2.78,18);spawn('crate',2.81,26);spawn('rail',0,36.5);
-  loot('core',0,11.8);loot('fish',0,6);loot('fish',0,8.3);loot('shield',-2.84,27);
+  loot('coin',0,15.5);loot('coin',0,18.1);loot('core',0,11.8);loot('fish',0,6);loot('fish',0,8.3);loot('shield',-2.84,27);
   setScreen(true);
   if(!endless||!offerRules.start){captureMouse();sound('go')}
   say(endless?(touch?'无限模式 · 每 '+unitTime+' 秒三选一':'每 '+unitTime+' 秒三选一 · 空格跳跃 · Q / E 闪避'):(touch?'摇杆控制骑行 · 点按射击 · 双击跳跃键滑翔':'左键射击 · 空格跳跃 · Q / E 闪避 · R 变身'),4.22);
@@ -228,6 +226,7 @@ function home(){
   bike.position.set(0,0,0);bike.rotation.set(0,0,0);groundShadow.position.set(0,0,0);
   travel=0;hideDialog();setScreen(false);$('tools').hidden=false;
   water.position.y=-.75;islands.position.y=0;stageFx(0);pose(0,true);
+  refreshBay();showBayHome();paintGarage(profile.equipped);
   ctx.clearRect(0,0,W,H);previewCamera();updateSun();
 }
 function endGame(result){
@@ -246,7 +245,10 @@ $('quick').onclick=()=>{modeSelect('quick');audioOn();sound('tap')};
 $('start').onclick=start;
 $('guide').onclick=()=>{audioOn();sound('tap');showDialog('help')};
 $('primary').onclick=()=>currentDialog==='paused'?resume():start();
-$('close').onclick=dismiss;$('back').onclick=home;$('restart').onclick=start;
+$('close').onclick=dismiss;
+$('back').onclick=()=>G.state==='paused'?leaveBayRide(false):home();
+$('restart').onclick=()=>leaveBayRide(true);
+$('resultPort').onclick=()=>{home();openPort('port')};
 $('camera').onclick=switchView;$('pause').onclick=pause;
 $('full').onclick=fullscreen;$('sound').onclick=toggleSound;
 document.addEventListener('pointerlockchange',()=>{
@@ -263,6 +265,8 @@ document.addEventListener('pointerlockerror',()=>{
   if(game.state==='race'&&!locked())say('移动鼠标瞄准，按住左键连射',2);
 });
 window.addEventListener('keydown',e=>{
+  if($('bayAsk').open)return;
+  if(bayOpen){if(e.code==='Escape'){e.preventDefault();closePort()}return}
   if(choiceKey(e))return;
   if(e.repeat&&['Space','Enter','KeyJ','KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)&&!keys.has(e.code)){e.preventDefault();return}
   if(e.metaKey||e.ctrlKey||e.altKey||G.state==='victory')return;

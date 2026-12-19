@@ -91,7 +91,23 @@ function discharge(main){
     sparkMark(freeze,0x98fbff,1.58);
   }
 }
+function riderArcs(main){
+  // 双眼与各触手共用一个首领名额，电弧不折返起始目标。
+  const key=q=>q.type==='boss'?B:q.ref,used=new Set([key(main)]);
+  const radius=params('spark').radius;
+  const nearby=shootables().filter(q=>q.p.distanceTo(main.p)<=radius)
+    .sort((a,b)=>a.p.distanceTo(main.p)-b.p.distanceTo(main.p));
+  for(const q of nearby){
+    if(used.has(key(q))||!alive(q))continue;
+    used.add(key(q));
+    chainBeam(main.p,q.p,'bolt',1.22);strike(q,100);
+    if(used.size===3||G.state!=='race')break;
+  }
+}
 function primaryConnected(main){
+  G.hits++;
+  if(G.state!=='race')return;
+  if(isRider(3)&&G.hits%6===0)riderArcs(main);
   if(!endless||G.state!=='race')return;
   if(ability('shoal')&&++R.shoalHits%params('shoal').virtual===0)fishCredit();
   if(ability('bank'))bounceHit(main);
@@ -104,8 +120,19 @@ function primaryConnected(main){
     areaAt(main.p,p.radius,amount('fuse'),0xff9851);
   }
 }
-function extraShots(origin,x,y){
-  if(!endless||G.state!=='race')return;
+function extraShots(origin,shot){
+  if(G.state!=='race')return;
+  if(isRider(5)){
+    for(const c of R.phantoms){
+      if(!c.rider||!c.remaining||c.until<=sim)continue;
+      c.remaining--;c.until=Math.min(c.until,sim+.25);
+      const from=c.o.position.clone().add(new V(0,1.99,-1.06));
+      fireWeaponVolley(shot,project(from),from);
+      if(G.state!=='race')return;
+    }
+  }
+  if(!endless)return;
+  const {x,y}=shot;
   const p=params('split');
   if(ability('split')&&++R.splitShots%p.every===0){
     const list=shootables();
@@ -117,7 +144,7 @@ function extraShots(origin,x,y){
     }
   }
   for(const c of R.phantoms){
-    if(c.remaining<=0||c.until<=sim)continue;
+    if(c.rider||c.remaining<=0||c.until<=sim)continue;
     const m=params('phantom');c.remaining--;
     launch(c.o.position.clone().add(new V(0,1.99,-1.06)),m.count,m.power,true,'ice');
   }
@@ -164,18 +191,21 @@ function mirrorVolley(){
   const p=params('mirror');
   launch(pilot(),p.count,p.power,true,'gold',p.cap);
 }
+function leavePhantom(rider){
+  const o=grab('ghost'),p=params('phantom');
+  const x=G.x+(rider&&evolved('phantom')?G.dodgeDir*.82:0);
+  o.position.set(x,G.air,-1.41);
+  R.phantoms.push({o,x,rider,remaining:rider?1:p.volleys,until:sim+p.duration});
+}
 function startDash(perfect){
+  if(isRider(5))leavePhantom(true);
   if(!endless)return;
   R.perfect=perfect;R.lastDodge=G.dodge;
   if(perfect)mirrorVolley();
-  if(triggerReady('phantom')){
-    const o=grab('ghost'),p=params('phantom');
-    o.position.set(G.x,G.air,-1.41);
-    R.phantoms.push({o,x:G.x,remaining:p.volleys,until:sim+p.duration});
-  }
+  if(triggerReady('phantom'))leavePhantom(false);
 }
 function wingBuff(){return ability('sail')&&(R.wingActive||sim<R.airUntil)&&!G.super&&!G.saved}
-function dodgeCooldown(){return (.83-.22*G.pressure)*(1-mastery('foot'))}
+function dodgeCooldown(){return (.83-.22*G.pressure)*(1-mastery('foot'))*(1+boostOf('dash')/100)}
 function landAbilities(){
   if(!endless||!R.wingActive)return;
   R.wingActive=false;
@@ -224,7 +254,14 @@ function activeVortices(dt,dz){
   });
 }
 function abilityFrame(dt,dz){
-  if(!endless||G.state!=='race')return;
+  if(G.state!=='race')return;
+  for(let j=R.phantoms.length-1;j>=0;j--){
+    const c=R.phantoms[j];
+    if(sim>c.until){retire(c);R.phantoms.splice(j,1);continue}
+    c.o.position.set(c.x,G.air,G.chase?.87:-2.68);
+    c.o.scale.setScalar(.8*Math.min(1,(c.until-sim)*4));
+  }
+  if(!endless)return;
   if(G.saved||G.super){R.wingActive=false;R.air=R.airUntil=0}
   if(R.wingActive)R.air+=dt;
   if(R.lastDodge>0&&!G.dodge&&ability('dash')){
@@ -250,12 +287,6 @@ function abilityFrame(dt,dz){
         if(q)strike(q,params('wing').power,true);
       }
     }
-  }
-  for(let j=R.phantoms.length-1;j>=0;j--){
-    const c=R.phantoms[j];
-    if(sim>c.until){retire(c);R.phantoms.splice(j,1);continue}
-    c.o.position.set(c.x,G.air,G.chase?.87:-2.68);
-    c.o.scale.setScalar(.8*Math.min(1,(c.until-sim)*4));
   }
   activeVortices(dt,dz);processSeekers();
 }

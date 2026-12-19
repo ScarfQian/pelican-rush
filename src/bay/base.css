@@ -1,0 +1,205 @@
+/* 海湾传奇。主页保留海岸全景，展厅与赛道共用真实的骑手模型。 */
+#home .topLeft{gap:10px}
+#wallet,#portMoney{background:#fff3ad;border:var(--b) solid var(--ink);border-radius:32px;box-shadow:0 3px var(--ink),inset 0 -4px #febe39;color:var(--ink);font:400 clamp(18px,2.65vmin,26px)/1 var(--round);height:var(--size);padding:0 .75em;gap:.35em}
+#wallet b{font:inherit;border-right:2px solid #dab45c;padding-right:.53em}
+#wallet .ico,#portMoney .ico,.bayRow button .ico,.baySwatch small .ico,.badgeRow>div:last-child .ico{color:#c57606}
+#rulesPick,#marinaDock,.portRules,#viewTools{display:flex;align-items:center;justify-content:center;background:var(--ink);border-radius:40px;padding:4px;gap:3px;box-shadow:0 3px #08223f;pointer-events:auto}
+#rulesPick{font-size:clamp(12px,1.75vmin,17px);transform:rotate(-2deg);margin:0 0 2.5vmin}
+#rulesPick button,#marinaDock button,.portRules button,#viewTools button{color:white;padding:.65em .95em;border-radius:30px}
+#rulesPick button[aria-pressed=true],.portRules button.selected,.portRules button[aria-pressed=true],#portNav button[aria-pressed=true]{background:var(--yellow);color:var(--ink);box-shadow:inset 0 -3px #f8ab28}
+#currentHero{color:#91faff;white-space:nowrap;margin:0 .7em 0 .5em}
+#marinaDock{position:absolute;left:50%;transform:translateX(-50%);bottom:max(3.4vmin,env(safe-area-inset-bottom));font-size:clamp(13px,1.98vmin,20px);max-width:97vw;border:2px solid var(--ink);background:#103351fa;box-shadow:0 4px #051f36,0 8px 24px #0b28533b}
+#marinaDock button{padding:.8em 1.05em}
+#marinaDock button:first-child{background:#ffdc40;color:var(--ink);box-shadow:inset 0 -3px #f9a02b}
+#marinaDock button:not(:first-child) .ico{color:#75e3f2}
+#saveAlert{color:white;position:absolute;top:calc(var(--edge) + var(--size) + 8px);left:var(--edge);max-width:75vw;padding:.48em .9em;border-radius:15px;font-size:12px;background:#9e321f;pointer-events:none}
+#hearts{flex-wrap:wrap;max-width:28vw}
+#home #intro{width:min(42vw,55vh);top:47.5%}
+#home #modePick{margin-bottom:1.45vmin}
+#home #logo{margin-bottom:2.4vmin}
+#home #guide:hover:after{display:none}
+#bay{position:absolute;inset:0;z-index:5;background:linear-gradient(90deg,#062b5470,transparent 56%);font-size:clamp(14px,1.7vmin,18px)}
+#portPanel{position:absolute;inset:max(2.8vh,env(safe-area-inset-top)) auto max(3vh,env(safe-area-inset-bottom)) max(2.2vw,env(safe-area-inset-left));display:flex;flex-direction:column;width:45vw;border-radius:26px;border:3px solid var(--ink);background:var(--paper);box-shadow:0 6px #08233f,0 14px 35px #0c264844;overflow:hidden}
+.pierHead,#portActions,.bayFlex,.bayPair,.bayRow,.badgeRow>div:last-child,#lookLabel,#portNav,.baySwatch small,.payout>div,.payout p{display:flex;align-items:center}
+.pierHead{background:var(--ink);color:white;padding:1.2em 1.3em .75em;gap:1em}
+.pierHead small{display:block;color:#8fedff;font:400 .89em/1.2 var(--round);letter-spacing:.08em}
+.pierHead h2{margin:.06em 0 0;font-weight:1000;font-size:1.67em;line-height:1.25}
+#portMoney{margin-left:auto;font-size:1.42em;height:2.05em;max-width:48%;border:none}
+#exitPort{color:var(--ink);background:var(--paper);border-radius:50%;width:2.6em;aspect-ratio:1}
+#exitPort .ico{font-size:1.35em}
+#portNav{background:var(--ink);padding:0 1.1em .85em;gap:.2em}
+#portNav button{flex:1;color:#cef4ff;padding:.76em .42em;border-radius:25px;font-size:.97em}
+#portBody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;padding:1em 1.35em 1.35em;outline:none}
+#portBody *{touch-action:pan-y}
+#portBody button:hover{transform:translateY(-1px)}
+#portActions{background:#e2f7fa;border-top:2px solid #bedde4;padding:.73em 1.4em .92em;gap:.65em;justify-content:space-between}
+#portActions>small{font-size:.98em}
+#portNotice{padding:.65em 1.25em;color:white;background:#086a75;text-align:center;font-size:.92em}
+#portPanel small:not(.pierHead small){line-height:1.45}
+#portPanel .sunBtn,#bayAsk .sunBtn,.bayPair button,.optionRow button{min-height:2.82em;border-radius:32px;background:white;border:2px solid var(--ink);box-shadow:0 3px var(--ink);padding:.6em 1.25em;font-weight:950}
+#portPanel .sunBtn,#bayAsk .sunBtn{background:linear-gradient(#ffed72,#ffd42d);box-shadow:0 3px var(--ink),inset 0 -4px #ffab2d}
+#portActions .sunBtn{font-size:1.17em;min-width:8.5em}
+#showroom{position:absolute;inset:0 0 0 47.5%}
+#swivel{position:absolute;inset:0;touch-action:none;cursor:grab}
+#swivel:active{cursor:grabbing}
+#viewTools,#lookLabel{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#viewTools{bottom:5%;font-size:1.07em;background:#102e4cf5}
+#viewTools button:not(#garageCam){background:#fffdf1;color:var(--ink);font-size:1.28em;padding:.35em .62em}
+#lookLabel{top:4.8%;gap:.6em;padding:.55em 1.11em;background:var(--ink);color:white;border-radius:32px;font-size:1.18em;pointer-events:none;box-shadow:0 3px #071b36}
+#lookLabel span{color:#ffde47}
+.bayIntro{padding:1.15em 1.28em;background:linear-gradient(115deg,#caf8f2,#bfeeff);border:2px solid #89dbe1;border-radius:18px}
+.bayIntro h3,.bayIntro p,.bayOffer p{margin:.23em 0}
+.bayIntro h3{font-size:1.65em}
+.bayIntro small,.bayFlex b,.bayOffer strong{color:#006978}
+.bayFlex,.bayRow,.bayPair{justify-content:space-between}
+.bayFlex b{font:400 1.17em var(--round)}
+.bayMeter,.bayPips i{background:#b5d9e3;border-radius:20px;overflow:hidden}
+.bayMeter{height:.65em;margin:.8em 0 .45em}
+.bayMeter i,.bayPips i.on{height:100%;display:block;background:#009dab}
+.bayIntro .bayMeter{background:#effffff0}
+.portRules{margin:1em 0;box-shadow:none}
+.portRules button{flex:1;padding:.73em .5em}
+.portRules.minor{margin-top:0;font-size:.96em}
+.portTiles,.paintRack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72em}
+.portTiles button,.baySwatch{display:flex;justify-content:flex-start;text-align:left;gap:.82em;min-height:5.1em;padding:.8em 1em;background:white;border:2px solid #afced7;border-radius:16px;box-shadow:0 3px #cce2e7}
+.portTiles .ico{color:#027a90;font-size:1.64em}
+.portTiles button:nth-child(2) .ico{color:#e55353}
+.portTiles button:nth-child(3) .ico{color:#dc8309}
+.portTiles small,.baySwatch small,.badgeRow small{display:block;margin-top:.38em;font-size:.85em;color:#44677a}
+.baySub{font-size:1.12em;font-weight:950;margin:1.15em 0 .62em}
+.baySub:first-child{margin-top:.3em}
+.portTip,.rowMain>span,.bayOffer p,.bayIntro p,.saveWarning{font-weight:670;line-height:1.55;font-size:.94em}
+.portTip,.rowMain>span{color:#355a70}
+.portTip{margin:.76em 0}
+.bayRow{gap:.68em;padding:.9em 0;border-bottom:1px solid #d2e0e6}
+.bayRow strong{font-size:1.07em}
+.rowMain{flex:1}
+.rowMain em{margin-left:.42em;font:400 1em var(--round);color:#007b8c}
+.rowMain>span{display:block;margin:.24em 0}
+.rowMain>span b{color:#008153}
+.bayPips{display:flex;gap:.3em;width:60%;margin-top:.48em}
+.bayPips i{height:.39em;flex:1}
+.bayRow button:not(.optionRow button){background:#ffe373;padding:.77em .85em;border-radius:24px;min-width:6em;border:2px solid var(--ink);box-shadow:0 2px var(--ink)}
+.bayOffer{background:#dff7fb;border-radius:16px;padding:.95em 1.15em;margin-bottom:1em}
+.bayOffer .sunBtn{margin:.65em .48em .28em 0;font-size:.95em}
+.bayOffer strong{font-size:1.2em}
+.baySwatch{font-size:.99em;padding:.68em .72em}
+.baySwatch[aria-pressed=true]{border-color:#036d7c;box-shadow:0 3px #036d7c;background:#dafaf4}
+.baySwatch i{display:grid;place-items:center;font-size:1.24em;width:2.49em;flex:none;aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;background:linear-gradient(135deg,var(--paint) 57%,var(--trim) 57%);color:white;text-shadow:0 1px var(--ink)}
+.baySwatch i .ico{filter:drop-shadow(0 1px 2px #082343bf)}
+.baySwatch small{display:flex;gap:.28em}
+.badgeRow>.ico{font-size:1.85em;color:#6798a5}
+.badgeRow.got>.ico{color:#e38e05}
+.badgeRow .bayMeter{height:.42em;margin:.42em 0}
+.badgeRow>div:last-child{justify-content:center;gap:.25em;flex-wrap:wrap;width:5.15em}
+.badgeRow>div:last-child small{width:100%;text-align:center}
+#portBody table{width:100%;text-align:center;font-size:.94em;border-collapse:collapse}
+#portBody th,#portBody td{padding:.56em .28em;border-bottom:1px solid #c2dcde}
+#portBody thead{color:white;background:var(--ink)}
+.bayPair{gap:.55em;margin:1.16em 0}
+.bayPair button{flex:1}
+.optionRow .redBtn,.saveWarning{color:#a43527;background:#ffebe6}
+.saveWarning{padding:.62em .88em;border-radius:14px;margin-bottom:.6em}
+#bayAsk{width:min(400px,92vw);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:23px;box-shadow:0 6px var(--ink);padding:24px;touch-action:pan-y}
+#bayAsk::backdrop{background:#05224199;backdrop-filter:blur(4px)}
+#bayAsk h3{font-size:1.4em;margin:0 0 .64em}
+#askDetails{white-space:pre-line;font-weight:650;line-height:1.65}
+#bayAsk .bayPair{margin:1.34em 0 .25em}
+#copy .payout{background:#fff0b9;padding:.75em 1em;margin-bottom:1em;border-radius:17px;text-align:center}
+.payout>div,.payout p{justify-content:center;gap:.4em}
+#copy .payout p{margin:.42em 0 0;color:#805017;font-size:.94em}
+.payout .ico{color:#cb7700}
+.payout strong{font:400 1.97em var(--round);color:#a54800}
+.payout .coinRows{display:grid;grid-template-columns:repeat(3,1fr);font-size:.9em;margin-top:.46em}
+.payout small{display:block;color:#952816}
+.calm *{transition:none!important}
+@media (min-aspect-ratio:1/1) and (max-width:970px){
+ #bay{font-size:13px}
+ .portRules.minor .ico,#portNav button .ico{display:none}
+ #home #start{font-size:clamp(16px,2.5vmin,24px);min-width:0;padding-inline:1em}
+ #home #guide,#home #start{height:clamp(43px,8vh,64px)}
+ #home #guide{width:clamp(43px,8vh,64px)}
+ #portBody{padding:.8em}
+ #portNav{padding-inline:.54em}
+ .baySwatch,.portTiles button{gap:.48em;font-size:.95em;padding:.65em .5em}
+ .routeBtns button{font-size:.9em}
+}
+@media (min-aspect-ratio:1/1) and (max-height:560px){
+ #home #intro{width:min(41vw,48vh);top:47%}
+ #home #modePick{width:max-content;padding:3px;margin-bottom:2.1vh}
+ #home #modePick button{font-size:clamp(10px,2.95vh,15px);padding:.55em .69em}
+ #home #logo{width:92%;margin-bottom:2.5vh}
+ #home #start,#home #guide{height:10.5vh;font-size:4.25vh}
+ #home #guide{width:10.5vh}
+ #marinaDock{font-size:clamp(11px,3.05vh,15px);bottom:2.3vh;padding:2px}
+ #marinaDock button{padding:.61em .85em}
+ #rulesPick{font-size:clamp(10px,2.9vh,14px);margin-bottom:2.5vh;padding:2px}
+ #rulesPick button{padding:.49em .77em}
+ #home .topLeft{--size:clamp(30px,8.55vh,44px);top:2.6vh}
+ #wallet{font-size:4.5vh}
+ #portPanel{inset:2.5vh auto 3vh max(1.7vw,env(safe-area-inset-left));border-radius:17px;width:45.7vw}
+ .pierHead{padding:.55em .8em .44em;gap:.63em}
+ .pierHead small{display:none}.pierHead h2{font-size:1.24em}
+ #portNav{padding-bottom:.43em}
+ #portNav button{font-size:.92em;padding:.54em .3em}
+ #portActions{padding:.44em .9em .58em}
+ #portActions .sunBtn{font-size:1em;min-height:2.45em}
+ #portMoney{height:1.83em;font-size:1.2em}
+ #portBody{padding:.64em .82em}
+ #portBody .minor{margin-bottom:.65em}
+ .bayRow{padding:.64em 0}
+ #viewTools,#lookLabel{font-size:.95em}
+}
+@media (max-aspect-ratio:999/1000){
+ #home #intro{inset:0;transform:none;display:block;width:100%;height:100%;--base:max(2vh,env(safe-area-inset-bottom))}
+ #home #logo{width:min(57vw,32vh);top:20.4%}
+ #marinaDock{bottom:max(2vh,env(safe-area-inset-bottom));gap:0;padding:3px;width:max-content;max-width:97vw;font-size:clamp(10px,2.8vw,15px)}
+ #marinaDock button{flex-direction:column;gap:.3em;padding:.62em .74em;border-radius:18px}
+ #marinaDock .ico{width:1.35em;height:1.35em}
+ #home #actions{bottom:calc(var(--base) + clamp(58px,14vw,80px) + 1vh);gap:3vw}
+ #home #start,#home #guide{height:clamp(43px,6.6vh,72px);font-size:clamp(18px,4.4vw,26px)}
+ #home #guide{width:clamp(43px,6.6vh,72px)}
+ #home #rulesPick{position:absolute;width:max-content;left:50%;transform:translateX(-50%);bottom:calc(var(--base) + clamp(58px,14vw,80px) + clamp(43px,6.6vh,72px) + 2.5vh);margin:0;font-size:clamp(11px,2.93vw,15px);padding:3px}
+ #home #modePick{bottom:calc(var(--base) + clamp(58px,14vw,80px) + clamp(43px,6.6vh,72px) + 3.6vh + clamp(32px,8.65vw,42px));margin:0;transform:translateX(-50%)}
+ #home #modePick button{padding:.62em .8em}
+ #home .topLeft{gap:5px;--size:clamp(31px,8.55vw,46px)}
+ #home .scoreBoard{padding:0 .6em;gap:4px;font-size:12px}
+ #home .scoreBoard span{display:none}
+ #wallet{font-size:clamp(14px,3.7vw,20px);padding:0 .55em}
+ #home #runBest{font-size:12px}
+ #bay{background:linear-gradient(0deg,#06345399,transparent 65%);font-size:clamp(13px,3.5vw,16px)}
+ #portPanel{inset:auto 0 0;width:100%;height:59%;border:0;border-top:3px solid var(--ink);border-radius:23px 23px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ #showroom{inset:0 0 59%}
+ .pierHead{padding:.78em 1em .58em}
+ .pierHead small{display:none}
+ .pierHead h2{font-size:1.38em}
+ #portMoney{font-size:1.24em}
+ #portNav{padding:0 .78em .66em}
+ #portNav button{font-size:.98em;padding:.62em .32em}
+ #portBody{padding:.83em 1.1em}
+ #portActions{padding:.53em 1em .85em}
+ #portActions .sunBtn{font-size:1.1em;min-height:2.57em}
+ .portRules.minor button{padding-inline:.25em}
+ #viewTools{font-size:.95em;bottom:4.2%}
+ #lookLabel{font-size:.98em;top:max(3.2%,env(safe-area-inset-top))}
+ .baySwatch,.portTiles button{gap:.6em;padding:.7em;min-height:4.8em}
+}
+@media (max-width:560px){
+ #dialogActions{gap:7px}.sheet #dialogActions .bubble{width:44px;height:44px;font-size:18px;flex-shrink:0}
+ .sheet #dialogActions .mainButton{padding:0 .77em;font-size:17px;height:48px}
+ #portNav button .ico,.portRules.minor button .ico{display:none}
+ #home .topLeft{left:9px}
+ #home .topLeft .scoreBoard .ico{display:none}
+}
+@media (max-width:370px){
+ #wallet b{display:none}#marinaDock button{padding-inline:.55em}
+ #portBody{padding:.67em}
+ #home #logo{width:48vw}
+ #home #rulesPick{font-size:10px}
+ .baySwatch{padding:.52em;gap:.42em}
+}
+@media (orientation:landscape) and (max-width:680px){
+ #portPanel{font-size:11px}
+ .portTiles button,.baySwatch{padding:.45em;font-size:.95em}
+ #home #modePick button{font-size:10px}
+}
