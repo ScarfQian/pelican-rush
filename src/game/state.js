@@ -70,20 +70,21 @@ function nextVoyage(){
   G.inked=G.claw=G.slip=0;G.ifr=2.5;G.shield=baseRules.afterBoss.shield;G.hp=Math.min(G.maxHp,G.hp+baseRules.afterBoss.heal);R.shieldTime=0;
   G.nitro=Math.min(G.maxNitro,baseRules.afterBoss.nitro+boostOf("tank"));gain(baseRules.afterBoss.addEnergy);G.bossDrop=0;
   resetBoss();musicNext=0;
-  for(const d of [17,29,41,53])spawnTarget(d);
+  G.waveIn=1.7;
+  for(const d of [21,45])spawnTarget(d);
   loot('gem',G.x,10);loot('core',G.x,16);loot('box',G.x,22);
   warn('击败第 '+G.voyages+' 只章鱼 · 护盾已补满',2.9,false,'trophy');
   say('第 '+(G.voyages+1)+' 圈 · 阳光海岸',5);
   sound('finish');
   rememberRun();
 }
-const timerKeys=['overdrive','rankFx','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
+const timerKeys=['overdrive','rankFx','bumpGuard','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
 function initRun(){
   cleanBattle();clearBuild();updateBar();
   Object.assign(G,{state:'race',v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
     rank:0,strength:1,cadence:1,pressure:0,roadSeconds:0,voyages:0,score:0,combo:0,longest:0,hits:0,shots:0,comboLife:0,
     chase:false,aimX:0,aimY:0,yaw:0,pitch:0,recoil:0,hit:0,flash:0,wait:0,fire:false,steer:0,throttle:0,toast:0,
-    hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,autoGlide:false,grounded:true,
+    wounds:0,lastWound:'',defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,autoGlide:false,grounded:true,
     stage:0,narrow:0,shield:0,pet:false,petWait:0,fish:0,usedFish:0,kills:0,charge:0,charging:false,boosting:false,
     fxMode:'',stat:'',lastFire:0,spin:0,spinTotal:0,trick:false,land:0,
     serial:0,distance:0,spawn:10,nextWall:42,nextLoot:3,dropIdx:0,obIdx:0,skyStart:-9999,fork:-9999,
@@ -152,13 +153,16 @@ function take(kind){
 }
 function hurt(amount,msg,force=false){
   if(G.ifr||G.super||G.inv||G.saved||G.bossWon||(!force&&G.dodge))return false;
-  if(G.shield){G.shield=0;R.shieldTime=0;mirrorVolley();G.ifr=1.25;pop('护盾抵挡','#69f5ff');sound('glass');return false}
+  if(!amount&&G.bumpGuard)return false;
+  if(amount&&G.shield){G.shield=0;R.shieldTime=0;mirrorVolley();G.ifr=1.25;pop('护盾抵挡','#69f5ff');sound('glass');return false}
   if(G.state!=='race')return false;
-  if(amount>0)R.shieldTime=0;
+  if(amount>0){R.shieldTime=0;G.wounds+=amount;G.lastWound=msg}
   G.hp=Math.max(0,G.hp-amount);G.combo=G.comboLife=0;
-  G.ifr=(amount?1.5:.64)+boostOf('tough');G.v=Math.max(2.28,G.v*((amount?.26:.52)+boostOf('frame')/100));
+  if(amount)G.ifr=1.22+boostOf('tough');else G.bumpGuard=.55;
+  G.v=Math.max(2.28,G.v*((amount?.26:.52)+boostOf('frame')/100));
   G.slow=(amount?.85:.45)*(1+boostOf('shocks')/100);
-  G.damage=amount?.62:.31;G.flash=amount?.6:.34;G.jolt=.39;pop(msg,'#ffab72',.56);sound('bump');
+  G.damage=amount?.62:.31;G.flash=amount?.6:.34;G.jolt=.39;pop(amount?msg+'  −'+amount+' ♥':msg,amount?'#ff6361':'#ffbf60',.56);sound('bump');
+  if(amount)drawHud();
   if(!G.hp)endGame('体力耗尽');
   return true;
 }

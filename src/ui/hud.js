@@ -136,17 +136,7 @@ function drawEffects(dt){
   }
   ctx.lineCap='round';
   atmosphere();drawRays(dt);drawSkillFX();
-  if(endless){
-    // 受伤后显示剩余耐久，避免遮挡远处的目标。
-    for(const h of hazards){
-      if(!h.live||h.hp<=0||h.hp>=h.max||h.d<1||h.d>34)continue;
-      const p=poolPoint(h);p.y+=h.kind==='shark'?2:1.18;p.project(view);
-      if(p.z< -1||p.z>1)continue;
-      const x=(p.x+1)*W/2,y=(1-p.y)*H/2,w=clamp(980/h.d,32,79);
-      ctx.fillStyle='#0d294a';ctx.fillRect(x-w/2-2,y-2,w+4,8);
-      ctx.fillStyle='#ffca25';ctx.fillRect(x-w/2,y,w*h.hp/h.max,4);
-    }
-  }
+  for(const h of hazards)drawEnemy(h);
   const [x,y]=cross(),hot=cast(x,y,shootables())[0];
   ctx.save();ctx.translate(x,y);
   const r=clamp(min*.016,8,17)+game.recoil*3;

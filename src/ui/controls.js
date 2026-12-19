@@ -135,7 +135,7 @@ function guideTab(tab){
     '<p>收集小鱼、连击、特技和极限闪避都能充能。变身后可悬浮、吸附道具和撞碎障碍，火力满级，积分翻倍。</p>',
     '<p>瞄准红靶得 100 分，金靶得 250 分。起跳射击有双倍基础分，3.2 秒内连续命中可延续连击。</p>'+
     row('5 / 10 / 20 / 40 连击','×2 / ×3 / ×5 / ×8')+
-    '<p>撞路锥会减速，大型障碍会扣生命。木箱、螃蟹、鲨鱼和水球都能击破。提前引爆红桶可以清除周围目标。</p>'+
+    '<p>追击蟹在接近时锁定车道，跳跃或横闪避开。墨炮乌贼会瞄准你，打碎水球或避开红圈。鲨鱼可以用冲刺甩开。怪物、木箱、落货和轮胎命中扣 1 颗心，护盾挡 1 次。路锥只减速，香蕉皮会打滑。</p>'+
     '<p>贴地通过低广告牌，跳跃越过护栏，展翅飞过断桥。冲上紫色跳台可进入彩虹海桥。临撞前横闪可恢复氮气并触发慢动作。</p>'+
     (endless?'<p>每圈有三段各 '+baseRules.stageSeconds+' 秒的公路。车速逐渐提高，敌人变强，障碍和事件更频繁。骑行 '+routeLength+' 秒后迎战机械章鱼，先击破四个关节，再集中攻击双眼。</p><p>每次获胜恢复 1 点生命，补充护盾、氮气和能量。首领战计入生存时间，击败首领后新一圈开始计时。生命耗尽结算总成绩。</p>':'<p>冒险每 45 秒换一段赛道。最终战先击破四处发光关节，削弱触手、墨汁、水球和巨浪，再瞄准双眼。拾取时钟能延长决战时间。</p>')
   ];
@@ -162,7 +162,7 @@ function showDialog(kind){
     $('heading').textContent='暂停骑行';
     copy.innerHTML=pointsDiv+(endless?line('生存时间 · 第 '+(G.voyages+1)+' 圈',timeLabel(G.elapsed))+line('当前难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages)+line('伤害 / 射速','+'+(G.rank*baseRules.damagePctPerRank)+'% / +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%'):line(stages[G.stage],Math.ceil(G.time)+'s'))+line('武器等级','Lv.'+G.level)+line('命中次数',G.hits)+
     '<div id="pauseOptions"><button id="pauseSound">'+icon(muted?'speaker-slash':'speaker-high')+'音效</button><button id="pauseView">'+icon('camera-rotate')+(G.chase?'第一人称':'第三人称')+'</button></div>'+
-    '<p style="text-align:center">'+(touch?'拖动摇杆骑行，点按飞靶射击。':'空格跳跃，Q / E 闪避，Shift 冲刺，R 变身。')+'</p>';
+    '<p style="text-align:center">'+(touch?'拖动摇杆骑行，点按怪物射击。':'空格跳跃，Q / E 闪避，Shift 冲刺，R 变身。')+'</p>';
     const leave=document.createElement('button');leave.className='catalogAction';
     leave.textContent=G.elapsed>=BAY.earn.minimumExit?'结束并结算 · +'+bayRewards().coins+' 金币起':'结束骑行 · 未满 '+BAY.earn.minimumExit+' 秒无奖励';
     leave.onclick=()=>leaveBayRide(false);copy.appendChild(leave);
@@ -175,9 +175,10 @@ function showDialog(kind){
     const payout=bayReceipt();
     $('heading').textContent=reason+' · '+(fairRide?'公平':'成长');
     copy.innerHTML=payout+pointsDiv+(endless?line('生存时间'+(survived?' · 新纪录！':''),timeLabel(G.elapsed))+line('最长生存时间',timeLabel(longestRun))+line('难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages):'')+line((endless?'无限模式':quick?'快速挑战':'海湾冒险')+(higher?' · 新纪录！':' · 最高分'),best)+
-      line('命中次数 / 射击次数',G.hits+' / '+G.shots)+line('最长连击',G.longest)+line('极限闪避 / 空翻',G.perfect+' / '+G.flips)+
+      line('击败怪物 / 损失生命',G.defeated+' / '+G.wounds+' ♥')+(!G.hp&&G.lastWound?line('最后一次受伤',G.lastWound):'')+line('命中次数 / 射击次数',G.hits+' / '+G.shots)+line('最长连击',G.longest)+line('极限闪避 / 空翻',G.perfect+' / '+G.flips)+
       line('武器等级 / 变身次数','Lv.'+G.level+' / '+G.ultCount)+line('骑行距离',Math.round(G.distance)+' m')+
       (!endless&&!quick&&!champion?'<p style="text-align:center">'+(G.hp?'击破关节后，集中火力攻击双眼。':'留意红心、护盾和无敌星。')+'</p>':'');
+    onlineReceipt(copy);
     primary('arrow-counter-clockwise','再来一局');
   }
   if(endless){
@@ -197,13 +198,15 @@ function showDialog(kind){
   $('primary').focus({preventScroll:true});document.querySelector('.sheet').scrollTop=0;
 }
 function start(){
+  if(window.PRBoard?.isOpen())return;
   if(!$('bayAsk').open&&bayOpen)closePort();
   if($('bayAsk').open||!['home','end'].includes(G.state))return;
-  eventOff();hideDialog();audioOn();clearInput();initRun();
+  eventOff();hideDialog();audioOn();clearInput();initRun();startOnline();
   lastNow=performance.now();musicNext=0;G.bossDrop=138;
   $('tools').hidden=false;$('draft').hidden=true;
-  for(const d of [15,27,39,50])spawnTarget(d);
-  spawn('cone',-2.78,18);spawn('crate',2.81,26);spawn('rail',0,36.5);
+  firstWave();
+  for(const d of [32,50])spawnTarget(d);
+  spawn('cone',-2.78,18);spawn('crate',2.81,26);spawn('rail',-2.62,39);
   loot('coin',0,15.5);loot('coin',0,18.1);loot('core',0,11.8);loot('fish',0,6);loot('fish',0,8.3);loot('shield',-2.84,27);
   setScreen(true);
   if(!endless||!offerRules.start){captureMouse();sound('go')}
@@ -265,7 +268,7 @@ document.addEventListener('pointerlockerror',()=>{
   if(game.state==='race'&&!locked())say('移动鼠标瞄准，按住左键连射',2);
 });
 window.addEventListener('keydown',e=>{
-  if($('bayAsk').open)return;
+  if(window.PRBoard?.isOpen()||$('bayAsk').open)return;
   if(bayOpen){if(e.code==='Escape'){e.preventDefault();closePort()}return}
   if(choiceKey(e))return;
   if(e.repeat&&['Space','Enter','KeyJ','KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)&&!keys.has(e.code)){e.preventDefault();return}

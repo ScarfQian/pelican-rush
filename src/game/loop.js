@@ -79,3 +79,4 @@ window.addEventListener('resize',resize);
 modeSelect('endless');updateSound();home();pedal(0,4.52,0,0);updateSun();resize();coast(0,0,true);
 $('boot').hidden=true;
 requestAnimationFrame(frame);
+launchOnline();

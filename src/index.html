@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#39bfea">
-<title>鹈鹕飞骑 V5 · 海湾传奇 | PELICAN RUSH</title>
+<title>鹈鹕飞骑 V5.1 · 海湾荣耀 | PELICAN RUSH</title>
 <style>
 {{STYLE}}
 </style>
@@ -12,7 +12,7 @@
 <body>
 {{ICONS}}
 <div id="stage">
-  <canvas id="world" tabindex="-1" aria-label="鹈鹕骑着自行车沿珊瑚湾公路前进，瞄准沿途飞靶射击"></canvas>
+  <canvas id="world" tabindex="-1" aria-label="鹈鹕骑着自行车沿珊瑚湾公路前进，迎战追击蟹和墨炮乌贼"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
 </div>
 <div id="tools" class="topRight">
@@ -23,10 +23,10 @@
   <button id="pause" class="bubble" aria-label="暂停" title="暂停 Esc" hidden><svg class="ico" aria-hidden="true"><use href="#ic-pause"/></svg></button>
 </div>
 <section id="home" class="layer" aria-label="主菜单">
-  <div class="topLeft"><div class="scoreBoard"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg><span>最高分</span><b id="record">0</b><b id="runBest" aria-label="最长生存时间" title="最长生存时间">0:00</b></div>
+  <div class="topLeft"><button id="rankEntry" class="scoreBoard" aria-label="排行榜与好友赛"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg><span>排行榜</span><b id="record" title="本机最高分">0</b><b id="runBest" aria-label="最长生存时间" title="最长生存时间">0:00</b></button>
     <button id="wallet" data-bay-open="port" aria-label="查看海湾基地、骑手等级与金币"></button></div>
   <div id="intro">
-    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 海湾传奇">
+    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 海湾荣耀">
       <defs>
         <linearGradient id="ice" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".54" stop-color="#fffef7"/><stop offset="1" stop-color="#b9eeff"/></linearGradient>
         <linearGradient id="gold" x2="0" y2="100%"><stop stop-color="#fff595"/><stop offset=".32" stop-color="#ffe450"/><stop offset=".69" stop-color="#ffce27"/><stop offset="1" stop-color="#ff9d21"/></linearGradient>
@@ -51,7 +51,7 @@
         <use href="#rush" fill="url(#gold)" stroke="#ffeb77" stroke-width="4"/>
       </g>
       <path d="M141 288L468 288L451 353L133 351Z" fill="#102e4c" stroke="#102e4c" stroke-width="12" stroke-linejoin="round"/>
-      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">海湾传奇</text></g>
+      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">海湾荣耀</text></g>
       <path d="M150 315h34l-4 9h-34Zm266 0h34l-4 9h-34Z" fill="#ffda30"/>
       <g stroke="#112f4c" stroke-width="5" stroke-linejoin="round" fill="#fff"><use href="#spark" transform="translate(73 40) scale(.93)"/><use href="#spark" transform="translate(554 282) scale(1.13)"/></g>
       <use href="#spark" fill="white" transform="translate(572 249) scale(.43)"/>
@@ -93,9 +93,10 @@
 </div>
 {{CARDS}}
 {{BAY}}
-<div id="boot"><b>PELICAN RUSH</b><span id="loading">正在准备海湾传奇…</span><noscript>请先启用浏览器的 JavaScript。</noscript></div>
+<div id="boot"><b>PELICAN RUSH</b><span id="loading">正在准备 V5.1 海湾荣耀…</span><noscript>请先启用浏览器的 JavaScript。</noscript></div>
 <script type="text/plain" id="credits">{{NOTES}}</script>
 <script>{{ENGINE}}</script>
+<script>{{LEAGUE}}</script>
 <script>
 'use strict';
 (function(){

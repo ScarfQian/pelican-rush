@@ -16,7 +16,7 @@ MODULES = (
     'combat/targets', 'roguelike/build', 'game/state', 'bay/profile', 'render/models', 'game/events',
     'combat/boss', 'render/camera', 'combat/weapons', 'render/effects',
     'roguelike/combat', 'render/skills', 'render/garage', 'ui/controls', 'ui/hud', 'ui/selection',
-    'bay/base', 'game/loop',
+    'bay/base', 'combat/encounters', 'online/game', 'game/loop',
 )
 
 
@@ -26,7 +26,7 @@ def read(path):
 
 def load_rules():
     return {key: json.loads(read(CONFIG / (key + '.json')))
-            for key in ('progression', 'skills', 'evolutions', 'bay')}
+            for key in ('progression', 'skills', 'evolutions', 'bay', 'encounters')}
 
 
 def check_rules(data):
@@ -65,15 +65,46 @@ def check_rules(data):
                 raise ValueError(s['id'] + ' 缺少卡面参数 ' + key)
 
 
-def assemble(data):
+def league_bundle(data):
+    """游戏、官网和排行榜共用一份骑手模型、排行规则与联网界面。"""
+    online = SOURCE / 'online'
+    cfg = json.loads(read(CONFIG / 'leaderboard.json'))
+    cfg['catalog'] = data['bay']['shop']
+    cfg['skills'] = {s['id']: s['name'] for s in data['skills']['skills']}
+    cfg['evolutions'] = {s['id']: s['name'] for s in data['evolutions']}
+    scene = read(SOURCE / 'render/scene.js')
+    garage = read(SOURCE / 'render/garage.js')
+    model = '\n'.join((
+        scene[scene.index('function group('):scene.index('function illuminate(')],
+        scene[scene.index('const ink='):],
+        read(SOURCE / 'render/rider.js'),
+        garage[garage.index('const garageKits='):garage.index('function garagePreview(')]
+    ))
+    podium = read(online / 'podium.js').replace('/*__PR_PODIUM_MODEL__*/', model)
+    payload = json.dumps(cfg, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    return '\n;\n'.join((read(ASSETS / 'qrcode.js'), 'window.PRLeagueConfig=' + payload,
+                         read(online / 'api.js'), podium, read(online / 'board.js')))
+
+
+def web_resources(league):
+    media = ROOT / 'docs' / 'media'
+    media.mkdir(exist_ok=True, parents=True)
+    engine = read(ASSETS / 'three.r160.min.js')
+    (media / 'league.js').write_text(engine + '\n;\n' + league, encoding='utf-8')
+    (media / 'league.css').write_text(read(SOURCE / 'online/board.css'), encoding='utf-8')
+    (media / 'licenses.txt').write_text(read(ASSETS / 'licenses.txt'), encoding='utf-8')
+
+
+def assemble(data, league):
     font = base64.b64encode((ASSETS / 'lilita-one.woff2').read_bytes()).decode('ascii')
     css = read(SOURCE / 'ui/base.css').replace('{{FONT}}', font) + '\n' + read(SOURCE / 'ui/draft.css') + '\n' + read(SOURCE / 'bay/base.css')
+    css += '\n' + read(SOURCE / 'online/board.css') + '\n' + read(SOURCE / 'online/game.css')
     js = '\n\n'.join('// --- ' + part + '.js ---\n' + read(SOURCE / (part + '.js'))
                      for part in MODULES)
     chunks = {
         'STYLE': css, 'ICONS': read(ASSETS / 'icons.svg'),
         'BAY': read(SOURCE / 'bay/base.html'), 'CARDS': read(SOURCE / 'ui/draft.html'), 'NOTES': read(ASSETS / 'licenses.txt'),
-        'ENGINE': read(ASSETS / 'three.r160.min.js'),
+        'ENGINE': read(ASSETS / 'three.r160.min.js'), 'LEAGUE': league,
         'CONFIG': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c'),
         'CODE': js,
     }
@@ -81,10 +112,11 @@ def assemble(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.1，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-海湾传奇-V5.html')
+    parser.add_argument('--publish-files', action='store_true', help='同时更新网站游戏和排行榜资源')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-海湾荣耀-V5.1.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:
@@ -92,20 +124,25 @@ def main():
         print('配置引用检查完成')
     if args.check_config:
         return
+    league = league_bundle(rules)
     if args.web:
+        web_resources(league)
         output = ROOT / 'docs' / 'play' / 'index.html'
         output.parent.mkdir(exist_ok=True, parents=True)
-        output.write_text(assemble(rules), encoding='utf-8')
+        output.write_text(assemble(rules, league), encoding='utf-8')
         print(output)
         return
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
-    html = assemble(rules)
-    folder = ROOT / 'releases' / 'V5'
+    html = assemble(rules, league)
+    folder = ROOT / 'releases' / 'V5.1'
     folder.mkdir(exist_ok=True, parents=True)
     output = folder / args.name
     with output.open('x', encoding='utf-8') as stream:
         stream.write(html)
+    if args.publish_files:
+        web_resources(league)
+        (ROOT / 'docs' / 'play' / 'index.html').write_text(html, encoding='utf-8')
     print(output)
 
 

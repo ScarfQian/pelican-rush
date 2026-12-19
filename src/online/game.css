@@ -1,0 +1,11 @@
+#home .topLeft #rankEntry{pointer-events:auto;color:white;gap:.48em}
+#home #rankEntry span{color:#ffda4e;font-weight:900}
+#home #rankEntry.connected .ico{color:#55f5ce}
+#home #rankEntry:focus-visible{outline:3px solid white}
+#home #rankEntry:hover{background:#164d72}
+.leagueReceipt{padding:.65em .8em;margin:.52em 0;background:#103559;color:#fff;border-radius:16px;text-align:center;font-size:.9em}
+#copy .leagueReceipt p{margin:.2em 0;color:#effcff;line-height:1.45;text-align:center}
+.leagueReceipt>div+div{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap;margin-top:.5em}
+.leagueReceipt button{padding:.55em .8em;border-radius:18px;background:#ffda43;color:#132e46;font-size:1em;font-weight:900}
+@media(max-width:680px){#home #rankEntry span{display:inline;font-size:11px}#home #rankEntry #runBest{display:none}#home #rankEntry b{max-width:15vw;overflow:hidden;text-overflow:ellipsis}#home #wallet b{display:none}}
+@media(max-width:390px){#home #rankEntry .ico{display:none}#home #rankEntry{padding-inline:8px}#home #wallet{max-width:23vw;overflow:hidden}}

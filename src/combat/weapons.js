@@ -75,7 +75,7 @@ function damage(q,power,source='gun'){
     if((crit||critPower)&&rand()<.04+boostOf('crit')/100)power*=1.5+boostOf('critPower');
     if(source==='gun'&&isRider(2)){
       if(q.type==='boss')power*=1.08;
-      else if(q.type==='target'||q.ref.dx||q.ref.dv||['crab','bird','shark','ball','drop'].includes(q.ref.kind)){
+      else if(q.type==='target'||q.ref.dx||q.ref.dv||['crab','squid','bird','shark','ball','drop'].includes(q.ref.kind)){
         q.ref.ice=Math.max(q.ref.ice||0,.65);
       }
     }
@@ -96,7 +96,8 @@ function damage(q,power,source='gun'){
   }else{
     t.hp-=power;
     if(t.hp<=0){
-      t.live=false;big=true;n=t.kind==='shark'?600:t.kind==='bird'?425:t.kind==='ball'?160:80;G.kills++;
+      t.live=false;big=true;n=raids.points[t.kind]||(t.kind==='ball'?160:80);G.kills++;
+      if(seaNames[t.kind]){G.defeated++;gain(4)}
       if(t.kind==='barrel'){
         burst(p.x,p.y,p.z,5.4,0xff9841);blast(p,5.4,6);
         if(t.d<3.51)hurt(1,'水桶冲击');

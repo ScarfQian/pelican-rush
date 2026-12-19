@@ -233,7 +233,7 @@ function activeVortices(dt,dz){
     for(const q of shootables()){
       if(!q.ref||q.p.distanceTo(p)>v.radius+q.r)continue;
       const obj=q.ref;
-      if(q.type==='target'||['crab','bird','shark'].includes(obj.kind)){
+      if(q.type==='target'||['crab','squid','bird','shark'].includes(obj.kind)){
         obj.x=clamp(approach(obj.x,p.x-deltaX(obj.d),5,dt),-4.25,4.25);
         obj.d=approach(obj.d,-p.z,4,dt);
         if(q.type==='target')obj.y=approach(obj.y,p.y-levelY(obj.d),4,dt);

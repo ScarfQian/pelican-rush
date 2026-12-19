@@ -14,7 +14,7 @@ function sweep(arr){
 }
 const hazardTypes={
  cone:[.39,1,0],crate:[.81,1.42,1],rail:[1.68,1.28,0],gap:[7,0,0],peel:[.51,.27,0],tire:[.52,1.52,0],
- crab:[.91,1.15,2],van:[1.27,3.23,0],sign:[1.85,0,0],barrel:[.62,1.55,1],ramp:[1.24,.56,0],portal:[1.31,.56,0],
+ squid:[1.08,0,4],crab:[.96,1.15,2],van:[1.27,3.23,0],sign:[1.85,0,0],barrel:[.62,1.55,1],ramp:[1.24,.56,0],portal:[1.31,.56,0],
  wave:[7,1.28,0],slap:[1.63,6.5,0],shark:[1.82,4,6],drop:[.71,1.55,1],ball:[.55,1.34,1],bird:[.74,3,2]
 };
 const coinTex=new Map();
@@ -155,6 +155,23 @@ function build(kind){
     }
     batch(arm);box(g,warningMat,0,.052,0,3.331,.07,4.448);
     for(let s of [-1,1])box(g,flat(0xff6538),s*1.651,.082,0,.098,.064,4.51);
+  }else if(kind==='squid'){
+    const violet=slick(0x913dcb);
+    egg(g,violet,0,.12,0,1.03,1.12,.88);
+    cyl(g,0xd756d9,0,.96,0,.68,.88,.04,12);
+    for(const s of [-1,1]){
+      egg(g,snow,s*.388,.19,.744,.343,.379,.173);
+      egg(g,ink,s*.337,.156,.882,.145,.197,.08);
+      box(g,ink,s*.425,.462,.875,.628,.122,.128).rotation.z=s*.38;
+      for(let i=0;i<3;i++){
+        const x=s*(.24+i*.29),end=s*(.48+i*.41);
+        rod(g,violet,[x,-.32,0],[end,-1.05+i*.16,.12],.226,.129);
+        egg(g,0xff70ac,end,-1.05+i*.16,.13,.172,.165,.17);
+      }
+    }
+    rod(g,ink,[0,-.31,.63],[0,-.31,1.08],.318,.358);
+    torus(g,gold,0,-.31,1.09,.336,.076);
+    egg(g,flat(0xff4740),0,-.31,1.09,.256,.256,.24);
   }else if(kind==='shark'){
     egg(g,0x457ca4,0,0,0,1.51,1.211,2.233);
     egg(g,snow,0,-.421,.599,1.37,.878,1.856);
@@ -196,6 +213,6 @@ function build(kind){
     curve(g,flat(0xe2fcff),[[0,.56,.983],[0,1.12,.33],[0,1.17,-.773],[0,.56,-.98]],.044,12);
     egg(g,flat(0xbefaff),0,1.84,.17,.41,.476,.656,10);egg(g,flat(0xafffff),0,2.961,-.298,.534,.506,.606,10);
   }
-  if(!['gap','wave','slap','ring','shark','ball','bird','heli','cyclone','ghost','torpedo','chute'].includes(kind))shadow(g,0,0,2.77,2.14,.5);
+  if(!['gap','wave','slap','ring','squid','shark','ball','bird','heli','cyclone','ghost','torpedo','chute'].includes(kind))shadow(g,0,0,2.77,2.14,.5);
   batch(g);return o;
 }

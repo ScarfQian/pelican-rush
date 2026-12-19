@@ -1,12 +1,23 @@
 # 鹈鹕飞骑 · Pelican Rush
 
-[**立即开玩 V5**](https://scarfqian.github.io/pelican-rush/play/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
+[**立即开玩 V5.1**](https://scarfqian.github.io/pelican-rush/play/)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
 
 一只戴头盔的鹈鹕，一辆自行车，一门水炮。沿着海滨公路自动骑行，打靶连击，跳过巨浪，闪开蟹群，最后迎战机械章鱼。可以贴着车把瞄准，也可以切到车后看路。
 
 [![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/)
 
-## V5.0.0 海湾传奇
+## V5.1.0 海湾荣耀
+
+开局正前方的追击蟹会跟随车道，墨炮乌贼会向你发射水弹。击破它们，或者等到锁定后横闪。怪物头顶有血条，受到攻击时会显示扣血来源。新波次会随赛段和无限升阶加快。
+
+- **公开排位**　在官网登记昵称，成长和公平分开。无限、冒险和挑战分别比得分，无限还可以比生存时间。每人每榜取最好的一局，支持周榜、月度赛季、总榜和骑手编号检索。
+- **好友赛**　进入排行榜的好友房，选好规则，分享链接、二维码或房间码。成员可以从房间直接开赛，同时争夺世界排名。
+- **两份备份**　骑手证里的恢复码找回线上身份，使用后请保存新码。金币、强化和收藏保存在本机，换设备前从基地导出 JSON。游客和下载版可直接单机游玩。
+- **服务范围**　在线成绩来自实际提交，服务器限制重复上报并检查数据。异常成绩可举报。客户端负责战斗，仍然存在作弊风险。
+
+[版本说明](docs/changes.md)　·　[多人排名规则](docs/design.md)　·　[服务与数据库](server/)　·　[下载 V5.1.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.1.0)
+
+## 沿用 V5.0.0 海湾传奇的养成
 
 每局结束会获得金币和经验。回到海湾基地，可以升级鹈鹕、自行车和水炮，也能预览骑手的被动与外观，旋转查看车身，切换到第一人称检查车把和水炮。
 
@@ -24,7 +35,7 @@
 - **海湾冒险**　初始 180 秒，冲过三段公路，先击破机械章鱼的四处关节，再集中火力打双眼。
 - **限时挑战**　初始 60 秒，瞄准金靶、保持连击，争取打破自己的最高分。
 
-支持 WebGL 的浏览器即可打开，单人游玩，无需登录。最高分保存在当前浏览器，设备间不会自动同步。离线游玩可下载 [Releases](https://github.com/ScarfQian/pelican-rush/releases) 中的 HTML 附件，在浏览器直接打开。
+支持 WebGL 的浏览器即可打开，单人游玩可跳过登记。上榜需要在官网开局并登记骑手。离线游玩可下载 [Releases](https://github.com/ScarfQian/pelican-rush/releases) 中的 HTML 附件，在浏览器直接打开。
 
 | 操作 | 键鼠 |
 | --- | --- |
@@ -44,11 +55,13 @@
 | [开发日志](docs/devlog.md) | 设计取舍、开发过程和已知限制 | [阅读](https://scarfqian.github.io/pelican-rush/devlog.html) |
 | [版本更新](docs/changes.md) | 每次公开发行的变化和修正 | [阅读](https://scarfqian.github.io/pelican-rush/changes.html) |
 | [更新计划](docs/roadmap.md) | 目标日期、阶段任务与验收条件 | [阅读](https://scarfqian.github.io/pelican-rush/roadmap.html) |
-| [游戏设计](docs/design.md) | V5 结算、养成、勋章和 12 组进化配方 | [阅读](https://scarfqian.github.io/pelican-rush/design.html) |
+| [游戏设计](docs/design.md) | 怪物攻击、排名、养成与技能进化 | [阅读](https://scarfqian.github.io/pelican-rush/design.html) |
 
-[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。V5.0.0 合并交付原计划中的四组养成功能。本次没有运行游戏测试，兼容性和数值平衡仍待反馈。
+[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。V5.1.0 新增战斗节奏及在线比赛跟进事项。本次没有运行游戏测试，兼容性和数值平衡仍待反馈。
 
 ## 维护游戏
+
+[敌人波次](config/encounters.json)控制出现时机、耐久和得分，[敌人行为](src/combat/encounters.js)与原有碰撞、武器和伤害机制共用。[在线模块](src/online/)由游戏、首页与[独立榜单](docs/leaderboard/index.html)共用。云端代码需要[单独发布](server/README.md)。
 
 [养成配置](config/bay.json) 管理金币、经验、升级、商店与勋章。[基地模块](src/bay/) 负责结算、存档和交互，[3D 试装](src/render/garage.js) 负责两种视角的外观同步。商店索引写入存档，扩充时在末尾追加，调整顺序需同步迁移。
 
@@ -61,7 +74,7 @@ python3 tools/build.py --check-config
 python3 tools/build.py --web
 ```
 
-第二条命令会核对配置并重新生成 [docs/play/index.html](docs/play/index.html)，这是在线游戏和单文件下载共用的产物。提交时将它和修改过的源码、配置一起提交。需要单独保留一个候选包时，执行 `python3 tools/build.py --name Pelican-Rush-preview.html`，输出到本机 `releases/V5/`，同名文件不会覆盖。[docs/v4/index.html](docs/v4/index.html) 固定保留首个公开版本，不随 V5 打包更新。
+第二条命令会核对配置，更新官网排行榜资源，并重新生成 [docs/play/index.html](docs/play/index.html)，这是在线游戏和单文件下载共用的产物。提交时将它和修改过的源码、配置一起提交。需要单独保留一个候选包时，执行 `python3 tools/build.py --name Pelican-Rush-preview.html`，输出到本机 `releases/V5.1/`，同名文件不会覆盖。发行时可用 `python3 tools/build.py --publish-files --name Pelican-Rush-v5.1.0.html` 同时写出网站和离线包。[V5](docs/v5/index.html) 和 [V4](docs/v4/index.html) 固定保留，不随新版打包更新。
 
 ## 维护网站与发行
 
@@ -71,4 +84,4 @@ python3 tools/build.py --web
 
 ## 资源致谢
 
-3D 渲染使用 Three.js r160，界面使用 Lilita One 和 Phosphor Icons。第三方许可见 [assets/licenses.txt](assets/licenses.txt)，声明也随单文件游戏提供。原创游戏与美术 © ScarfQian。
+3D 渲染使用 Three.js r160，界面使用 Lilita One 和 Phosphor Icons，分享二维码使用 qrcode-generator 1.4.4 在浏览器内生成。第三方许可见 [assets/licenses.txt](assets/licenses.txt)，声明也随单文件游戏提供。原创游戏与美术 © ScarfQian。

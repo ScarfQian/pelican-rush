@@ -3,19 +3,23 @@ layout: bay
 key: roadmap
 title: 更新计划
 en: ROADMAP
-description: V5.0.0「海湾传奇」合并发布了原计划分阶段制作的局外养成。以下日期用于整理反馈和复核，不代表新版本发布日期。
+description: V5.1.0 的开局战斗和在线比赛已加入本轮跟进。以下日期用于整理反馈与复核，具体发布日期另行公布。
 ---
 
-## 2026-12-19 · V5 已合并发布
+## 2026-12-19 · 海湾荣耀 V5.1.0
 
-原计划中的金币与存档、三线强化、角色装扮、基地与成就已合并到 [V5.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.0.0)。旧计划里 V5.1 至 V5.3 的编号只表示原先的分工，没有单独发行。V4.1 原定的兼容性事项继续跟踪。
+[本次更新](./changes.html)加入主动进攻的怪物、受伤提示、在线分组排名和好友赛。原有五项 V5 跟进计划继续保留。
+
+原计划中的金币与存档、三线强化、角色装扮、基地与成就已合并到 [V5.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.0.0)。V5.1.0 的正式发行内容为海湾荣耀。V4.1 原定的兼容性事项继续跟踪。
 
 本次没有进行游戏测试。以往的目标日期现用作各项反馈与复核的时间节点。问题处理状态以 [GitHub 里程碑](https://github.com/ScarfQian/pelican-rush/milestones) 和对应议题为准。
 
 | 目标日期 | 议题 | 本轮关注点 |
 | --- | --- | --- |
 | 2026-12-26 | [兼容性与操作体验](https://github.com/ScarfQian/pelican-rush/issues/1) | 收集键鼠和触屏下的开局、暂停、选卡和返航反馈 |
+| 2027-01-02 | [开局怪物和伤害节奏](https://github.com/ScarfQian/pelican-rush/issues/6) | 对照三条赛程的第一波追击、乌贼预警、受伤与躲避机会 |
 | 2027-01-09 | [金币结算与存档迁移](https://github.com/ScarfQian/pelican-rush/issues/2) | 复核主动返航的 10 秒边界、正常失败、冒险获胜与挑战结束的奖励 |
+| 2027-01-16 | [在线排行、好友赛和赛季归档](https://github.com/ScarfQian/pelican-rush/issues/7) | 关注分榜、补交、跨月归档、房间到期和异常成绩 |
 | 2027-01-23 | [永久强化与公平挑战](https://github.com/ScarfQian/pelican-rush/issues/3) | 核对 24 项强化在各等级的数值与实际效果 |
 | 2027-02-06 | [骑手与双视角装扮](https://github.com/ScarfQian/pelican-rush/issues/4) | 逐位复核技能触发、角色轮廓及骑手价格 |
 | 2027-02-20 | [成长节奏与成就奖励](https://github.com/ScarfQian/pelican-rush/issues/5) | 收集首购需要的局数、金币来源与升级顺序，不采集浏览器存档 |
@@ -23,6 +27,14 @@ description: V5.0.0「海湾传奇」合并发布了原计划分阶段制作的�
 ## 下一步如何调整
 
 遇到无法开局、存档丢失、重复扣款或结算异常，先处理影响进度的问题。[反馈问题](https://github.com/ScarfQian/pelican-rush/issues/new)时，请说明设备、浏览器、在线版或离线版、选择的赛程和组别，并写下操作步骤。公开讨论请勿附带个人存档。
+
+### [开局怪物和伤害节奏](https://github.com/ScarfQian/pelican-rush/issues/6)
+
+记录第一只怪物的可见性、第一次受伤原因、首分钟的躲避机会。分别收集键鼠和触屏、成长和公平两组反馈。根据反馈决定是否调整追击距离、水弹飞行时间与波次间隔。
+
+### [在线排行、好友赛和赛季归档](https://github.com/ScarfQian/pelican-rush/issues/7)
+
+优先跟进重复上榜、断线后丢分、好友房截止及跨月排名问题。结合实际举报决定是否增加更严格的成绩核对。请提供骑手编号、赛程及发生时间，切勿在公开反馈中附上恢复码或好友房邀请码。
 
 ### [兼容性与操作体验](https://github.com/ScarfQian/pelican-rush/issues/1)
 

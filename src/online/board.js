@@ -1,0 +1,948 @@
+// 鹈鹕飞骑 · 海湾排行榜。游戏与独立页共用。
+;(function () {
+  'use strict';
+
+  const cloud = window.PRCloud;
+  const groups = {growth:'成长组', fair:'公平组'};
+  const modes = {endless:'无限', adventure:'冒险 180s', quick:'挑战 60s'};
+  const metrics = {score:'得分', time:'生存时间'};
+  const periods = {week:'本周', season:'本赛季', all:'总榜'};
+  const outfits = {hero:'骑手', skin:'皮肤', bike:'自行车', gun:'水炮'};
+  const size = 20;
+  const own = (obj, key) => obj && Object.prototype.hasOwnProperty.call(obj, key);
+  const list = v => Array.isArray(v) ? v : [];
+  const num = n => Number(n).toLocaleString('zh-CN');
+  const pad = n => String(n).padStart(2, '0');
+  const month = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+  const playerId = input => {
+    const id = Number(input?.id ?? input);
+    return Number.isSafeInteger(id) && id >= 1001 ? id : null;
+  };
+  const mine = row => !!cloud.player && row.id === cloud.player.id;
+  const when = ms => {
+    const d = new Date(ms);
+    return d.getFullYear() + '/' + pad(d.getMonth()+1) + '/' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  };
+  const clock = seconds => {
+    const minutes = Math.floor(seconds / 60);
+    return (minutes >= 60 ? Math.floor(minutes/60) + ':' + pad(minutes%60) : minutes) + ':' + pad(seconds%60);
+  };
+  const mark = (row, metric) => metric === 'time' ? clock(row.seconds) : num(row.score);
+  const rules = item => [groups[item.group], modes[item.mode], metrics[item.metric]].join(' · ');
+  const periodName = value => periods[value] || value + ' 赛季';
+  const webPage = () => document.body.dataset.prPage === 'board';
+  let ui = null;
+
+  // 昵称、房名、错误消息等一律作为文本节点插入。
+  function el(tag, cls, ...children) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    for (const child of children.flat()) {
+      if (child != null && child !== false) node.append(child);
+    }
+    return node;
+  }
+  const div = (cls, ...items) => el('div', cls, ...items);
+  const span = (cls, ...items) => el('span', cls, ...items);
+  const note = text => el('p', 'pb-note', text);
+  const title = text => el('h2', '', text);
+  const actions = (...items) => div('pb-actions', ...items);
+  const line = (...items) => div('pb-line', ...items);
+  const chip = text => span('pb-chip', text);
+  const field = (text, control) => el('label', 'pb-field', span('', text), control);
+  const paths = {
+    trophy:'M6 3h12v7a6 6 0 0 1-12 0ZM6 5H2v2q0 5 5 5M18 5h4v2q0 5-5 5M12 16v4M7 21h10',
+    world:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
+    rooms:'M14 21v-2a6 6 0 0 0-12 0v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM17 4a4 4 0 0 1 0 7M17 14q5 1 5 7',
+    profile:'M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM3 21c1-9 17-9 18 0',
+    close:'M6 6l12 12M6 18 18 6', back:'M20 12H4m7-7-7 7 7 7', next:'m9 5 7 7-7 7',
+    refresh:'M21 5v6h-6M3 19v-6h6M4 8a9 9 0 0 1 17 3M20 16a9 9 0 0 1-17-3',
+    find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
+    share:'M12 15V2m-5 5 5-5 5 5M6 11H3v10h18V11h-3',
+    play:'M6 3v18l14-9Z', add:'M12 4v16M4 12h16',
+    flag:'M4 22V3q4-2 8 0t8 0v10q-4 2-8 0t-8 0', copy:'M8 8h13v13H8ZM4 16H3V3h13v1',
+    lock:'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 15v2'
+  };
+  function svgNode(tag, attrs) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return node;
+  }
+  function icon(name) {
+    const svg = svgNode('svg', {viewBox:'0 0 24 24', class:'pb-icon', 'aria-hidden':'true'});
+    svg.append(svgNode('path', {d:paths[name]}));
+    return svg;
+  }
+  function button(label, click, cls = '', symbol) {
+    const b = el('button', 'pb-btn ' + cls, symbol && icon(symbol), label);
+    b.type = 'button';
+    if (click) b.addEventListener('click', click);
+    return b;
+  }
+  function round(symbol, text, onClick) {
+    const b = button(null, onClick, 'pb-round', symbol);
+    b.setAttribute('aria-label', text);
+    b.title = text;
+    return b;
+  }
+  function input(label, type = 'text', value = '') {
+    const item = el('input');
+    item.type = type;
+    item.setAttribute('aria-label', label);
+    item.autocomplete = 'off';
+    item.spellcheck = false;
+    item.value = value;
+    item.required = true;
+    return item;
+  }
+  function select(items, value, label) {
+    const box = el('select');
+    box.setAttribute('aria-label', label);
+    for (const [id, text] of Object.entries(items)) box.add(new Option(text, id, false, id === value));
+    return box;
+  }
+  function form(cls, submit, onSubmit, ...parts) {
+    const node = el('form', cls, ...parts);
+    submit.type = 'submit';
+    node.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!submit.disabled) onSubmit();
+    });
+    return node;
+  }
+  function required(control, message) {
+    if (control.value.trim()) return control.value.trim();
+    control.focus();
+    toast(message, true);
+    return '';
+  }
+  function focus(node) {
+    if (node?.isConnected) node.focus({preventScroll:true});
+  }
+  function toast(message, error = false) {
+    clearTimeout(ui.timer);
+    ui.toast.classList.toggle('pb-error', error);
+    ui.toast.textContent = message;
+    ui.toast.hidden = false;
+    const node = ui.toast;
+    ui.timer = setTimeout(() => { node.hidden = true; }, error ? 6500 : 3600);
+  }
+  const failure = e => e?.message || '连接中断，请稍后再试。';
+  async function perform(control, request, done) {
+    if (control.disabled || !control.isConnected) return;
+    control.disabled = true;
+    control.setAttribute('aria-busy', 'true');
+    try {
+      const result = await request();
+      if (control.isConnected && done) done(result);
+    } catch (e) {
+      if (control.isConnected && e?.name !== 'AbortError') toast(failure(e), true);
+    } finally {
+      control.disabled = false;
+      control.removeAttribute('aria-busy');
+    }
+  }
+  function empty(heading, copy, ...buttons) {
+    return div('pb-empty', icon('flag'), title(heading), note(copy), buttons.some(Boolean) ? actions(...buttons) : null);
+  }
+  // 换榜、翻页、关闭时旧容器被移除，迟到的响应不会改写下一页。
+  async function load(host, path, render) {
+    const waiting = div('pb-wait', icon('refresh'), '正在读取…');
+    waiting.setAttribute('role', 'status');
+    host.replaceChildren(waiting);
+    try {
+      const result = await cloud.api(path);
+      if (waiting.isConnected) render(result);
+    } catch (e) {
+      if (!waiting.isConnected) return;
+      const retry = button('重新加载', () => load(host, path, render), 'pb-primary', 'refresh');
+      host.replaceChildren(empty('暂时无法读取', failure(e), retry));
+    }
+  }
+
+  function hideSheet() {
+    if (!ui?.sheet) return;
+    const {box, trigger} = ui.sheet;
+    ui.sheet = null;
+    box.remove();
+    ui.shell.inert = false;
+    focus(trigger?.isConnected ? trigger : ui.main);
+  }
+  function sheet(heading, ...items) {
+    const trigger = ui.sheet?.trigger || document.activeElement;
+    hideSheet();
+    const exit = round('close', '关闭面板', hideSheet);
+    const panel = div('pb-panel', line(title(heading), exit), ...items);
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', heading);
+    panel.setAttribute('aria-modal', 'true');
+    const box = div('pb-shade', panel);
+    box.addEventListener('click', e => { if (e.target === box) hideSheet(); });
+    ui.sheet = {box, trigger};
+    ui.shell.inert = true;
+    ui.root.append(box);
+    focus(exit);
+  }
+  function close() {
+    if (!ui) return;
+    const {root, origin, timer} = ui;
+    ui = null;
+    clearTimeout(timer);
+    if (root.open && root.close) root.close();
+    root.remove();
+    focus(origin);
+    window.dispatchEvent(new Event('pr-board-close'));
+  }
+  function exitBoard() {
+    close();
+    if (webPage()) window.location.assign('../');
+  }
+  function skip() {
+    cloud.skip();
+    exitBoard();
+  }
+  function escape(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (ui?.sheet) hideSheet();
+    else exitBoard();
+  }
+  function header(view) {
+    const nav = el('nav', 'pb-nav');
+    nav.setAttribute('aria-label', '排行榜导航');
+    const tabs = [
+      ['world','世界榜', () => go(ui.world)],
+      ['rooms','好友房', () => go({tab:'rooms'})],
+      ['profile','骑手档案', () => go({tab:'profile'})]
+    ];
+    for (const [tab, label, click] of tabs) {
+      const b = button(label, click, '', tab);
+      if (view.tab === tab) b.setAttribute('aria-current', 'page');
+      nav.append(b);
+    }
+    const user = button(span('pb-cut', cloud.player ? cloud.player.name : '注册 / 找回'),
+      () => identity(), 'pb-user', 'lock');
+    user.title = cloud.player ? '管理骑手证' : '注册或找回骑手证';
+    if (view.tab === 'identity') user.setAttribute('aria-current', 'page');
+    const brand = div('pb-brand', span('pb-emblem', icon('trophy')),
+      div('', span('', 'PELICAN RUSH'), el('h1', '', '海湾排行榜')));
+    ui.head.replaceChildren(brand, nav, user,
+      round(webPage() ? 'back' : 'close', webPage() ? '返回官网' : '关闭排行榜', exitBoard));
+  }
+  function pending() {
+    if (!cloud.player || !cloud.pending()) return;
+    const b = button('重新同步', () => perform(b, () => cloud.retry(), () => {
+      go(ui.view, true);
+      toast(cloud.pending() ? '仍有对局待同步，请稍后重试。' : '对局已同步。');
+    }), '', 'refresh');
+    ui.main.append(div('pb-sync', span('', num(cloud.pending()) + ' 局待同步'), b));
+  }
+  function back(view, label = '返回') {
+    return button(label, () => go(view, true), 'pb-link', 'back');
+  }
+  function go(view, restore = false) {
+    if (ui.view) ui.view.top = ui.scroll.scrollTop;
+    hideSheet();
+    ui.toast.hidden = true;
+    ui.view = view;
+    ui.account = cloud.player?.id;
+    if (view.tab === 'world') ui.world = view;
+    header(view);
+    const host = div('pb-stack');
+    ui.main.replaceChildren();
+    ui.scroll.scrollTop = 0;
+    focus(ui.main);
+    if (cloud.offline) {
+      const link = el('a', 'pb-btn pb-primary', '打开官网游戏');
+      link.href = cloud.playURL;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      ui.main.append(empty('当前为离线版', '在线排名、骑手档案和好友房在官网开放。', link,
+        ui.first && !cloud.player ? button('跳过，离线游玩', skip) : button('返回', exitBoard)));
+      return;
+    }
+    pending();
+    ui.main.append(host);
+    const settled = () => { if (restore && host.isConnected) ui.scroll.scrollTop = view.top || 0; };
+    if (view.tab === 'identity') renderIdentity(host, view);
+    else if (view.tab === 'profile') profile(host, view, settled);
+    else if (view.tab === 'rooms' && !view.room) rooms(host, view, settled);
+    else leaderboard(host, view, settled);
+  }
+  function world(options = {}) {
+    const mode = own(modes, options.mode) ? options.mode : 'endless';
+    const period = own(periods, options.period) || month(options.period) ? options.period : 'season';
+    return {tab:'world', group:options.group === 'fair' ? 'fair' : 'growth', mode,
+      metric:mode === 'endless' && options.metric === 'time' ? 'time' : 'score', period,
+      player:playerId(options.player), page:1};
+  }
+  function roomView(room, player) {
+    return {...world({...room, period:'all', player}), tab:'rooms', room};
+  }
+  function open(options = {}) {
+    if (!ui) {
+      const root = el('dialog');
+      root.id = 'prBoard';
+      root.setAttribute('aria-label', '鹈鹕飞骑在线排行榜');
+      const head = div('pb-head');
+      const main = div('pb-main');
+      main.tabIndex = -1;
+      const scroll = div('pb-scroll', main);
+      const shell = div('pb-shell', div('pb-bar', head), scroll);
+      const notice = div('pb-toast');
+      notice.setAttribute('role', 'status');
+      notice.hidden = true;
+      ui = {root, shell, main, scroll, head, toast:notice, origin:document.activeElement};
+      root.append(shell, notice);
+      document.body.append(root);
+      root.addEventListener('cancel', escape);
+      root.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !e.isComposing) escape(e);
+      });
+      if (root.showModal) root.showModal();
+      else root.setAttribute('open', '');
+    }
+    ui.first = !!options.first;
+    const id = playerId(options.player);
+    ui.world = world({...options, player:options.tab === 'profile' || options.room ? null : id});
+    let target = ui.world;
+    if (options.invite) target = {tab:'rooms', invite:String(options.invite).trim()};
+    else if (options.tab === 'profile') target = {tab:'profile', player:id};
+    else if (options.room?.code) target = roomView(options.room, id);
+    else if (options.tab === 'rooms') target = {tab:'rooms'};
+    if (options.tab === 'identity' || (ui.first && !cloud.player && !options.tab && !options.invite)) {
+      target = {tab:'identity', after:target};
+    }
+    go(target);
+  }
+
+  function identity(after = ui.view) {
+    if (after.tab === 'identity') after = after.after;
+    go({tab:'identity', after:after || ui.world});
+  }
+  // 本页的注册和找回会自行跳转。其他标签页切换身份或授权失效时清除旧的私有内容。
+  window.addEventListener('pr-identity', () => {
+    if (!ui) return;
+    const current = ui;
+    if (ui.account !== cloud.player?.id) hideSheet();
+    setTimeout(() => {
+      if (ui !== current || ui.account === cloud.player?.id) return;
+      go(cloud.player ? {tab:'profile'} : {tab:'identity', after:ui.world});
+      toast(cloud.player ? '已切换骑手。' : '请重新找回骑手身份。');
+    }, 0);
+  });
+  function copyButton(text, label, control) {
+    const b = button(label, () => perform(b, async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        if (control?.isConnected) {
+          control.focus();
+          control.select();
+        }
+        throw new Error('浏览器未允许复制，请选中文字手动复制。');
+      }
+    }, () => toast('已复制')), '', 'copy');
+    return b;
+  }
+  function selectable(text, label) {
+    const area = el('textarea', 'pb-selectable');
+    area.readOnly = true;
+    area.rows = 2;
+    area.setAttribute('aria-label', label);
+    area.value = text;
+    area.spellcheck = false;
+    return area;
+  }
+  // 仅本人点击后从本机读取，不写入档案、分享文字或 URL。
+  function showRecovery() {
+    let code;
+    try { code = cloud.recovery(); } catch { toast('无法读取本机恢复码。', true); return; }
+    if (!code) {
+      sheet('我的恢复码', note('此设备没有保存恢复码。请在原设备上查看，或使用之前保存的副本。'));
+      return;
+    }
+    const area = selectable(code, '我的恢复码');
+    sheet('我的恢复码', el('p', 'pb-warning', '持有恢复码的人可以找回你的身份。请私下保存，不要截图转发。'),
+      area, actions(copyButton(code, '复制恢复码', area), button('隐藏并关闭', hideSheet, 'pb-primary')));
+  }
+  function renderIdentity(host, view) {
+    const me = cloud.player;
+    const after = view.after || ui.world;
+    const panel = div('pb-card pb-pass pb-stack',
+      span('pb-kicker', icon('lock'), 'PELICAN RUSH  /  骑手证'),
+      title(me ? me.name + ' · #' + me.id : '给你的骑手取个名字'),
+      note('参榜后，昵称、骑手编号、成绩和装扮会公开显示。请使用昵称，避免填写真实姓名或联系方式。'));
+    const name = input('骑手昵称', 'text', me?.name || '');
+    const save = button(me ? '修改昵称' : '注册并继续', null, 'pb-primary');
+    const nameForm = form('pb-stack', save, () => {
+      const value = required(name, '请填写昵称。');
+      if (!value || submit.disabled) return;
+      if (me && value === me.name) return toast('昵称与当前相同。');
+      perform(save, () => me ? cloud.rename(value) : cloud.register(value), () => {
+        if (me) {
+          go(view);
+          toast('昵称已更新。');
+        } else {
+          ui.first = false;
+          go(after);
+          toast('注册成功。请在右上角的骑手证中查看并妥善保存恢复码。');
+        }
+      });
+    }, field('公开昵称', name), actions(save, me && button('查看我的恢复码', showRecovery, '', 'lock')));
+    panel.append(nameForm);
+    if (me?.renamedAt) panel.append(note('上次改名 ' + when(me.renamedAt)));
+    const recover = el('details', 'pb-details', el('summary', '', me ? '用恢复码切换骑手' : '已有骑手？使用恢复码找回'));
+    const code = input('恢复码', 'password');
+    code.autocomplete = 'new-password';
+    code.autocapitalize = 'none';
+    const submit = button(me ? '确认切换身份' : '找回并继续', null, 'pb-primary');
+    recover.append(form('pb-stack', submit, () => {
+      const value = required(code, '请填写恢复码。');
+      if (!value || save.disabled) return;
+      perform(submit, () => cloud.recover(value), () => {
+        code.value = '';
+        ui.first = false;
+        go(me && !mine(me) ? {tab:'profile'} : after);
+        sheet('已找回骑手身份', el('p', 'pb-warning', '旧恢复码已失效。请查看并妥善保存新恢复码，不要转发给他人。'),
+          actions(button('查看新恢复码', showRecovery, 'pb-primary', 'lock'), button('稍后保存', hideSheet)));
+      });
+    }, note(me ? '切换前请保存当前骑手的恢复码。找回的骑手将获得新恢复码，旧码随即失效。' :
+      '请填写你私下保存的恢复码。恢复码只用于找回身份，请勿转发。'),
+    field('恢复码', code), actions(submit)));
+    recover.addEventListener('toggle', () => {
+      nameForm.hidden = recover.open;
+      if (!recover.open) code.value = '';
+    });
+    panel.append(recover, actions(ui.first && !me && button('跳过，离线游玩', skip, 'pb-link'),
+      back(after, me ? '返回' : after.invite ? '返回邀请' : '暂不注册，去看看')));
+    host.append(panel);
+  }
+
+  function sharePreview(heading, text, url, roomCode) {
+    const link = selectable(url, '分享链接');
+    const send = button('分享或复制', () => perform(send, () => cloud.share(text, url), result => {
+      if (result === '已复制') toast(result);
+    }), 'pb-primary', 'share');
+    const qr = div('pb-qr');
+    sheet(heading, el('p', 'pb-copy', text), qr, link,
+      actions(send, copyButton(url, '复制链接', link), roomCode && copyButton(roomCode, '复制房间码')),
+      note(roomCode ? '只把邀请发给好友。对方确认加入后才能查看房间榜。' :
+        '分享内容只含上方文字和游戏链接。'));
+    if (typeof window.PRQR === 'function') {
+      try {
+        Promise.resolve(window.PRQR(qr, url)).catch(() => { qr.hidden = true; });
+      } catch { qr.hidden = true; }
+    } else qr.hidden = true;
+  }
+  function shareRun(row, event) {
+    if (!mine(row) || event.room) return;
+    const label = event.period ? periodName(event.period) : '历史最佳';
+    const rank = row.rank ? '，第 ' + row.rank + ' 名' : '';
+    const result = mark(row, event.metric) + (event.metric === 'time' ? '' : ' 分');
+    sharePreview('分享我的战绩', '我在《鹈鹕飞骑》的战绩｜' + row.name + ' #' + row.id +
+      '\n' + rules(event) + ' · ' + label + '\n' + result + rank + '。来海湾一起骑！',
+      cloud.playURL + '?player=' + row.id);
+  }
+  function report(row) {
+    const reason = el('textarea');
+    reason.required = true;
+    reason.rows = 4;
+    reason.setAttribute('aria-label', '异常情况');
+    const submit = button('提交举报', null, 'pb-danger', 'flag');
+    sheet('举报异常战绩', note(row.name + ' #' + row.id + ' · ' + when(row.finishedAt)),
+      form('pb-stack', submit, () => {
+        const text = required(reason, '请说明异常情况。');
+        if (text) perform(submit, () => cloud.api('/report', {run:row.run, reason:text}), () => {
+          hideSheet();
+          toast('举报已提交。');
+        });
+      }, field('请说明这局的异常情况，勿填写个人信息', reason),
+      actions(submit, button('取消', hideSheet))));
+  }
+
+  // 在卡片挂载、有实际宽高后初始化每个骑手的画布。
+  function portrait(row) {
+    const box = span('pb-portrait');
+    box.setAttribute('aria-hidden', 'true');
+    const fallback = () => box.replaceChildren(icon('trophy'));
+    requestAnimationFrame(() => {
+      if (!box.isConnected) return;
+      if (typeof window.PRPodium !== 'function') return fallback();
+      try {
+        Promise.resolve(window.PRPodium(box, row)).catch(fallback);
+      } catch { fallback(); }
+    });
+    return box;
+  }
+  function podium(rows, event) {
+    const stage = div('pb-podium');
+    stage.setAttribute('aria-label', '前三名领奖台');
+    for (const place of [2, 1, 3]) {
+      const row = rows.find(r => Number(r.rank) === place);
+      if (!row) continue;
+      const card = button([
+        portrait(row),
+        span('pb-step', span('pb-medal', place), span('pb-cut', row.name),
+          span('pb-result', mark(row, event.metric)))
+      ], () => details(row, event), 'pb-place pb-place-' + place);
+      card.setAttribute('aria-label', '第 ' + place + ' 名，' + row.name + '，' + mark(row, event.metric) + '，查看战绩');
+      stage.append(card);
+    }
+    return stage;
+  }
+  function avatar(person) {
+    const style = cloud.catalog?.hero?.[person.look?.hero];
+    const node = span('pb-avatar', icon('profile'));
+    if (/^#[a-f0-9]{6}$/i.test(style?.color)) node.style.setProperty('--pb-suit', style.color);
+    if (/^#[a-f0-9]{6}$/i.test(style?.trim)) node.style.setProperty('--pb-trim', style.trim);
+    return node;
+  }
+  function tags(names, cls = '') {
+    return div('pb-tags ' + cls, names.map(name => chip(name)));
+  }
+  function lookOf(person) {
+    const parts = [];
+    for (const [key, label] of Object.entries(outfits)) {
+      const item = cloud.catalog?.[key]?.[person.look?.[key]];
+      if (item) parts.push(div('', span('pb-muted', label), el('b', '', item.name)));
+    }
+    return div('pb-outfit', parts);
+  }
+  function openProfile(id) {
+    if (ui.view.tab === 'profile' && (ui.view.player || cloud.player?.id) === id) return hideSheet();
+    go({tab:'profile', player:id, from:ui.view.tab === 'profile' ? ui.view.from : ui.view});
+  }
+  function stat(label, value) {
+    return div('pb-stat', span('pb-muted', label), el('b', '', value));
+  }
+  function details(row, event) {
+    const skillName = (dict, id) => own(dict, id) ? dict[id] : String(id);
+    const skills = list(row.skills).map(s => skillName(cloud.skills, s.id) + ' Lv.' + s.level);
+    const evolutions = list(row.evolutions).map(id => skillName(cloud.evolutions, id));
+    const badges = list(row.badges);
+    const person = button([avatar(row), span('pb-cut', row.name), span('pb-muted', '#' + row.id), icon('next')],
+      () => openProfile(row.id), 'pb-person');
+    sheet('单局战绩', line(person, row.rank ? chip('第 ' + row.rank + ' 名') : null),
+      note((event.room ? '好友房 · ' : '') + rules(event) +
+        (!event.room && event.period ? ' · ' + periodName(event.period) : '') + ' ／ ' + when(row.finishedAt)),
+      div('pb-stats', stat('得分', num(row.score)), stat(event.mode === 'endless' ? '生存时间' : '用时', clock(row.seconds)),
+        stat('最长连击', num(row.combo)), stat('命中', num(row.hits)), stat('完美闪避', num(row.dodges)),
+        stat('击败首领', num(row.bosses)), stat('骑行距离（米）', num(row.meters))),
+      el('h3', '', '本局装扮'), lookOf(row),
+      skills.length > 0 && el('h3', '', '技能构筑'), skills.length > 0 && tags(skills),
+      evolutions.length > 0 && el('h3', '', '进化组合'), evolutions.length > 0 && tags(evolutions, 'pb-gold'),
+      event.mode === 'endless' && !skills.length && !evolutions.length && note('这局没有记录技能或进化组合。'),
+      badges.length > 0 && el('h3', '', '勋章'), badges.length > 0 && tags(badges, 'pb-gold'),
+      actions(button('查看骑手档案', () => openProfile(row.id), '', 'profile'),
+        mine(row) && !event.room && button('分享战绩', () => shareRun(row, event), 'pb-primary', 'share'),
+        !mine(row) && row.run != null && button('举报异常', () => report(row), 'pb-link', 'flag')));
+  }
+
+  function searchBox(value, submit, label) {
+    const id = input('骑手编号', 'text', value || '');
+    id.inputMode = 'numeric';
+    id.enterKeyHint = 'search';
+    id.placeholder = '骑手编号';
+    const search = button(label, null, '', 'find');
+    return form('pb-search', search, () => {
+      const raw = id.value.trim().replace(/^#/, '');
+      if (!/^\d+$/.test(raw) || !playerId(raw)) {
+        id.focus();
+        return toast('请填写从 1001 起的数字编号。', true);
+      }
+      submit(playerId(raw));
+    }, id, search);
+  }
+  function profile(host, view, settled) {
+    const id = view.player || cloud.player?.id;
+    const page = div('pb-stack');
+    host.append(line(view.from ? back(view.from, '返回榜单') : title('骑手档案'),
+      searchBox(id, openProfile, '查档案')), page);
+    if (!id) {
+      page.append(empty('还没有在线骑手证', '注册或找回后即可查看自己的历史最佳战绩和赛季奖牌。也可以直接按编号查看公开档案。',
+        button('注册 / 找回', () => identity(), 'pb-primary')));
+      return;
+    }
+    load(page, '/players/' + id, data => {
+      const p = data.player;
+      const medals = list(data.honors);
+      const records = list(data.records);
+      const badges = list(p.badges);
+      const hero = div('pb-profile pb-card', portrait(p), div('pb-stack',
+        line(title(p.name), chip('Lv.' + p.level + '  ·  #' + p.id)), lookOf(p),
+        badges.length ? tags(badges, 'pb-gold') : note('暂未获得勋章。'),
+        mine(p) && actions(button('改名与恢复码', () => identity(), '', 'lock'),
+          button('查看我的世界排名', () => go({...ui.world, player:p.id, page:1})))));
+      const wins = div('pb-card pb-stack', line(title('赛季奖牌'), chip(medals.length + ' 枚')));
+      if (medals.length) {
+        wins.append(div('pb-grid', medals.map(m => button([
+          span('pb-medal', m.rank), span('pb-text', el('b', '', m.season + ' · 第 ' + m.rank + ' 名'), span('pb-muted', rules(m))),
+          icon('next')
+        ], () => go(world({...m, period:m.season, player:p.id})), 'pb-honor pb-tone-' + ([1,2,3].includes(m.rank) ? m.rank : 0)))));
+      } else wins.append(note('暂未获得赛季奖牌。'));
+      const history = div('pb-stack', title('各赛程历史最佳'));
+      if (records.length) history.append(div('pb-grid', records.map(r => {
+        const row = {...r, id:p.id, name:p.name};
+        return button([span('pb-text', el('b', '', rules(r)), span('pb-muted', when(r.finishedAt))),
+          span('pb-result', mark(r, r.metric)), icon('next')], () => details(row, r), 'pb-record');
+      })));
+      else history.append(empty('还没有参赛记录', '完成对局并同步后，就能在这里查看成绩和本局构筑。',
+        button('查看世界榜', () => go(ui.world))));
+      page.replaceChildren(hero, wins, history);
+      settled();
+    });
+  }
+
+  function segments(label, options, selected, change) {
+    const box = div('pb-segments');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', label);
+    for (const [value, text] of Object.entries(options)) {
+      const b = button(text, () => { if (selected !== value) change(value); });
+      b.setAttribute('aria-pressed', String(selected === value));
+      box.append(b);
+    }
+    return box;
+  }
+  function filters(view) {
+    function change(next) {
+      const updated = {...view, ...next, page:1};
+      if (updated.mode !== 'endless') updated.metric = 'score';
+      go(updated);
+    }
+    const time = select({...periods, ...(month(view.period) ? {[view.period]:periodName(view.period)} : {})},
+      view.period, '时间范围');
+    time.addEventListener('change', () => change({period:time.value}));
+    const deck = div('pb-filters',
+      segments('组别', groups, view.group, group => change({group})),
+      segments('赛程', modes, view.mode, mode => change({mode})),
+      view.mode === 'endless' && segments('排行指标', metrics, view.metric, metric => change({metric})),
+      div('pb-period', time, round('refresh', '刷新排行榜', () => go(view, true))));
+    return {deck, time};
+  }
+  function rowButton(row, view) {
+    const time = view.metric === 'time';
+    const badge = list(row.badges)[0];
+    return button([
+      span('pb-rank', row.rank),
+      span('pb-rider', avatar(row), span('pb-text', span('pb-cut', row.name),
+        span('pb-sub', 'Lv.' + row.level + ' · #' + row.id))),
+      span('pb-extra pb-cut', badge || ''),
+      span('pb-secondary', time ? num(row.score) : clock(row.seconds)),
+      span('pb-result', mark(row, view.metric)), icon('next')
+    ], () => details(row, view), 'pb-row' + (mine(row) ? ' pb-self' : ''));
+  }
+  function pageControls(view, pages) {
+    const prev = round('back', '上一页', () => go({...view, page:view.page-1, jump:true}));
+    const next = round('next', '下一页', () => go({...view, page:view.page+1, jump:true}));
+    prev.disabled = view.page === 1;
+    next.disabled = view.page >= pages;
+    const value = input('跳转页码', 'number', view.page);
+    value.min = 1;
+    value.max = pages;
+    value.inputMode = 'numeric';
+    const jump = button('跳转');
+    return form('pb-pager', jump, () => go({...view, page:Number(value.value), jump:true}),
+      prev, value, span('', '/ ' + num(pages)), jump, next);
+  }
+  function locate(row, view) {
+    const page = Math.ceil(row.rank / size);
+    return button('定位', () => go({...view, page, jump:row.id}), 'pb-link', 'find');
+  }
+  function standing(data, view) {
+    const {me, above} = data;
+    const account = cloud.player;
+    const box = div('pb-card pb-standing', line(title('我的排名'),
+      me ? locate(me, view) : account ? chip('#' + account.id) : null));
+    if (me) {
+      let message = '暂无相邻名次数据';
+      if (me.rank === 1) message = '暂列榜首！';
+      else if (above) {
+        const time = view.metric === 'time';
+        const gap = time ? above.seconds - me.seconds : above.score - me.score;
+        if (gap > 0) message = '距上一名还差 ' + num(gap) + (time ? ' 秒' : ' 分');
+        else if (gap === 0) message = time ? '与上一名生存时间相同' : '与上一名同分';
+      }
+      box.append(button([span('pb-big', '#' + me.rank), span('pb-result', mark(me, view.metric)), icon('next')],
+        () => details(me, view), 'pb-my-run'), note(message));
+      if (!view.room) box.append(button('分享我的战绩', () => shareRun(me, view), 'pb-link', 'share'));
+    } else if (account) {
+      box.append(el('strong', '', '尚未上榜'), note(view.room ? '本房间还没有你的战绩。' : '你在这个榜单中还没有记录。'));
+    } else {
+      box.append(note('注册或找回骑手证后即可参榜，追踪自己的排名和分差。'),
+        button('注册 / 找回', () => identity(), '', 'profile'));
+    }
+    if (!view.room && month(view.period)) {
+      box.append(button('查看本赛季', () => go({...view, period:'season', page:1}), 'pb-primary'));
+    } else if (account) {
+      if (!view.room && cloud.room) {
+        const selected = matchingRoom(view);
+        box.append(note(selected ? '本局同时参加好友房「' + selected.name + '」。' :
+          '所选好友房的组别或赛程不同，本局只参加世界榜。'));
+      }
+      box.append(playButton(view));
+    }
+    return box;
+  }
+
+  // 两个入口共用的海湾灯塔，无外部图片或字体依赖。
+  function beacon() {
+    const svg = svgNode('svg', {class:'pb-beacon', viewBox:'0 0 176 134', preserveAspectRatio:'xMaxYMax meet', 'aria-hidden':'true'});
+    const paint = (fill, d) => svg.append(svgNode('path', {fill, d}));
+    svg.append(svgNode('circle', {cx:111, cy:61, r:45, fill:'#fff197'}));
+    paint('#fffea8', 'M76 66 0 54v-6l76 12Zm8-5 83-20v7L84 67Z');
+    paint('#19648b', 'M0 122 48 99l22 5 36-21 33 15 37-11v47H0Z');
+    paint('#092c52', 'M54 117 68 72h-5v-6h5V50h-6l18-15 18 15h-6v16h5v6h-5l14 45Z');
+    paint('#fffce0', 'M59 112 72 73h16l12 39Zm13-46V51h16v15Z');
+    paint('#ff6c52', 'm69 82 22-2 3 10-29 3ZM72 47l8-7 8 7Z');
+    paint('#123b60', 'M77 112V99h8v13ZM0 130l28-19 29 1 24-5 31 5 21 15 43-3v10H0Z');
+    paint('#e2fdff', 'M8 28q10-3 15 4 5-8 16-6-11 2-16 11-6-7-15-9ZM42 12q7-2 11 3 3-6 11-4-7 1-11 8-4-5-11-7Z');
+    return svg;
+  }
+  function highlight(data, view) {
+    const room = view.room;
+    const lead = view.page === 1 && data.rows.length;
+    let subtitle = '';
+    if (room) subtitle = '房间截止 ' + when(room.endsAt);
+    else if (view.period === 'season' && data.seasonEnd) subtitle = data.season + ' 赛季 · ' + when(data.seasonEnd) + ' 截止';
+    else if (month(view.period)) subtitle = periodName(view.period);
+    else if (data.now) subtitle = when(data.now) + ' 更新';
+    const poster = div('pb-bay' + (lead ? '' : ' pb-compact'), beacon(),
+      div('pb-caption', span('pb-kicker', (room ? '好友房' : periodName(view.period)) + '  /  ' + rules(view)),
+        el('h2', '', num(data.participants) + ' 人参赛'), note(subtitle)),
+      lead ? podium(data.rows, view) : null);
+    return div('pb-overview', poster, standing(data, view));
+  }
+  function rankings(data, view, settled) {
+    const pages = Math.max(1, Math.ceil(data.total / size));
+    const box = div('pb-stack');
+    const search = searchBox(view.player, player => go({...view, player, page:1, jump:true}), '查排名');
+    const table = div('pb-table pb-card', line(title('排名明细'), search));
+    let target = null;
+    if (view.player) {
+      const result = data.found;
+      const reset = round('close', '清除查找', () => go({...view, player:null, jump:true}));
+      const label = result ? '找到 #' + view.player : '#' + view.player + ' 当前未上榜';
+      const tools = actions(result && locate(result, view), !view.room && button('看档案', () => openProfile(view.player), 'pb-link'), reset);
+      table.append(div('pb-found', line(span('', label), tools), result && rowButton(result, view)));
+    }
+    if (data.rows.length) {
+      const time = view.metric === 'time';
+      table.append(div('pb-row pb-columns', span('', '排名'), span('', '骑手'), span('pb-extra', '勋章'),
+        span('pb-secondary', time ? '得分' : '用时'), span('', metrics[view.metric]), span('')));
+      for (const row of data.rows) {
+        const item = rowButton(row, view);
+        if (view.jump === row.id) target = item;
+        table.append(item);
+      }
+      if (pages > 1) table.append(pageControls(view, pages));
+    } else {
+      table.append(empty('暂无上榜成绩', view.room ? '房间成员完成对局并同步后，成绩会出现在这里。' : '可以切换时间、组别或赛程查看其他排名。'));
+    }
+    box.append(highlight(data, view), table);
+    if (list(data.changes).length) {
+      const updates = el('details', 'pb-card pb-details', el('summary', '', '榜单动态'));
+      for (const row of data.changes) updates.append(rowButton(row, view));
+      box.append(updates);
+    }
+    return {box, scrollToResult() {
+      settled();
+      if (!view.jump) return;
+      delete view.jump;
+      const node = target || table;
+      if (target) {
+        target.classList.add('pb-target');
+        focus(target);
+      }
+      node.scrollIntoView({block:target ? 'center' : 'start'});
+    }};
+  }
+  function leaderboard(host, view, settled) {
+    const area = div('pb-stack');
+    let time;
+    if (view.room) {
+      host.append(line(back({tab:'rooms'}, '所有好友房'), round('refresh', '刷新房间榜', () => go(view, true))));
+      if (!cloud.player) {
+        host.append(signInRoom());
+        return;
+      }
+    } else {
+      const controls = filters(view);
+      host.append(controls.deck);
+      time = controls.time;
+    }
+    host.append(area);
+    const {group, mode, metric, period, page, player, room} = view;
+    const query = new URLSearchParams({group, mode, metric, period, page, size});
+    if (player) query.set('player', player);
+    if (room) query.set('room', room.code);
+    load(area, '/board?' + query, data => {
+      const last = Math.max(1, Math.ceil(data.total / size));
+      if (page > last) return go({...view, page:last});
+      if (time) {
+        const archive = new Set(list(data.seasons).filter(s => month(s) && s !== data.season));
+        if (month(period)) archive.add(period);
+        time.length = 3;
+        for (const key of [...archive].sort().reverse()) time.add(new Option(periodName(key), key));
+        time.value = period;
+      }
+      const result = rankings(data, view, settled);
+      if (room) result.box.prepend(roomCard(room, true));
+      area.replaceChildren(result.box);
+      result.scrollToResult();
+    });
+  }
+
+  // 邀请摘要与成员榜使用不同的请求，预览不触发加入或绑定。
+  const active = room => cloud.room?.code === room.code;
+  const ended = room => Number(room.endsAt) <= Date.now();
+  function matchingRoom(event) {
+    const room = cloud.room;
+    return room && !ended(room) && room.mode === event.mode && room.group === event.group ? room : null;
+  }
+  function playButton(event) {
+    const room = event.room || matchingRoom(event);
+    const b = button(event.room ? '参加房间赛' : '开始比赛', () => {
+      if (room && ended(room)) return toast('这个房间已结束。', true);
+      perform(b, () => cloud.play({group:event.group, mode:event.mode, room:event.room || matchingRoom(event)}));
+    }, 'pb-primary', 'play');
+    if (room && ended(room)) {
+      b.disabled = true;
+      b.textContent = '房间已结束';
+    }
+    return b;
+  }
+  function inviteFriends(room) {
+    const url = cloud.playURL + '?room=' + encodeURIComponent(room.code);
+    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑》参加「' + room.name + '」\n' + rules(room) +
+      '\n房间码 ' + room.code + ' · 截止 ' + when(room.endsAt), url, room.code);
+  }
+  function leaveRoom(room) {
+    const b = button('确认退出', () => perform(b, async () => {
+      await cloud.api('/leave', {code:room.code});
+      if (active(room)) cloud.setRoom(null);
+    }, () => {
+      go({tab:'rooms'});
+      toast('已退出房间。');
+    }), 'pb-danger');
+    sheet('退出好友房', note('确认退出「' + room.name + '」？退出后将无法查看该房间的榜单。'),
+      actions(button('取消', hideSheet), b));
+  }
+  function roomSummary(room) {
+    return div('pb-room-info', line(title(room.name),
+      room.count != null && room.capacity != null && chip(room.count + ' / ' + room.capacity + ' 人')),
+      el('b', '', rules(room)),
+      note((ended(room) ? '已结束 · ' : '截止 ') + when(room.endsAt)));
+  }
+  function roomCard(room, current = false) {
+    const chosen = active(room);
+    const closed = ended(room);
+    const selectRoom = () => {
+      if (!chosen && ended(room)) return toast('这个房间已结束。', true);
+      cloud.setRoom(chosen ? null : room);
+      go(ui.view, true);
+      toast(chosen ? '已取消参赛房间。' : '已选择「' + room.name + '」作为参赛房间。');
+    };
+    const full = room.count >= room.capacity;
+    return div('pb-card pb-room' + (chosen ? ' pb-chosen' : ''),
+      line(span('pb-kicker', icon('lock'), '房间码 ' + room.code),
+        actions(chosen && chip('当前参赛房'), room.owner === cloud.player?.id && chip('我是房主'))),
+      roomSummary(room),
+      actions(!current && button('房间榜', () => go(roomView(room)), 'pb-primary', 'trophy'),
+        (!closed || chosen) && button(chosen ? '取消绑定' : '设为参赛房', selectRoom),
+        !closed && !full && button('邀请好友', () => inviteFriends(room), '', 'share'),
+        button('退出房间', () => leaveRoom(room), 'pb-link')),
+      current && !closed && note('仅成员可见。从这里开赛将选定此房间，并同时参加世界榜。'));
+  }
+  function signInRoom() {
+    return empty('好友房仅成员可见', '注册或找回骑手证，即可创建房间或确认加入好友的房间。',
+      button('注册 / 找回', () => identity(), 'pb-primary'));
+  }
+  function enterRoom(data) {
+    cloud.setRoom(data.room);
+    go(roomView(data.room));
+    toast('已选择「' + data.room.name + '」作为参赛房间。');
+  }
+  function invitePreview(host, code, settled) {
+    const body = div('pb-stack');
+    host.append(line(back({tab:'rooms'}, '返回好友房'), title('房间邀请')), body);
+    load(body, '/invite?code=' + encodeURIComponent(code), data => {
+      const r = data.room;
+      const panel = div('pb-card pb-pass pb-stack', span('pb-kicker', icon('lock'), '房间邀请 · ' + code), roomSummary(r));
+      if (ended(r)) panel.append(note('该房间已经结束。'));
+      else if (r.count >= r.capacity) panel.append(note('该房间已满员。'));
+      else if (!cloud.player) panel.append(note('请先注册或找回身份，再确认是否加入。'),
+        button('注册 / 找回', () => identity(), 'pb-primary'));
+      else {
+        const join = button('确认加入并设为参赛房', () => perform(join, () => cloud.api('/join', {code}), enterRoom), 'pb-primary');
+        panel.append(note('加入后可查看成员排名，并将此房间设为当前参赛房。每局只能绑定一个好友房。'),
+          actions(join, button('暂不加入', () => go({tab:'rooms'}))));
+      }
+      body.replaceChildren(panel);
+      settled();
+    });
+  }
+  function createRoom() {
+    const name = input('房间名称');
+    const group = select(groups, ui.world.group, '组别');
+    const mode = select(modes, ui.world.mode, '赛程');
+    const metric = select(metrics, ui.world.metric, '排行指标');
+    function syncMetric() {
+      metric.disabled = mode.value !== 'endless';
+      if (metric.disabled) metric.value = 'score';
+    }
+    syncMetric();
+    mode.addEventListener('change', syncMetric);
+    const days = input('持续天数', 'number', 7);
+    const capacity = input('人数上限', 'number', 10);
+    days.min = 1;
+    days.max = 30;
+    capacity.min = 2;
+    capacity.max = 50;
+    const submit = button('创建并设为参赛房', null, 'pb-primary', 'add');
+    sheet('创建好友房', form('pb-stack', submit, () => {
+      const value = required(name, '请填写房间名称。');
+      if (!value) return;
+      perform(submit, () => cloud.api('/rooms', {
+        name:value, group:group.value, mode:mode.value, metric:metric.value,
+        days:Number(days.value), capacity:Number(capacity.value)
+      }), enterRoom);
+    }, field('房间名称', name),
+    div('pb-form-grid', field('组别', group), field('赛程', mode), field('排行指标', metric),
+      field('持续天数（1–30）', days), field('人数上限（2–50）', capacity)),
+    note('创建后即可分享邀请码。每局可同时参加一个好友房和世界榜。'), actions(submit, button('取消', hideSheet))));
+  }
+  function rooms(host, view, settled) {
+    if (view.invite) return invitePreview(host, view.invite, settled);
+    const code = input('好友房邀请码');
+    code.placeholder = '输入邀请码';
+    code.autocapitalize = 'characters';
+    const preview = button('查看邀请', null, '', 'find');
+    host.append(div('pb-card pb-stack', line(title('好友房'),
+      actions(cloud.player && button('创建房间', createRoom, 'pb-primary', 'add'),
+        round('refresh', '刷新房间列表', () => go(view, true)))),
+      form('pb-search', preview, () => {
+        const value = required(code, '请填写邀请码。');
+        if (value) go({tab:'rooms', invite:value});
+      }, code, preview),
+      note('房间榜仅成员可见。每局最多绑定一个好友房，成绩可同时计入世界榜。')));
+    if (!cloud.player) {
+      host.append(signInRoom());
+      return;
+    }
+    const page = div('pb-stack');
+    host.append(page);
+    load(page, '/rooms', data => {
+      const entries = list(data.rooms);
+      if (entries.length) {
+        page.replaceChildren(line(title('我的房间'), chip(entries.length + ' 间')),
+          div('pb-grid', entries.map(r => roomCard(r))));
+      } else page.replaceChildren(empty('还没有加入房间', '使用好友发来的邀请码，或创建一个新房间。'));
+      settled();
+    });
+  }
+
+  window.PRBoard = {open, close, isOpen:() => !!ui};
+})();

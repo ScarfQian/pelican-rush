@@ -114,12 +114,13 @@ function progress(dt,dz){
       if(e.t>e.length){if(e.chute)retire(e.chute);eventOff()}
     }
   }
+  enemyWaves(dt);
   if(G.elapsed>G.thiefDue){
     if(G.fish>0){spawn('bird',0,24);G.thiefDue+=range(29,37)}
     else G.thiefDue+=4;
   }
   G.nextWall-=dz;G.nextLoot-=dz;G.spawn-=dz;
-  if(G.spawn<=0){spawnTarget(57);G.spawn+=range(9.3,13.4)-G.stage*.67-G.pressure*2.25}
+  if(G.spawn<=0){spawnTarget(57);G.spawn+=range(18,24)-G.stage*.67-G.pressure*2.25}
   if(travel+46>=G.rampDue){
     const d=G.rampDue-travel;
     const secret=G.paths++%2===0,x=pick([-2.72,2.72]);
@@ -213,7 +214,7 @@ function actorStep(dt,dz){
   sweep(items);
   for(const h of hazards){
     if(!h.live)continue;
-    const k=h.kind,frozen=h.ice>0;
+    const k=h.kind,frozen=h.ice>0,previousD=h.d;
     h.ice-=dt;
     const step=frozen?0:dt*speedRatio(h);
     h.age+=step;
@@ -221,6 +222,7 @@ function actorStep(dt,dz){
     h.x+=h.dx*step;
     if(h.dx&&abs(h.x)>4.32&&h.dx*h.x>0)h.dx=-h.dx;
     h.o.rotation.y=yawAt(h.d);
+    if(h.raid)chase(h,step);
     if(k==='drop')h.y=Math.max(0,h.fall-4.9*h.age*h.age);
     if(k==='crab')h.o.rotation.z=.12*sin(h.age*17);
     if(k==='van')h.x=clamp(h.x0+.89*sin(h.age*1.4),-3.28,3.28);
@@ -237,7 +239,7 @@ function actorStep(dt,dz){
     }
     if(k==='shark'){
       if(h.age<1.36){h.x=mix(-8.4,h.x0,ease(h.age/1.36));h.y=1.53+2.7*sin(h.age*PI/1.36)}
-      else{h.y=1.57+.39*sin(h.age*5.7);h.x=approach(h.x,G.x,.95,step)}
+      else{h.y=1.57+.39*sin(h.age*5.7);if(h.d>.85*G.v)h.x=approach(h.x,G.x,.95,step)}
       if(G.boosting&&h.d<15){h.flee=(h.flee||0)+dt;if(h.flee>.42){h.live=false;pop('甩开鲨鱼！');points(350)}}
     }
     if(k==='slap'){
@@ -249,8 +251,10 @@ function actorStep(dt,dz){
       }
     }
     if(k==='ball'){
-      h.d=h.d0*(1-h.age/h.duration);h.x=mix(h.x0,h.toX,h.age/h.duration);
-      h.y=mix(h.startY,1.28,h.age/h.duration)+sin(PI*h.age/h.duration)*1.98;
+      if(h.age>h.duration+.32){h.live=false;continue}
+      const flight=Math.min(1,h.age/h.duration);
+      h.d=h.d0*(1-flight);h.x=mix(h.x0,h.toX,flight);
+      h.y=mix(h.startY,1.28,flight)+sin(PI*flight)*1.98;
     }
     position(h);
     if(k==='tire')h.o.position.x+=.76*sin(h.o.rotation.z);
@@ -268,7 +272,9 @@ function actorStep(dt,dz){
       h.passed=true;gain(5);points(125);
     }
     const reachZ=k==='van'?2.72:k==='slap'?1.95:k==='ramp'||k==='portal'?1.34:.89;
-    if(k!=='gap'&&!h.passed&&abs(h.d-.55)<reachZ&&abs(h.x-G.x)<h.w+.285){
+    // 保留两帧之间越过玩家的高速碰撞，防止低帧率下穿过目标。
+    const crosses=abs(h.d-.55)<reachZ||(previousD>.55&&h.d<=.55);
+    if(k!=='gap'&&!h.passed&&crosses&&abs(h.x-G.x)<h.w+.285){
       if(k==='ramp'||k==='portal'){
         h.passed=true;
         if(G.air<.78&&!G.super)jump(10.51);
@@ -284,20 +290,21 @@ function actorStep(dt,dz){
         if(k!=='slap'){h.live=false;splash(poolPoint(h),true);points(100)}
       }else if(k==='sign'?G.air>.29:G.air<h.height+h.y-(k==='ball'?1.17:0)){
         const labels={cone:'路锥减速',crate:'撞上木箱',drop:'撞上货箱',van:'紧急刹车',wave:'被巨浪冲走',slap:'触手重击',sign:'撞到广告牌',peel:'轮胎打滑',tire:'轮胎撞击',crab:'被蟹钳夹住',rail:'撞到护栏',shark:'鲨鱼突袭',ball:'水球命中',barrel:'水桶爆炸'};
-        const hard=['van','wave','slap','shark','ball','rail','barrel','sign'].includes(k);
+        const hard=['crab','tire','drop','crate','van','wave','slap','shark','ball','rail','barrel','sign'].includes(k);
         const hit=hurt(hard?1:0,labels[k],k==='wave'||k==='sign');
         if(hit){
           if(k==='peel')G.slip=1.3;
           if(k==='tire'){G.dx=14*Math.sign(h.dx||1);G.x=clamp(G.x+Math.sign(h.dx||1)*.59,-4.43,4.43)}
-          if(k==='crab')G.claw=.86;
+          if(k==='crab')G.claw=.56;
           if(k==='van')G.brake=.67;
           if(k==='crate'||k==='drop')G.dizzy=1.26;
           if(k==='barrel')burst(h.x,.5,-h.d,4,0xff9b32);
         }
         if(!G.dodge||k!=='van')h.passed=true;
-        if(['cone','crate','drop','ball','barrel','peel'].includes(k)&&hit){splash(poolPoint(h),true);h.live=false}
+        if(k==='ball'||(['cone','crate','drop','barrel','peel'].includes(k)&&hit)){splash(poolPoint(h),true);h.live=false}
       }
     }
+    if(k==='ball'&&h.age>=h.duration)h.live=false;
     if(h.d< -8)h.live=false;
     if(G.state!=='race')break;
   }

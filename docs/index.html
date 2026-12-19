@@ -1,28 +1,79 @@
 ---
 layout: bay
 key: home
-title: 海湾传奇
-description: 骑着自行车沿海岸打靶、躲巨浪、战章鱼。V5 加入金币、8 位骑手和海湾基地。打开浏览器直接玩，也可下载单文件离线玩。
+title: V5.1 海湾荣耀
+description: 骑车躲巨浪，开炮打章鱼！查看鹈鹕飞骑 V5.1 成长组和公平组的本周前三名，发起好友赛，或下载单文件离线游玩。
 ---
-<section class="hero" aria-label="鹈鹕飞骑 · 海湾传奇">
+<section class="hero" aria-label="鹈鹕飞骑 · 海湾荣耀">
   <img class="coast" src="./media/hero.jpg" width="1440" height="810" fetchpriority="high" alt="戴头盔、系红围巾的鹈鹕骑着装有水炮的红色自行车，驶过海边的灯塔">
   <div class="bill">
     <h1>{% include logotype.svg %}</h1>
     <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 骑车躲巨浪，开炮打章鱼！</p>
     <div class="actions">
       <a class="button yellow" href="./play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
-      <button class="button" id="share" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12l10-6M8 12l10 6" stroke="currentColor" stroke-width="2.4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg><span aria-live="polite">分享给朋友</span></button>
+      <a class="button" href="#glory"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v2h4v3c0 3.6-2.3 6-6 6.5A6 6 0 0 1 13 16v3h4v2H7v-2h4v-3a6 6 0 0 1-3-1.5C4.3 14 2 11.6 2 8V5h4zm0 4H4v1q0 3 2.6 4Q6 10 6 7zm12 0q0 3-.6 5Q20 11 20 8V7z"/></svg>本周前三 ↓</a>
+    </div>
+    <div class="heroTools">
+      <a class="download" href="./play/index.html" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
+      <button class="download" id="share" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12l10-6M8 12l10 6" stroke="currentColor" stroke-width="2.4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg><span aria-live="polite">分享游戏</span></button>
     </div>
     <input id="manual" aria-label="请手动复制游戏地址" readonly hidden>
-    <a class="download" href="./play/index.html" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载离线版 · 单个 HTML</a>
   </div>
 </section>
+<section id="glory" aria-labelledby="glory-title"><div class="wrap">
+  <div class="gloryHead">
+    <div><span class="eyebrow">BAY GLORY · {{ site.release }}</span><h2 id="glory-title">海湾荣耀</h2></div>
+    <dl class="gloryStats">
+      <div><dt>全组累计参赛人数</dt><dd id="glory-count">—</dd></div>
+      <div><dt><span id="glory-season"></span>赛季倒计时</dt><dd id="glory-clock">—</dd></div>
+    </dl>
+  </div>
+  <div class="gloryRules">
+    <div class="glorySwitch" role="group" aria-label="选择排行组别">
+      <button type="button" data-group="growth" aria-pressed="true">成长组</button>
+      <button type="button" data-group="fair" aria-pressed="false">公平组</button>
+    </div>
+    <p id="glory-rule">带上骑手被动和永久强化，挑战更高分。</p>
+  </div>
+  <div class="gloryGrid">
+    <div class="gloryRace">
+      <div class="gloryLine"><h3>本周前三名</h3><span>无限进化 · 得分榜</span></div>
+      <ol id="glory-podium" aria-label="本周得分前三名" hidden></ol>
+      <p class="gloryEmpty" id="glory-week-status" role="status">正在读取本周榜单…</p>
+    </div>
+    <div class="gloryFeed">
+      <div class="gloryLine">
+        <h3>最新纪录</h3>
+        <div class="glorySwitch" role="group" aria-label="选择最新纪录的时间范围">
+          <button type="button" data-period="week" aria-pressed="true">本周新高</button>
+          <button type="button" data-period="all" aria-pressed="false">历史最佳</button>
+        </div>
+      </div>
+      <p id="glory-scope">无限进化 · 个人本周最高分，按达成时间从近到远排列</p>
+      <ol id="glory-changes" hidden></ol>
+      <p class="gloryEmpty" id="glory-feed-status" role="status">正在读取最新纪录…</p>
+    </div>
+  </div>
+  <div class="glorySource">
+    <span>数据来自<a href="./leaderboard/">鹈鹕飞骑在线排行榜</a> · <span id="glory-time">等待同步</span></span>
+    <span id="glory-error" role="status"></span>
+    <button type="button" id="glory-retry" hidden>重新获取</button>
+    <button type="button" id="share-board" hidden><span aria-live="polite">分享本周榜</span> ↗</button>
+    <input id="board-address" aria-label="手动复制排行榜链接" readonly hidden>
+  </div>
+  <div class="gloryActions">
+    <a class="button yellow" id="glory-world" href="./leaderboard/?tab=world&amp;group=growth&amp;period=week">去排行榜 <span aria-hidden="true">→</span></a>
+    <a class="button" id="glory-rooms" href="./leaderboard/?tab=rooms">发起好友赛</a>
+  </div>
+  <p class="gloryPrivacy">首次在线游玩时，可<a id="glory-identity" href="./leaderboard/?tab=identity">设置昵称</a>参加排名，也可跳过，先玩单机。<strong>上榜后，昵称和成绩将公开显示。</strong></p>
+  <noscript>查看在线成绩需要启用 JavaScript。</noscript>
+</div></section>
 <section class="bayNews" id="guide"><div class="wrap">
-  <div><span class="eyebrow">NEW IN V5</span><h2>骑完一局，回海湾改车。</h2>
+  <div><span class="eyebrow">BAY BASE</span><h2>骑完一局，回海湾改车。</h2>
   <p>第一次出发，先用海湾新星多刷新一次技能。打完一局，打开结算页的船锚，就能用金币升级水炮、给自行车换涂装，或攒 500 枚解锁赤焰骑士。</p>
   <p>成长组带着强化出发。想和朋友比成绩，选同一赛程的公平挑战，双方都用基础属性，照样可以穿喜欢的皮肤。</p>
   <a class="link" href="./design.html">查看 8 位骑手与全部强化 →</a></div>
-  <div class="pass"><div class="passTop"><img src="./media/helmet.svg" alt="" width="58" height="48"> BAY LEGENDS <strong>V5</strong></div>
+  <div class="pass"><div class="passTop"><img src="./media/helmet.svg" alt="" width="58" height="48"> BAY GLORY <strong>{{ site.release }}</strong></div>
     <dl><div><dt>永久强化</dt><dd>3 条路线 · 24 项</dd></div><div><dt>收藏</dt><dd>8 位骑手 · 24 款外观</dd></div><div><dt>骑手档案</dt><dd>100 级 · 12 枚勋章</dd></div></dl>
     <p>在「存档」导出 JSON，换设备后再导入。离线版也能用同一份备份。</p>
   </div></div></section>
@@ -30,11 +81,12 @@ description: 骑着自行车沿海岸打靶、躲巨浪、战章鱼。V5 加入�
   <div class="story">
     <span class="eyebrow">HOW TO PLAY</span>
     <h2>一只鹈鹕，两只车轮，<br>一门水炮。</h2>
-    <p>自行车会沿着海岸自动前进。瞄准金靶打出连击，跳过路障，闪开蟹群。捡到武器核心就能升级水炮，能量蓄满还能变身超级鹈鹕。</p>
+    <p>自行车沿着海岸自动前进，刚出发就有追击蟹扑过来。远处的怪物还会发射水弹。被蟹撞上或被水弹打中都会扣血，看准时机按 <kbd>Q</kbd> 或 <kbd>E</kbd> 向两侧闪避。</p>
+    <p>跳过路障，瞄准金靶打出连击。捡到武器核心就能升级水炮，能量蓄满还能变身超级鹈鹕。</p>
     <p>想看清前面的路障？按 <kbd>C</kbd> 切到第三人称。想瞄得更准？再按一次，回到车把后面。</p>
   </div>
   <figure id="gallery">
-    <small class="shotOrigin">V4 实机记录 · V5 延续骑行与选卡玩法</small>
+    <small class="shotOrigin">画面来自 V4 实机 · {{ site.release }} 延续骑行与选卡玩法</small>
     <img loading="lazy" width="1120" height="630" src="./media/fps.jpg" alt="第一人称视角，准星对准阳光海岸的靶子。">
     <div role="group" aria-label="查看游戏截图">
       <button type="button" aria-pressed="true" data-src="./media/fps.jpg" data-alt="第一人称视角，准星对准阳光海岸的靶子。">第一人称</button>
@@ -53,7 +105,7 @@ description: 骑着自行车沿海岸打靶、躲巨浪、战章鱼。V5 加入�
 <div class="routes">
   <div><strong>∞</strong><div><h3>无限进化</h3><p>开局、每过 30 秒、每次打赢首领都能三选一。三段公路各骑 40 秒，击败机械章鱼就能带着技能进入下一圈。</p></div></div>
   <div><strong>180<small>s</small></strong><div><h3>海湾冒险</h3><p>穿过阳光海岸、混乱港口和风暴栈桥。倒计时结束前，先打掉机械章鱼的四处关节，再瞄准双眼。</p></div></div>
-  <div><strong>60<small>s</small></strong><div><h3>限时挑战</h3><p>从 60 秒开始倒计时。抓紧时间连射得分，捡时钟还能多争取 5 秒。把链接发给朋友，比比谁的本地纪录更高。</p></div></div>
+  <div><strong>60<small>s</small></strong><div><h3>限时挑战</h3><p>从 60 秒开始倒计时。抓紧时间连射得分，捡时钟还能多争取 5 秒。叫上朋友，看看谁能在倒计时结束前拿到更高分。</p></div></div>
 </div></div></section>
 <section class="wrap tips">
   <div><span class="eyebrow">LEVEL UP</span><h2>试着凑出「极地雷暴」</h2>
@@ -75,13 +127,13 @@ description: 骑着自行车沿海岸打靶、躲巨浪、战章鱼。V5 加入�
 </section>
 <section class="news"><div class="wrap">
   <div><span class="eyebrow">FROM THE BAY</span><h2>海湾开发手记</h2>
-  <p>{{ site.release }}「{{ site.version_name }}」加入局外养成。接下来关注不同设备的操作、首次升级需要几局，以及成长组和公平组的体验。</p>
-  <a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a>　<a class="link" href="./v4/">玩原版 V4 →</a></div>
+  <p>{{ site.release }}「{{ site.version_name }}」加入在线排行榜和好友赛。想回到熟悉的海岸？海湾基地初次开放的 V5 和原版 V4 都保留了独立入口。</p>
+  <a class="link" href="./v5/">玩 V5 海湾传奇 →</a>　<a class="link" href="./v4/">玩原版 V4 →</a>　<a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a></div>
   <nav aria-label="开发文档">
-    <a href="./devlog.html"><b>开发日志</b>从无限进化到海湾基地 <span>↗</span></a>
-    <a href="./changes.html"><b>版本更新</b>V5 的新玩法与存档说明 <span>↗</span></a>
+    <a href="./devlog.html"><b>开发日志</b>从海湾基地到在线排行 <span>↗</span></a>
+    <a href="./changes.html"><b>版本更新</b>V5.1 海湾荣耀与历次更新 <span>↗</span></a>
     <a href="./roadmap.html"><b>更新计划</b>目标日期与 GitHub 进度 <span>↗</span></a>
-    <a href="./design.html"><b>设计方案</b>技能进化与 V5 海湾传奇 <span>↗</span></a>
+    <a href="./design.html"><b>设计方案</b>技能进化、骑手与分组规则 <span>↗</span></a>
   </nav>
 </div></section>
-<div class="note wrap">单人游戏，浏览器需支持 WebGL。进度保存在当前浏览器。换设备或清理网站数据前，请在海湾基地导出存档。</div>
+<div class="note wrap">游戏需要支持 WebGL 的浏览器。下载的 HTML 文件在本地打开时仅支持单机游玩。养成进度保存在当前浏览器，换设备或清理网站数据前，请在海湾基地导出存档。</div>
