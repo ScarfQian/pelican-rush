@@ -86,8 +86,15 @@ function chooseOffer(remove=[]){
         pool
       ];
       takeOne(desired.find(set=>set.length));
-      takeOne(pool.filter(s=>level(s.id)));
-      for(let i=picked.length;i<offerRules.choices;i++)takeOne(pool);
+      // 两个材料都在身上时优先升到进化线，保留一个改变路线的选择。
+      const remaining=pool.filter(s=>!picked.includes(s)&&level(s.id));
+      const pair=remaining.filter(s=>hasPartner(s.id)&&level(s.id)<buildRules.levelForEachIngredient);
+      takeOne(pair.length?pair:remaining);
+      if(G.hp<=Math.ceil(G.maxHp/3)&&picked.length<offerRules.choices){
+        takeOne(pool.filter(s=>['shell','dash','frost'].includes(s.id)));
+      }
+      if(picked.length<offerRules.choices)takeOne(pool.filter(s=>!level(s.id)));
+      while(picked.length<offerRules.choices)takeOne(pool);
       // 强制配方和升级牌相同时，刷新至少替换一张自由位。
       if(remove.length&&picked.every(s=>remove.includes(s))){
         const other=pool.filter(s=>!remove.includes(s));

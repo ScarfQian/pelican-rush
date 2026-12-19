@@ -7,7 +7,12 @@
     "stageSeconds": 40,
     "roadSecondsPerBoss": 120,
     "rankSeconds": 30,
-    "damagePctPerRank": 12,
+    "damageSteps": [12, 8, 5],
+    "damageBreaks": [4, 12],
+    "coreCost": [1, 2, 3, 4],
+    "coresPerOverdrive": 3,
+    "coreBoostSeconds": 4,
+    "dodgeBoostSeconds": 1.6,
     "fireRatePctPerRank": 5,
     "fireRateCapPct": 60,
     "autoWeaponSeconds": 60,
@@ -20,7 +25,9 @@
       "nitro": 100,
       "addEnergy": 32
     },
-    "pressureScale": 7,
+    "pressureSeconds": 142,
+    "adventurePressure": 0.68,
+    "quickPressure": 0.72,
     "bossRankFactor": 0.19,
     "bossLapFactor": 0.25
   },
@@ -77,8 +84,8 @@
     ],
     "laterDrawOrder": [
       "build_path",
-      "owned_upgrade",
-      "random_remaining"
+      "paired_or_owned_upgrade",
+      "survival_or_new_route"
     ],
     "buildPathPriority": [
       "completes_recipe",

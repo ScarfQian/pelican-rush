@@ -1,0 +1,66 @@
+/* 复用关卡名的位置，留出两侧的生命、等级和增益栏。 */
+#place.bay-contract{
+  top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + .9vmin);
+  width:min(13em,35vw);
+  flex-direction:column;
+  align-items:stretch;
+  gap:.29em;
+  padding:.41em .64em .46em;
+  border-radius:.94em;
+  box-shadow:0 2px 0 #071f38a6;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  pointer-events:none;
+}
+#place .bc-head,#place .bc-goal,#place .bc-lanes b{
+  display:flex;align-items:center;justify-content:center;gap:.34em;
+}
+#place .bc-head{color:#a9efff;font-size:.89em}
+#place .bc-title{padding-left:.46em;border-left:1px solid #7bcce67a;color:#fff3b2}
+#place .bc-goal .ico{color:#7cf4ff}
+#place .bc-goal b{color:var(--yellow);margin-left:.24em}
+#place .bc-meter{height:.25em;background:#41617f;border-radius:1em;overflow:hidden}
+#place .bc-meter i{
+  display:block;width:100%;height:100%;background:#5ae6f7;
+  transform:scaleX(var(--bc-fill));transform-origin:left;
+}
+#place[data-lane="done"] .bc-goal,#place[data-lane="done"] .ico{color:#ffe46a}
+#place[data-lane="done"] .bc-meter i{background:var(--yellow)}
+#place .bc-lanes{display:grid;grid-template-columns:1fr 1fr;gap:.32em}
+#place .bc-lanes b{
+  gap:.14em;color:#062844;background:#62dbff;
+  border-radius:.48em;padding:.18em 0;line-height:1.2;
+}
+#place .bc-lanes b+b{background:#ffdb49}
+#place[data-lane="left"] .bc-lanes b:first-child,
+#place[data-lane="right"] .bc-lanes b:last-child{box-shadow:0 0 0 2px white}
+#place[data-lane="left"] .bc-lanes b:last-child,
+#place[data-lane="right"] .bc-lanes b:first-child,
+#place[data-lane="hold"] .bc-lanes{opacity:.58}
+#place[data-lane="hold"] .bc-head{color:#ffde59}
+#place[data-lane="right"] .bc-meter i{background:var(--yellow)}
+
+@media(max-width:740px){
+  #model{max-width:29vw;flex-wrap:wrap;justify-content:center;gap:.18em .4em;padding:.34em .48em;border-radius:.9em}
+  #model small{flex:0 0 100%;text-align:center;font-size:.95em}
+  #bossName{font-size:clamp(9px,2.55vw,13px);justify-content:center;text-align:center}
+}
+@media(max-width:600px){
+  #place.bay-contract{width:min(12em,35vw);font-size:11px;padding:.38em .4em}
+  #place .bc-head{font-size:10px}
+  #place .bc-lanes b{font-size:10px}
+}
+@media(max-width:390px){
+  #place.bay-contract{width:34vw;gap:.24em}
+  #place .bc-title{display:none}
+  #place .bc-head{gap:.22em}
+  #place[data-lane="done"] .bc-goal{font-size:10px}
+  #place .bc-goal{gap:.2em}
+  #place .bc-goal b{margin:0}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #place.bay-contract{width:min(15em,30vw);padding:.23em .42em;gap:.16em;font-size:11px}
+  #place .bc-head{font-size:10px}
+  #place .bc-lanes b{padding:.07em 0}
+  #place.bay-contract:not([hidden])~#alert{top:max(28%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 48px))}
+}

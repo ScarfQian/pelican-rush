@@ -1,8 +1,14 @@
-# 海湾荣耀 · 排行榜服务
+# 鹈鹕飞骑 · 排行榜服务
 
 2026-12-19　创建人：**ScarfQian**
 
-[公开榜单](https://scarfqian.github.io/pelican-rush/leaderboard/)与[游戏](https://scarfqian.github.io/pelican-rush/play/)从同一服务读取数据。生产 API 位于 `https://pelican-rush-scarfqian.team-af85f1c-9302.chatgpt.site/api`。线上数据库为 D1，绑定名为 `DB`。游戏与官网的公开地址写在 [leaderboard.json](../config/leaderboard.json)。
+[公开榜单](https://scarfqian.github.io/pelican-rush/leaderboard/)与[游戏](https://scarfqian.github.io/pelican-rush/play/)从同一服务读取数据。V5.2 的生产 API 位于 `https://pelican-rush-scarfqian.team-af85f1c-9302.chatgpt.site/api/5.2`。线上数据库为 D1，绑定名为 `DB`。游戏与官网的公开地址写在 [leaderboard.json](../config/leaderboard.json)。
+
+## V5.2 和 V5.1
+
+[旧版榜单](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)和[旧版游戏](https://scarfqian.github.io/pelican-rush/v5.1/)继续使用原路径 `/api`。新版走 `/api/5.2`。入口在服务端固定规则版本，开局核对客户端版本，结算按玩家、对局编号和版本共同查找。不同版本共用骑手身份与公开装扮，分别统计历史最佳、参赛人数、赛季奖牌和房间名次。
+
+迁移 [0001](drizzle/0001_room_rules.sql) 为好友房加上 `rules`，现有房间归入 5.1。既有对局和成绩保留原版本字段。网页把待补交对局及选中的房间按版本分别保存。网站、游戏和榜单更新时保留旧版资源的固定路径。
 
 ## 发布与维护
 

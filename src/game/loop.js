@@ -7,10 +7,11 @@ function drive(frameDt,wallDt){
   const rate=G.slomo?.38:1;
   const dt=frameDt*rate;
   if(endless){
-    G.elapsed+=wallDt;grow(wallDt);
+    G.elapsed+=wallDt;
   }else{
     G.elapsed+=wallDt*rate;G.time=Math.max(0,G.time-wallDt*rate);
   }
+  grow(wallDt);
   if(!endless&&!G.time){
     drawHud();endGame(quick?'挑战结束':'决战超时');return;
   }
@@ -33,6 +34,7 @@ function drive(frameDt,wallDt){
   abilityFrame(dt,dz);
   if(G.state!=='race')return;
   if(endless&&G.stage===3&&B.dead&&G.state==='race')nextVoyage();
+  contractStep(dt,dz);
   updateSplash(dt,dz);music();
   drawHud();drawEffects(dt);
   if(endless&&R.pending.length)startChoices();

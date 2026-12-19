@@ -41,17 +41,42 @@ for(let j=0;j<8;j++){
   tentacles.push({s,k,j,pieces,joint,life:8});
 }
 function resetBoss(){
-  boss.visible=false;Object.assign(B,{next:2.6,attacks:0,eye:70,dead:false,phase:0,charge:0,ice:0,damage:0});
+  boss.visible=false;Object.assign(B,{next:2.6,attacks:0,eye:70,dead:false,phase:0,charge:0,stagger:0,opening:0,ice:0,damage:0});
   for(const a of tentacles){a.life=8;a.joint.visible=true}
 }
 function startBoss(){
-  B.armor=endless?1+baseRules.bossRankFactor*G.rank+baseRules.bossLapFactor*G.voyages:1;
+  // 入场时定血量，后续阶数增长只影响下一只首领。
+  B.armor=1+.22*G.pressure+(endless?baseRules.bossRankFactor*G.rank+baseRules.bossLapFactor*G.voyages:0);
+  B.lapTempo=endless?Math.min(.36,.09*G.voyages):0;
   B.eye=70*B.armor;
   for(const a of tentacles)a.life=8*B.armor;
   boss.visible=true;G.event=null;B.next=2.7;
   warn('深海之王 · 击破四处关节',2.6,true,'anchor');sound('go');musicNext=0;
 }
 function exposed(){return tentacles.slice(0,4).every(a=>a.life<=0)}
+function chargeTide(){
+  B.charge=2.2-.32*G.pressure-.5*B.lapTempo;
+  B.stagger=0;
+  warn('怒潮蓄力 · 连击双眼打断',B.charge,true,'crosshair');
+}
+function tideStep(dt){
+  if(B.charge<=0){
+    if(B.phase>=B.next&&!raidRecovering())chargeTide();
+    return;
+  }
+  B.charge=Math.max(0,B.charge-dt);
+  if(B.charge>0)return;
+  if(!raidRecovering()){
+    // 两侧交叉射击，锁定后不再追踪。两弹之间保留中央通道。
+    const x=clamp(G.x,-2.3,2.3);
+    for(const s of [-1,1]){
+      spawn('ball',boss.position.x+s*3,17,{startY:4.2,toX:x-s*1.6,duration:1.92-.22*G.pressure});
+    }
+    spawn('ball',boss.position.x,17,{startY:3.1,toX:x,duration:2.9-.22*G.pressure});
+    warn('怒潮交叉弹 · 拦截或向外闪',2.35,true,'waves');
+  }
+  B.next=B.phase+3.95-.45*G.pressure-B.lapTempo;
+}
 function bossStep(dt){
   if(B.dead)return;
   B.phase+=dt;B.ice-=dt;B.damage=Math.max(0,B.damage-dt);
@@ -59,8 +84,8 @@ function bossStep(dt){
   boss.position.set(G.x*.36+1.48*sin(t*.621),.31*sin(t*2.13),-18.5-13*(1-ease(t/2.1)));
   head.rotation.z=.054*sin(t*2.51);
   for(const {eye,light} of eyes){
-    light.material=flat(B.damage>0?0xffffff:exposed()?0xffee43:0xff4732);
-    eye.scale.setScalar(exposed()?1.126:1);
+    light.material=flat(B.damage>0?0xffffff:B.charge>0?0xff7c14:t<B.opening?0x55ffff:exposed()?0xffee43:0xff4732);
+    eye.scale.setScalar(B.charge>0?1.21+.09*sin(13*t):exposed()?1.126:1);
   }
   for(const a of tentacles){
     const {k,s,j,pieces}=a;
@@ -84,9 +109,10 @@ function bossStep(dt){
     a.joint.position.copy(prev);a.joint.visible=a.life>0;
     a.joint.rotation.y=-prev.x*.043;
   }
-  if(t>=B.next){
+  if(exposed())tideStep(dt);
+  else if(t>=B.next&&!raidRecovering()){
     const attack=B.attacks++%4,weak=tentacles[attack].life<=0;
-    const pause=(weak?3.98:3.06)-.82*G.pressure;
+    const pause=Math.max(attack===2?2.95:2.58,(weak?3.92:3.35)-.62*G.pressure-B.lapTempo);
     B.next=t+pause;
     if(attack===0){
       warn('触手重击 · 离开红区',1.43,true);
@@ -101,7 +127,8 @@ function bossStep(dt){
       for(let j=0;j<(weak?1:3);j++)spawn('ball',boss.position.x,15.18,{startY:3.52,toX:clamp(G.x+(j===1?2.32:j===2?-2.32:0),-4.1,4.1),duration:2.08+.29*j});
     }else{
       warn('巨浪冲击 · 起跳',1.52,true,'waves');
-      spawn('wave',0,22.5,{dv:weak?1.05:4.55});
+      const dv=weak?1.05:4.55;
+      spawn('wave',0,Math.max(27,(G.v+dv*(endless?1+.36*G.pressure:1))*1.55+3),{dv});
     }
   }
   if(G.elapsed>G.bossDrop){
@@ -115,9 +142,26 @@ function strikeBoss(q,damage){
     a.life=Math.max(0,a.life-damage);
     if(!a.life){
       burst(q.p.x,q.p.y,q.p.z,2.42,0xffca25);combo();points(500,true);gain(8);sound('gold');
-      say(exposed()?'装甲解除 · 集中攻击双眼！':['触手重击减弱','墨汁持续时间缩短','水球数量减少','巨浪减速'][a.j],2.19);
+      if(exposed()){
+        // 破甲清掉上个招式的残留，给第一次打断留出完整窗口。
+        G.inked=0;
+        for(const h of hazards)if(['slap','wave','ball'].includes(h.kind))h.live=false;
+        say('装甲解除 · 攻击双眼！',2.19);
+        chargeTide();
+      }else say(['触手重击减弱','墨汁持续时间缩短','水球数量减少','巨浪减速'][a.j],2.19);
     }
-  }else B.eye=Math.max(exposed()?0:28*B.armor,B.eye-damage*(exposed()?1.55:.34));
+  }else{
+    const scale=B.phase<B.opening?2.15:exposed()?1.55:.34;
+    B.eye=Math.max(exposed()?0:28*B.armor,B.eye-damage*scale);
+    if(B.charge>0&&B.eye>0){
+      B.stagger+=damage;
+      if(B.stagger>=6*B.armor){
+        B.charge=0;B.opening=B.phase+2.4;B.next=B.opening+.6;
+        warn('怒潮打断 · 双眼易伤',2.4,false,'crosshair');
+        burst(q.p.x,q.p.y,q.p.z,2.8,0x55ffff);sound('gold');
+      }
+    }
+  }
   if(B.eye<=0&&exposed()){
     B.dead=true;boss.visible=false;G.bossWon=true;points(5000);
     if(endless){

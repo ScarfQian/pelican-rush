@@ -226,7 +226,7 @@
     user.title = cloud.player ? '管理骑手证' : '注册或找回骑手证';
     if (view.tab === 'identity') user.setAttribute('aria-current', 'page');
     const brand = div('pb-brand', span('pb-emblem', icon('trophy')),
-      div('', span('', 'PELICAN RUSH'), el('h1', '', '海湾排行榜')));
+      div('', span('', 'PELICAN RUSH'), el('h1', '', 'V5.2 海湾榜')));
     ui.head.replaceChildren(brand, nav, user,
       round(webPage() ? 'back' : 'close', webPage() ? '返回官网' : '关闭排行榜', exitBoard));
   }
@@ -770,7 +770,11 @@
       }
     } else {
       const controls = filters(view);
-      host.append(controls.deck);
+      const archive = el('a', 'pb-link', '查看 V5.1 榜 ↗');
+      archive.href = new URL('../leaderboard-v5.1/', cloud.playURL).href;
+      archive.target = '_blank';
+      archive.rel = 'noopener noreferrer';
+      host.append(controls.deck, line(note('潮汐试炼 · 成绩按版本分开'), archive));
       time = controls.time;
     }
     host.append(area);
@@ -816,7 +820,7 @@
   }
   function inviteFriends(room) {
     const url = cloud.playURL + '?room=' + encodeURIComponent(room.code);
-    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑》参加「' + room.name + '」\n' + rules(room) +
+    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.2》参加「' + room.name + '」\n' + rules(room) +
       '\n房间码 ' + room.code + ' · 截止 ' + when(room.endsAt), url, room.code);
   }
   function leaveRoom(room) {

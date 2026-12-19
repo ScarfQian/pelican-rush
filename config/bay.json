@@ -6,6 +6,11 @@
     "hitsStep": 3,
     "hitCapSeconds": 2,
     "boss": 40,
+    "contract": 8,
+    "contractXp": 12,
+    "elite": 5,
+    "eliteXp": 8,
+    "levelUp": 10,
     "win": 15,
     "minimumExit": 10,
     "piratePct": 15
@@ -16,11 +21,11 @@
     "step": 8
   },
   "prices": [
-    50,
-    90,
-    150,
-    250,
-    400
+    40,
+    80,
+    135,
+    215,
+    330
   ],
   "facilities": [
     {

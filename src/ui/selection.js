@@ -49,7 +49,8 @@ function renderPick(s,i){
 }
 function paintChoices(){
   const title={start:'起手技能',rank:'生存升级',boss:'首领奖励'}[R.pending[0]];
-  $('rewardTitle').innerHTML=icon(R.pending[0]==='boss'?'trophy':'sparkle')+title+(R.total>1?'　'+R.page+' / '+R.total:'');
+  const progress=R.pending[0]==='rank'?' · 伤害 +'+rankDamage(G.rank)+'%':'';
+  $('rewardTitle').innerHTML=icon(R.pending[0]==='boss'?'trophy':'sparkle')+title+progress+(R.total>1?'　'+R.page+' / '+R.total:'');
   $('deckSub').textContent='第 '+(G.rank+1)+' 阶　·　技能槽 '+R.order.length+' / '+buildRules.slots+'　·　进化 '+R.evolved.length+' / '+buildRules.maxEvolutions;
   $('slots').innerHTML=inventory(true);
   $('cards').innerHTML=R.cards.map(renderPick).join('');

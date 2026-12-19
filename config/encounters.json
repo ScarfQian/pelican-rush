@@ -1,10 +1,25 @@
 {
   "opening": 24,
   "firstVolley": 2.3,
-  "interval": 5.3,
-  "minimum": 2.65,
+  "interval": 5.15,
+  "minimum": 2.85,
+  "sprintSeconds": 9,
+  "restSeconds": 5.8,
+  "hitRest": 2.6,
+  "bossBuffer": 8,
+  "elite": {
+    "first": 26,
+    "quickFirst": 23,
+    "period": 30,
+    "spacing": 24,
+    "healthFactor": 1.75,
+    "doubleDelay": 0.72,
+    "dashSpeed": 5.4
+  },
+  "endlessArmorPerRank": 0.10,
+  "eliteArmorPerRank": 0.24,
   "lockSeconds": 0.92,
-  "boltSeconds": 1.55,
+  "boltSeconds": 1.72,
   "waves": [
     "squid",
     "crab",

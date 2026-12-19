@@ -144,6 +144,7 @@ body:not(.touch) #pad,.touch #hints{display:none}
 #hearts svg{font-size:1.29em;stroke:var(--ink);stroke-width:26;paint-order:stroke fill}
 #hearts .lost{color:#8ba4b3}
 #model,#buffs span,#place,#bossName{display:flex;align-items:center;gap:.4em;color:white;background:#0b2d4bee;border-radius:18px;padding:.37em .7em;line-height:1.15}
+#model small{font-size:.82em;color:#ffdf68;white-space:nowrap;font-variant-numeric:tabular-nums}
 #model b{color:#6effff;font:400 1.23em/1 var(--round)}
 #buffs{display:flex;flex-direction:column;align-items:flex-end;gap:.36em;position:absolute;right:var(--edge);top:calc(var(--edge) + var(--size) + 1.46vmin);font-size:var(--ui)}
 #buffs .ico{color:#ffd733}

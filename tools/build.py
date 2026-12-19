@@ -16,7 +16,7 @@ MODULES = (
     'combat/targets', 'roguelike/build', 'game/state', 'bay/profile', 'render/models', 'game/events',
     'combat/boss', 'render/camera', 'combat/weapons', 'render/effects',
     'roguelike/combat', 'render/skills', 'render/garage', 'ui/controls', 'ui/hud', 'ui/selection',
-    'bay/base', 'combat/encounters', 'online/game', 'game/loop',
+    'bay/base', 'combat/encounters', 'game/contracts', 'online/game', 'game/loop',
 )
 
 
@@ -99,6 +99,7 @@ def assemble(data, league):
     font = base64.b64encode((ASSETS / 'lilita-one.woff2').read_bytes()).decode('ascii')
     css = read(SOURCE / 'ui/base.css').replace('{{FONT}}', font) + '\n' + read(SOURCE / 'ui/draft.css') + '\n' + read(SOURCE / 'bay/base.css')
     css += '\n' + read(SOURCE / 'online/board.css') + '\n' + read(SOURCE / 'online/game.css')
+    css += '\n' + read(SOURCE / 'ui/contracts.css')
     js = '\n\n'.join('// --- ' + part + '.js ---\n' + read(SOURCE / (part + '.js'))
                      for part in MODULES)
     chunks = {
@@ -112,11 +113,11 @@ def assemble(data, league):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.1，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.2，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
     parser.add_argument('--publish-files', action='store_true', help='同时更新网站游戏和排行榜资源')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-海湾荣耀-V5.1.html')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-潮汐试炼-V5.2.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:
@@ -135,7 +136,7 @@ def main():
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
     html = assemble(rules, league)
-    folder = ROOT / 'releases' / 'V5.1'
+    folder = ROOT / 'releases' / 'V5.2'
     folder.mkdir(exist_ok=True, parents=True)
     output = folder / args.name
     with output.open('x', encoding='utf-8') as stream:

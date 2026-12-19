@@ -100,7 +100,7 @@ function portSummary(){
         `<button data-page="${tab}">${icon(symbol)}<span>${title}<small>${count}</small></span></button>`).join('')}
     </div><div class="baySub">选择赛程</div>
     <div class="portRules routeBtns">${[['endless','无限'],['adventure','冒险 180s'],['quick','挑战 60s']].map(([id,n])=>portBtn('mode-'+id,n,bayRunMode()===id?'selected':'')).join('')}</div>
-    <p class="portTip">正常结束会自动结算。主动返航需骑满 ${BAY.earn.minimumExit} 秒，刷新页面会放弃未完成的对局。金币和经验由两个组别共享。</p>`;
+    <p class="portTip">正常结束会自动结算。主动返航需骑满 ${BAY.earn.minimumExit} 秒，刷新页面会放弃未完成的对局。两个组别共享金币和经验。完成委托可得 ${BAY.earn.contract} 金币，击败精英可得 ${BAY.earn.elite} 金币，每升一级骑手再得 ${BAY.earn.levelUp} 金币。</p>`;
 }
 function effectText(item,lv){
   const delta=Number((item.step*lv).toFixed(3));
@@ -151,10 +151,10 @@ function saveView(){
     <tbody>${bayModes.map((k,i)=>`<tr><th>${['无限','冒险','挑战','生存'][i]}</th>`+['growth','fair','legacy'].map(key=>{
       const n=profile.records[key][k];return `<td>${k==='seconds'?timeLabel(n):bayNum(n)}</td>`;
     }).join('')+'</tr>').join('')}</tbody></table>
-    <p class="portTip">V4 栏保留首次使用本存档时读到的旧纪录。新纪录只在本机浏览器保存，不会自动同步。更换浏览器、迁移到离线版或清理网站数据前，请导出备份。</p>
+    <p class="portTip">V5.2 首次打开时继承本浏览器的 V5 / V5.1 养成，之后独立保存。旧版成绩仍在旧版，V4 栏只供回顾。在线榜单与本机存档分开。更换浏览器、迁移到离线版或清理网站数据前，请导出备份。</p>
     <div class="bayPair">${portBtn('export',icon('arrow-up')+'导出存档','sunBtn')}${portBtn('import','导入存档')}</div>
     <div class="bayRow optionRow"><span>减少动态效果</span>${portBtn('still',profile.still?'已开启':'已关闭')}</div>
-    <div class="bayRow optionRow"><span>重置 V5 所有进度</span>${portBtn('reset','重置','redBtn')}</div>`;
+    <div class="bayRow optionRow"><span>重置 V5.2 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
 }
 function showPortLook(){
   paintGarage(portLook);
@@ -212,7 +212,7 @@ function equipBay(){
 function exportBay(){
   const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
   const link=document.createElement('a');link.href=URL.createObjectURL(file);
-  link.download='Pelican-Rush-V5-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
+  link.download='Pelican-Rush-V5.2-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
@@ -226,16 +226,17 @@ $('bayFile').onchange=async e=>{
   if(!file||!bayOpen)return;
   try{
     if(file.size>128*1024)throw new Error('size');
-    const next=readBay(JSON.parse(await file.text()));
+    const data=JSON.parse(await file.text()),next=readBay(data);
+    const notice=data.rules===next.rules?'':'旧版仅继承养成，V5.2 成长和公平纪录将清零。\n';
     if(!bayOpen)return;
-    askBay('预览 V5 存档',`骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
+    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.2 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
   }catch{showPortNote('无法导入，请选择有效的 V5 游戏存档。当前进度未改动。')}
 };
 const bayActions={
   ride:()=>start(),equip:equipBay,export:exportBay,import:()=>$('bayFile').click(),
   growth:()=>switchRules(false),fair:()=>switchRules(true),
   still:()=>commitPort({...profile,still:!profile.still},profile.still?'已恢复动态效果':'已减少动态效果'),
-  reset:()=>askBay('清空所有 V5 进度？','金币、等级、强化、收藏、勋章和 V5 纪录都会清空。V4 原版成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
+  reset:()=>askBay('清空所有 V5.2 进度？','金币、等级、强化、收藏、勋章和 V5.2 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
     const next=cleanBay();next.records.legacy={...profile.records.legacy};replaceBay(next);
   })
 };

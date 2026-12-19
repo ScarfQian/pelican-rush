@@ -1,4 +1,4 @@
-const RULES='5.1', DAY=86400000, ZONE=8*3600000;
+const DAY=86400000, ZONE=8*3600000;
 const ORIGIN='https://scarfqian.github.io', HOME=ORIGIN+'/pelican-rush/';
 const GROUPS=['growth','fair'], MODES=['endless','adventure','quick'];
 const seq=['split','bank','spark','frost','eddy','fuse','stamp','sail','duck','shoal','shell','dash'];
@@ -38,13 +38,15 @@ function roomCode(code){
   const s=String(code||'').trim().toUpperCase();
   need(/^BAY-[A-F0-9]{10}$/.test(s),'请输入完整的 BAY 房间码');return s;
 }
+// 每个版本有固定入口，使用各自的计分规则。身份共用，榜单、参赛房间及成绩分开。
+function makeLeague(RULES,prefix){
 const roomCols=`SELECT r.code,r.name,r.owner+1000 AS owner,r.division AS "group",r.mode,r.metric,
  r.ends AS endsAt,r.capacity,(SELECT COUNT(*) FROM room_members m WHERE m.code=r.code) AS count FROM rooms r`;
 async function roomInfo(db,code,member){
   const c=roomCode(code);
-  const room=member?await one(db,roomCols+' JOIN room_members x ON x.code=r.code WHERE r.code=? AND x.player=?',c,member)
-     :await one(db,roomCols+' WHERE r.code=?',c);
-  need(room,member?'请先加入该好友赛':'房间码不存在',member?403:404);return room;
+  const room=member?await one(db,roomCols+' JOIN room_members x ON x.code=r.code WHERE r.code=? AND x.player=? AND r.rules=?',c,member,RULES)
+     :await one(db,roomCols+' WHERE r.code=? AND r.rules=?',c,RULES);
+  need(room,member?'请先加入该好友赛':'此版本没有该房间，请核对邀请码与游戏版本',member?403:404);return room;
 }
 async function limit(db,key,now,max,windowMs){
   const win=Math.floor(now/windowMs),bucket=await digest(key+'|'+win);
@@ -134,7 +136,7 @@ async function board(db,query,p,now,light=false){
     q(db,base+projection+'ORDER BY a.place LIMIT ? OFFSET ?',...args,size,(page-1)*size),
     q(db,base+'SELECT COUNT(*) AS n FROM ranked',...args),
     q(db,'SELECT COUNT(DISTINCT player) AS n FROM scores WHERE status=? AND rules=?','accepted',RULES),
-    q(db,'SELECT id FROM seasons ORDER BY id DESC LIMIT 24'),
+    q(db,"SELECT DISTINCT season AS id FROM scores WHERE rules=? AND status='accepted' ORDER BY id DESC LIMIT 24",RULES),
     q(db,base+projection+'ORDER BY a.finished DESC LIMIT 5',...args)
   ];
   if(me)jobs.push(q(db,mine,...args,me,me));
@@ -188,7 +190,7 @@ async function finish(db,v,p,now){
       q(db,`INSERT OR IGNORE INTO scores(run,player,division,mode,rules,season,room,finished,score,seconds,combo,bosses,dodges,meters,hits,status)
         SELECT id,player,division,mode,rules,?,CASE WHEN EXISTS(
           SELECT 1 FROM rooms z JOIN room_members m ON m.code=z.code
-          WHERE z.code=runs.room AND m.player=runs.player AND m.joined<=runs.started AND z.ends>?
+          WHERE z.code=runs.room AND z.rules=runs.rules AND m.player=runs.player AND m.joined<=runs.started AND z.ends>?
         ) THEN room ELSE NULL END,?,?,?,?,?,?,?,?,? FROM runs WHERE id=? AND player=? AND state='open'`,
         season,now,now,score,seconds,combo,bosses,dodges,meters,hits,state,r.id,p.id),
       q(db,`INSERT OR IGNORE INTO loadouts(run,level,look,badges,skills,evolutions)
@@ -213,7 +215,7 @@ async function finish(db,v,p,now){
   return payload;
 }
 async function serve(req,db,ctx,url){
-  const now=Date.now(),path=url.pathname.slice('/api'.length),params=Object.fromEntries(url.searchParams);
+  const now=Date.now(),path=url.pathname.slice(prefix.length),params=Object.fromEntries(url.searchParams);
   let write=req.method==='POST';
   let v={};
   if(write){
@@ -258,15 +260,15 @@ async function serve(req,db,ctx,url){
     need(rider,'每 7 天可改名一次',409);return {player:publicPlayer(rider)};
   }
   if(!write&&path==='/rooms'){
-    return {rooms:await many(db,roomCols+' JOIN room_members x ON x.code=r.code WHERE x.player=? ORDER BY r.ends DESC LIMIT 200',p.id)};
+    return {rooms:await many(db,roomCols+' JOIN room_members x ON x.code=r.code WHERE x.player=? AND r.rules=? ORDER BY r.ends DESC LIMIT 200',p.id,RULES)};
   }
   if(write&&path==='/rooms'){
     await limit(db,'create|'+p.id,now,12,DAY);
     const {group,mode,metric}=raceRule(v);
     const code='BAY-'+random(5).toUpperCase(),end=now+DAY*int(v.days,1,30);
     await db.batch([
-      q(db,'INSERT INTO rooms(code,owner,name,division,mode,metric,capacity,created,ends) VALUES(?,?,?,?,?,?,?,?,?)',
-        code,p.id,label(v.name,24),group,mode,metric,int(v.capacity,2,50),now,end),
+      q(db,'INSERT INTO rooms(code,owner,name,division,mode,metric,capacity,created,ends,rules) VALUES(?,?,?,?,?,?,?,?,?,?)',
+        code,p.id,label(v.name,24),group,mode,metric,int(v.capacity,2,50),now,end,RULES),
       q(db,'INSERT INTO room_members(code,player,joined) VALUES(?,?,?)',code,p.id,now)
     ]);
     return {room:await roomInfo(db,code,p.id)};
@@ -275,13 +277,14 @@ async function serve(req,db,ctx,url){
     await limit(db,'join|'+p.id,now,45,600000);
     const code=roomCode(v.code);
     await q(db,`INSERT OR IGNORE INTO room_members(code,player,joined) SELECT code,?,? FROM rooms
-      WHERE code=? AND ends>? AND (SELECT COUNT(*) FROM room_members m WHERE m.code=rooms.code)<capacity`,
-      p.id,now,code,now).run();
+      WHERE code=? AND rules=? AND ends>? AND (SELECT COUNT(*) FROM room_members m WHERE m.code=rooms.code)<capacity`,
+      p.id,now,code,RULES,now).run();
     need(await one(db,'SELECT 1 AS ok FROM room_members WHERE code=? AND player=?',code,p.id),'房间已满、已封榜或邀请码无效',409);
     return {room:await roomInfo(db,code,p.id)};
   }
   if(write&&path==='/leave'){
-    await q(db,'DELETE FROM room_members WHERE code=? AND player=?',roomCode(v.code),p.id).run();
+    const room=await roomInfo(db,v.code,p.id);
+    await q(db,'DELETE FROM room_members WHERE code=? AND player=?',room.code,p.id).run();
     return {left:true};
   }
   if(write&&path==='/start'){
@@ -304,13 +307,16 @@ async function serve(req,db,ctx,url){
   if(write&&path==='/report'){
     await limit(db,'report|'+p.id,now,20,DAY);
     need(typeof v.run==='string'&&typeof v.reason==='string'&&v.reason.trim().length>0);
-    need(await one(db,"SELECT 1 AS ok FROM scores WHERE run=? AND status='accepted'",v.run),'无此成绩',404);
+    need(await one(db,"SELECT 1 AS ok FROM scores WHERE run=? AND rules=? AND status='accepted'",v.run,RULES),'无此成绩',404);
     await q(db,'INSERT OR IGNORE INTO reports(run,reporter,reason,created) VALUES(?,?,?,?)',
       v.run,p.id,v.reason.trim().slice(0,300),now).run();
     return {ok:true};
   }
   throw new Rejection('没有这个操作',404);
 }
+return serve;
+}
+const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2');
 const cors={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -328,7 +334,8 @@ async function handle(request,env,ctx){
     need(['GET','POST'].includes(request.method),'请求方法不支持',405);
     const origin=request.headers.get('Origin');
     need(!origin||origin===ORIGIN||origin===url.origin,'请从官方游戏页访问',403);
-    const data=await serve(request,env.DB,ctx,url);
+    const route=url.pathname.startsWith('/api/5.2/')?tide:legacy;
+    const data=await route(request,env.DB,ctx,url);
     return Response.json(data,{headers:cors});
   }catch(err){
     const known=err instanceof Rejection;

@@ -35,7 +35,15 @@ function rememberRun(){
   if(endless)rememberBayScore();
 }
 // 两个时钟分别控制难度和关卡。首领战期间生存计时、成长都继续，下一段赛道在击败首领后开始。
+function rankDamage(n){
+  const [early,mid,late]=baseRules.damageSteps,[a,b]=baseRules.damageBreaks;
+  return early*Math.min(n,a)+mid*clamp(n-a,0,b-a)+late*Math.max(0,n-b);
+}
 function grow(dt){
+  // 压力逐帧变化。冒险与挑战按正常赛程封顶，吃时钟不会回退难度。
+  G.pressure=endless?1-Math.exp(-G.elapsed/baseRules.pressureSeconds):
+    quick?baseRules.quickPressure*Math.min(1,G.elapsed/60):
+      baseRules.adventurePressure*Math.min(1,G.elapsed/135);
   if(!endless)return;
   if(G.stage!==3)G.roadSeconds+=dt;
   const n=Math.floor(G.elapsed/unitTime);
@@ -43,13 +51,13 @@ function grow(dt){
   const levels=Math.floor(n*unitTime/baseRules.autoWeaponSeconds)-Math.floor(G.rank*unitTime/baseRules.autoWeaponSeconds);
   queueReward('rank',(n-G.rank)*offerRules.perRank);
   G.rank=n;
-  G.strength=1+baseRules.damagePctPerRank*n/100;
+  G.strength=1+rankDamage(n)/100;
   G.cadence=1+Math.min(rateLimit,n*baseRules.fireRatePctPerRank)/100;
-  G.pressure=1-Math.exp(-n/baseRules.pressureScale);
   const previous=G.level;
   G.level=Math.min(baseRules.weaponCap,G.level+levels);
+  if(levels)checkCores();
   G.rankFx=2.38;
-  $('rankFlash').innerHTML=icon('lightning')+'第 '+(n+1)+' 阶 · '+(G.level>previous?guns[G.level-1]:'伤害 +'+(baseRules.damagePctPerRank*n)+'%');
+  $('rankFlash').innerHTML=icon('lightning')+'第 '+(n+1)+' 阶 · '+(G.level>previous?guns[G.level-1]:'伤害 +'+rankDamage(n)+'%');
   if(previous+levels>baseRules.weaponCap)gain(baseRules.energyAtAutoCap*(previous+levels-baseRules.weaponCap));
   sound('gold');
 }
@@ -84,7 +92,7 @@ function initRun(){
   Object.assign(G,{state:'race',v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
     rank:0,strength:1,cadence:1,pressure:0,roadSeconds:0,voyages:0,score:0,combo:0,longest:0,hits:0,shots:0,comboLife:0,
     chase:false,aimX:0,aimY:0,yaw:0,pitch:0,recoil:0,hit:0,flash:0,wait:0,fire:false,steer:0,throttle:0,toast:0,
-    wounds:0,lastWound:'',defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,autoGlide:false,grounded:true,
+    cores:0,elites:0,lastHitTime:-100,wounds:0,lastWound:'',defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,autoGlide:false,grounded:true,
     stage:0,narrow:0,shield:0,pet:false,petWait:0,fish:0,usedFish:0,kills:0,charge:0,charging:false,boosting:false,
     fxMode:'',stat:'',lastFire:0,spin:0,spinTotal:0,trick:false,land:0,
     serial:0,distance:0,spawn:10,nextWall:42,nextLoot:3,dropIdx:0,obIdx:0,skyStart:-9999,fork:-9999,
@@ -98,7 +106,7 @@ function initRun(){
   for(const arr of [particles,streaks,floaters,rays,fireworks])arr.length=0;
   for(const t of targets){t.active=false;t.pivot.visible=false}
   for(const p of particlePools)p.count=0;
-  resetBoss();stageFx(0);G.alertTime=0;
+  resetBoss();stageFx(0);G.alertTime=0;resetContracts();
 }
 function pop(msg,color='#fff1a3',y=.48){addText(msg,color,.5,y,.92)}
 function warn(msg,seconds=2,bad=false,symbol='seal-warning'){
@@ -116,9 +124,28 @@ function points(n,withCombo=false){
   const value=Math.round(n*(withCombo?multiplier():1)*(G.super?2:1));
   G.score+=value;return value;
 }
+function coreGoal(){
+  return baseRules.coreCost[G.level-1]??baseRules.coresPerOverdrive;
+}
+function coreMeter(){
+  return (G.level===baseRules.weaponCap?'超载':'核心')+' '+G.cores+'/'+coreGoal();
+}
+function checkCores(){
+  // 自动升到满级时，已收集的核心也能触发一次超载。
+  if(G.cores<coreGoal())return;
+  G.cores-=coreGoal();
+  if(G.level<baseRules.weaponCap){
+    G.level++;
+    pop('Lv.'+G.level+' '+guns[G.level-1],'#9dffff',.44);
+  }else{
+    G.overdrive=Math.max(G.overdrive,baseRules.coreBoostSeconds);
+    gain(10);pop('核心超载 · 双倍伤害','#ffe676',.44);
+  }
+}
 function raiseLevel(){
-  if(G.level<(endless?baseRules.weaponCap:5)){G.level++;warn('Lv.'+G.level+'  '+guns[G.level-1],1.52,false,'crosshair')}
-  else{points(600);gain(18);pop('满级奖励 +600')}
+  G.cores++;
+  if(G.cores<coreGoal()){pop(coreMeter(),'#a1fbff',.44);return}
+  checkCores();
   [441,588,880].forEach((v,i)=>note(v,v*1.28,.21,.045,'triangle',.073*i));
 }
 function transform(){
@@ -135,7 +162,10 @@ function take(kind){
   }
   if(kind==='fish'){fishCredit();G.fish++;G.caught++;gain(6+boostOf('feast'));points(35);G.nitro=Math.min(G.maxNitro,G.nitro+6);return}
   if(kind==='box')return take(pick(premium));
-  if(kind==='feather'){G.energy=100;if(G.super){G.super=G.superDuration;G.energy=0}else transform();return}
+  if(kind==='feather'){
+    if(G.super){pop('彩虹羽毛 +'+points(300),'#ffe676');return}
+    G.energy=100;transform();return;
+  }
   if(kind==='core'){raiseLevel();return}
   if(kind==='shield'){G.shield=1;R.shieldTime=0}
   if(kind==='heart'){if(G.hp<G.maxHp)G.hp++;else points(350)}
@@ -156,7 +186,7 @@ function hurt(amount,msg,force=false){
   if(!amount&&G.bumpGuard)return false;
   if(amount&&G.shield){G.shield=0;R.shieldTime=0;mirrorVolley();G.ifr=1.25;pop('护盾抵挡','#69f5ff');sound('glass');return false}
   if(G.state!=='race')return false;
-  if(amount>0){R.shieldTime=0;G.wounds+=amount;G.lastWound=msg}
+  if(amount>0){R.shieldTime=0;G.wounds+=amount;G.lastWound=msg;G.lastHitTime=G.elapsed}
   G.hp=Math.max(0,G.hp-amount);G.combo=G.comboLife=0;
   if(amount)G.ifr=1.22+boostOf('tough');else G.bumpGuard=.55;
   G.v=Math.max(2.28,G.v*((amount?.26:.52)+boostOf('frame')/100));
@@ -187,11 +217,14 @@ function dodge(s){
   if(G.state!=='race'||G.dodgeCD||G.saved)return;
   G.dodge=.275;G.dodgeCD=dodgeCooldown();G.dodgeDir=s;G.dodgeX=G.x;
   G.slip=G.claw=G.inked=0;G.dodgeFrom=G.x;G.dodgeTo=clamp(G.x+3.18*s,-widthAt(0)+.68,widthAt(0)-.68);
-  let near=hazards.some(h=>h.live&&h.d>.17&&h.d<1.23+G.v*.32&&abs(h.x-G.x)<h.w+.48&&h.kind!=='ramp'&&h.kind!=='gap'&&h.kind!=='portal'&&h.kind!=='wave'&&h.height>G.air);
+  let near=hazards.some(h=>h.live&&!h.passed&&h.d>.17&&h.d<1.23+G.v*.32&&abs(h.x-G.x)<h.w+.48&&
+    !['ramp','gap','portal','wave','bird','squid'].includes(h.kind)&&h.height>G.air);
   const perfect=near&&abs(G.dodgeTo-G.dodgeFrom)>1.7;
   startDash(perfect);
   if(perfect){
-    G.slomo=.55;G.nitro=Math.min(G.maxNitro,G.nitro+36);gain(15);combo();G.perfect++;points(400,true);pop('极限闪避！','#91ffff');sound('gold');
+    G.slomo=.55;G.nitro=Math.min(G.maxNitro,G.nitro+36);gain(15);combo();G.perfect++;points(400,true);
+    G.overdrive=Math.max(G.overdrive,baseRules.dodgeBoostSeconds);
+    pop('极限闪避 · 双倍反击','#91ffff');sound('gold');
   }else sound('wing');
 }
 function moveRider(dt){

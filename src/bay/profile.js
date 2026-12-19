@@ -1,5 +1,5 @@
 // 一次购买或结算只写一份完整存档。局内技能、临时状态和未完成的对局不入档。
-const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5', bayParts=Object.keys(BAY.shop);
+const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5.2', oldBayKey='pelican.rush.bay.v5', bayParts=Object.keys(BAY.shop);
 const bayItems=BAY.facilities.flatMap(f=>f.items);
 const bayStatKeys=['runs','hits','dodges','fish','combo','supers','bosses','wins','pairs','survival','meters','earned'];
 const bayModes=['endless','adventure','quick','seconds'];
@@ -10,7 +10,7 @@ const bayRunMode=()=>endless?'endless':quick?'quick':'adventure';
 const bayRules=()=>fairRide?'fair':'growth';
 let bayStorage='',bayFile=null;
 function cleanBay(){
-  return {game:'pelican-rush',version:BAY.version,coins:0,xp:0,revision:0,
+  return {game:'pelican-rush',version:BAY.version,rules:'5.2',coins:0,xp:0,revision:0,
     equipped:zeroes(bayParts),owned:Object.fromEntries(bayParts.map(k=>[k,[0]])),
     upgrades:zeroes(bayItems.map(u=>u.id)),stats:zeroes(bayStatKeys),badges:[],
     records:{growth:zeroes(bayModes),fair:zeroes(bayModes),legacy:zeroes(bayModes)},
@@ -30,12 +30,15 @@ function readBay(data){
   const p=cleanBay();
   const requireField=ok=>{if(!ok)throw new Error('存档格式、版本或数值无效')};
   const number=(n,max=1e12)=>{requireField(Number.isSafeInteger(n)&&n>=0&&n<=max);return n};
-  requireField(data?.game===p.game&&data.version===p.version);
+  requireField(data?.game===p.game&&data.version===p.version&&[undefined,'5.1',p.rules].includes(data.rules));
   for(const k of ['coins','revision'])p[k]=number(data[k]);
   p.xp=number(data.xp,xpFor(BAY.xp.maxLevel));
   for(const k of ['fair','still']){requireField(typeof data[k]==='boolean');p[k]=data[k]}
   for(const k of bayStatKeys)p.stats[k]=number(data.stats[k]);
-  for(const mode of Object.keys(p.records))for(const k of bayModes)p.records[mode][k]=number(data.records[mode][k]);
+  for(const mode of Object.keys(p.records))for(const k of bayModes){
+    const value=number(data.records[mode][k]);
+    if(mode==='legacy'||data.rules===p.rules)p.records[mode][k]=value;
+  }
   for(const item of bayItems)p.upgrades[item.id]=number(data.upgrades[item.id],BAY.prices.length);
   for(const k of bayParts){
     const list=data.owned[k],max=BAY.shop[k].length-1;
@@ -57,6 +60,12 @@ function loadBay(){
     if(bayFile!==null){
       try{return readBay(JSON.parse(bayFile))}
       catch{bayStorage='存档异常，原数据已保留。请导入备份或重置，当前进度仅本次有效。';return fresh}
+    }
+    // 只在第一次打开新版时读取旧存档，之后两个版本各自保存。
+    const prior=localStorage.getItem(oldBayKey);
+    if(prior!==null){
+      try{return readBay(JSON.parse(prior))}
+      catch{bayStorage='旧存档无法继承，原数据已保留。请导入备份或重置新版进度。';return fresh}
     }
     // 旧纪录单独展示，避免将旧成绩混入成长或公平组。V4 数据完全保留。
     for(const [key,old] of Object.entries({endless:'endless3',adventure:'bay2',quick:'quick2',seconds:'endlessTime3'})){
@@ -134,7 +143,11 @@ function bayRewards(){
   if(isRider(6)){
     const bonus=Math.floor(coins*e.piratePct/100);lines.push(['船长',bonus]);coins+=bonus;
   }
-  return {lines,coins,bosses,seconds,xp:10+seconds+Math.floor(G.hits/2)+bosses*50};
+  for(const [name,n] of [['委托',G.contractsDone*e.contract],['精英',G.elites*e.elite]]){
+    if(n){lines.push([name,n]);coins+=n}
+  }
+  const xp=10+seconds+Math.floor(G.hits/2)+bosses*50+G.contractsDone*e.contractXp+G.elites*e.eliteXp;
+  return {lines,coins,bosses,seconds,xp};
 }
 function settleBay(){
   if(G.tally)return G.tally;
@@ -142,6 +155,10 @@ function settleBay(){
   const next=bayClone(profile),s=next.stats,t=bayRewards();
   t.from=bayLevel(next.xp);t.xp=Math.min(t.xp,xpFor(BAY.xp.maxLevel)-next.xp);
   next.xp+=t.xp;t.to=bayLevel(next.xp);
+  if(t.to>t.from){
+    const award=(t.to-t.from)*BAY.earn.levelUp;
+    t.lines.push(['升级',award]);t.coins+=award;
+  }
   s.runs++;s.hits+=G.hits;s.dodges+=G.perfect;s.fish+=G.caught;s.combo=Math.max(s.combo,G.longest);
   s.supers+=G.ultCount;s.bosses+=t.bosses;s.wins+=Number(champion);s.meters+=Math.floor(G.distance);
   if(endless){s.pairs=Math.max(s.pairs,R.evolved.length);s.survival=Math.max(s.survival,t.seconds)}
@@ -164,6 +181,6 @@ function bayReceipt(){
   return '<section class="payout"><div>'+icon('coins')+'<strong>+'+bayNum(t.total)+'</strong> 金币　余额 '+bayNum(profile.coins)+'</div>'+
     '<div class="coinRows">'+t.lines.map(([label,n])=>'<span>'+label+' <b>+'+n+'</b></span>').join('')+'</div>'+
     t.badges.map(a=>'<p>'+icon(a.icon)+' 解锁「'+a.name+'」 +'+a.reward+' 金币</p>').join('')+
-    '<p>骑手 Lv.'+t.from+(t.to>t.from?' → Lv.'+t.to:'')+'　'+(t.to===BAY.xp.maxLevel?'已满级':'经验 +'+t.xp)+'</p>'+
+    '<p>骑手 Lv.'+t.from+(t.to>t.from?' → Lv.'+t.to:'')+'　'+(t.to===BAY.xp.maxLevel?'已满级':'经验 +'+t.xp+'　距下级 '+(xpFor(t.to+1)-profile.xp))+'</p>'+
     (bayStorage?'<small>'+bayStorage+'</small>':'')+'</section>';
 }

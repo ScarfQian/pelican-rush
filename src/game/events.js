@@ -37,7 +37,11 @@ function chooseEvent(){
     while(a.length)G.bag.push(a.splice(Math.floor(rand()*a.length),1)[0]);
   }
   let id=G.bag.pop();
-  if(G.eventCount===0&&[4,5,9].includes(id)){G.bag.unshift(id);id=G.bag.pop()}
+  // 第一次事件只从入门威胁和奖励中抽，避免连续抽到高压事件。
+  if(G.eventCount===0&&![0,3,7,8].includes(id)){
+    G.bag.unshift(id);
+    id=G.bag.splice(G.bag.findIndex(i=>[0,3,7,8].includes(i)),1)[0];
+  }
   G.eventCount++;
   G.event={id,t:-2,next:0,count:0,length:[5,6.6,6.8,6.5,6,6,8,7,6.5,7][id]};
   warn(eventNames[id]+' · '+advices[id],2,!([3,7,8].includes(id)),['waves','seal-warning','seal-warning','fish','tornado','seal-warning','cloud-rain','parachute','star','seal-warning'][id]);
@@ -66,7 +70,7 @@ function progress(dt,dz){
   if(G.stage!==newStage)nextStage(newStage);
   G.narrow=approach(G.narrow,G.stage===2?1:0,1.72,dt);
   if(G.stage===3){bossStep(dt);return}
-  if(G.elapsed>=G.eventDue&&!G.event&&(endless?G.roadSeconds<routeLength-10:quick?G.time>6:G.elapsed<128)){
+  if(G.elapsed>=G.eventDue&&!G.event&&!raidRecovering()&&!hazards.some(h=>h.live&&h.elite&&!h.passed)&&(endless?G.roadSeconds<routeLength-10:quick?G.time>6:G.elapsed<128)){
     chooseEvent();G.eventDue=G.elapsed+range(12.3,15.29)-G.pressure*3.82;
   }
   const e=G.event;
@@ -142,7 +146,9 @@ function progress(dt,dz){
   }
   if(G.nextLoot<=0){
     const n=G.dropIdx++,x=pick([-3.04,0,3.04]),dist=48;
-    const k=n%4===0?'core':n%9===3?'duck':n%11===7?'feather':pick(rand()<.14+.11*G.stage+boostOf('luck')/100?premium:regular);
+    const roll=rand();
+    let k=n%5===3?'core':n%11===5?'duck':n%19===12?'feather':pick(roll<.12+.08*G.stage+boostOf('luck')/100?premium:regular);
+    if((k==='feather'||k==='star')&&(G.elapsed<16||G.super||G.inv))k=pick(specials);
     if(!split(dist)&&!rainbowH(dist)){
       loot(k,x,dist,n%7===4?3.38:1.19);
       // 单独的金币行不会替换原有武器核心和补给。
@@ -155,7 +161,7 @@ function progress(dt,dz){
     }
     G.nextLoot+=range(15,21);
   }
-  if(G.nextWall<=0){
+  if(G.nextWall<=0&&!raidRecovering()){
     const d=48,stage=G.stage;
     if(!(hazards.some(h=>['portal','ramp'].includes(h.kind)&&abs(h.d-d)<16)||split(d)||rainbowH(d)||abs(G.rampDue-travel-d)<13)){
       const levelPools=[
@@ -169,10 +175,10 @@ function progress(dt,dz){
         spawn(k,0,d);for(let i=0;i<4;i++)loot('fish',G.x*.36,d-4+i*2,2.75+.58*sin(i));
       }else{
         spawn(k,x,d,{dx:k==='crab'||k==='tire'?(x>=0?-1:1)*range(1.12,2.89):0,dv:k==='van'?1.42:0});
-        if(((stage&&j%3===1)||(endless&&rand()<G.pressure*.52))&&!['sign','rail','van'].includes(k))spawn('crate',x===0?-3.1:0,d+.44);
+        if(!raidEventBusy()&&((stage&&j%3===1)||(endless&&rand()<G.pressure*.52))&&!['sign','rail','van'].includes(k))spawn('crate',x===0?-3.1:0,d+.44);
       }
     }
-    G.nextWall+=Math.max(13.6,range(18,26)-stage*2.23-G.pressure*4.68);
+    G.nextWall=Math.max(13.6,range(18,26)-stage*2.23-G.pressure*4.68);
   }
 }
 function setGold(t,active){
@@ -287,7 +293,7 @@ function actorStep(dt,dz){
       }else if(k==='slap'&&h.countdown>-.1)continue;
       else if(k==='bird')continue;
       else if(G.super||G.inv){
-        if(k!=='slap'){h.live=false;splash(poolPoint(h),true);points(100)}
+        if(k!=='slap'){h.live=false;splash(poolPoint(h),true);points(100+defeatEnemy(h))}
       }else if(k==='sign'?G.air>.29:G.air<h.height+h.y-(k==='ball'?1.17:0)){
         const labels={cone:'路锥减速',crate:'撞上木箱',drop:'撞上货箱',van:'紧急刹车',wave:'被巨浪冲走',slap:'触手重击',sign:'撞到广告牌',peel:'轮胎打滑',tire:'轮胎撞击',crab:'被蟹钳夹住',rail:'撞到护栏',shark:'鲨鱼突袭',ball:'水球命中',barrel:'水桶爆炸'};
         const hard=['crab','tire','drop','crate','van','wave','slap','shark','ball','rail','barrel','sign'].includes(k);

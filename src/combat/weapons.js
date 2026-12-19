@@ -66,6 +66,16 @@ function burst(x,y,z,r,c){
   ringFX.push({o,t:0,r,live:true});
 }
 function alive(q){return q.type==='target'?q.ref.active:q.type==='boss'?boss.visible&&(!q.part||q.part.life>0):q.ref.live}
+// 射击、技能和变身撞击共用击破奖励，调用前先将目标从存活集合移除。
+function defeatEnemy(t){
+  if(!seaNames[t.kind])return 0;
+  G.defeated++;gain(4);
+  if(!t.elite)return 0;
+  G.elites++;
+  raiseLevel();
+  pop('精英击破 · 核心 +1 · 金币 +'+BAY.earn.elite,'#ffdf56',.32);
+  return 500;
+}
 function damage(q,power,source='gun'){
   if(!alive(q)||G.state!=='race')return false;
   power*=G.strength*(G.overdrive?2:1)*(isRider(1)&&G.combo>=5?1.12:1);
@@ -92,18 +102,18 @@ function damage(q,power,source='gun'){
     if(source==='duck'&&!q.part&&!exposed())power*=.37;
     strikeBoss(q,power);n=13;gain(.42);
   }else if(q.type==='target'){
-    t.active=false;t.pivot.visible=false;big=true;n=t.isGold?250:100;
+    t.active=false;t.pivot.visible=false;G.targetHits++;big=true;n=t.isGold?250:100;
   }else{
     t.hp-=power;
     if(t.hp<=0){
       t.live=false;big=true;n=raids.points[t.kind]||(t.kind==='ball'?160:80);G.kills++;
-      if(seaNames[t.kind]){G.defeated++;gain(4)}
+      n+=defeatEnemy(t);
       if(t.kind==='barrel'){
         burst(p.x,p.y,p.z,5.4,0xff9841);blast(p,5.4,6);
         if(t.d<3.51)hurt(1,'水桶冲击');
       }
       if(t.kind==='bird')for(let j=0;j<(t.stolen||0)+2;j++)loot(j===0?'box':'fish',clamp(t.x,-3.28,3.28),Math.max(4,t.d)+j*1.82);
-      if(t.kind==='drop'||t.kind==='shark'||(t.kind==='crate'&&rand()<.42))loot(t.kind==='shark'?'core':pick(['fish','gem','box','boost']),clamp(t.x,-3.5,3.5),Math.max(2,t.d));
+      if(t.kind==='drop'||(t.kind==='shark'&&!t.elite)||(t.kind==='crate'&&rand()<.42))loot(t.kind==='shark'?'core':pick(['fish','gem','box','boost']),clamp(t.x,-3.5,3.5),Math.max(2,t.d));
     }
   }
   if(big||q.type==='boss'&&source==='gun'&&sim-G.lastFire>.38){combo();G.lastFire=sim}

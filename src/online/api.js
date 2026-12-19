@@ -2,13 +2,15 @@
 'use strict';
 const config=window.PRLeagueConfig,root='pelican.rush.online.51.',inflight=new Map();
 const offline=location.origin!==new URL(config.playURL).origin||!location.pathname.startsWith('/pelican-rush/');
+// 骑手证与跳过登记的选择沿用。好友房、补交记录按计分版本拆分。
+const storageKey=k=>(k==='account'||k==='skip'?root:'pelican.rush.online.'+config.rules+'.')+k;
 const local={};
 function get(k,otherwise=null){
-  try{return JSON.parse(localStorage.getItem(root+k))??local[k]??otherwise}catch{return local[k]??otherwise}
+  try{return JSON.parse(localStorage.getItem(storageKey(k)))??local[k]??otherwise}catch{return local[k]??otherwise}
 }
 function put(k,v){
   local[k]=v;
-  try{localStorage.setItem(root+k,JSON.stringify(v));return true}catch{return false}
+  try{localStorage.setItem(storageKey(k),JSON.stringify(v));return true}catch{return false}
 }
 let account=get('account');
 function remember(value){
@@ -84,7 +86,7 @@ async function retry(){
 }
 async function share(text,url){
   if(navigator.share){
-    try{await navigator.share({title:'鹈鹕飞骑 · 海湾荣耀',text,url});return}
+    try{await navigator.share({title:'鹈鹕飞骑 · 潮汐试炼',text,url});return}
     catch(e){if(e.name==='AbortError')return}
   }
   const s=text+'\n'+url;

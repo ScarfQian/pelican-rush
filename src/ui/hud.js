@@ -10,7 +10,7 @@ function drawHud(){
     $('nextRank').textContent=Math.ceil(unitTime-segment)+'s 升级';
     $('rankBar').style.width=(segment/unitTime*100)+'%';
     $('rankBox').classList.toggle('levelUp',G.rankFx>0);
-    $('powerRead').textContent='伤害 +'+G.rank*baseRules.damagePctPerRank+'%';
+    $('powerRead').textContent='伤害 +'+rankDamage(G.rank)+'%';
     $('rateRead').textContent='射速 +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%';
   }
   $('speed').textContent=Math.round(G.v*3.6);$('gameScore').textContent=G.score;
@@ -19,12 +19,11 @@ function drawHud(){
   $('combo').textContent=word+' '+G.combo+' ×'+tier;
   $('tip').style.opacity=G.notice?0:clamp(G.toast*3.12,0,1);
   $('alert').hidden=!G.notice;
-  $('place').hidden=G.stage===3;
-  htmlIf($('place'),icon(['sun','anchor','cloud-rain','seal-warning'][G.stage])+(rainbowH(0)>.21?'彩虹海桥':stages[G.stage])+(endless?' · '+(G.voyages+1)+' 圈':''));
+  drawContract();
   $('bossPanel').hidden=G.stage!==3;
   if(G.stage===3){
     const num=tentacles.slice(0,4).filter(a=>a.life>0).length;
-    $('bossName').textContent=num?(endless?'首领 '+(G.voyages+1)+' · 关节 × '+num:'关节 × '+num+' · 深海之王'):'攻击双眼';
+    $('bossName').textContent=num?(endless?'首领 '+(G.voyages+1)+' · 关节 × '+num:'关节 × '+num+' · 深海之王'):B.charge>0?'打断怒潮 '+Math.floor(100*B.stagger/(6*B.armor))+'% · '+B.charge.toFixed(1)+'s':B.phase<B.opening?'双眼易伤 · '+(B.opening-B.phase).toFixed(1)+'s':'攻击双眼';
     $('bossLife').style.width=clamp((B.eye+tentacles.slice(0,4).reduce((r,a)=>r+a.life,0))*100/(102*B.armor),0,100)+'%';
   }
   $('energy').style.width=(G.super?100*G.super/G.superDuration:G.energy)+'%';
@@ -32,7 +31,7 @@ function drawHud(){
   $('percent').textContent=G.super?Math.ceil(G.super)+'s':Math.floor(G.energy)+'%';
   $('ult').classList.toggle('ready',G.energy>=100||G.super>0);
   htmlIf($('hearts'),icon('heart').repeat(G.hp)+icon('heart').replace('class="ico"','class="ico lost"').repeat(Math.max(0,G.maxHp-G.hp)));
-  htmlIf($('model'),'<b>Lv.'+(G.super?5:G.level)+'</b>'+(G.super?guns[4]:G.special?lootInfo[G.fxMode][0]:guns[G.level-1]));
+  htmlIf($('model'),'<b>Lv.'+(G.super?5:G.level)+'</b>'+(G.super?guns[4]:G.special?lootInfo[G.fxMode][0]:guns[G.level-1])+'<small>'+coreMeter()+'</small>');
   const tags=[];
   const tag=(i,label)=>tags.push('<span>'+icon(i)+label+'</span>');
   if(G.overdrive)tag('fire','×2 · '+Math.ceil(G.overdrive)+'s');

@@ -127,17 +127,18 @@ function guideTab(tab){
   ];
   const pages=[
     (endless?'<p><b>无限进化</b>开局、每次升阶和击败首领都从三张牌里选一张。重复选卡升到 '+buildRules.maxLevel+' 级。两项搭档各到 '+buildRules.levelForEachIngredient+' 级自动进化。最多携带 '+buildRules.slots+' 项技能、'+buildRules.maxEvolutions+' 对进化。</p>':'<p>自行车自动前进。冒险模式要在倒计时结束前击败机械章鱼。挑战模式中，尽量在 60 秒内拿到高分。</p>')+controls.map(r=>row(...r)).join(''),
-    (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒伤害加成提高 '+baseRules.damagePctPerRank+' 个百分点，射速加成提高 '+baseRules.fireRatePctPerRank+' 个百分点，射速加成最高 '+rateLimit+'%。每 '+baseRules.autoWeaponSeconds+' 秒水枪自动升一级，满级后每次补充 '+baseRules.energyAtAutoCap+' 点变身能量。</p>':'')+'<p>收集蓝色核心，水枪逐级升级。本局内保留等级，特殊武器到时自动恢复。蓄力超过半圈再松开，可以引爆高压水弹。</p>'+
+    (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒升阶。前 '+baseRules.damageBreaks[0]+' 次每次增加 '+baseRules.damageSteps[0]+'% 基础伤害，接下来 '+(baseRules.damageBreaks[1]-baseRules.damageBreaks[0])+' 次每次增加 '+baseRules.damageSteps[1]+'%，之后每次增加 '+baseRules.damageSteps[2]+'%。每阶射速加成提高 '+baseRules.fireRatePctPerRank+' 个百分点，射速加成最高 '+rateLimit+'%。每 '+baseRules.autoWeaponSeconds+' 秒水枪自动升一级，满级后每次补充 '+baseRules.energyAtAutoCap+' 点变身能量。</p>':'')+'<p>升至 2～5 级依次需 '+baseRules.coreCost.join('、')+' 枚核心。满级后每 '+baseRules.coresPerOverdrive+' 枚核心触发 '+baseRules.coreBoostSeconds+' 秒双倍伤害。本局内保留等级，特殊武器到时自动恢复。蓄力超过半圈再松开，可以引爆高压水弹。</p>'+
     guns.map((v,i)=>row('Lv.'+(i+1)+' '+v,['基础直射','双发齐射','扇形三连射','快速穿透','爆裂水弹'][i])).join('')+
     mods.map((v,i)=>row(v,['冰冻弹 8 秒','连锁电击 8 秒','自动追踪 10 秒','持续穿透 6 秒','聚拢飞靶 8 秒'][i])).join(''),
-    Object.keys(lootInfo).slice(0,12).map((k,i)=>row(icon(lootInfo[k][2])+(endless&&k==='clock'?'超载时钟':lootInfo[k][0]),['加能量、氮气与积分','提升一级火力','抵挡一次碰撞','吸附道具 12 秒','立即补满氮气','恢复 1 点生命',endless?'双倍伤害 '+baseRules.clockDoubleDamageSeconds+' 秒':'延长本局时间','无敌 5 秒','随机高级补给','获得 1,000 分','立即触发超级变身','自动跟随射击'][i])).join('')+
+    Object.keys(lootInfo).slice(0,12).map((k,i)=>row(icon(lootInfo[k][2])+(endless&&k==='clock'?'超载时钟':lootInfo[k][0]),['加能量、氮气与积分','积攒升级，满级后超载','抵挡一次碰撞','吸附道具 12 秒','立即补满氮气','恢复 1 点生命',endless?'双倍伤害 '+baseRules.clockDoubleDamageSeconds+' 秒':'延长本局时间','无敌 5 秒','随机高级补给','获得 1,000 分','立即触发超级变身','自动跟随射击'][i])).join('')+
     '<p>带数字的圆形金币可拾取 1、10 或 30 枚，结束时一起结算。成长组可使用永久升级和骑手被动，公平组只保留外观。两组的金币和经验进入同一存档，纪录分开保存。</p>'+
     '<p>收集小鱼、连击、特技和极限闪避都能充能。变身后可悬浮、吸附道具和撞碎障碍，火力满级，积分翻倍。</p>',
     '<p>瞄准红靶得 100 分，金靶得 250 分。起跳射击有双倍基础分，3.2 秒内连续命中可延续连击。</p>'+
+    '<p><b>海湾委托</b>　完成上方目标，向左骑回 1 心，满血时获得护盾。向右骑获得 5 秒双倍伤害。击败金冠乌贼或金甲蟹可直接拿到核心。首领破甲后瞄准双眼，打断蓄力可获得 2.4 秒易伤机会。</p>'+
     row('5 / 10 / 20 / 40 连击','×2 / ×3 / ×5 / ×8')+
     '<p>追击蟹在接近时锁定车道，跳跃或横闪避开。墨炮乌贼会瞄准你，打碎水球或避开红圈。鲨鱼可以用冲刺甩开。怪物、木箱、落货和轮胎命中扣 1 颗心，护盾挡 1 次。路锥只减速，香蕉皮会打滑。</p>'+
-    '<p>贴地通过低广告牌，跳跃越过护栏，展翅飞过断桥。冲上紫色跳台可进入彩虹海桥。临撞前横闪可恢复氮气并触发慢动作。</p>'+
-    (endless?'<p>每圈有三段各 '+baseRules.stageSeconds+' 秒的公路。车速逐渐提高，敌人变强，障碍和事件更频繁。骑行 '+routeLength+' 秒后迎战机械章鱼，先击破四个关节，再集中攻击双眼。</p><p>每次获胜恢复 1 点生命，补充护盾、氮气和能量。首领战计入生存时间，击败首领后新一圈开始计时。生命耗尽结算总成绩。</p>':'<p>冒险每 45 秒换一段赛道。最终战先击破四处发光关节，削弱触手、墨汁、水球和巨浪，再瞄准双眼。拾取时钟能延长决战时间。</p>')
+    '<p>贴地通过低广告牌，跳跃越过护栏，展翅飞过断桥。冲上紫色跳台可进入彩虹海桥。临撞前横闪可恢复氮气，触发慢动作和 1.6 秒双倍伤害。</p>'+
+    (quick?'<p>限时挑战初始 60 秒。首只精英计划在第 23 秒出现，危险路况下顺延。每枚时钟延长 5 秒。</p>':endless?'<p>每圈有三段各 '+baseRules.stageSeconds+' 秒的公路。车速逐渐提高，敌人变强，障碍和事件更频繁。骑行 '+routeLength+' 秒后迎战机械章鱼，先击破四个关节，再集中攻击双眼。</p><p>每次获胜恢复 1 点生命，补充护盾、氮气和能量。首领战计入生存时间，击败首领后新一圈开始计时。生命耗尽结算总成绩。</p>':'<p>冒险每 45 秒换一段赛道。最终战先击破四处发光关节，削弱触手、墨汁、水球和巨浪，再瞄准双眼。拾取时钟能延长决战时间。</p>')
   ];
   $('copy').innerHTML='<div id="guidePanel">'+['操作','武器','道具','闯关'].map((n,i)=>'<button type="button" class="'+(i===tab?'selected':'')+'" data-tab="'+i+'">'+n+'</button>').join('')+'</div>'+pages[tab];
   $('guidePanel').querySelectorAll('button').forEach(b=>b.onclick=()=>{
@@ -160,7 +161,7 @@ function showDialog(kind){
     $('heading').textContent='玩法指南';guideTab(0);primary('play','开始游戏');
   }else if(kind==='paused'){
     $('heading').textContent='暂停骑行';
-    copy.innerHTML=pointsDiv+(endless?line('生存时间 · 第 '+(G.voyages+1)+' 圈',timeLabel(G.elapsed))+line('当前难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages)+line('伤害 / 射速','+'+(G.rank*baseRules.damagePctPerRank)+'% / +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%'):line(stages[G.stage],Math.ceil(G.time)+'s'))+line('武器等级','Lv.'+G.level)+line('命中次数',G.hits)+
+    copy.innerHTML=pointsDiv+(endless?line('生存时间 · 第 '+(G.voyages+1)+' 圈',timeLabel(G.elapsed))+line('当前难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages)+line('伤害 / 射速','+'+rankDamage(G.rank)+'% / +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%'):line(stages[G.stage],Math.ceil(G.time)+'s'))+line('武器等级','Lv.'+G.level+' · '+coreMeter())+line('命中次数',G.hits)+
     '<div id="pauseOptions"><button id="pauseSound">'+icon(muted?'speaker-slash':'speaker-high')+'音效</button><button id="pauseView">'+icon('camera-rotate')+(G.chase?'第一人称':'第三人称')+'</button></div>'+
     '<p style="text-align:center">'+(touch?'拖动摇杆骑行，点按怪物射击。':'空格跳跃，Q / E 闪避，Shift 冲刺，R 变身。')+'</p>';
     const leave=document.createElement('button');leave.className='catalogAction';
@@ -175,7 +176,7 @@ function showDialog(kind){
     const payout=bayReceipt();
     $('heading').textContent=reason+' · '+(fairRide?'公平':'成长');
     copy.innerHTML=payout+pointsDiv+(endless?line('生存时间'+(survived?' · 新纪录！':''),timeLabel(G.elapsed))+line('最长生存时间',timeLabel(longestRun))+line('难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages):'')+line((endless?'无限模式':quick?'快速挑战':'海湾冒险')+(higher?' · 新纪录！':' · 最高分'),best)+
-      line('击败怪物 / 损失生命',G.defeated+' / '+G.wounds+' ♥')+(!G.hp&&G.lastWound?line('最后一次受伤',G.lastWound):'')+line('命中次数 / 射击次数',G.hits+' / '+G.shots)+line('最长连击',G.longest)+line('极限闪避 / 空翻',G.perfect+' / '+G.flips)+
+      line('完成委托 / 击破精英',G.contractsDone+' / '+G.elites)+line('击败怪物 / 损失生命',G.defeated+' / '+G.wounds+' ♥')+(!G.hp&&G.lastWound?line('最后一次受伤',G.lastWound):'')+line('命中次数 / 射击次数',G.hits+' / '+G.shots)+line('最长连击',G.longest)+line('极限闪避 / 空翻',G.perfect+' / '+G.flips)+
       line('武器等级 / 变身次数','Lv.'+G.level+' / '+G.ultCount)+line('骑行距离',Math.round(G.distance)+' m')+
       (!endless&&!quick&&!champion?'<p style="text-align:center">'+(G.hp?'击破关节后，集中火力攻击双眼。':'留意红心、护盾和无敌星。')+'</p>':'');
     onlineReceipt(copy);

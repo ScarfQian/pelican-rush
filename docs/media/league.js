@@ -2306,19 +2306,21 @@ var qrcode = function() {
 }));
 
 ;
-window.PRLeagueConfig={"rules":"5.1","endpoint":"https://pelican-rush-scarfqian.team-af85f1c-9302.chatgpt.site/api","playURL":"https://scarfqian.github.io/pelican-rush/play/","pendingHours":24,"catalog":{"hero":[{"name":"海湾新星","price":0,"color":"#008998","trim":"#ed3846","description":"无限模式开局多 1 次免费刷新。"},{"name":"赤焰骑士","price":500,"color":"#ed462d","trim":"#ffbd23","description":"连击窗口延长 1 秒，达到 5 连击后伤害提高 12%。"},{"name":"冰川旅者","price":800,"color":"#5acaff","trim":"#eef9ff","description":"主弹短暂冰冻移动目标，对首领主弹伤害提高 8%。"},{"name":"雷霆队长","price":1000,"color":"#2444a0","trim":"#ffdb22","description":"每 6 次主弹命中向附近至多两个目标放电。"},{"name":"钢铁胖胖","price":1200,"color":"#697e95","trim":"#26e0d7","description":"起始生命和最大生命各多 2 点。"},{"name":"幻影忍者","price":1500,"color":"#432879","trim":"#e67df9","description":"闪避留下分身，复制下一次射击。"},{"name":"海盗船长","price":2000,"color":"#202d44","trim":"#ffc756","description":"对局金币增加 15%，成就奖励单独结算。"},{"name":"黄金鹈鹕","price":3000,"color":"#ffbc18","trim":"#fff3a5","description":"变身能量获取提高 25%。"}],"skin":[{"name":"骑手原装","price":0,"color":"#008998","trim":"#ed3846"},{"name":"草莓汽水","price":150,"color":"#fa647c","trim":"#ffdfb9"},{"name":"薄荷海盐","price":180,"color":"#19c998","trim":"#fff5bd"},{"name":"落日橘","price":220,"color":"#fa7021","trim":"#722142"},{"name":"薰衣草","price":260,"color":"#ae83f2","trim":"#552daa"},{"name":"蓝莓奶盖","price":320,"color":"#435ec0","trim":"#e1fbff"},{"name":"礁石黑","price":400,"color":"#26354a","trim":"#e6edff"},{"name":"热带青柠","price":480,"color":"#9acb21","trim":"#154c45"},{"name":"珊瑚潜水员","price":560,"color":"#00717d","trim":"#ff7943"},{"name":"极光夜航","price":800,"color":"#4b2392","trim":"#4dffeb"}],"bike":[{"name":"海湾红","price":0,"color":"#ed3620","trim":"#fff6dd"},{"name":"青苹果","price":120,"color":"#84d01b","trim":"#eee840"},{"name":"晴空蓝","price":180,"color":"#168af5","trim":"#fcfbef"},{"name":"粉色泡泡","price":240,"color":"#ff72af","trim":"#8e3bb4"},{"name":"环岛黄","price":300,"color":"#ffc51a","trim":"#212330"},{"name":"松林绿","price":380,"color":"#107556","trim":"#fbba5d"},{"name":"暗夜紫","price":460,"color":"#42258b","trim":"#e89aff"},{"name":"熔岩橙","price":620,"color":"#ff5218","trim":"#111b34"}],"gun":[{"name":"潮汐原型","price":0,"color":"#03bbcb","trim":"#ff9e12"},{"name":"西瓜冰","price":150,"color":"#ff4853","trim":"#04a17c"},{"name":"白鲸","price":200,"color":"#e6f6ff","trim":"#3576aa"},{"name":"紫电","price":300,"color":"#7a31d5","trim":"#f8ed2a"},{"name":"深渊","price":420,"color":"#18223b","trim":"#00f2ea"},{"name":"日冕","price":650,"color":"#ffa30a","trim":"#ea3612"}]},"skills":{"split":"分流水弹","bank":"跳弹鳍片","spark":"雷云线圈","frost":"冰晶弹仓","eddy":"潮汐涡轮","fuse":"高压引信","stamp":"重锤踏板","sail":"滑翔羽翼","dash":"逐浪尾舵","duck":"鸭鸭僚机","shoal":"鱼群信标","shell":"贝壳护盾"},"evolutions":{"shoal_burst":"满潮弹幕","arc":"回旋电网","thunder":"极地雷暴","blizzard":"冰封风眼","depth":"深海奇点","quake":"破浪重炮","dive":"俯冲轰炸","wing":"双翼编队","fleet":"沙丁鱼舰队","pearl":"珍珠堡垒","mirror":"镜浪反击","phantom":"幻影骑手"}}
+window.PRLeagueConfig={"rules":"5.2","endpoint":"https://pelican-rush-scarfqian.team-af85f1c-9302.chatgpt.site/api/5.2","playURL":"https://scarfqian.github.io/pelican-rush/play/","pendingHours":24,"catalog":{"hero":[{"name":"海湾新星","price":0,"color":"#008998","trim":"#ed3846","description":"无限模式开局多 1 次免费刷新。"},{"name":"赤焰骑士","price":500,"color":"#ed462d","trim":"#ffbd23","description":"连击窗口延长 1 秒，达到 5 连击后伤害提高 12%。"},{"name":"冰川旅者","price":800,"color":"#5acaff","trim":"#eef9ff","description":"主弹短暂冰冻移动目标，对首领主弹伤害提高 8%。"},{"name":"雷霆队长","price":1000,"color":"#2444a0","trim":"#ffdb22","description":"每 6 次主弹命中向附近至多两个目标放电。"},{"name":"钢铁胖胖","price":1200,"color":"#697e95","trim":"#26e0d7","description":"起始生命和最大生命各多 2 点。"},{"name":"幻影忍者","price":1500,"color":"#432879","trim":"#e67df9","description":"闪避留下分身，复制下一次射击。"},{"name":"海盗船长","price":2000,"color":"#202d44","trim":"#ffc756","description":"对局金币增加 15%，成就奖励单独结算。"},{"name":"黄金鹈鹕","price":3000,"color":"#ffbc18","trim":"#fff3a5","description":"变身能量获取提高 25%。"}],"skin":[{"name":"骑手原装","price":0,"color":"#008998","trim":"#ed3846"},{"name":"草莓汽水","price":150,"color":"#fa647c","trim":"#ffdfb9"},{"name":"薄荷海盐","price":180,"color":"#19c998","trim":"#fff5bd"},{"name":"落日橘","price":220,"color":"#fa7021","trim":"#722142"},{"name":"薰衣草","price":260,"color":"#ae83f2","trim":"#552daa"},{"name":"蓝莓奶盖","price":320,"color":"#435ec0","trim":"#e1fbff"},{"name":"礁石黑","price":400,"color":"#26354a","trim":"#e6edff"},{"name":"热带青柠","price":480,"color":"#9acb21","trim":"#154c45"},{"name":"珊瑚潜水员","price":560,"color":"#00717d","trim":"#ff7943"},{"name":"极光夜航","price":800,"color":"#4b2392","trim":"#4dffeb"}],"bike":[{"name":"海湾红","price":0,"color":"#ed3620","trim":"#fff6dd"},{"name":"青苹果","price":120,"color":"#84d01b","trim":"#eee840"},{"name":"晴空蓝","price":180,"color":"#168af5","trim":"#fcfbef"},{"name":"粉色泡泡","price":240,"color":"#ff72af","trim":"#8e3bb4"},{"name":"环岛黄","price":300,"color":"#ffc51a","trim":"#212330"},{"name":"松林绿","price":380,"color":"#107556","trim":"#fbba5d"},{"name":"暗夜紫","price":460,"color":"#42258b","trim":"#e89aff"},{"name":"熔岩橙","price":620,"color":"#ff5218","trim":"#111b34"}],"gun":[{"name":"潮汐原型","price":0,"color":"#03bbcb","trim":"#ff9e12"},{"name":"西瓜冰","price":150,"color":"#ff4853","trim":"#04a17c"},{"name":"白鲸","price":200,"color":"#e6f6ff","trim":"#3576aa"},{"name":"紫电","price":300,"color":"#7a31d5","trim":"#f8ed2a"},{"name":"深渊","price":420,"color":"#18223b","trim":"#00f2ea"},{"name":"日冕","price":650,"color":"#ffa30a","trim":"#ea3612"}]},"skills":{"split":"分流水弹","bank":"跳弹鳍片","spark":"雷云线圈","frost":"冰晶弹仓","eddy":"潮汐涡轮","fuse":"高压引信","stamp":"重锤踏板","sail":"滑翔羽翼","dash":"逐浪尾舵","duck":"鸭鸭僚机","shoal":"鱼群信标","shell":"贝壳护盾"},"evolutions":{"shoal_burst":"满潮弹幕","arc":"回旋电网","thunder":"极地雷暴","blizzard":"冰封风眼","depth":"深海奇点","quake":"破浪重炮","dive":"俯冲轰炸","wing":"双翼编队","fleet":"沙丁鱼舰队","pearl":"珍珠堡垒","mirror":"镜浪反击","phantom":"幻影骑手"}}
 ;
 ;(function(){
 'use strict';
 const config=window.PRLeagueConfig,root='pelican.rush.online.51.',inflight=new Map();
 const offline=location.origin!==new URL(config.playURL).origin||!location.pathname.startsWith('/pelican-rush/');
+// 骑手证与跳过登记的选择沿用。好友房、补交记录按计分版本拆分。
+const storageKey=k=>(k==='account'||k==='skip'?root:'pelican.rush.online.'+config.rules+'.')+k;
 const local={};
 function get(k,otherwise=null){
-  try{return JSON.parse(localStorage.getItem(root+k))??local[k]??otherwise}catch{return local[k]??otherwise}
+  try{return JSON.parse(localStorage.getItem(storageKey(k)))??local[k]??otherwise}catch{return local[k]??otherwise}
 }
 function put(k,v){
   local[k]=v;
-  try{localStorage.setItem(root+k,JSON.stringify(v));return true}catch{return false}
+  try{localStorage.setItem(storageKey(k),JSON.stringify(v));return true}catch{return false}
 }
 let account=get('account');
 function remember(value){
@@ -2394,7 +2396,7 @@ async function retry(){
 }
 async function share(text,url){
   if(navigator.share){
-    try{await navigator.share({title:'鹈鹕飞骑 · 海湾荣耀',text,url});return}
+    try{await navigator.share({title:'鹈鹕飞骑 · 潮汐试炼',text,url});return}
     catch(e){if(e.name==='AbortError')return}
   }
   const s=text+'\n'+url;
@@ -3624,7 +3626,7 @@ window.PRPodium=function PRPodium(el,row){
     user.title = cloud.player ? '管理骑手证' : '注册或找回骑手证';
     if (view.tab === 'identity') user.setAttribute('aria-current', 'page');
     const brand = div('pb-brand', span('pb-emblem', icon('trophy')),
-      div('', span('', 'PELICAN RUSH'), el('h1', '', '海湾排行榜')));
+      div('', span('', 'PELICAN RUSH'), el('h1', '', 'V5.2 海湾榜')));
     ui.head.replaceChildren(brand, nav, user,
       round(webPage() ? 'back' : 'close', webPage() ? '返回官网' : '关闭排行榜', exitBoard));
   }
@@ -4168,7 +4170,11 @@ window.PRPodium=function PRPodium(el,row){
       }
     } else {
       const controls = filters(view);
-      host.append(controls.deck);
+      const archive = el('a', 'pb-link', '查看 V5.1 榜 ↗');
+      archive.href = new URL('../leaderboard-v5.1/', cloud.playURL).href;
+      archive.target = '_blank';
+      archive.rel = 'noopener noreferrer';
+      host.append(controls.deck, line(note('潮汐试炼 · 成绩按版本分开'), archive));
       time = controls.time;
     }
     host.append(area);
@@ -4214,7 +4220,7 @@ window.PRPodium=function PRPodium(el,row){
   }
   function inviteFriends(room) {
     const url = cloud.playURL + '?room=' + encodeURIComponent(room.code);
-    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑》参加「' + room.name + '」\n' + rules(room) +
+    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.2》参加「' + room.name + '」\n' + rules(room) +
       '\n房间码 ' + room.code + ' · 截止 ' + when(room.endsAt), url, room.code);
   }
   function leaveRoom(room) {

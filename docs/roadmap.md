@@ -3,12 +3,16 @@ layout: bay
 key: roadmap
 title: 更新计划
 en: ROADMAP
-description: V5.1.0 的开局战斗和在线比赛已加入本轮跟进。以下日期用于整理反馈与复核，具体发布日期另行公布。
+description: V5.2.0 的精英、委托、养成与新旧分榜纳入跟进。以下日期用于整理反馈与复核，具体发布日期另行公布。
 ---
 
-## 2026-12-19 · 海湾荣耀 V5.1.0
+## 2026-12-19 · 潮汐试炼 V5.2.0
 
-[本次更新](./changes.html)加入主动进攻的怪物、受伤提示、在线分组排名和好友赛。原有五项 V5 跟进计划继续保留。
+[本次更新](./changes.html)加入精英波次、怒潮打断与分段委托，调整武器进度、选卡和永久强化价格。以下计划将优先查看新手第一分钟的升级与受伤时机，以及老玩家在第二圈之后的选择。V5.2 和 V5.1 的榜单分开维护。
+
+### 已有计划与跟进日期
+
+V5.1.0 加入主动进攻的怪物、受伤提示、在线分组排名和好友赛。原有五项 V5 跟进计划继续保留。
 
 原计划中的金币与存档、三线强化、角色装扮、基地与成就已合并到 [V5.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.0.0)。V5.1.0 的正式发行内容为海湾荣耀。V4.1 原定的兼容性事项继续跟踪。
 
@@ -17,9 +21,10 @@ description: V5.1.0 的开局战斗和在线比赛已加入本轮跟进。以下
 | 目标日期 | 议题 | 本轮关注点 |
 | --- | --- | --- |
 | 2026-12-26 | [兼容性与操作体验](https://github.com/ScarfQian/pelican-rush/issues/1) | 收集键鼠和触屏下的开局、暂停、选卡和返航反馈 |
-| 2027-01-02 | [开局怪物和伤害节奏](https://github.com/ScarfQian/pelican-rush/issues/6) | 对照三条赛程的第一波追击、乌贼预警、受伤与躲避机会 |
-| 2027-01-09 | [金币结算与存档迁移](https://github.com/ScarfQian/pelican-rush/issues/2) | 复核主动返航的 10 秒边界、正常失败、冒险获胜与挑战结束的奖励 |
-| 2027-01-16 | [在线排行、好友赛和赛季归档](https://github.com/ScarfQian/pelican-rush/issues/7) | 关注分榜、补交、跨月归档、房间到期和异常成绩 |
+| 2027-01-01 | [开局怪物和伤害节奏](https://github.com/ScarfQian/pelican-rush/issues/6) | 对照三条赛程的第一波追击、乌贼预警、受伤与躲避机会 |
+| 2027-01-01 | [潮汐试炼的升级节奏、精英与海湾委托](https://github.com/ScarfQian/pelican-rush/issues/8) | 收集首次进化、首只精英、双道补给和首领打断的操作反馈 |
+| 2027-01-09 | [金币结算与存档迁移](https://github.com/ScarfQian/pelican-rush/issues/2) | 关注 V5.1 养成继承、V5.2 独立纪录与新增结算奖励 |
+| 2027-01-15 | [在线排行、好友赛和赛季归档](https://github.com/ScarfQian/pelican-rush/issues/7) | 核对分版本的成长榜、公平榜、补交、房间和跨月奖牌 |
 | 2027-01-23 | [永久强化与公平挑战](https://github.com/ScarfQian/pelican-rush/issues/3) | 核对 24 项强化在各等级的数值与实际效果 |
 | 2027-02-06 | [骑手与双视角装扮](https://github.com/ScarfQian/pelican-rush/issues/4) | 逐位复核技能触发、角色轮廓及骑手价格 |
 | 2027-02-20 | [成长节奏与成就奖励](https://github.com/ScarfQian/pelican-rush/issues/5) | 收集首购需要的局数、金币来源与升级顺序，不采集浏览器存档 |
