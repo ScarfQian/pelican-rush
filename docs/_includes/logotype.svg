@@ -1,0 +1,31 @@
+<svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 无限进化">
+      <defs>
+        <linearGradient id="ice" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".54" stop-color="#fffef7"/><stop offset="1" stop-color="#b9eeff"/></linearGradient>
+        <linearGradient id="gold" x2="0" y2="100%"><stop stop-color="#fff595"/><stop offset=".32" stop-color="#ffe450"/><stop offset=".69" stop-color="#ffce27"/><stop offset="1" stop-color="#ff9d21"/></linearGradient>
+        <text id="peli" x="50" y="130" font-size="154" textLength="514" lengthAdjust="spacingAndGlyphs">PELICAN</text>
+        <text id="rush" x="86" y="283" font-size="211" textLength="451" lengthAdjust="spacingAndGlyphs">RUSH</text>
+        <path id="spark" d="M0-27 Q4-3 22 0 Q4 3 0 27 Q-4 3-22 0 Q-4-3 0-27Z"/>
+      </defs>
+      <g transform="translate(27 5) skewX(-9)" stroke-linejoin="round" stroke-linecap="round">
+        <g stroke="#102e4c" stroke-width="12">
+          <path fill="#fff" d="M128 162H3L57 183H133Z"/><path fill="#ffce27" d="M123 198H25L65 216H132Z"/>
+          <path fill="#fff" d="M556 170H607L542 194Z"/>
+          <path fill="#ffdc42" d="M556 205H587L529 226Z"/>
+        </g>
+        <path d="M64 79H552L537 249 486 295 370 310 129 282 94 222Z" fill="#102e4c"/>
+        <g stroke="#102e4c" stroke-width="29" fill="#102e4c">
+          <use href="#peli" y="12"/><use href="#peli"/>
+          <use href="#rush" y="13"/><use href="#rush"/>
+        </g>
+        <use href="#peli" y="6" fill="#52b4de" stroke="#52b4de" stroke-width="4"/>
+        <use href="#peli" fill="url(#ice)" stroke="#fff" stroke-width="3"/>
+        <use href="#rush" y="8" fill="#f3661a" stroke="#ef5d1e" stroke-width="5"/>
+        <use href="#rush" fill="url(#gold)" stroke="#ffeb77" stroke-width="4"/>
+      </g>
+      <path d="M141 288L468 288L451 353L133 351Z" fill="#102e4c" stroke="#102e4c" stroke-width="12" stroke-linejoin="round"/>
+      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">鹈鹕飞骑</text></g>
+      <path d="M150 315h34l-4 9h-34Zm266 0h34l-4 9h-34Z" fill="#ffda30"/>
+      <g stroke="#112f4c" stroke-width="5" stroke-linejoin="round" fill="#fff"><use href="#spark" transform="translate(73 40) scale(.93)"/><use href="#spark" transform="translate(554 282) scale(1.13)"/></g>
+      <use href="#spark" fill="white" transform="translate(572 249) scale(.43)"/>
+      <use href="#spark" fill="white" transform="translate(47 72) scale(.42)"/>
+    </svg>

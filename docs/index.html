@@ -1,0 +1,77 @@
+---
+layout: bay
+key: home
+title: 无限进化
+description: 骑上自行车，举起水炮！在 3D 海滨公路上躲巨浪、集技能、迎战机械章鱼。打开浏览器即可玩，也可以下载单文件离线玩。
+---
+<section class="hero" aria-label="鹈鹕飞骑 · 无限进化">
+  <img class="coast" src="./media/hero.jpg" width="1440" height="810" fetchpriority="high" alt="戴头盔、系红围巾的鹈鹕骑着装有水炮的红色自行车，驶过海边的灯塔">
+  <div class="bill">
+    <h1>{% include logotype.svg %}</h1>
+    <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 骑车躲巨浪，开炮打章鱼！</p>
+    <div class="actions">
+      <a class="button yellow" href="./play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
+      <button class="button" id="share" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12l10-6M8 12l10 6" stroke="currentColor" stroke-width="2.4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg><span aria-live="polite">分享给朋友</span></button>
+    </div>
+    <input id="manual" aria-label="请手动复制游戏地址" readonly hidden>
+    <a class="download" href="./play/index.html" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载离线版 · 单个 HTML</a>
+  </div>
+</section>
+<section class="wrap intro" id="guide">
+  <div class="story">
+    <span class="eyebrow">HOW TO PLAY</span>
+    <h2>一只鹈鹕，两只车轮，<br>一门水炮。</h2>
+    <p>自行车会沿着海岸自动前进。瞄准金靶打出连击，跳过路障，闪开蟹群。捡到武器核心就能升级水炮，能量蓄满还能变身超级鹈鹕。</p>
+    <p>想看清前面的弯道？按 <kbd>C</kbd> 切到第三人称。想瞄得更准？再按一次，回到车把后面。</p>
+  </div>
+  <figure id="gallery">
+    <img loading="lazy" width="1120" height="630" src="./media/fps.jpg" alt="第一人称视角，准星对准阳光海岸的靶子。">
+    <div role="group" aria-label="查看游戏截图">
+      <button type="button" aria-pressed="true" data-src="./media/fps.jpg" data-alt="第一人称视角，准星对准阳光海岸的靶子。">第一人称</button>
+      <button type="button" aria-pressed="false" data-src="./media/chase.jpg" data-alt="切换到车后，观察路障和道具的位置。">第三人称</button>
+      <button type="button" aria-pressed="false" data-src="./media/cards.jpg" data-alt="选卡时战斗暂停，卡片底部可以查看搭档。">技能三选一</button>
+    </div>
+    <figcaption aria-live="polite">第一人称视角，准星对准阳光海岸的靶子。</figcaption>
+  </figure>
+</section>
+<section class="modes"><div class="wrap modeGrid">
+<div>
+<span class="eyebrow">CHOOSE A RIDE</span><h2>这次骑多远？</h2>
+<p>第一次玩可以先来一局 60 秒挑战。想试试技能搭配，就选默认的无限模式。</p>
+<a class="button yellow" href="./play/">去选模式 <span aria-hidden="true">→</span></a>
+</div>
+<div class="routes">
+  <div><strong>∞</strong><div><h3>无限进化</h3><p>开局、每过 30 秒、每次打赢首领都能三选一。三段公路各骑 40 秒，击败机械章鱼就能带着技能进入下一圈。</p></div></div>
+  <div><strong>180<small>s</small></strong><div><h3>海湾冒险</h3><p>穿过阳光海岸、混乱港口和风暴栈桥。倒计时结束前，先打掉机械章鱼的四处关节，再瞄准双眼。</p></div></div>
+  <div><strong>60<small>s</small></strong><div><h3>限时挑战</h3><p>从 60 秒开始倒计时。抓紧时间连射得分，捡时钟还能多争取 5 秒。把链接发给朋友，比比谁的本地纪录更高。</p></div></div>
+</div></div></section>
+<section class="wrap tips">
+  <div><span class="eyebrow">LEVEL UP</span><h2>试着凑出「极地雷暴」</h2>
+  <p>在无限模式里拿到雷云线圈和冰晶弹仓，分别升到 2 级。两张卡都还没配对时，就会自动进化。下次放电能引爆冰霜标记，波及周围目标。</p>
+  <p>12 种技能，每局最多带 6 种，单项最高 5 级。每项技能只能和一个搭档进化，最多凑成 3 对。暂停时可以打开图鉴，看看下一张该拿什么。</p>
+  <a class="link" href="./design.html">查看进化配方与设计方案 →</a>
+  </div>
+  <div class="keys"><h3>操作速查</h3>
+    <dl>
+    <dt>转向与调速</dt><dd>A / D　W / S</dd>
+    <dt>连射与蓄力</dt><dd>按住左键 / 按住右键后松开</dd>
+    <dt>跳跃与滑翔</dt><dd>空格 / 空中再按一次</dd>
+    <dt>闪避与冲刺</dt><dd>Q / E　按住 Shift</dd>
+    <dt>变身、视角、暂停</dt><dd>R　C　Esc 或 P</dd>
+    <dt>选卡与刷新</dt><dd>1 / 2 / 3　F</dd>
+    </dl>
+    <p><b>触屏</b>　建议横屏，左手拖摇杆，右手按住画面瞄准连射。点选技能卡后再确认。</p>
+  </div>
+</section>
+<section class="news"><div class="wrap">
+  <div><span class="eyebrow">FROM THE BAY</span><h2>海湾开发手记</h2>
+  <p>现在可以玩 {{ site.release }}「{{ site.version_name }}」。下一步先收集不同设备的游玩反馈，再制作局外养成。金币、车库和皮肤还在设计中。</p>
+  <a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a></div>
+  <nav aria-label="开发文档">
+    <a href="./devlog.html"><b>开发日志</b>从骑行试作到网页版 <span>↗</span></a>
+    <a href="./changes.html"><b>版本更新</b>V4 公开版的新增与修正 <span>↗</span></a>
+    <a href="./roadmap.html"><b>更新计划</b>目标日期与 GitHub 进度 <span>↗</span></a>
+    <a href="./design.html"><b>设计方案</b>技能进化与 V5 海湾传奇 <span>↗</span></a>
+  </nav>
+</div></section>
+<div class="note wrap">单人游戏，浏览器需支持 WebGL。最高分保存在当前浏览器，在线版和离线版的纪录可能不同，换设备不会自动同步。</div>

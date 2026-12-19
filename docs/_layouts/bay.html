@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }} · 鹈鹕飞骑 Pelican Rush</title>
+<meta name="description" content="{{ page.description | escape }}">
+<meta name="theme-color" content="#fffbee">
+<meta property="og:title" content="鹈鹕飞骑 · {{ page.title }}">
+<meta property="og:description" content="{{ page.description | escape }}">
+<meta property="og:image" content="{{ site.url }}{{ site.baseurl }}/media/hero.jpg">
+<meta property="og:url" content="{{ site.url }}{{ site.baseurl }}{{ page.url }}">
+<link rel="icon" href="./media/helmet.svg">
+<link rel="preload" href="./media/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./bay.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img width="54" height="44" src="./media/helmet.svg" alt="">鹈鹕飞骑</a>
+    <button type="button" id="toggle" aria-expanded="false" aria-controls="route" hidden>菜单 ☰</button>
+    <nav id="route" aria-label="主导航">
+      <a href="./#guide">玩法指南</a>
+      {% assign sections = "devlog,changes,roadmap,design" | split: "," %}
+      {% assign labels = "开发日志,版本更新,更新计划,设计方案" | split: "," %}
+      {% for key in sections %}<a href="./{{ key }}.html"{% if page.key == key %} aria-current="page"{% endif %}>{{ labels[forloop.index0] }}</a>{% endfor %}
+    </nav>
+    {% if page.key == 'home' %}<a class="git" href="{{ site.repo }}">GitHub <span aria-hidden="true">↗</span></a>{% else %}<a class="git yellow" href="./play/">进入游戏</a>{% endif %}
+  </div>
+</header>
+<main id="main">
+{% if page.key == 'home' %}{{ content }}{% else %}
+<div class="paper"><div class="articleTop"><div class="column"><span class="eyebrow">{{ page.en }}</span><h1>{{ page.title }}</h1><p>{{ page.description }}</p></div></div>
+<article class="column">{{ content }}<a class="back" href="./">← 回到海湾首页</a></article></div>
+{% endif %}
+</main>
+<footer><div class="wrap"><a class="brand" href="./"><img src="./media/helmet.svg" width="45" height="38" alt="">Pelican Rush</a>
+<small>© ScarfQian · {{ site.release }} {{ site.version_name }}</small>
+<nav aria-label="项目链接"><a href="{{ site.repo }}">GitHub ↗</a><a href="{{ site.repo }}/issues/new">反馈问题</a><a href="{{ site.repo }}/releases">下载版本</a><a href="./media/licenses.txt">资源许可</a></nav>
+</div></footer>
+<script src="./bay.js" defer></script>
+</body>
+</html>
