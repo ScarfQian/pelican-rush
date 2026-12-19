@@ -1,0 +1,26 @@
+// 第一人称单独使用近景相机，保持喙尖、车把和水炮都在前景内。
+const hands=group(cockpit), fpBill=group(cockpit);
+loft(fpBill,slick(0xffba21),[
+  [-.182,0,-.188,.128,.05],[-.316,0,-.231,.125,.044],[-.532,0,-.307,.093,.043],
+  [-.789,0,-.351,.059,.04],[-.84,0,-.373,.031,.024],[-.844,0,-.399,.004,.003]
+],'z',5,26);
+for(const s of [-1,1]){
+  egg(fpBill,0xbe6922,s*.059,-.216,-.356,.011,.009,.038,14).rotation.y=s*.159;
+  curve(hands,alloy,[[0,-.53,-.71],[s*.198,-.489,-.793],[s*.391,-.336,-.756],[s*.618,-.32,-.672]],.025);
+  rod(hands,ink,[s*.382,-.333,-.744],[s*.621,-.322,-.669],.048);
+  rod(hands,gold,[s*.605,-.322,-.669],[s*.633,-.321,-.661],.049);
+  curve(hands,ink,[[s*.364,-.334,-.741],[s*.333,-.401,-.883],[s*.163,-.489,-.893],[0,-.578,-.872]],.008,12);
+  const arm=egg(hands,pearl,s*.459,-.418,-.44,.107,.108,.314);
+  arm.rotation.x=.32;arm.rotation.y=s*.13;
+  egg(hands,ink,s*.487,-.312,-.692,.115,.081,.121);
+  for(let k=0;k<3;k++){
+    const digit=egg(hands,k===2?0x1d304a:0x30445a,s*(.43+k*.055),-.285,-.725,.044,.046,.091);
+    digit.rotation.x=-.31;
+  }
+  for(let k=0;k<3;k++)egg(hands,snow,s*(.423+k*.047),-.358,-.531,.048,.065,.127).rotation.x=.44;
+}
+const fpGun=waterGun(hands);fpGun.position.set(.315,-.303,-.805);fpGun.rotation.set(.135,.205,.038);fpGun.scale.setScalar(.656);
+const bell=egg(hands,slick(0xffc128),-.324,-.304,-.763,.081,.072,.08);
+torus(hands,ink,-.324,-.315,-.763,.079,.008,'y',24);
+egg(hands,alloy,-.324,-.233,-.763,.019,.012,.019,12);
+batch(fpGun);batch(fpBill);

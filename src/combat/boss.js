@@ -1,0 +1,135 @@
+const boss=group(actors),head=group(boss,0,4.48,0),tentacles=[],eyes=[];
+const B={attacks:0,next:0,eye:70,dead:false,phase:0,charge:0};
+const purple=slick(0x733b9d),steel=metal(0x546784);
+egg(head,purple,0,.48,0,3.45,2.895,2.752,36);
+egg(head,0xc159ae,0,-.527,.61,3.16,1.87,2.44,28);
+torus(head,steel,0,.729,0,2.974,.276,'y',40).scale.y=.862;
+cyl(head,steel,0,2.673,0,2.327,.726,1.86,24);
+cyl(head,ink,0,3.257,0,1.589,.49,1.31,24);
+torus(head,flat(0x29e9ff),0,3.37,0,1.357,.09,'y',32);
+cyl(head,gold,0,3.83,0,.145,.778);
+egg(head,red,0,4.322,0,.358,.357,.36);
+for(const s of [-1,1]){
+  const eye=group(boss,s*1.21,4.672,2.727);
+  egg(eye,ink,0,0,0,1.146,1.106,.47);
+  torus(eye,steel,0,0,.236,.969,.139);
+  const light=egg(eye,flat(0xff4c3a),0,0,.422,.863,.797,.21);
+  egg(eye,ink,0,0,.59,.428,.426,.151);
+  egg(eye,flat(0xffed85),0,0,.688,.239,.235,.085);
+  box(eye,0x2d143d,0,.657,.574,2.174,.355,.376).rotation.z=s*.32;
+  eyes.push({eye,light});
+  rod(head,steel,[s*2.83,.069,0],[s*3.57,.069,0],.847);
+  rod(head,gold,[s*3.57,.069,0],[s*3.67,.069,0],.594);
+}
+rod(head,ink,[0,-1.077,2.62],[0,-1.077,3.281],.687);
+torus(head,alloy,0,-1.077,3.34,.625,.127);batch(head);
+for(let j=0;j<8;j++){
+  const s=j%2?1:-1,k=Math.floor(j/2),pieces=[];
+  for(let i=0;i<8;i++){
+    const r=.584-i*.037,p=group(boss);
+    egg(p,i%2?0x82409a:0x9b54b8,0,0,0,r,.737,r,12);
+    torus(p,steel,0,0,0,r,.093,'y',14,5);
+    pieces.push(p);
+  }
+  const joint=group(boss);
+  if(j<4){
+    egg(joint,ink,0,0,0,1.021,1.019,.77);
+    torus(joint,flat(0xff9f20),0,0,.411,.837,.135);
+    torus(joint,snow,0,0,.665,.467,.104);
+    egg(joint,flat(0xff3522),0,0,.746,.398,.401,.187);
+  }
+  tentacles.push({s,k,j,pieces,joint,life:8});
+}
+function resetBoss(){
+  boss.visible=false;Object.assign(B,{next:2.6,attacks:0,eye:70,dead:false,phase:0,charge:0,ice:0,damage:0});
+  for(const a of tentacles){a.life=8;a.joint.visible=true}
+}
+function startBoss(){
+  B.armor=endless?1+baseRules.bossRankFactor*G.rank+baseRules.bossLapFactor*G.voyages:1;
+  B.eye=70*B.armor;
+  for(const a of tentacles)a.life=8*B.armor;
+  boss.visible=true;G.event=null;B.next=2.7;
+  warn('深海之王 · 击破四处关节',2.6,true,'anchor');sound('go');musicNext=0;
+}
+function exposed(){return tentacles.slice(0,4).every(a=>a.life<=0)}
+function bossStep(dt){
+  if(B.dead)return;
+  B.phase+=dt;B.ice-=dt;B.damage=Math.max(0,B.damage-dt);
+  const t=B.phase;
+  boss.position.set(G.x*.36+1.48*sin(t*.621),.31*sin(t*2.13),-18.5-13*(1-ease(t/2.1)));
+  head.rotation.z=.054*sin(t*2.51);
+  for(const {eye,light} of eyes){
+    light.material=flat(B.damage>0?0xffffff:exposed()?0xffee43:0xff4732);
+    eye.scale.setScalar(exposed()?1.126:1);
+  }
+  for(const a of tentacles){
+    const {k,s,j,pieces}=a;
+    let prev=new V(s*1.72,3.6,-k*.294);
+    for(let i=0;i<8;i++){
+      const u=(i+1)/8,f=t*1.87+j*1.454;
+      let x,y,z;
+      if(k<2){
+        x=s*(1.64+u*(k?4.22:1.96)+.32*sin(f+u*5));
+        y=3.56+(k?1.91:-1.81)*u+.59*sin(6*u+f);
+        z=4.18*u;
+      }else{
+        x=s*(1.74+u*(k===2?7.1:5.51)+1.26*sin(u*5+f));
+        y=3.48+u*(k===2?-4.74:2.53)+1.66*sin(u*4+f);z=-2+.95*sin(f+u*5);
+      }
+      const next=new V(x,y,z),p=pieces[i],diff=next.clone().sub(prev);
+      p.visible=a.life>0||i<3;
+      p.position.copy(next).lerp(prev,.5);p.scale.y=.74+diff.length()*.477;p.quaternion.setFromUnitVectors(up,diff.normalize());
+      prev=next;
+    }
+    a.joint.position.copy(prev);a.joint.visible=a.life>0;
+    a.joint.rotation.y=-prev.x*.043;
+  }
+  if(t>=B.next){
+    const attack=B.attacks++%4,weak=tentacles[attack].life<=0;
+    const pause=(weak?3.98:3.06)-.82*G.pressure;
+    B.next=t+pause;
+    if(attack===0){
+      warn('触手重击 · 离开红区',1.43,true);
+      const x=clamp(G.x,-3.8,3.8);
+      spawn('slap',x,17,{countdown:2});
+      if(!weak)spawn('slap',x>0?x-3.5:x+3.5,17,{countdown:2});
+    }else if(attack===1){
+      if(!G.super&&!G.inv)G.inked=weak?1.1:2.29;
+      say('墨汁攻击 · 左右闪避',1.41);sound('bump');
+    }else if(attack===2){
+      warn('水球轰炸 · 开火拦截',1.46,true);
+      for(let j=0;j<(weak?1:3);j++)spawn('ball',boss.position.x,15.18,{startY:3.52,toX:clamp(G.x+(j===1?2.32:j===2?-2.32:0),-4.1,4.1),duration:2.08+.29*j});
+    }else{
+      warn('巨浪冲击 · 起跳',1.52,true,'waves');
+      spawn('wave',0,22.5,{dv:weak?1.05:4.55});
+    }
+  }
+  if(G.elapsed>G.bossDrop){
+    loot(pick(['boost','heart','core','star','shield','bolt']),pick([-2.67,0,2.67]),23);G.bossDrop=G.elapsed+6.22;
+  }
+}
+function strikeBoss(q,damage){
+  if(B.dead)return;
+  const a=q.part;B.damage=.116;
+  if(a){
+    a.life=Math.max(0,a.life-damage);
+    if(!a.life){
+      burst(q.p.x,q.p.y,q.p.z,2.42,0xffca25);combo();points(500,true);gain(8);sound('gold');
+      say(exposed()?'装甲解除 · 集中攻击双眼！':['触手重击减弱','墨汁持续时间缩短','水球数量减少','巨浪减速'][a.j],2.19);
+    }
+  }else B.eye=Math.max(exposed()?0:28*B.armor,B.eye-damage*(exposed()?1.55:.34));
+  if(B.eye<=0&&exposed()){
+    B.dead=true;boss.visible=false;G.bossWon=true;points(5000);
+    if(endless){
+      burst(boss.position.x,boss.position.y+3.6,boss.position.z,6,0xffc93f);
+      splash(boss.position.clone().add(new V(0,4,0)),true);
+    }else{sound('finish');victory()}
+  }
+}
+function victory(){
+  release();G.state='victory';G.champ=0;G.air=G.vy=G.flash=G.inked=G.slip=G.saved=0;
+  G.super=G.dodge=G.gliding=G.boosting=G.trick=G.brake=G.dizzy=G.touchBoost=0;
+  G.chase=true;G.faceWin=true;champion=true;G.x=0;gameCoast.visible=true;
+  $('tools').hidden=$('hud').hidden=true;bike.visible=groundShadow.visible=true;actors.visible=false;renderer.shadowMap.enabled=true;
+  for(let i=0;i<144;i++)fireworks.push({x:rand(),y:range(-1,0),v:range(.25,.53),size:range(3,9),angle:range(0,TAU),color:pick(['#ffcc22','#ee525d','#6cfcff','#fff7db','#ff87cc'])});
+}

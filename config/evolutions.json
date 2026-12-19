@@ -1,0 +1,193 @@
+[
+  {
+    "id": "shoal_burst",
+    "name": "满潮弹幕",
+    "requires": [
+      "split",
+      "bank"
+    ],
+    "trigger": "shot",
+    "cooldownS": 0,
+    "effect": "侧弹可弹射，继承 {bounce}% 侧弹伤害。单体时折返造成 {solo}%。",
+    "params": {
+      "bounce": 70,
+      "solo": 35
+    }
+  },
+  {
+    "id": "arc",
+    "name": "回旋电网",
+    "requires": [
+      "bank",
+      "spark"
+    ],
+    "trigger": "bank_hit",
+    "cooldownS": 1.2,
+    "effect": "跳弹路径释放电弧，造成 {power}% 伤害。单体时就地放电。",
+    "params": {
+      "power": 90,
+      "width": 0.72
+    }
+  },
+  {
+    "id": "thunder",
+    "name": "极地雷暴",
+    "requires": [
+      "spark",
+      "frost"
+    ],
+    "trigger": "discharge",
+    "cooldownS": 0.8,
+    "effect": "放电引爆冰霜标记，在 {radius} 米内追加 {power}% 伤害。",
+    "params": {
+      "radius": 3,
+      "power": 140
+    }
+  },
+  {
+    "id": "blizzard",
+    "name": "冰封风眼",
+    "requires": [
+      "frost",
+      "eddy"
+    ],
+    "trigger": "eddy_end",
+    "cooldownS": 1.8,
+    "effect": "漩涡结束时冻结普通敌人 {duration} 秒，追加 {power}% 伤害。",
+    "params": {
+      "duration": 1.2,
+      "power": 110
+    }
+  },
+  {
+    "id": "depth",
+    "name": "深海奇点",
+    "requires": [
+      "eddy",
+      "fuse"
+    ],
+    "trigger": "eddy_end",
+    "cooldownS": 1.8,
+    "effect": "漩涡收束时在 {radius} 米内引爆水弹，造成 {power}% 伤害。",
+    "params": {
+      "radius": 4,
+      "power": 220
+    }
+  },
+  {
+    "id": "quake",
+    "name": "破浪重炮",
+    "requires": [
+      "fuse",
+      "stamp"
+    ],
+    "trigger": "land",
+    "cooldownS": 1.5,
+    "effect": "落地沿前方 {steps} 米连续引爆。每次 {power}%，单目标最多 {cap} 次。",
+    "params": {
+      "steps": [
+        3,
+        6,
+        9
+      ],
+      "radius": 2.6,
+      "power": 110,
+      "cap": 2
+    }
+  },
+  {
+    "id": "dive",
+    "name": "俯冲轰炸",
+    "requires": [
+      "stamp",
+      "sail"
+    ],
+    "trigger": "land",
+    "cooldownS": 1.6,
+    "effect": "滞空 {air} 秒后落地，投下 {count} 枚各造成 {power}% 伤害的追踪水弹。",
+    "params": {
+      "air": 0.6,
+      "count": 3,
+      "power": 100
+    }
+  },
+  {
+    "id": "wing",
+    "name": "双翼编队",
+    "requires": [
+      "sail",
+      "duck"
+    ],
+    "trigger": "duck_volley",
+    "cooldownS": 0.45,
+    "effect": "滞空加成期间技能小鸭射速变为 {rate} 倍，并向准星齐射 {power}% 伤害的水弹。",
+    "params": {
+      "rate": 2,
+      "power": 60
+    }
+  },
+  {
+    "id": "fleet",
+    "name": "沙丁鱼舰队",
+    "requires": [
+      "duck",
+      "shoal"
+    ],
+    "trigger": "shoal",
+    "cooldownS": 1.5,
+    "effect": "召唤鱼群时，小鸭加发 {count} 枚鱼雷，每枚造成 {power}% 伤害。",
+    "params": {
+      "count": 3,
+      "power": 80
+    }
+  },
+  {
+    "id": "pearl",
+    "name": "珍珠堡垒",
+    "requires": [
+      "shoal",
+      "shell"
+    ],
+    "trigger": "shoal",
+    "cooldownS": 3,
+    "effect": "鱼群使护盾恢复加快 {shave} 秒。满盾时向前释放 {power}% 伤害的声波。",
+    "params": {
+      "shave": 6,
+      "range": 12,
+      "power": 160
+    }
+  },
+  {
+    "id": "mirror",
+    "name": "镜浪反击",
+    "requires": [
+      "shell",
+      "dash"
+    ],
+    "trigger": "perfect_or_shield_break",
+    "cooldownS": 2.5,
+    "effect": "极限闪避或破盾发射 {count} 枚反击弹，每枚 {power}%，单目标最多 {cap} 枚。",
+    "params": {
+      "count": 6,
+      "power": 55,
+      "cap": 3
+    }
+  },
+  {
+    "id": "phantom",
+    "name": "幻影骑手",
+    "requires": [
+      "dash",
+      "split"
+    ],
+    "trigger": "dodge",
+    "cooldownS": 2.5,
+    "effect": "闪避留下 {duration} 秒分身，复制 {volleys} 次射击，每次发射 {count} 枚 {power}% 伤害水弹。",
+    "params": {
+      "duration": 2,
+      "volleys": 3,
+      "count": 2,
+      "power": 45
+    }
+  }
+]

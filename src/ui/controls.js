@@ -1,0 +1,358 @@
+let audio=null,muted=false,best=0;
+try{muted=localStorage.getItem('pelican.rush.mute')==='1'}catch{}
+$('record').textContent=String(best);
+function audioOn(){
+  if(muted)return;
+  try{
+    if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
+  }catch{}
+}
+function note(start,end,dur,volume=.042,type='sine',delay=0){
+  if(!audio||muted||audio.state!=='running')return;
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
+  o.type=type;o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+.016);
+}
+function sound(name,m=1){
+  switch(name){
+    case 'jump':note(272,864,.263,.056,'triangle');break;
+    case 'loot':note(979,1568,.121,.039);break;
+    case 'glass':note(944,270,.321,.049);break;
+    case 'wing':note(148,429,.146,.049,'triangle');break;
+    case 'boom':note(214,61,.262,.069,'triangle');note(537,1611,.116,.043);break;
+    case 'go':note(744,756,.18);note(1091,1110,.33,.047,'sine',.10);break;
+    case 'spray':note(293,1260,.093,.036,'sine');note(400,122,.131,.019,'triangle',.032);break;
+    case 'hit':note(707+48*m,923+63*m,.117,.058);note(1031+m*43,1363,.122,.04,'sine',.068);break;
+    case 'gold':for(let i=0;i<3;i++)note([740,927,1250][i],[832,1001,1566][i],.23,.049,'sine',.072*i);break;
+    case 'bump':note(132,37,.43,.104,'triangle');note(88,53,.26,.055,'sawtooth');break;
+    case 'tick':note(572,481,.08,.042);break;
+    case 'finish':[523.25,659.25,783.99,1046.5].forEach((v,i)=>note(v,v*1.012,.46,.058,'triangle',i*.122));break;
+    default:note(790,972,.132,.031);
+  }
+}
+let musicNext=0,musicIndex=0;
+function music(){
+  if(!audio||muted||G.state!=='race'||sim<musicNext)return;
+  const hot=G.super>0||G.stage===3;
+  const seq=hot?[330,415,494,660,587,494,415,392,330,494,587,784,740,660,494,392]:[294,370,440,494,440,370,330,247,262,330,392,494,440,392,330,262];
+  const j=musicIndex++%16,v=seq[j],beat=hot?.128:.19;
+  musicNext=sim+beat;
+  if(j%2===0)note(seq[j-j%4]/4,seq[j-j%4]/4,beat*1.83,.024,'triangle');
+  if(j%4!==3||hot)note(v,v*.999,beat*1.58,hot?.024:.014,hot?'triangle':'sine');
+  if(j%4===0)note(129,46,.14,.042);
+}
+function updateSound(){
+  $('sound').innerHTML=icon(muted?'speaker-slash':'speaker-high');$('sound').setAttribute('aria-label',muted?'开启声音':'关闭声音');
+}
+function toggleSound(){
+  muted=!muted;updateSound();audioOn();sound('tap');
+  try{localStorage.setItem('pelican.rush.mute',muted?'1':'0')}catch{}
+}
+function fullscreen(){
+  try{
+    const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+    p?.catch(()=>{});
+  }catch{}
+}
+if(!document.fullscreenEnabled)$('full').hidden=true;
+document.addEventListener('fullscreenchange',()=>{
+  $('full').innerHTML=icon(document.fullscreenElement?'arrows-in':'arrows-out');
+  resize();
+});
+function say(msg,seconds=2.5){$('tip').textContent=msg;game.toast=seconds;$('tip').style.opacity='1'}
+function switchView(){
+  if(game.state!=='race')return;
+  game.chase=!game.chase;world.focus?.({preventScroll:true});game.aimX=0;game.aimY=0;game.yaw=game.pitch=0;game.fire=false;
+  bike.visible=groundShadow.visible=game.chase;renderer.shadowMap.enabled=game.chase;
+  if(game.chase)updateSun();
+  say(game.chase?'第三人称':'第一人称',1.06);sound('tap');
+}
+function setScreen(inGame){
+  $('home').hidden=inGame;$('hud').hidden=!inGame;
+  $('camera').hidden=$('pause').hidden=!inGame;
+  for(const id of ['sound','full'])$(id).classList.toggle('playing',inGame);
+  world.classList.toggle('aim',inGame);
+  gameCoast.visible=actors.visible=inGame;
+  road.visible=rails.visible=verges.visible=!inGame;stripes.visible=false;
+  menuCoast.visible=!inGame;
+  bike.visible=groundShadow.visible=!inGame||game.chase;
+  renderer.shadowMap.enabled=bike.visible;
+}
+let stickPointer=null,aimPointer=null;
+function clearInput(){
+  keys.clear();game.touchBoost=false;game.charge=0;game.charging=false;game.fire=false;game.throttle=game.steer=0;stickPointer=aimPointer=null;
+  $('stick').style.transform='translate(0,0)';
+}
+function release(){
+  document.body.classList.remove('held');
+  if(locked())document.exitPointerLock();
+  lockActive=false;clearInput();
+}
+function captureMouse(){
+  if(touch||!world.requestPointerLock||locked())return;
+  try{
+    const promise=world.requestPointerLock();
+    if(promise?.catch)promise.catch(()=>{});
+  }catch{}
+}
+function hideDialog(){
+  $('modal').hidden=true;
+  $('home').inert=$('tools').inert=$('hud').inert=false;
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+}
+let currentDialog='',rememberFocus=null;
+const primary=(name,text)=>{$('primary').innerHTML=icon(name)+text};
+
+function modeSelect(mode){
+  endless=mode==='endless';quick=mode==='quick';best=0;longestRun=0;
+  $('runBest').hidden=!endless;
+  $('endless').setAttribute('aria-pressed',String(endless));
+  $('clock').classList.toggle('endless',endless);
+  $('endlessMark').hidden=$('rankBox').hidden=!endless;
+  $('rankFlash').hidden=true;
+  if(endless){
+    try{longestRun=Math.max(0,Number(localStorage.getItem(timeKey))||0)}catch{}
+    $('runBest').textContent=timeLabel(longestRun);
+  }
+  try{best=Math.max(0,Number(localStorage.getItem(modeKey()))||0)}catch{}
+  $('record').textContent=best;
+  $('adventure').setAttribute('aria-pressed',String(!quick&&!endless));
+  $('quick').setAttribute('aria-pressed',String(quick));
+}
+function guideTab(tab){
+  const row=(a,b)=>'<div class="guideLine"><span>'+a+'</span><span>'+b+'</span></div>';
+  const controls=touch?[
+    ['转向 / 调速','左手拖动摇杆'],['瞄准连射','点按或按住画面拖动'],['跳跃 / 展翼滑翔','跳跃键 / 空中再点一次'],
+    ['横向闪避','左闪或右闪'],['氮气冲刺','按住冲刺'],['高压水弹','按住蓄力，松开发射'],['能量变身','能量满后点变身条'],['切换视角 / 暂停','右上角相机 / 暂停']
+  ]:[
+    ['转向 / 调速','A、D / W、S'],['跳跃 / 展翼滑翔','空格 / 空中再按一次'],['左闪 / 右闪','Q / E'],['氮气冲刺','按住 Shift'],
+    ['瞄准 / 连射','移动鼠标 / 按住左键'],['高压水弹','按住右键蓄力，松开发射'],['超级变身','能量满后按 R'],['视角 / 暂停','C / Esc 或 P'],['声音 / 全屏','M / F']
+  ];
+  const pages=[
+    (endless?'<p><b>无限进化</b>开局、每次升阶和击败首领都从三张牌里选一张。重复选卡升到 '+buildRules.maxLevel+' 级。两项搭档各到 '+buildRules.levelForEachIngredient+' 级自动进化。最多携带 '+buildRules.slots+' 项技能、'+buildRules.maxEvolutions+' 对进化。</p>':'<p>自行车自动前进。冒险模式要在倒计时结束前击败机械章鱼。挑战模式中，尽量在 60 秒内拿到高分。</p>')+controls.map(r=>row(...r)).join(''),
+    (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒伤害加成提高 '+baseRules.damagePctPerRank+' 个百分点，射速加成提高 '+baseRules.fireRatePctPerRank+' 个百分点，射速加成最高 '+rateLimit+'%。每 '+baseRules.autoWeaponSeconds+' 秒水枪自动升一级，满级后每次补充 '+baseRules.energyAtAutoCap+' 点变身能量。</p>':'')+'<p>收集蓝色核心，水枪逐级升级。本局内保留等级，特殊武器到时自动恢复。蓄力超过半圈再松开，可以引爆高压水弹。</p>'+
+    guns.map((v,i)=>row('Lv.'+(i+1)+' '+v,['基础直射','双发齐射','扇形三连射','快速穿透','爆裂水弹'][i])).join('')+
+    mods.map((v,i)=>row(v,['冰冻弹 8 秒','连锁电击 8 秒','自动追踪 10 秒','持续穿透 6 秒','聚拢飞靶 8 秒'][i])).join(''),
+    Object.keys(lootInfo).slice(0,12).map((k,i)=>row(icon(lootInfo[k][2])+(endless&&k==='clock'?'超载时钟':lootInfo[k][0]),['加能量、氮气与积分','提升一级火力','抵挡一次碰撞','吸附道具 12 秒','立即补满氮气','恢复 1 点生命',endless?'双倍伤害 '+baseRules.clockDoubleDamageSeconds+' 秒':'延长本局时间','无敌 5 秒','随机高级补给','获得 1,000 分','立刻变身 10 秒','自动跟随射击'][i])).join('')+
+    '<p>收集小鱼、连击、特技和极限闪避都能充能。变身后可悬浮、吸附道具和撞碎障碍，火力满级，积分翻倍。</p>',
+    '<p>瞄准红靶得 100 分，金靶得 250 分。起跳射击有双倍基础分，3.2 秒内连续命中可延续连击。</p>'+
+    row('5 / 10 / 20 / 40 连击','×2 / ×3 / ×5 / ×8')+
+    '<p>撞路锥会减速，大型障碍会扣生命。木箱、螃蟹、鲨鱼和水球都能击破。提前引爆红桶可以清除周围目标。</p>'+
+    '<p>贴地通过低广告牌，跳跃越过护栏，展翅飞过断桥。冲上紫色跳台可进入彩虹海桥。临撞前横闪可恢复氮气并触发慢动作。</p>'+
+    (endless?'<p>每圈有三段各 '+baseRules.stageSeconds+' 秒的公路。车速逐渐提高，敌人变强，障碍和事件更频繁。骑行 '+routeLength+' 秒后迎战机械章鱼，先击破四个关节，再集中攻击双眼。</p><p>每次获胜恢复 1 点生命，补充护盾、氮气和能量。首领战计入生存时间，击败首领后新一圈开始计时。生命耗尽结算总成绩。</p>':'<p>冒险每 45 秒换一段赛道。最终战先击破四处发光关节，削弱触手、墨汁、水球和巨浪，再瞄准双眼。拾取时钟能延长决战时间。</p>')
+  ];
+  $('copy').innerHTML='<div id="guidePanel">'+['操作','武器','道具','闯关'].map((n,i)=>'<button type="button" class="'+(i===tab?'selected':'')+'" data-tab="'+i+'">'+n+'</button>').join('')+'</div>'+pages[tab];
+  $('guidePanel').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const atlasButton=$('copy').querySelector('.catalogAction');
+    guideTab(+b.dataset.tab);
+    if(atlasButton)$('copy').appendChild(atlasButton);
+  });
+  document.querySelector('.sheet').scrollTop=0;
+}
+function showDialog(kind){
+  currentDialog=kind;
+  if($('modal').hidden)rememberFocus=document.activeElement;
+  $('modal').hidden=false;$('home').inert=$('tools').inert=$('hud').inert=true;
+  $('back').hidden=kind==='help';$('restart').hidden=kind!=='paused';$('close').hidden=kind==='end';
+  const copy=$('copy');
+  const line=(a,b)=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b></div>';
+  const pointsDiv='<div id="points">'+G.score+'</div>';
+  if(kind==='help'){
+    $('heading').textContent='玩法指南';guideTab(0);primary('play','开始游戏');
+  }else if(kind==='paused'){
+    $('heading').textContent='暂停骑行';
+    copy.innerHTML=pointsDiv+(endless?line('生存时间 · 第 '+(G.voyages+1)+' 圈',timeLabel(G.elapsed))+line('当前难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages)+line('伤害 / 射速','+'+(G.rank*baseRules.damagePctPerRank)+'% / +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%'):line(stages[G.stage],Math.ceil(G.time)+'s'))+line('武器等级','Lv.'+G.level)+line('命中次数',G.hits)+
+    '<div id="pauseOptions"><button id="pauseSound">'+icon(muted?'speaker-slash':'speaker-high')+'音效</button><button id="pauseView">'+icon('camera-rotate')+(G.chase?'第一人称':'第三人称')+'</button></div>'+
+    '<p style="text-align:center">'+(touch?'拖动摇杆骑行，点按飞靶射击。':'空格跳跃，Q / E 闪避，Shift 冲刺，R 变身。')+'</p>';
+    $('pauseSound').onclick=()=>{toggleSound();$('pauseSound').innerHTML=icon(muted?'speaker-slash':'speaker-high')+'音效'};
+    $('pauseView').onclick=()=>{resume();switchView()};
+    primary('play','继续游戏');
+  }else{
+    const higher=G.score>best;
+    const survived=Math.floor(G.elapsed)>longestRun;
+    if(endless)rememberRun();
+    else if(higher){
+      best=G.score;$('record').textContent=best;
+      try{localStorage.setItem(modeKey(),String(best))}catch{}
+    }
+    $('heading').textContent=reason;
+    copy.innerHTML=pointsDiv+(endless?line('生存时间'+(survived?' · 新纪录！':''),timeLabel(G.elapsed))+line('最长生存时间',timeLabel(longestRun))+line('难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.voyages):'')+line((endless?'无限模式':quick?'快速挑战':'海湾冒险')+(higher?' · 新纪录！':' · 最高分'),best)+
+      line('命中次数 / 射击次数',G.hits+' / '+G.shots)+line('最长连击',G.longest)+line('极限闪避 / 空翻',G.perfect+' / '+G.flips)+
+      line('武器等级 / 变身次数','Lv.'+G.level+' / '+G.ultCount)+line('骑行距离',Math.round(G.distance)+' m')+
+      (!endless&&!quick&&!champion?'<p style="text-align:center">'+(G.hp?'击破关节后，集中火力攻击双眼。':'留意红心、护盾和无敌星。')+'</p>':'');
+    primary('arrow-counter-clockwise','再来一局');
+  }
+  if(endless){
+    const viewButton=document.createElement('button');viewButton.className='catalogAction';
+    viewButton.innerHTML=icon('sparkle')+(kind==='help'?'技能与进化图鉴':'查看本局搭配');
+    viewButton.onclick=()=>inspectBuild(kind);
+    if(kind!=='help'){
+      const summary=document.createElement('div');summary.className='own';
+      summary.innerHTML=inventory()+(R.evolved.length?'<p>进化 · '+R.evolved.map(id=>recipeMap.get(id).name).join('、')+'</p>':'');
+      copy.appendChild(summary);
+    }
+    copy.appendChild(viewButton);
+    if(kind==='paused'&&R.pending.length){
+      primary('play','返回选卡');$('pauseView').hidden=true;
+    }
+  }
+  $('primary').focus({preventScroll:true});document.querySelector('.sheet').scrollTop=0;
+}
+function start(){
+  eventOff();hideDialog();audioOn();clearInput();initRun();
+  lastNow=performance.now();musicNext=0;G.bossDrop=138;
+  $('tools').hidden=false;$('draft').hidden=true;
+  for(const d of [15,27,39,50])spawnTarget(d);
+  spawn('cone',-2.78,18);spawn('crate',2.81,26);spawn('rail',0,36.5);
+  loot('core',0,11.8);loot('fish',0,6);loot('fish',0,8.3);loot('shield',-2.84,27);
+  setScreen(true);
+  if(!endless||!offerRules.start){captureMouse();sound('go')}
+  say(endless?(touch?'无限模式 · 每 '+unitTime+' 秒三选一':'每 '+unitTime+' 秒三选一 · 空格跳跃 · Q / E 闪避'):(touch?'摇杆控制骑行 · 点按射击 · 双击跳跃键滑翔':'左键射击 · 空格跳跃 · Q / E 闪避 · R 变身'),4.22);
+  cameraRace(0);actorStep(0,0);coast(0,0,false);roadFrame();drawHud();
+  if(endless){queueReward('start',offerRules.start);render();startChoices()}
+}
+function pause(){
+  if(G.state!=='race')return;
+  G.state='paused';rememberRun();release();showDialog('paused');
+}
+function resume(){
+  if(R.pending.length){returnToDraft();return}
+  hideDialog();lastNow=performance.now();G.state='race';clearInput();captureMouse();audioOn();sound('tap');
+}
+function home(){
+  $('draft').hidden=true;cleanBattle();clearBuild();updateBar();
+  release();eventOff();G.state='home';G.chase=false;G.x=0;G.dx=0;G.lean=0;G.v=8;
+  G.super=G.special=G.air=G.charge=0;G.level=1;G.faceWin=false;G.boltFlash=0;
+  bike.position.set(0,0,0);bike.rotation.set(0,0,0);groundShadow.position.set(0,0,0);
+  travel=0;hideDialog();setScreen(false);$('tools').hidden=false;
+  water.position.y=-.75;islands.position.y=0;stageFx(0);pose(0,true);
+  ctx.clearRect(0,0,W,H);previewCamera();updateSun();
+}
+function endGame(result){
+  if(G.state==='end')return;
+  R.pending.length=0;
+  G.state='end';G.fire=false;reason=result;release();if(!champion)sound('finish');showDialog('end');
+}
+function dismiss(){
+  if(currentDialog==='paused')resume();
+  else if(currentDialog==='help'){hideDialog();rememberFocus?.focus?.({preventScroll:true})}
+  else home();
+}
+$('endless').onclick=()=>{modeSelect('endless');audioOn();sound('tap')};
+$('adventure').onclick=()=>{modeSelect('adventure');audioOn();sound('tap')};
+$('quick').onclick=()=>{modeSelect('quick');audioOn();sound('tap')};
+$('start').onclick=start;
+$('guide').onclick=()=>{audioOn();sound('tap');showDialog('help')};
+$('primary').onclick=()=>currentDialog==='paused'?resume():start();
+$('close').onclick=dismiss;$('back').onclick=home;$('restart').onclick=start;
+$('camera').onclick=switchView;$('pause').onclick=pause;
+$('full').onclick=fullscreen;$('sound').onclick=toggleSound;
+document.addEventListener('pointerlockchange',()=>{
+  document.body.classList.toggle('held',locked()&&game.state==='race');
+  if(locked()){
+    if(game.state!=='race'){document.exitPointerLock();return}
+    lockActive=true;game.aimX=game.aimY=0;
+  }else{
+    const lost=lockActive;lockActive=false;
+    if(lost&&game.state==='race')pause();
+  }
+});
+document.addEventListener('pointerlockerror',()=>{
+  if(game.state==='race'&&!locked())say('移动鼠标瞄准，按住左键连射',2);
+});
+window.addEventListener('keydown',e=>{
+  if(choiceKey(e))return;
+  if(e.repeat&&['Space','Enter','KeyJ','KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)&&!keys.has(e.code)){e.preventDefault();return}
+  if(e.metaKey||e.ctrlKey||e.altKey||G.state==='victory')return;
+  const k=e.code;
+  if(k==='Escape'||k==='KeyP'){
+    if(e.repeat)return;
+    if(game.state==='race')pause();
+    else if(k==='KeyP'&&game.state==='paused')resume();
+    else if(!$('modal').hidden&&currentDialog==='help')dismiss();
+    return;
+  }
+  if(k==='KeyM'&&!e.repeat){toggleSound();return}
+  if(k==='KeyF'&&!e.repeat&&!$('full').hidden){fullscreen();return}
+  if(game.state!=='race'){
+    if((k==='Space'||k==='Enter')&&!e.repeat&&!(document.activeElement instanceof HTMLButtonElement)){
+      e.preventDefault();if(game.state==='paused')resume();else start();
+    }
+    return;
+  }
+  if(!e.repeat){
+    if(k==='KeyC')switchView();
+    if(k==='Space')jump();
+    if(k==='KeyQ'||k==='KeyE')dodge(k==='KeyQ'?-1:1);
+    if(k==='KeyR')transform();
+  }
+  if(['KeyA','KeyD','KeyS','KeyW','Space','KeyJ','ShiftLeft','ShiftRight','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(k)){
+    e.preventDefault();keys.add(k);
+  }
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>{if(game.state==='race')pause();else clearInput()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('mousemove',e=>{
+  if(game.state!=='race'||touch)return;
+  if(locked()){
+    game.aimX=clamp(game.aimX+e.movementX*.00264,-1.85,1.85);
+    game.aimY=clamp(game.aimY+e.movementY*.0042,-1.37,1.65);
+  }else if(e.target===world){
+    game.aimX=2*e.clientX/W-1;game.aimY=2*e.clientY/H-1;
+  }
+});
+function stick(e){
+  const r=$('pad').getBoundingClientRect(),unit=r.width*.36;
+  let x=(e.clientX-r.left-r.width*.5)/unit,y=(e.clientY-r.top-r.height*.5)/unit;
+  const denom=Math.max(1,Math.hypot(x,y));x/=denom;y/=denom;
+  game.steer=x;game.throttle=-y;
+  $('stick').style.transform='translate('+x*unit+'px,'+y*unit+'px)';
+}
+function pointAt(e){
+  game.aimX=clamp(e.clientX*2/W-1,-.993,.993);game.aimY=clamp(e.clientY*2/H-1,-.993,.993);
+}
+world.addEventListener('pointerdown',e=>{
+  if(game.state!=='race')return;
+  if(e.button===2){if(!locked())pointAt(e);chargeStart();return}
+  if(e.button!==0)return;
+  if(e.pointerType==='touch'||e.pointerType==='pen'){
+    touch=true;document.body.classList.add('touch');
+    world.setPointerCapture(e.pointerId);
+    const r=$('pad').getBoundingClientRect();
+    if(stickPointer===null&&e.clientX<r.right+22&&e.clientY>r.top-16){
+      stickPointer=e.pointerId;stick(e);return;
+    }
+    if(aimPointer!==null)return;
+    aimPointer=e.pointerId;pointAt(e);
+  }else if(!locked())pointAt(e);
+  game.fire=true;
+  if(game.wait<=0)spray();
+});
+world.addEventListener('pointermove',e=>{
+  if(game.state!=='race')return;
+  if(e.pointerId===stickPointer)stick(e);
+  if(e.pointerId===aimPointer)pointAt(e);
+});
+function endPointer(e){
+  if(e.button===2)chargeEnd();
+  if(e.pointerId===stickPointer){stickPointer=null;game.throttle=game.steer=0;$('stick').style.transform='none'}
+  if(e.pointerId===aimPointer){aimPointer=null;game.fire=false}
+  if(e.pointerType==='mouse'&&e.button<=0)game.fire=false;
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,endPointer);
+world.addEventListener('contextmenu',e=>e.preventDefault());
+
+function bindPad(id,down,up){
+  const b=$(id);
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();if(G.state!=='race')return;
+    b.setPointerCapture(e.pointerId);down();
+  });
+  if(up)for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,up);
+}
+bindPad('slideL',()=>dodge(-1));bindPad('slideR',()=>dodge(1));
+bindPad('jump',()=>jump());bindPad('boost',()=>G.touchBoost=true,()=>G.touchBoost=false);
+bindPad('charge',chargeStart,chargeEnd);bindPad('ult',transform);

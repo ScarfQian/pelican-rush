@@ -1,0 +1,106 @@
+{
+  "version": 4,
+  "mode": "endless",
+  "stats": {
+    "startHp": 5,
+    "maxHp": 5,
+    "stageSeconds": 40,
+    "roadSecondsPerBoss": 120,
+    "rankSeconds": 30,
+    "damagePctPerRank": 12,
+    "fireRatePctPerRank": 5,
+    "fireRateCapPct": 60,
+    "autoWeaponSeconds": 60,
+    "weaponCap": 5,
+    "energyAtAutoCap": 20,
+    "clockDoubleDamageSeconds": 8,
+    "afterBoss": {
+      "heal": 1,
+      "shield": 1,
+      "nitro": 100,
+      "addEnergy": 32
+    },
+    "pressureScale": 7,
+    "bossRankFactor": 0.19,
+    "bossLapFactor": 0.25
+  },
+  "offers": {
+    "start": 1,
+    "perRank": 1,
+    "perBossDefeated": 1,
+    "perWeaponUpgrade": 0,
+    "perPickup": 0,
+    "choices": 3,
+    "choose": 1,
+    "noTimeout": true,
+    "pauseWorld": true,
+    "resumeProtectionSeconds": 0.75,
+    "queuePriority": [
+      "rank",
+      "boss"
+    ],
+    "rerollsAtStart": 1,
+    "rerollRewardPerBoss": 1,
+    "rerollCap": 2
+  },
+  "build": {
+    "slots": 6,
+    "maxLevel": 5,
+    "levelPerPick": 1,
+    "levelForEachIngredient": 2,
+    "maxEvolutions": 3,
+    "evolutionAutomatic": true,
+    "keepBaseSkills": true,
+    "onePairPerSkill": true,
+    "pairTieBreak": [
+      "highest_partner_level",
+      "earliest_partner_acquired",
+      "partner_id"
+    ],
+    "masteryUsesSlot": false,
+    "masteryWhenBaseCandidatesBelow": 3,
+    "carryBetweenLaps": true,
+    "carryBetweenRuns": false
+  },
+  "draw": {
+    "opening": [
+      [
+        "火力"
+      ],
+      [
+        "控场"
+      ],
+      [
+        "骑行",
+        "伙伴"
+      ]
+    ],
+    "laterDrawOrder": [
+      "build_path",
+      "owned_upgrade",
+      "random_remaining"
+    ],
+    "buildPathPriority": [
+      "completes_recipe",
+      "advance_owned_pair",
+      "add_compatible_partner",
+      "any"
+    ],
+    "excludeWithinOffer": true,
+    "shuffleDisplay": true,
+    "preferFreshOnReroll": true,
+    "seedScope": "independent_per_run_skill_stream"
+  },
+  "combat": {
+    "referenceHit": "one standard primary hit before crit, splash, combo or temporary buffs",
+    "allowRecursiveProcs": false,
+    "hitCounterMaxPerVolley": 1,
+    "maxEvolutionHitsPerTargetPerSecond": 8,
+    "maxSingleBossPartsPerArea": 1,
+    "postSuperSpecialRule": "keep_existing_timer",
+    "baseFrozenBossDamageConversion": 0.5,
+    "homingRangeM": 30,
+    "homingWaitSeconds": 1.5,
+    "scorePerEnemyOnce": true
+  }
+}
