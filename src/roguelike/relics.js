@@ -94,17 +94,20 @@ function relicImpact53(q,critical){
   const key=foeID(q);
   if(relicPower53('flame')&&q.type!=='target'&&alive(q)){
     const previous=G.burns53.get(key);
-    G.burns53.set(key,{end:sim+3,at:previous?.at??(sim+.5)});
+    if(previous&&previous.end>sim)previous.end=sim+3;
+    else if(legendKit56.claimProc57())G.burns53.set(key,{end:sim+3,at:sim+.5});
   }
-  if(critical&&relicPower53('thunder')){
+  if(critical&&relicPower53('thunder')&&legendKit56.canProc57()){
+    const links=singleBossArea(shootables().filter(o=>foeID(o)!==key&&o.p.distanceTo(q.p)<13&&!(q.type==='boss'&&o.type==='boss'))).slice(0,2);
+    if(!links.length||!legendKit56.claimProc57())return;
     let from=q.p;
-    for(const other of singleBossArea(shootables().filter(o=>foeID(o)!==key&&o.p.distanceTo(q.p)<13&&!(q.type==='boss'&&o.type==='boss'))).slice(0,2)){
+    for(const other of links){
       chainBeam(from,other.p,'bolt',1.3);damage(other,1.4,'relic');from=other.p;
     }
   }
 }
 function relicVolley53(q){
-  if(!endless||!relicPower53('permafrost')||++G.relicShots%8)return;
+  if(!endless||!relicPower53('permafrost')||++G.relicShots%8||!legendKit56.claimProc57())return;
   burst(q.p.x,q.p.y,q.p.z,10,0x74ffff);
   for(const h of hazards)if(h.live&&poolPoint(h).distanceTo(q.p)<10)h.ice=Math.max(h.ice,relicPower53('permafrost'));
   if(q.type==='boss')B.ice=Math.max(B.ice||0,.48);

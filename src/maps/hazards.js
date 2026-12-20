@@ -40,7 +40,7 @@ const routeHazards53=(()=>{
     const challenge=storm||attacks.shift()||prizes.shift();
     // 高潮位把本岛灾害放到中段第一槽，让下一波有完整的预告时间。保留另一槽的标志事件。
     const swap=depth>=3&&storm||G.variant===2&&late>=91&&challenge;
-    slot(swap?challenge:signature,65.45,76.8);
+    slot(swap?challenge:signature,depth>=8?69.35:65.45,76.8);
     const second=swap?signature:challenge;
     // 提前出精英时，中段第二件事挪到精英之后，避开 80 秒的强制换景。
     const earlyRaid=late<90;
@@ -122,7 +122,7 @@ const routeHazards53=(()=>{
         (!h.raid||h.locked)&&h.d<2.8+.72*Math.max(5,G.v+h.dv)));
   }
   function hit54(m,msg,status){
-    if(conflict54()||!hurt(m.cost||1,msg,false,m.family)||G.state!=='race')return false;
+    if(conflict54()||!hurt(m.cost||1,msg,false,m.family,m.x)||G.state!=='race')return false;
     if(status)ailment54(status);
     return true;
   }
@@ -496,12 +496,13 @@ const routeHazards53=(()=>{
     },{width:cfg.gapWidth,risk:!practice,jump:'走青道或起跳'});
     hint((practice?'练习 · ':'')+laneName(x)+'道浪口 · 可跳',2.28,practice?'info':'danger');
   }
-  function iceWall54(x,practice=false){
+  function iceWall54(x,practice=false,from57=x){
     mark('ice54',x,2.55,(inside,item)=>{
       if(inside){
         stat('passes');gain(6);points(145);burst(G.x,.75,-1,2.2,0x98f9ff);
       }else if(!practice)hit54(item,'撞上冰墙','ice');
-    },{risk:!practice,width:1.43,offer:'passes'});
+    },{risk:!practice,width:1.43,offer:'passes',
+      follow:from57===x?null:t=>mix(from57,x,ease(t/.37))});
     hint((practice?'练习 · ':'')+laneName(x)+'道缺口 · 刹车控向',2.55,practice?'info':'danger');
   }
   function coolDown(full,water=true){
@@ -713,6 +714,7 @@ const routeHazards53=(()=>{
     }
     if(G.map===5){
       const drive=clamp((G.v-9)/8,0,1);
+      // 这是首段的常规时速委托。跨三段的「极速突围」在受伤结算之后由 stepPact56 单独计时。
       if(Math.round(G.v*3.6)>=47)stat('fast',dt);
       s.empFx=Math.max(0,s.empFx-dt);
       const charge=s.config.chargeRate*(id==='overclock'?1.9:id==='barrage54'?1.5:1);
@@ -783,7 +785,7 @@ const routeHazards53=(()=>{
       if(G.map===5&&h.bolt53==='rocket'){
         s.seen.add(h);offer('rockets');watch(h,()=>{
           stat('rockets');
-          if(Math.round(G.v*3.6)>=pactRules56.speedKmh)pactEvent56('rockets');
+          pactEvent56('rockets');
         });
       }
       if(G.map===1&&h.bolt53==='sting'||G.map===3&&h.bolt53==='magma'){
@@ -881,7 +883,7 @@ const routeHazards53=(()=>{
       refill(18);gain(4);
       if(G.v>=13){points(240);stat('speedGates');G.tailwind=Math.max(G.tailwind,1.42)}
     });
-    hint('时速 47+ 穿青环',2.14,'reward');
+    hint('赛段青环 · 时速 47+ 穿过',2.14,'reward');
   }
   function gateFlight(x,seconds=2.3){
     mark('glide',x,seconds,inside=>{
@@ -1332,6 +1334,7 @@ const routeHazards53=(()=>{
     },false);
     h.hp=h.max=1;
     if(style==='rocket')refill(14);
+    return true;
   }
   // 练习和补给不造成伤害，也不重复发放普通补给。成功通过仍计入原赛段委托。
   function lesson54(now){
@@ -1379,9 +1382,71 @@ const routeHazards53=(()=>{
     }
     s.phaseSerial++;s.next=now+3.55;
   }
+  // 休整后独占一段赛道，一次只给一个危险判定。奖品可放弃，安全道和落点在出招时确定。
+  function islandSurge57(){
+    const s=road,lock=lane(),exit=lock?0:(G.voyages+G.variant)%2?2.7:-2.7;
+    const route=laneName(exit)+'道';
+    s.volley='surge57:'+lap54();
+    switch(G.map){
+      case 0:
+        breaker54(exit);
+        goldTarget(lock,()=>refill(24),3.34);
+        speak('穿'+route+'浪口 · 或跃浪射金靶',2.28,'danger');
+        break;
+      case 1:
+        purify54(exit,2.32);
+        hurdle('vine',false,2.32);
+        speak('跳过毒藤 · '+route+'有绿幕',2.32,'danger');
+        break;
+      case 2:
+        iceWall54(exit,false,lock);
+        speak('冰隙移向'+route+' · 松刹穿过',2.55,'danger');
+        break;
+      case 3:
+        cooling(exit,true,2.42);
+        heatPatch(lock,2.42);
+        speak('跳过熔岩或进'+route+'蓝幕清热',2.42,'danger');
+        break;
+      case 4:{
+        // 打中金印即可解除本次封门。错过金印仍可直接通过青色门洞。
+        const gate=mark('door',exit,2.6,(inside,m)=>{
+          if(inside||m.open57){gain(6);stat('passes');points(145)}
+          else hit54(m,'金印石门');
+        },{risk:true,width:1.48,offer:'passes'});
+        if(!gate)break;
+        seal54(lock,()=>{
+          if(!s.marks.includes(gate))return;
+          gate.open57=true;gate.o.visible=false;gate.jump='';
+          hint('石门已开 · 全道通行',1.2,'reward');
+        });
+        speak('射金印开门 · 或走'+route+'门洞',2.6,'danger');
+        break;
+      }
+      case 5:
+        mark('speed',exit,2.4,inside=>{
+          if(inside&&G.boosting&&G.v*3.6>=pactSpeed57()){
+            refill(36);stat('speedGates');points(240);pop('冲刺穿环 · 氮气 +36','#8cffee',.45);
+          }
+        });
+        avoid('emp','电磁脉冲',lock,2.4,{width:1.24});
+        speak('避开电磁圈 · 冲刺穿'+route+'青环',2.4,'danger');
+        break;
+      case 6:
+        lightGate(exit,2.48);
+        avoid('anchor','沉船巨锚',lock,2.48,{height:2.44,width:1.6,score:'dodged'});
+        speak('避开船锚 · '+route+'点灯解咒',2.48,'danger');
+        break;
+      case 7:
+        gateFlight(exit,2.52);
+        lightning(lock,2.52);
+        speak('横移避雷 · 可在'+route+'滑翔穿环',2.52,'danger');
+        break;
+    }
+  }
   function beginPhase54(phase){
     const s=road;
     s.phase=phase;s.phaseSerial=0;s.guard=0;s.event=null;
+    s.surgeDue57=phase===4&&raidDepth56()>=8;
     s.next=G.roadSeconds+(phase===5?5.21:.26);
     // 切换节奏时仅撤销本模块的进攻，保留已经给出的净化、照明和普通奖励。
     for(const m of s.marks)if(m.risk||m.id==='trial')m.o.visible=false;
@@ -1400,6 +1465,22 @@ const routeHazards53=(()=>{
     while(s.slot<s.slots.length&&s.slots[s.slot].end<=now)s.slot++;
     const slot=s.slots[s.slot];
     const busy=baySupply||G.slip||G.claw||G.frozen54||s.overheat||protectedRoad();
+    if(s.surgeDue57){
+      // 不够完整预警时直接让出时段，绝不把机关推迟到灾害、精英或换景时刻。
+      if(now>66.25)s.surgeDue57=false;
+      else{
+        if(busy||G.trick||G.flying||G.reefWave54?.pair55||hazards.some(activeFoe54)||
+           !clearWay(clamp(G.v*2.55,12,46),true)||!clearWay(G.v*1.3,true))return;
+        s.surgeDue57=false;
+        islandSurge57();
+        s.guard=Math.max(s.guard,69.28-now);
+        G.nextWall=Math.max(G.nextWall,G.v*3.23);
+        return;
+      }
+    }
+    // 最后一段给拦截契约留出可击破的训练弹。避开危险事件和夹击，弹体即使漏掉也不扣心。
+    if(G.map===5&&!busy&&!danger()&&!G.reefWave54?.pair55&&needPact56('rockets')&&
+       now>=G.pact56.nextTarget&&pactDrill56(lane()))G.pact56.nextTarget=now+3.1;
     const elite=phase===5&&(!G.reefWave54.eliteSent||
       hazards.some(h=>h.live&&!h.passed&&h.elite));
     if(s.event){runEvent(dt);return}
@@ -1444,7 +1525,7 @@ const routeHazards53=(()=>{
       if(h.passed)continue;
       const contact=crossing({d:h.d-dz},h.d,1.46);
       if(contact&&abs(contact.x-h.x)<h.w+impactRules.riderRadius){
-        if(contact.y<1.55)hit54({family:h.family54,cost:impactCost(h)},'撞上炸药桶');
+        if(contact.y<1.55)hit54({family:h.family54,cost:impactCost(h),x:h.x},'撞上炸药桶');
         else cleanJump(h);
       }
       if(G.state!=='race')return;

@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#39bfea">
-<title>鹈鹕飞骑 V5.6.0 · 深潮契约 | PELICAN RUSH</title>
+<title>鹈鹕飞骑 V5.7.0 · 浪涌回响 | TIDAL IMPACT</title>
 <script>
 // 已分享的带版本官网链接继续进入相同规则，离线副本不重定向。
-if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.search).get('v')==='5.5.0'){
+if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.search).get('v')==='5.6.0'){
+  location.replace('../v5.6/'+location.search+location.hash);
+}else if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.search).get('v')==='5.5.0'){
   location.replace('../v5.5/'+location.search+location.hash);
 }else if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.search).get('v')==='5.4.0'){
   location.replace('../v5.4/'+location.search+location.hash);
@@ -25,6 +27,7 @@ if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.searc
 </div>
 <div id="tools" class="topRight">
   <div class="lockHint"><kbd>C</kbd> 视角　<kbd>ESC</kbd> 暂停</div>
+  <button id="settingsOpen57" class="bubble" title="游戏设置" aria-label="游戏设置" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M6 3h4v6H6zm9 6h4v6h-4zm-7 6h4v6H8z" stroke="#fff" stroke-width=".9"/></svg></button>
   <button id="sound" class="bubble" aria-label="关闭声音" title="声音 M"><svg class="ico" aria-hidden="true"><use href="#ic-speaker-high"/></svg></button>
   <button id="full" class="bubble" aria-label="切换全屏" title="全屏 F"><svg class="ico" aria-hidden="true"><use href="#ic-arrows-out"/></svg></button>
   <button id="camera" class="bubble" aria-label="切换视角" title="切换视角 C" hidden><svg class="ico" aria-hidden="true"><use href="#ic-camera-rotate"/></svg></button>
@@ -34,41 +37,40 @@ if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.searc
   <div class="topLeft"><button id="rankEntry" class="scoreBoard" aria-label="排行榜与好友赛"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg><span>排行榜</span><b id="record" title="本机最高分">0</b><b id="runBest" aria-label="最长生存时间" title="最长生存时间">0:00</b></button>
     <button id="wallet" data-bay-open="port" aria-label="查看海湾基地、骑手等级与金币"></button></div>
   <div id="intro">
-    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 深潮契约">
+    <svg id="logo" viewBox="0 0 600 266" role="img" aria-label="鹈鹕飞骑 · 浪涌回响 TIDAL IMPACT">
       <defs>
-        <linearGradient id="ice" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".54" stop-color="#fffef7"/><stop offset="1" stop-color="#b9eeff"/></linearGradient>
-        <linearGradient id="gold" x2="0" y2="100%"><stop stop-color="#fff595"/><stop offset=".32" stop-color="#ffe450"/><stop offset=".69" stop-color="#ffce27"/><stop offset="1" stop-color="#ff9d21"/></linearGradient>
-        <text id="peli" x="50" y="130" font-size="154" textLength="514" lengthAdjust="spacingAndGlyphs">PELICAN</text>
-        <text id="rush" x="86" y="283" font-size="211" textLength="451" lengthAdjust="spacingAndGlyphs">RUSH</text>
-        <path id="spark" d="M0-27 Q4-3 22 0 Q4 3 0 27 Q-4 3-22 0 Q-4-3 0-27Z"/>
+        <linearGradient id="sun57" x2="0" y2="100%"><stop stop-color="#fff692"/><stop offset=".48" stop-color="#ffe044"/><stop offset="1" stop-color="#ffac21"/></linearGradient>
+        <linearGradient id="foam57" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#88edff"/></linearGradient>
+        <path id="star57" d="M0-22Q3-2 18 0Q3 3 0 22Q-3 3-18 0Q-3-2 0-22Z"/>
+        <text id="cn57" x="47" y="170" textLength="508" lengthAdjust="spacingAndGlyphs" font-size="122">浪涌回响</text>
+        <text id="en57" x="122" y="229" textLength="387" lengthAdjust="spacingAndGlyphs" font-size="59">TIDAL IMPACT</text>
       </defs>
-      <g transform="translate(27 5) skewX(-9)" stroke-linejoin="round" stroke-linecap="round">
-        <g stroke="#102e4c" stroke-width="12">
-          <path fill="#fff" d="M128 162H3L57 183H133Z"/><path fill="#ffce27" d="M123 198H25L65 216H132Z"/>
-          <path fill="#fff" d="M556 170H607L542 194Z"/>
-          <path fill="#ffdc42" d="M556 205H587L529 226Z"/>
-        </g>
-        <path d="M64 79H552L537 249 486 295 370 310 129 282 94 222Z" fill="#102e4c"/>
-        <g stroke="#102e4c" stroke-width="29" fill="#102e4c">
-          <use href="#peli" y="12"/><use href="#peli"/>
-          <use href="#rush" y="13"/><use href="#rush"/>
-        </g>
-        <use href="#peli" y="6" fill="#52b4de" stroke="#52b4de" stroke-width="4"/>
-        <use href="#peli" fill="url(#ice)" stroke="#fff" stroke-width="3"/>
-        <use href="#rush" y="8" fill="#f3661a" stroke="#ef5d1e" stroke-width="5"/>
-        <use href="#rush" fill="url(#gold)" stroke="#ffeb77" stroke-width="4"/>
+      <g transform="translate(23 -2) skewX(-9)" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M58 81L358 63Q479 4 560 52Q528 51 514 72Q582 74 566 138L551 190L529 191L515 239L111 239L98 194L3 194L70 168Z" fill="#092e50" stroke="#092e50" stroke-width="14"/>
+        <path fill="#41dbf3" d="M359 63Q485-8 581 58Q519 36 492 75Q533 49 566 78Q523 63 519 98Z"/>
+        <path fill="#fff" d="M363 62Q490-21 588 59Q558 39 535 39L552 44Q493 24 435 46L457 34Q410 44 363 62Z"/>
+        <path d="M122 45H299L285 71H96Z" fill="#092e50" stroke="#092e50" stroke-width="12"/>
+        <text id="zh" x="126" y="65" textLength="107" lengthAdjust="spacingAndGlyphs" fill="#fff" font-size="23">鹈鹕飞骑</text>
+        <text x="244" y="65" textLength="40" lengthAdjust="spacingAndGlyphs" fill="#ffeb68" font-size="20">V5.7</text>
+        <g stroke="#092e50" stroke-width="18" fill="#092e50"><use href="#cn57" y="10"/><use href="#cn57"/><use href="#en57" y="6"/><use href="#en57"/></g>
+        <use href="#cn57" fill="#1489bc" stroke="#1489bc" stroke-width="5" y="7"/>
+        <use href="#cn57" fill="url(#foam57)" stroke="url(#foam57)" stroke-width="3"/>
+        <use href="#en57" fill="#dc561c" y="4" stroke="#dc561c" stroke-width="2"/>
+        <use href="#en57" fill="url(#sun57)"/>
+        <path d="M6 133h37l-5 10H21zm19 25h29l-4 8H36zm10 42h65l4 13H70zm44 20h27l3 9H98zm443-17h37l-17 10h-25z" fill="#ffdb30"/>
+        <g class="spray57" fill="#fff" stroke="#0b3b63" stroke-width="3"><use href="#star57" transform="translate(89 43) scale(.88)"/><use href="#star57" transform="translate(559 173) scale(.76)"/><use href="#star57" transform="translate(345 34) scale(.5)"/></g>
       </g>
-      <path d="M141 288L468 288L451 353L133 351Z" fill="#102e4c" stroke="#102e4c" stroke-width="12" stroke-linejoin="round"/>
-      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">深潮契约</text></g>
-      <path d="M150 315h34l-4 9h-34Zm266 0h34l-4 9h-34Z" fill="#ffda30"/>
-      <g stroke="#112f4c" stroke-width="5" stroke-linejoin="round" fill="#fff"><use href="#spark" transform="translate(73 40) scale(.93)"/><use href="#spark" transform="translate(554 282) scale(1.13)"/></g>
-      <use href="#spark" fill="white" transform="translate(572 249) scale(.43)"/>
-      <use href="#spark" fill="white" transform="translate(47 72) scale(.42)"/>
     </svg>
     <div id="modePick" aria-label="选择模式"><button id="endless" aria-pressed="true"><b>∞</b>无限远征</button><button id="adventure" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ic-flag-checkered"/></svg>冒险 <b>180s</b></button><button id="quick" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ic-timer"/></svg>挑战 <b>60s</b></button></div>
     <div id="rulesPick" aria-label="选择成绩组别"><button id="growRide" aria-pressed="true">成长</button><button id="fairRide" aria-pressed="false">公平挑战</button><span id="currentHero"></span></div>
-    <div id="actions"><button id="start" class="mainButton"><svg class="ico" aria-hidden="true"><use href="#ic-play"/></svg>开始游戏</button><button id="voyages56" aria-haspopup="dialog" title="每周三岛、首领试炼和非排位续玩">远征厅</button><button id="guide" class="bubble" aria-label="玩法指南" title="玩法指南"><svg class="ico" aria-hidden="true"><use href="#ic-game-controller"/></svg></button></div>
+    <div id="actions">
+      <button id="start" class="mainButton"><svg class="ico" aria-hidden="true"><use href="#ic-play"/></svg><span id="startLabel57">立即开赛</span></button>
+      <button id="voyages56" aria-haspopup="dialog" title="每周三岛、首领试炼和非排位续玩"><span>远征厅</span><small id="resumeNote57" hidden></small></button>
+      <button id="guide" class="bubble" aria-label="玩法指南" title="玩法指南"><svg class="ico" aria-hidden="true"><use href="#ic-game-controller"/></svg></button>
+    </div>
   </div>
+  <button id="riderOpen57" type="button"><span><svg class="ico" aria-hidden="true"><use href="#ic-bird"/></svg><b id="riderName57"></b><small>装扮</small><svg class="ico" aria-hidden="true"><use href="#ic-arrow-fat-right"/></svg></span></button>
+  <button id="weekTicket57" type="button" aria-haspopup="dialog"><span>每周三岛<small>周赛航线</small></span><span id="weekTrail57"></span><svg class="ico" aria-hidden="true"><use href="#ic-arrow-fat-right"/></svg></button>
   <nav id="marinaDock" aria-label="海湾基地"></nav>
   <div id="saveAlert" hidden></div>
 </section>
@@ -112,9 +114,9 @@ if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.searc
   </div>
 </section>
 <dialog id="harbor56" aria-labelledby="routes56">
-  <header><div><small>PELICAN RUSH · V5.6</small><h2 id="routes56">远征厅</h2></div><button type="button" id="back56" aria-label="关闭">×</button></header>
+  <header><div><small>TIDAL IMPACT · V5.7</small><h2 id="routes56">远征厅</h2></div><button type="button" id="back56" aria-label="关闭">×</button></header>
   <div class="routes56">
-    <section><strong>每周三岛</strong><p id="week56"></p><p>统一 5 级炮 · 4 技能槽 · 公平组。三岛通关可比得分和用时，不计基地奖励。</p><button type="button" id="weekly56">出发挑战</button></section>
+    <section><strong>每周三岛</strong><p id="week56"></p><div id="routeGuide57"></div><p>公平组统一使用 5 级炮起步，开放 4 个技能槽。三岛通关可比得分和用时，不计基地奖励。</p><button type="button" id="weekly56">出发挑战</button></section>
     <section><strong>非排位远征</strong><p id="dockNote56"></p><p>选岛时可以保存回港，24 小时有效。正常结算养成，不交线上成绩。</p><button type="button" id="solo56">新航程</button><button type="button" id="resume56" hidden>继续远征</button></section>
   </div>
   <section class="drill56"><strong>首领试炼</strong><p>在无限远征遇见一位首领后可直达练习。固定基础体力，不写战绩和养成。</p>
@@ -124,9 +126,14 @@ if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.searc
     <p id="bossTip56"></p><button type="button" id="practice56">开始练习</button>
   </section>
 </dialog>
+<dialog id="settingsPort57" aria-labelledby="settingsTitle57">
+  <header><h2 id="settingsTitle57">游戏设置</h2><button type="button" id="settingsClose57" aria-label="关闭设置">×</button></header>
+  <nav aria-label="设置分类"><button type="button" data-pref57="graphics">画面</button><button type="button" data-pref57="audio">声音</button><button type="button" data-pref57="hud">比赛界面</button></nav>
+  <div id="prefBody57"></div>
+</dialog>
 {{CARDS}}
 {{BAY}}
-<div id="boot"><b>PELICAN RUSH</b><span id="loading" role="status">正在准备 V5.6.0 深潮契约…</span><a id="recover" hidden href="?v=5.6.0&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
+<div id="boot"><b>TIDAL IMPACT</b><span id="loading" role="status">正在准备 V5.7.0 浪涌回响…</span><a id="recover" hidden href="?v=5.7.0&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
 <script type="text/plain" id="credits">{{NOTES}}</script>
 <script>{{ENGINE}}</script>
 <script>{{LEAGUE}}</script>

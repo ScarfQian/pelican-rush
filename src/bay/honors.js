@@ -8,7 +8,7 @@ function emptyHonors56(){
     met:zeros(CONFIG.bosses.length),extreme:zeros(CONFIG.bosses.length),breaks:zeros(CONFIG.bosses.length),
     brink:zeros(CONFIG.bosses.length),formVoyages:0,
     pacts:0,completed:0,counters:0,top:0,seasons:[],legendary:[],
-    paint:{skin:'',bike:'',gun:''}
+    finals57:[],apex57:0,paint:{skin:'',bike:'',gun:'',trail:'',kill:''}
   };
 }
 function honorNumbers56(list,size,limit=1e12){
@@ -18,16 +18,28 @@ function honorNumbers56(list,size,limit=1e12){
     return n;
   });
 }
-function readHonors56(data,p,requireField,number){
+function earnedBranches57(ids){
+  const valid=Object.values(CONFIG.power.legend.finals57).flat().map(v=>v.id);
+  if(!Array.isArray(ids)||ids.length>valid.length||new Set(ids).size!==ids.length||
+     ids.some(id=>!valid.includes(id)))throw Error('终极分支战绩无效');
+  return ids.slice();
+}
+function readHonors56(data,p,requireField,number,from56=false){
   const h=p.honors56,c=BAY.honors56;
+  const maxTide=from56?6:CONFIG.pacts.tideLaps57.length;
   requireField(data&&typeof data==='object'&&!Array.isArray(data));
   h.met=honorNumbers56(data.met,h.met.length,1);
   h.formVoyages=number(data.formVoyages,p.maxVoyages54);
   requireField(CONFIG.power.forms[p.cosmetic54].bosses<=h.formVoyages);
   for(const k of ['riders','weapons','islands','tides','extreme','breaks','brink']){
-    h[k]=honorNumbers56(data[k],h[k].length,k==='islands'?3:k==='tides'?6:1e12);
+    h[k]=honorNumbers56(data[k],h[k].length,k==='islands'?3:k==='tides'?maxTide:1e12);
   }
-  for(const k of ['pacts','completed','counters','top'])h[k]=number(data[k],k==='top'?6:1e12);
+  for(const k of ['pacts','completed','counters','top'])h[k]=number(data[k],k==='top'?maxTide:1e12);
+  if(!from56){
+    h.finals57=earnedBranches57(data.finals57);
+    h.apex57=number(data.apex57,h.pacts);
+    requireField(!h.apex57||h.top>=9);
+  }
   requireField(h.pacts<=h.completed&&!!h.top===!!h.completed&&!!h.pacts===(h.top>=4));
   requireField(h.riders.every((xp,i)=>!xp||p.owned.hero.includes(i)));
   const log=p.expedition;
@@ -48,7 +60,7 @@ function readHonors56(data,p,requireField,number){
     requireField(typeof id==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(id)&&!months.has(id));
     months.add(id);
     const row={id};
-    for(const k of ['rides','growth','fair','bosses','clean','top','pacts','counters'])row[k]=number(item[k],k==='top'?6:1e12);
+    for(const k of ['rides','growth','fair','bosses','clean','top','pacts','counters'])row[k]=number(item[k],k==='top'?maxTide:1e12);
     requireField(row.rides>0&&row.clean<=row.bosses&&row.top<=h.top&&row.pacts<=h.pacts&&row.counters<=h.counters);
     h.seasons.push(row);
   }
@@ -61,7 +73,9 @@ function readHonors56(data,p,requireField,number){
   }
   requireField(data.paint&&typeof data.paint==='object');
   for(const k of Object.keys(h.paint)){
+    if(from56&&(k==='trail'||k==='kill'))continue;
     const id=data.paint[k],item=id&&honorGear56(p,id);
+    if(from56)requireField(typeof id==='string'&&!id.startsWith('challenge-'));
     requireField(id===''||item?.part===k&&item.owned);
     h.paint[k]=id;
   }
@@ -84,21 +98,21 @@ function honorMeet56(n){
 let voyageHonors56=null;
 function honorReset56(){
   const {islands,tides,extreme,breaks,weapons,brink}=emptyHonors56();
-  voyageHonors56={version:1,rider:profile.equipped.hero,islands,tides,extreme,breaks,weapons,brink,
+  voyageHonors56={version:2,rider:profile.equipped.hero,islands,tides,extreme,breaks,weapons,brink,finals57:[],
     lastWinMs:0,breakBase:0};
 }
 function honorDump56(){
   return !voyageHonors56||bayExcluded56()?null:bayClone(voyageHonors56);
 }
 function honorRestore56(data){
-  if(bayExcluded56()||data?.version!==1)return false;
+  if(bayExcluded56()||data?.version!==2)return false;
   try{
     const [rider]=honorNumbers56([data.rider],1,BAY.shop.hero.length-1);
     const [lastWinMs,breakBase]=honorNumbers56([data.lastWinMs,data.breakBase],2);
-    const restored={version:1,rider,lastWinMs,breakBase};
+    const restored={version:2,rider,lastWinMs,breakBase,finals57:earnedBranches57(data.finals57)};
     const sizes=emptyHonors56();
     for(const k of ['islands','tides','extreme','breaks','weapons','brink']){
-      restored[k]=honorNumbers56(data[k],sizes[k].length,k==='islands'?3:k==='tides'?6:1e12);
+      restored[k]=honorNumbers56(data[k],sizes[k].length,k==='islands'?3:k==='tides'?CONFIG.pacts.tideLaps57.length:1e12);
     }
     if(restored.breaks.reduce((sum,n)=>sum+n,0)!==breakBase)return false;
     if(restored.brink.some((n,i)=>n>restored.breaks[i]))return false;
@@ -125,7 +139,7 @@ function honorWin56(n,clean){
   run.brink[n]+=brinkWon56(run,count);
   run.breaks[n]+=count;run.breakBase=G.breaks55;
   run.tides[n]=Math.max(run.tides[n],tide);
-  if(tide===c.legend||G.cycle>=c.extremeCycle)run.extreme[n]++;
+  if(tide>=c.legend||G.cycle>=c.extremeCycle)run.extreme[n]++;
   if(n<run.islands.length){
     const expert=G.pactReady56&&tide>=c.expert;
     const tier=expert&&tide>=c.legend&&clean?3:expert?2:1;
@@ -134,12 +148,34 @@ function honorWin56(n,clean){
   const spec=legendSpec56(),match=Object.values(CONFIG.power.legend.specs).find(row=>row.short===spec);
   const i=c.weapons.findIndex(w=>w[0]===(match?.name||spec));
   if(i>=0)run.weapons[i]+=c.spec.boss+(clean?c.spec.clean:0)+count*c.spec.interrupt;
+  const branch=legendKit56.branch57();
+  if(branch&&!run.finals57.includes(branch))run.finals57.push(branch);
 }
 
+// 挑战只取已结算的长期计数。由同一份进度决定装扮、导入资格和结算提示。
+function challengeValue57(p,stat){
+  const h=p.honors56;
+  const sum=values=>values.reduce((n,v)=>n+v,0);
+  switch(stat){
+    case 'breaks':case 'brink':return sum(h[stat]);
+    case 'perfect':return sum(p.expedition.perfect);
+    case 'masters':return h.weapons.filter(n=>n>=BAY.honors56.spec.ranks.at(-1)).length;
+    case 'islands':return h.islands.filter(n=>n===3).length;
+    case 'finals57':return h.finals57.length;
+    case 'completed':case 'pacts':case 'counters':case 'formVoyages':case 'top':case 'apex57':return h[stat];
+    default:return 0;
+  }
+}
 // 只保留稳定的本地编号，不接受从文件传入的颜色、文案和模型索引。
 function honorGear56(p,id){
-  if(typeof id!=='string'||!/^(rider|weapon|legend|perfect|extreme|breaks|brink)-(0|[1-9]\d?)$/.test(id))return null;
+  if(typeof id!=='string'||!/^(rider|weapon|legend|perfect|extreme|breaks|brink|challenge)-(0|[1-9]\d?)$/.test(id))return null;
   const [family,raw]=id.split('-'),n=Number(raw),h=p.honors56,c=BAY.honors56;
+  if(family==='challenge'){
+    const reward=c.challenges57[n];
+    if(!reward)return null;
+    const value=challengeValue57(p,reward.stat);
+    return {...reward,id,value,owned:value>=reward.target};
+  }
   if(family==='rider'||family==='weapon'){
     const hero=family==='rider',row=(hero?c.titles:c.weapons)[n];
     if(!row)return null;
@@ -159,6 +195,20 @@ function honorGear56(p,id){
 function honorTitle56(p,hero){
   const c=BAY.honors56;
   return p.honors56.riders[hero]>=c.rider.titleAt?c.titles[hero][0]:'';
+}
+// 渲染器每帧读取。正式换装、导入或重置均替换整份存档，试装不进入战斗。
+let paintOwner57=null,effectColors57=null;
+function cosmetic57(){
+  const paint=profile.honors56.paint;
+  if(paintOwner57!==paint){
+    const color=part=>{
+      const item=honorGear56(profile,paint[part]);
+      return item?.owned&&item.part===part?item.color:'';
+    };
+    effectColors57=Object.freeze({trail:color('trail'),kill:color('kill')});
+    paintOwner57=paint;
+  }
+  return effectColors57;
 }
 
 function honorSeason56(h,t,log){
@@ -182,7 +232,8 @@ function honorSeasonNames56(s){
   if(s.bosses)names.push('破浪');
   if(s.clean)names.push('无瑕');
   if(s.pacts&&s.counters)names.push('深潮猎手');
-  if(s.top===BAY.honors56.legend)names.push('潮巅');
+  if(s.top>=BAY.honors56.legend)names.push('潮巅');
+  if(s.top>=9)names.push('九潮');
   return names;
 }
 function settleHonors56(next,t){
@@ -201,6 +252,8 @@ function settleHonors56(next,t){
   if(!endless)return;
   h.completed+=G.pactTotal56||0;h.pacts+=G.pacts56||0;h.counters+=G.counters56||0;
   h.top=Math.max(h.top,G.topTide56||0);
+  h.apex57+=G.laps56.filter(lap=>lap.won&&lap.tide===9).length;
+  for(const id of r.finals57)if(!h.finals57.includes(id))h.finals57.push(id);
   for(let i=0;i<h.weapons.length;i++){
     const val=r.weapons[i];
     if(!val)continue;
@@ -231,6 +284,11 @@ function settleHonors56(next,t){
   h.formVoyages=Math.max(h.formVoyages,G.voyages);
   const newForms=CONFIG.power.forms.filter(f=>prev.formVoyages<f.bosses&&h.formVoyages>=f.bosses);
   if(newForms.length)notices.push('收藏形态 · '+newForms.map(f=>f.name).join('、'));
+  for(const row of c.challenges57){
+    if(challengeValue57(profile,row.stat)<row.target&&challengeValue57(next,row.stat)>=row.target){
+      notices.push('个人挑战 · 解锁'+({trail:'尾迹',kill:'击杀特效',skin:'骑手涂装'})[row.part]+'「'+row.name+'」');
+    }
+  }
   honorSeason56(h,t,G.tourLog);
 }
 function receiptHonors56(t){
@@ -243,7 +301,7 @@ function receiptHonors56(t){
 function paintHonors56(preview='',skip=''){
   const override=preview&&honorGear56(profile,preview);
   const parts=profile.honors56.paint;
-  for(const part of Object.keys(parts)){
+  for(const part of ['skin','bike','gun']){
     if(part===skip)continue;
     const item=override?.part===part?override:honorGear56(profile,parts[part]);
     if(!item)continue;
@@ -265,9 +323,9 @@ function paintHonors56(preview='',skip=''){
 
 // 沿用基地面板的导航、焦点和确认弹窗。试装选择仅在本次浏览有效。
 const honorCabinet56=(()=>{
-  const tabs={riders:'熟练度',islands:'八岛目标',bosses:'首领勋章',legend:'传奇皮肤',season:'赛季荣誉',classic:'海湾成就'};
+  const tabs={challenges:'个人挑战 · 外观收藏',riders:'熟练度',islands:'八岛目标',bosses:'首领勋章',legend:'传奇皮肤',season:'赛季荣誉',classic:'海湾成就'};
   const tiers=['未通关','普通','专家','传奇'];
-  const slotName={skin:'骑手涂装',bike:'车身',gun:'水炮'};
+  const slotName={skin:'骑手涂装',bike:'车身',gun:'水炮',trail:'尾迹',kill:'击杀特效'};
   let page='riders',trial='';
   const link=(id,text)=>`<button class="honorLink56" data-h56="page" data-value="${id}">${text} ${icon('arrow-fat-right')}</button>`;
   const card=(title,content)=>`<article class="honorCard56"><h4>${title}</h4>${content}</article>`;
@@ -276,7 +334,7 @@ const honorCabinet56=(()=>{
     const item=honorGear56(profile,id);
     if(!item)return '';
     const active=profile.honors56.paint[item.part]===id;
-    return `<button class="honorChip56" data-h56="gear" data-value="${id}" aria-pressed="${trial===id}"
+    return `<button class="honorChip56" data-h56="gear" data-value="${id}" data-part57="${item.part}" aria-pressed="${trial===id}"
       style="--hcolor:${item.color};--htrim:${item.trim}"><i></i><span>${label||item.name}
       <small>${active?'已装备':item.owned?'可装备':'试装'} · ${slotName[item.part]}</small></span></button>`;
   }
@@ -288,9 +346,30 @@ const honorCabinet56=(()=>{
   }
   function shortcut(){
     const h=profile.honors56,i=profile.equipped.hero;
-    const title=honorTitle56(profile,i)||'深潮契约';
+    const title=honorTitle56(profile,i)||'远征荣誉';
+    const goals=BAY.honors56.challenges57,done=goals.filter(row=>challengeValue57(profile,row.stat)>=row.target).length;
     return `<button class="portAtlas honorDock56" data-h56="page" data-value="riders">${icon('trophy')}<span>${title}
-      <small>熟练度 ${bayNum(h.riders[i])} · 八岛目标 ${h.islands.reduce((s,n)=>s+n,0)}/24 · 最高潮位 ${h.top}</small></span>${icon('arrow-fat-right')}</button>`;
+      <small>熟练度 ${bayNum(h.riders[i])} · 八岛目标 ${h.islands.reduce((s,n)=>s+n,0)}/24 · 最高潮位 ${h.top}</small></span>${icon('arrow-fat-right')}</button>
+      <button class="portAtlas challengeDock57" data-h56="page" data-value="challenges">${icon('diamond')}<span>个人挑战 · ${done}/${goals.length}
+      <small>收藏尾迹、击杀特效与骑手涂装</small></span>${icon('arrow-fat-right')}</button>`;
+  }
+  function challenges(){
+    const rows=BAY.honors56.challenges57.map((_,i)=>honorGear56(profile,'challenge-'+i));
+    const earned=profile.honors56.finals57;
+    const branches=Object.values(CONFIG.power.legend.finals57).flat().map(v=>
+      '<span class="'+(earned.includes(v.id)?'met':'')+'">'+(earned.includes(v.id)?'✓ ':'')+v.name+'</span>').join('');
+    function collection(part){
+      const list=rows.filter(item=>item.part===part);
+      return '<div class="bayFlex"><strong>'+slotName[part]+'</strong>'+subtitle(list.filter(v=>v.owned).length,list.length)+'</div>'+
+        '<div class="honorGrid56 challengeGrid57">'+list.map(item=>card(item.name+
+          (item.owned?'<b>已解锁</b>':subtitle(item.value,item.target)),
+          '<p>'+item.goal+'</p>'+portProgress(item.value,item.target)+
+          (item.stat==='finals57'?'<div class="branchStamps57">'+branches+'</div>':'')+
+          chip(item.id,item.owned?'试装与装备':'预览外观'))).join('')+'</div>';
+    }
+    return `<div class="bayFlex"><strong>个人挑战</strong>${subtitle(rows.filter(v=>v.owned).length,rows.length)}</div>
+      <p class="portTip">成长组和公平组共享挑战进度。无限远征结算后自动解锁，外观不增加属性。尾迹与击杀特效可分别搭配，骑手涂装与其他荣誉皮肤共用一槽。</p>
+      ${collection('trail')}${collection('kill')}${collection('skin')}`;
   }
   function riders(){
     const h=profile.honors56,c=BAY.honors56,r=c.rider,s=c.spec;
@@ -316,7 +395,7 @@ const honorCabinet56=(()=>{
   }
   function island(i){
     const h=profile.honors56,c=BAY.honors56,level=h.islands[i];
-    const goals=['击败本岛首领','潮位 '+c.expert+' 或以上完成本岛契约并通关','潮位 '+c.legend+' 完成契约并无伤击败首领'];
+    const goals=['击败本岛首领','潮位 '+c.expert+' 或以上完成本岛契约并通关','潮位 '+c.legend+' 或以上完成契约并无伤击败首领'];
     return `<div class="honorIsland56"><div class="bayFlex"><strong>${pactName56(i)}</strong><small>最高通关潮位 ${h.tides[i]} · ${tiers[level]}</small></div>
       ${goals.map((goal,j)=>`<div class="${level>j?'met':''}"><b>${level>j?'✓ ':''}${tiers[j+1]}</b> ${goal}</div>`).join('')}
       <details><summary>专家和传奇的岛屿契约</summary>
@@ -336,7 +415,7 @@ const honorCabinet56=(()=>{
     const c=BAY.honors56;
     const count=CONFIG.bosses.reduce((n,b,i)=>n+c.medals.filter(m=>honorGear56(profile,m.id+'-'+i).owned).length,0);
     return `<div class="bayFlex"><strong>首领限定装备</strong>${subtitle(count,CONFIG.bosses.length*c.medals.length)}</div>
-      <p class="portTip">无伤击败获得车身，潮位 ${c.legend} 或第 ${c.extremeCycle} 周目起击败获得骑手涂装。成功打断解锁水炮涂装，用极限横闪打断金环招式另得竞速车身。打断后战败也计入，每位首领分别收集。</p>
+      <p class="portTip">无伤击败获得车身，潮位达到 ${c.legend} 或从第 ${c.extremeCycle} 周目起击败获得骑手涂装。成功打断解锁水炮涂装，用极限横闪打断金环招式另得竞速车身。打断后战败也计入，每位首领分别收集。</p>
       ${CONFIG.bosses.map((boss,i)=>card(boss.name+`<button class="honorLink56" data-hall="boss" data-index="${i}">招式图鉴</button>`,
         bossInfo(i)+`<div class="honorGearGrid56">${c.medals.map(m=>chip(m.id+'-'+i,m.name)).join('')}</div>`)).join('')}`;
   }
@@ -351,7 +430,7 @@ const honorCabinet56=(()=>{
     const h=profile.honors56;
     return `<div class="honorSummary56">${[['完成契约',h.completed],['高阶契约',h.pacts],['高阶反制',h.counters],['最高潮位',h.top]].map(([name,n])=>`<div>${name}<b>${bayNum(n)}</b></div>`).join('')}</div>
       <p class="portTip">本机按北京时间结算月份记录最近 ${BAY.honors56.months} 个参赛月的无限远征。赛季荣誉来自个人表现，公开名次与赛季奖牌请查看在线骑手证。</p>
-      <p class="portTip">破浪需击败首领，无瑕需无伤击败，深潮猎手需本月同时有高阶契约和高阶反制，潮巅需完成潮位 6 契约。</p>
+      <p class="portTip">破浪需击败首领，无瑕需无伤击败，深潮猎手需本月同时有高阶契约和高阶反制。完成潮位 6 或以上契约获潮巅，完成潮位 9 契约再获九潮。</p>
       ${h.seasons.length?h.seasons.map(s=>card(s.id+' 赛季'+`<small>${bayNum(s.rides)} 场</small>`,
         `<p>成长最高分 ${bayNum(s.growth)} · 公平最高分 ${bayNum(s.fair)}</p>
         <p>击败 ${s.bosses} · 无伤 ${s.clean} · 最高潮位 ${s.top} · 高阶契约 ${s.pacts} · 高阶反制 ${s.counters}</p>
@@ -366,12 +445,15 @@ const honorCabinet56=(()=>{
     const buy=eligible&&profile.coins>=item.price;
     const label=on?'已装备':item.owned?'装备':!item.price?'尚未达标':!eligible?'需先解锁成就':buy?
       '购买并装备 '+bayCoins(item.price):'还差 '+bayNum(item.price-profile.coins)+' 金币';
-    return `<div class="honorFit56"><div><small>${slotName[item.part]} · 本机试装</small><strong>${item.name}</strong></div>
+    const effect=item.part==='trail'||item.part==='kill';
+    const preview=effect?`<i class="effectSample57" data-part57="${item.part}" aria-hidden="true" style="--hcolor:${item.color};--htrim:${item.trim}"></i>`:'';
+    return `<div class="honorFit56">${preview}<div><small>${slotName[item.part]} · ${effect?'颜色预览':'本机试装'}</small><strong>${item.name}</strong>
+      ${item.goal?'<small>'+item.goal+' · '+bayNum(item.value)+' / '+item.target+'</small>':''}</div>
       <button class="sunBtn" data-h56="equip" ${on||!item.owned&&!buy?'disabled':''}>${label}</button>
       <button data-h56="cancel" aria-label="结束试装">×</button></div>`;
   }
   function view(){
-    const render={riders,islands,bosses,legend:legendary,season:seasons,classic:medalView};
+    const render={challenges,riders,islands,bosses,legend:legendary,season:seasons,classic:medalView};
     return `<nav class="honorNav56" aria-label="深潮荣誉">${Object.entries(tabs).map(([key,title])=>`<button data-h56="page" data-value="${key}" aria-pressed="${page===key}">${title}</button>`).join('')}</nav>
       ${fitting()}${rack()}
       <p class="portTip">练习和三岛竞速不计入养成。荣誉涂装仅在本机显示，点击已装备的涂装可卸下。线上骑手证保留基础外观。</p>

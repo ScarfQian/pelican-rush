@@ -275,6 +275,7 @@ function strikeBoss(q,damage){
       B.stagger+=damage;
       if(B.stagger>=6*B.armor){
         B.charge=0;B.opening=B.phase+2.4;B.next=B.opening+.6;
+        impact57('interrupt',q.p);
         warn('怒潮打断 · 双眼易伤',2.4,false,'crosshair');
         burst(q.p.x,q.p.y,q.p.z,2.8,0x55ffff);sound('gold');
       }
@@ -284,6 +285,7 @@ function strikeBoss(q,damage){
 }
 function defeatBoss53(){
   if(B.dead)return;
+  invalidateTargets57();
   B.dead=B.bossWon=G.bossWon=true;
   if(B.titan){B.titan.free();bossStorm54.finish()}
   inkSplash53.visible=inkTag53.visible=false;B.ink=null;

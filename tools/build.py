@@ -14,12 +14,12 @@ CONFIG = ROOT / 'config'
 MODULES = (
     'render/scene', 'render/rider', 'render/coast', 'render/track', 'render/cockpit',
     'combat/targets', 'roguelike/build', 'game/state', 'game/tide', 'game/impact', 'game/jump', 'combat/power', 'combat/legend', 'bay/profile', 'render/models', 'game/events',
-    'combat/boss', 'render/camera', 'combat/weapons', 'render/effects',
-    'roguelike/combat', 'roguelike/awaken', 'render/skills', 'render/garage', 'ui/controls', 'ui/hud', 'ui/selection',
+    'combat/boss', 'render/camera', 'combat/impact57', 'combat/weapons', 'render/effects',
+    'roguelike/combat', 'roguelike/awaken', 'render/skills', 'render/garage', 'ui/controls', 'combat/audio', 'ui/hud', 'ui/selection',
     'expedition/pact-run', 'expedition/journey', 'expedition/choice', 'expedition/review', 'roguelike/relics',
-    'maps/scenery', 'maps/hazards', 'monsters/bestiary', 'bosses/storm', 'bosses/titans',
+    'maps/scenery', 'render/islands57', 'maps/hazards', 'monsters/bestiary', 'bosses/storm', 'bosses/titans',
     'combat/encounters', 'game/pacts', 'game/contracts', 'bay/honors', 'bay/hall', 'bay/base', 'online/game',
-    'expedition/checkpoint', 'ui/harbor', 'game/loop',
+    'expedition/checkpoint', 'ui/harbor', 'ui/port57', 'game/loop',
 )
 
 
@@ -104,6 +104,19 @@ def web_resources(league, rules):
     folder = ROOT / 'docs' / '_data'
     folder.mkdir(exist_ok=True)
     (folder / 'islands.json').write_text(json.dumps(atlas, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    # 机库手册从实装数值展开，不在官网另存一套升级和搭配规则。
+    names = {s['id']: s['name'] for s in rules['skills']['skills']}
+    skills = []
+    for skill in rules['skills']['skills']:
+        pairs = []
+        for pair in rules['evolutions']:
+            if skill['id'] in pair['requires']:
+                mate = next(x for x in pair['requires'] if x != skill['id'])
+                pairs.append(names[mate] + ' → ' + pair['name'])
+        levels = [skill['effect'].format_map({**skill.get('params', {}), 'x': v}) for v in skill['values']]
+        skills.append(dict(name=skill['name'], category=skill['category'], levels=levels, pairs=pairs))
+    manual = dict(weapons=rules['power']['weapons'], skills=skills)
+    (folder / 'arsenal.json').write_text(json.dumps(manual, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     media = ROOT / 'docs' / 'media'
     media.mkdir(exist_ok=True, parents=True)
     engine = read(ASSETS / 'three.r160.min.js')
@@ -120,6 +133,7 @@ def assemble(data, league):
     for part in ('ui/pacts', 'ui/legend', 'bay/honors', 'ui/pact-run'):
         css += '\n' + read(SOURCE / (part + '.css'))
     css += '\n' + read(SOURCE / 'expedition/choice.css') + '\n' + read(SOURCE / 'bay/hall.css')
+    css += '\n' + read(SOURCE / 'ui/hud57.css') + '\n' + read(SOURCE / 'ui/port57.css')
     js = '\n\n'.join('// --- ' + part + '.js ---\n' + read(SOURCE / (part + '.js'))
                      for part in MODULES)
     chunks = {
@@ -133,11 +147,11 @@ def assemble(data, league):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.6.0，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.7.0，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
     parser.add_argument('--publish-files', action='store_true', help='同时更新网站游戏和排行榜资源')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-深潮契约-V5.6.0.html')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-浪涌回响-V5.7.0.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:
@@ -156,7 +170,7 @@ def main():
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
     html = assemble(rules, league)
-    folder = ROOT / 'releases' / 'V5.6'
+    folder = ROOT / 'releases' / 'V5.7'
     folder.mkdir(exist_ok=True, parents=True)
     output = folder / args.name
     with output.open('x', encoding='utf-8') as stream:

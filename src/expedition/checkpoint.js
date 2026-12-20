@@ -1,5 +1,5 @@
 // 只挂起已完成战利品选择、尚未进入新岛的非排位对局。候选及随机序列一同封存。
-const checkpointKey56='pelican.rush.suspended.v5.6';
+const checkpointKey56='pelican.rush.suspended.v5.7';
 const checkpointFields56=`elapsed time v level hp maxHp energy nitro maxNitro superDuration shield cores rank strength cadence pressure
   combo longest hits shots comboLife score distance fish usedFish kills perfect flips ultCount caught defeated spoils elites damage
   contractsDone targetHits lastHitTime lastHealTime wounds breaks55 lastWound healed blocks lastFire wait pet petWait fxMode chase
@@ -14,8 +14,13 @@ const pickSafe56=(obj,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(obj
 function readCheckpoint56(){
   try{
     const s=JSON.parse(localStorage.getItem(checkpointKey56));
-    if(!s||s.rules!=='5.6'||s.mode!=='solo'||!(s.expires>Date.now())||s.expires>Date.now()+86400000)return null;
+    if(!s||s.rules!=='5.7'||s.mode!=='solo'||typeof s.fair!=='boolean'||!(s.expires>Date.now())||s.expires>Date.now()+86400000)return null;
     const g=s.game,r=s.build;
+    const tide=n=>Number.isInteger(n)&&n>=0&&n<=CONFIG.pacts.tideLaps57.length;
+    if(!Number.isFinite(s.sim)||s.sim<0||!Number.isFinite(g.elapsed)||g.elapsed<0||!tide(g.tide56)||!tide(g.topTide56)||
+       (g.preferTide56!==null&&!tide(g.preferTide56))||!Array.isArray(g.laps56)||
+       g.laps56.some(row=>!tide(row.tide))||s.honor?.version!==2||!Array.isArray(s.legend?.procs57)||
+       s.legend.procs57.length>8||s.legend.procs57.some(age=>!Number.isFinite(age)||age<0||age>=1))return null;
     if(!Number.isSafeInteger(g.voyages)||g.voyages<1||g.hp<=0||!Array.isArray(s.cards)||s.cards.length<1||s.cards.length>2||
        !s.cards.every(n=>Number.isInteger(n)&&regions[n]&&(g.remaining.length?g.remaining.includes(n):n===7))||
        !g.streams||!g.tourLog||!s.gear||!s.honor||!s.legend||!s.wake||!s.active||
@@ -33,7 +38,7 @@ function offerSuspend56(cards){
   const save=()=>{
     if(G.state!=='expedition'||!btn.isConnected||raceTicket?.ready)return;
     try{
-      const data={rules:'5.6',mode:'solo',expires:Date.now()+86400000,cards,fair:fairRide,
+      const data={rules:'5.7',mode:'solo',expires:Date.now()+86400000,cards,fair:fairRide,
         game:pickSafe56(G,checkpointFields56),build:pickSafe56(R,checkpointBuild56),sim,travel,seed,
         gear:rideLoadout,look:G.startLook56,wake:pickSafe56(R.awake54,checkpointWake56),
         active:Object.fromEntries(Object.entries(R.awake54.active).map(([id,card])=>[id,card.side54])),
@@ -66,7 +71,8 @@ function resumeCheckpoint56(){
     }
     sim=s.sim;travel=s.travel;seed=s.seed;
     G.armDue??=Infinity;G.shellDue??=Infinity;
-    rideLoadout=s.gear;powerClock54.next=s.clock;powerClock54.last=G.voyages;powerClock54.form=combatForm54();
+    rideLoadout=fairRide?{perks:{},hero:-1}:s.gear;
+    powerClock54.next=s.clock;powerClock54.last=G.voyages;powerClock54.form=combatForm54();
     legendRestore56(s.legend);
     if(s.look&&bayParts.every(k=>profile.owned[k]?.includes(s.look[k]))){G.startLook56=s.look;paintGarage(s.look)}
     paintHonors56();G.routeWait=true;G.secretQueue=[];G.bossWon=false;

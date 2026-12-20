@@ -90,7 +90,7 @@ function powerSummary54(includeStats=false){
 }
 
 // 同一帧内的多弹、技能、遗物合并在一个时间点。只保留最近一秒的数据。
-function recordDamage54(q,lost,source,critical,weak,element,u,v){
+function recordDamage54(q,lost,source,critical,weak,element,u,v,armor=false){
   if(!endless||!(lost>0)||!Number.isFinite(lost))return;
   const p=powerClock54,history=p.window,now=G.elapsed;
   G.totalDamage54+=lost;
@@ -106,21 +106,23 @@ function recordDamage54(q,lost,source,critical,weak,element,u,v){
   p.sum=Math.max(0,p.sum)+lost;
   G.peakDamage54=Math.max(G.peakDamage54,p.sum);
   if(!(u>=-.03&&u<=1.03&&v>=-.08&&v<=1.08))return;
-  const kind=critical?'crit':weak?'weak':
+  const auto=source!=='gun';
+  const kind=armor?'armor':critical?'crit':weak?'weak':
     element==='ice'||source==='pulse54'||q.ref?.ice>0?'ice':
     element==='bolt'||['chain','storm54','twins54','storm56','spec56'].includes(source)?'bolt':
     source==='tide54'||source==='crown54'?'tide':'normal';
   const tags=p.labels,who=q.ref||q.part||B;
   for(let i=tags.length-1;i>=0;i--){
     const tag=tags[i];
-    if(now-tag.at>.115)break;
-    if(tag.who===who&&tag.kind===kind){tag.amount+=lost;return}
+    if(now-tag.at>.15)break;
+    if(tag.who===who&&tag.kind===kind&&tag.auto===auto){tag.amount+=lost;return}
   }
+  if(auto&&tags.reduce((count,item)=>count+Number(item.auto),0)>=(lowGraphics?3:6))return;
   const max=lowGraphics?7:arsenal54.damageLabels;
   if(tags.length>=max)tags.splice(0,tags.length-max+1);
   const slot=p.labelIndex;
   p.labelIndex=(slot+1)%5;
-  tags.push({who,kind,amount:lost,at:now,u,v,slot});
+  tags.push({who,kind,amount:lost,at:now,u,v,slot,auto});
 }
 function wakeOnHit54(q,power,source){
   if(powerClock54.wakeDepth||G.state!=='race')return;

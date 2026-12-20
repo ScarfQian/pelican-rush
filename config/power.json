@@ -24,7 +24,21 @@
     {"name":"永恒海神","bosses":48,"desc":"装备两种独立成长的专精，按 B 切换，冷却 3 秒。","cooldown":3}
   ],
   "legend":{
-    "costs":[6,9,12,15],"period":8,"slots":3,
+    "costs":[6,9,12,15],"period":8,"slots":3,"refitFrom57":24,"procLimit57":8,
+    "finals57":{
+      "siege":[
+        {"id":"lance","name":"裂海蓄击","charge":1.55,"tide":1.25,"desc":"蓄力主弹直击再提高 55%，潮汐爆破伤害再提高 25%。"},
+        {"id":"caldera","name":"环礁震爆","radius":1.35,"splash":1.4,"desc":"溅射与潮汐爆破半径再扩大 35%，普通溅射伤害再提高 40%。"}
+      ],
+      "prism":[
+        {"id":"iris","name":"贯日镜","weak":1.4,"desc":"主弹、极光与轨道束击中弱点时，伤害再提高 40%。"},
+        {"id":"breach","name":"碎甲棱镜","plate":1.25,"counter":1.25,"desc":"主弹、极光与轨道束命中装甲或首领非弱点时增伤 25%。削韧再提高 25%，总倍率最高 1.6 倍。"}
+      ],
+      "volley":[
+        {"id":"fork","name":"双极聚雷","power":1.5,"desc":"两道电弧集中攻击首选目标，每道威力再提高 50%。优先标记目标。"},
+        {"id":"net","name":"群岛电网","targets":4,"cooldown":0.68,"desc":"电弧改为覆盖至多 4 个不同目标，基础冷却变为 0.68 秒。"}
+      ]
+    },
     "specs":{
       "siege":{"name":"毁灭重炮","short":"重炮","icon":"fire","color":"#ffb052","damage":1.36,"growth":0.08,"interval":1.22,"radius":1.25,"desc":"主弹、溅射与潮汐爆破伤害 +36%，每级再加 8%。爆炸半径 +25%，射击间隔延长 22%。"},
       "prism":{"name":"极光穿甲","short":"穿甲","icon":"crosshair","color":"#dfa0ff","damage":1.24,"growth":0.07,"counter":1.2,"splash":0.65,"desc":"主弹穿甲。主弹、极光和轨道束对装甲、弱点或首领 +24%，每级再加 7%。金环打断 +20%，溅射伤害降低 35%。"},
@@ -36,7 +50,9 @@
       "rift":{"name":"裂海重击","icon":"fire","value":1.3,"desc":"蓄力直击与潮汐爆破伤害提高 30%。"},
       "ring":{"name":"猎手直觉","icon":"crosshair","value":1.25,"desc":"命中金环时打断进度提高 25%。"},
       "tempest":{"name":"风暴之心","icon":"lightning","value":0.75,"desc":"雷霆连锁、雷霆弹幕副射与闪避雷暴的冷却缩短 25%。"},
-      "chorus":{"name":"远海回响","icon":"diamond","value":0.8,"desc":"已装备的第四级共鸣冷却缩短 20%。"}
+      "chorus":{"name":"远海回响","icon":"diamond","value":0.8,"desc":"已装备的第四级共鸣冷却缩短 20%。"},
+      "sky57":{"name":"掠浪俯冲","icon":"feather","value":1.24,"desc":"跳跃离地、滑翔或飞行时，主弹直击伤害提高 24%。"},
+      "lock57":{"name":"追猎信标","icon":"crosshair","value":1.3,"desc":"深渊标记持续期间，主弹、极光和轨道束命中被标记目标时再提高 30% 伤害。"}
     },
     "resonances":{
       "chip":{"name":"弹幕增幅","cd":1.2,"targets":3,"power":2.4,"desc":"开火时向最多 3 个敌人各追加 240% 追踪弹。"},

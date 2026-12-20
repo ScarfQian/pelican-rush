@@ -7,6 +7,20 @@
     "legend":6,
     "extremeCycle":5,
     "months":12,
+    "challenges57":[
+      {"part":"trail","name":"晴空飞沫","color":"#60f8ff","trim":"#edffff","stat":"breaks","target":10,"goal":"累计打断首领 10 次"},
+      {"part":"trail","name":"桃花汐","color":"#ff87c5","trim":"#ffefe1","stat":"completed","target":24,"goal":"累计完成 24 份岛屿契约"},
+      {"part":"trail","name":"星河巡游","color":"#b597ff","trim":"#bcfff5","stat":"formVoyages","target":48,"goal":"单局通过 48 圈主航线"},
+      {"part":"trail","name":"逆浪流金","color":"#ffcd42","trim":"#fff5aa","stat":"apex57","target":3,"goal":"累计完成 3 份潮位 9 契约"},
+      {"part":"kill","name":"碧浪碎玉","color":"#60ffb0","trim":"#ecffff","stat":"perfect","target":5,"goal":"累计无伤击败首领 5 次"},
+      {"part":"kill","name":"紫电裂空","color":"#d790ff","trim":"#fdedff","stat":"brink","target":20,"goal":"用极限横闪打断金环 20 次"},
+      {"part":"kill","name":"日冕绽放","color":"#ff8b39","trim":"#ffefab","stat":"counters","target":100,"goal":"潮位 4 及以上累计成功反制 100 次"},
+      {"part":"kill","name":"六曜星爆","color":"#ff648c","trim":"#ffef9d","stat":"finals57","target":6,"goal":"用 6 种终极分支各击败一次首领"},
+      {"part":"skin","name":"深海信使","color":"#185a7c","trim":"#68ffd5","stat":"pacts","target":12,"goal":"累计完成 12 份潮位 4 及以上契约"},
+      {"part":"skin","name":"铸浪宗师","color":"#583a85","trim":"#ffcf68","stat":"masters","target":3,"goal":"三种专精的熟练度均达到大师"},
+      {"part":"skin","name":"群岛守望者","color":"#f9e6cb","trim":"#d74b37","stat":"islands","target":8,"goal":"八座岛屿全部达成传奇目标"},
+      {"part":"skin","name":"九潮领航者","color":"#10214f","trim":"#f7e89c","stat":"top","target":9,"goal":"完成一份潮位 9 契约"}
+    ],
     "titles":[
       ["踏浪先锋","晨风青帆","#009caa","#ffe370"],
       ["不灭火种","火轮流光","#e93938","#ffc04f"],

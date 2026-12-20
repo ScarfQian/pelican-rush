@@ -334,7 +334,7 @@ function planPair55(s,phase,left){
       G.trick||G.dodge||G.notice||riderBound55())return null;
   const pair=r.pairs[G.map];
   if(!pair||!monsterMoves53[pair[0]].shot||!monsterMoves53[pair[1]].action)return null;
-  const triple=storm||depth===6||depth===5&&s.squads56===1;
+  const triple=storm||depth>=6||depth===5&&s.squads56===1;
   const ids=depth>=5&&s.squads56===1?raidTactics56.secondLine[G.map]:
     triple?[...pair,raidTactics56.support[G.map]]:pair;
   const lane=r.laneWidth,side=G.x<0?-1:G.x>0?1:s.serial%2?1:-1;
@@ -343,8 +343,10 @@ function planPair55(s,phase,left){
   const safe=center?side*lane:0;
   if(pairRoadBusy55(safe,span+.45)||raidRoadBusy(r.pairWind+r.pairFlight)||raidRoadBusy(span))return null;
   const escape=safe<0?'左道':safe>0?'右道':'中道';
-  const hint=triple?(storm?'灾后夹击':'三怪夹击')+' · 先打支援 · 走'+escape:'① 红圈远射 · ② 橙圈近冲 · 走'+escape;
-  return {ids,span,safe,escape,hint,
+  const echo57=depth>=7&&left>=span+.8+r.pairFlight+r.pairBuffer;
+  const hint=echo57?'支援会回射 · 优先击破 · 走'+escape:
+    triple?(storm?'灾后夹击':'三怪夹击')+' · 先打支援 · 走'+escape:'① 红圈远射 · ② 橙圈近冲 · 走'+escape;
+  return {ids,span,safe,escape,hint,echo57,echoAt57:0,
     shotX:center?0:side*lane,rushX:-side*lane,family:'pair:'+lap54()+':'+s.serial,
     cutoff:phaseEnds55()[phase]-.5,gun:null,blade:null,bolt:null};
 }
@@ -352,6 +354,7 @@ function armPair55(p,h){
   h.introduced54=true;
   if(h.support56){
     p.support=h;h.visibleUntil=p.span+5;
+    if(p.echo57)p.echoMove57={shot:monsterMoves53[p.ids[0]].shot,lanes:[0],track:0,flight:raidTactics55.pairFlight};
   }else if(h.move.shot){
     p.gun=h;
     // 仅本次协同改为单发直线弹，绝不把普通招式的追踪、热区或散射带到空道。
@@ -364,6 +367,26 @@ function armPair55(p,h){
     if(h.move.slam)h.w=h.move.slam;
   }
 }
+// 支援只复现第一发的弹种和原落点。等两击都已结束再蓄力，始终保留同一条空道。
+function supportShot57(p,t){
+  const h=p.support;
+  if(!p.echo57||!h?.live||h.passed||riderBound55()||raidRecovering()||G.trick||
+     fieldCount54(true)>=tideRules54.maxBolts)return false;
+  if(!p.echoAt57){
+    h.move=p.echoMove57;h.marks=[p.shotX];h.safe56=p.safe;
+    p.echoAt57=t+.8;
+    p.echoFlight57=flightTime54(h,0);
+  }
+  const remaining=Math.max(0,p.echoAt57-t)+p.echoFlight57;
+  if(t+remaining+.15>=p.cutoff||pairRoadBusy55(p.safe,remaining+.45))return false;
+  G.nextWall=Math.max(G.nextWall,G.v*(remaining+.45));
+  if(t<p.echoAt57)return true;
+  launchBolt53(h,0);
+  p.bolt.echo57=true;
+  p.echo57=false;
+  withdrawFoe54(h);
+  return true;
+}
 function pairActive55(s,t){
   const p=s.pair55;
   if(!p)return false;
@@ -372,8 +395,10 @@ function pairActive55(s,t){
   const left=blade?p.blade.left55:bolt?p.bolt.duration-p.bolt.age:
     p.gun.windTime-p.gun.age+p.gun.delay+raidTactics55.pairFlight;
   // 已挡下或吃到一击，整对消耗。即便冰冻使第二击晚于同源表的有效期，也不会补扣。
-  if((!bolt&&!shooter&&!blade)||G.families54.has(p.family)||t>=p.cutoff||raidEventBusy()||baySupply||
-      pairRoadBusy55(p.safe,left+.45)){
+  const done=!bolt&&!shooter&&!blade;
+  const cancel=G.families54.has(p.family)||t>=p.cutoff||raidEventBusy()||baySupply;
+  if(done&&!cancel&&supportShot57(p,t))return true;
+  if(done||cancel||pairRoadBusy55(p.safe,left+.45)){
     if(bolt)p.bolt.live=false;
     if(shooter)withdrawFoe54(p.gun);
     if(blade)withdrawFoe54(p.blade);
@@ -838,7 +863,7 @@ function chase(h,step){
     return;
   }
   if(h.support56){
-    // 第三只只护卫，不额外封道。射掉它即失去守护减伤，队友退场后一起撤离。
+    // 支援在队友身后护卫。潮位 7 起若仍存活，由整队的时序调度最后一发。
     const p=h.pair55;
     if(G.reefWave54.pair55!==p){withdrawFoe54(h);return}
     const near=p.blade.live&&!p.blade.passed?p.blade.d:p.gun.d;
@@ -947,7 +972,7 @@ function monsterHit53(h){
   }
   if(key==='bombFish'||key==='fireOrb')h.live=false;
   if(endless&&h.zone54)message=(h.traitBolt54||boltTypes53[key].name)+'热区';
-  if(!hurt(impactCost(h),message,false,h.family54)||G.state!=='race')return true;
+  if(!hurt(impactCost(h),message,false,h.family54,h.x)||G.state!=='race')return true;
   if(endless)afterContact54(h);
   else monsterEffect54(h,key);
   return true;
@@ -992,7 +1017,7 @@ function raidMark53(x,radius,tracking,beam,cost=1,hot=false,left=null,line55=0){
     ctx.save();
     ctx.strokeStyle=line55===1?'#ffc6d3':lethal?'#ff8791':'#fff8ac';ctx.lineWidth=2;
     ctx.beginPath();ctx.ellipse(cx,cy,rx*.79,ry*.7,0,0,TAU);ctx.stroke();
-    const label=line55===1?'① 远射':line55===2?'② 近冲':(hot?'热区 ':'')+'−'+cost+' ♥';
+    const label=line55===1?'① 远射':line55===2?'② 近冲':line55===3?'③ 回射':(hot?'热区 ':'')+'−'+cost+' ♥';
     const message=label+(left!==null?' '+Math.max(0,left).toFixed(1)+'s':'');
     ctx.font='900 '+clamp(Math.min(W,H)*.023,13,20)+'px sans-serif';ctx.textAlign='center';
     const w=ctx.measureText(message).width/2+4,tx=clamp(cx,w,W-w),ty=cy-ry-(line55===2?28:6);
@@ -1020,13 +1045,22 @@ function markEscape55(p){
   ctx.fillStyle='#86fff1';ctx.fillText(text,x,y+24);ctx.restore();
 }
 function raidWarning53(h){
-  if(h.passed||h.lead||h.support56||h.d<(endless?.95:1.46))return;
+  if(h.passed||h.lead||h.d<(endless?.95:1.46))return;
+  if(h.support56){
+    const p=h.pair55;
+    if(p.echoAt57){
+      raidMark53(p.shotX,boltTypes53[h.move.shot].w,false,h,1,false,
+        Math.max(0,p.echoAt57-G.roadSeconds)+p.echoFlight57,3);
+      markEscape55(p);
+    }
+    return;
+  }
   if(h.pair55&&!h.fired){
     const p=h.pair55,rush=h===p.blade;
     const left=rush?h.left55:h.bolt53?h.duration-h.age:
       Math.max(0,h.windTime-h.age+h.delay)+raidTactics55.pairFlight;
     const radius=rush||h.bolt53?h.w:boltTypes53[h.move.shot].w;
-    raidMark53(rush?p.rushX:p.shotX,radius,false,h.move?.beam?h:null,1,false,left,rush?2:1);
+    raidMark53(rush?p.rushX:p.shotX,radius,false,h.move?.beam?h:null,1,false,left,rush?2:h.echo57?3:1);
     // 只有当前仍在进攻的一个对象画出空道，另一只被击破也不会丢失指示。
     if(rush||!p.blade.live||p.blade.passed)markEscape55(p);
     return;
@@ -1048,10 +1082,10 @@ function raidWarning53(h){
   }
 }
 function raidLabel53(h){
-  if(h.drill56)return h.bolt53==='rocket'?'训练 · 时速47+拦截':h.bolt53==='sting'?'训练 · 射断毒箭':'训练 · 击碎陨石';
-  if(h.support56&&!h.passed)return '支援 · 先击破守护者';
+  if(h.drill56)return h.bolt53==='rocket'?'备选 · 击落导弹':h.bolt53==='sting'?'训练 · 射断毒箭':'训练 · 击碎陨石';
+  if(h.support56&&!h.passed)return h.pair55.echo57?'支援 · 击破阻止回射':'支援 · 先击破守护者';
   if(h.pair55&&!h.fired&&!h.passed){
-    if(h.bolt53)return '① '+boltTypes53[h.bolt53].name+' · 射碎';
+    if(h.bolt53)return (h.echo57?'③ 回射 · ':'① ')+boltTypes53[h.bolt53].name+' · 射碎';
     return h===h.pair55.blade?'② '+seaNames[h.kind]+' · 走'+h.pair55.escape:
       '① '+seaNames[h.kind]+' · 拦截来弹';
   }

@@ -279,6 +279,11 @@ function actorStep(dt,dz){
       h.y=mix(h.startY,1.28,flight)+sin(PI*flight)*1.98;
     }
     position(h);
+    // 只变动模型姿态，碰撞仍按轨道坐标判定。
+    if(h.monsterId&&h.kick57!==undefined&&!reduced){
+      const t=(sim-h.kick57)/.156;
+      h.o.rotation.y+=t>=0&&t<1?h.kickSize57*sin(t*PI)*(h.x<G.x?-1:1):0;
+    }
     if(k==='tire')h.o.position.x+=.76*sin(h.o.rotation.z);
     if(!h.live)continue;
     if(!h.notified&&h.d<G.v*1.86+1.52&&h.d>2){
@@ -292,7 +297,7 @@ function actorStep(dt,dz){
       const exit=h.d<=-1.45?crossing(h,previousD,-1.45):null;
       if(Math.min(startY,exit?exit.y:G.air)<.25){
         h.passed=true;
-        if(hurt(impactCost(h),'断桥落水',true,h.family54)&&G.state==='race'){
+        if(hurt(impactCost(h),'断桥落水',true,h.family54,h.x)&&G.state==='race'){
           resetAir();G.saved=1.2;G.air=0;
         }
       }else if(exit){
@@ -324,7 +329,7 @@ function actorStep(dt,dz){
         if(k!=='sign')cleanJump(h);
       }else if(!h.monsterId||!monsterHit53(h)){
         const labels={cone:'撞上路锥',crate:'撞上木箱',drop:'撞上货箱',van:'货车重撞',wave:'巨浪冲击',slap:'触手重击',sign:'撞到广告牌',peel:'踩中香蕉皮',tire:'轮胎撞击',crab:'被蟹钳夹住',rail:'撞到护栏',shark:'鲨鱼突袭',ball:'水球命中',barrel:'水桶爆炸',bird:'海鸥俯冲'};
-        const hit=hurt(impactCost(h),labels[k]||seaNames[k]||'怪物撞击',k==='wave'||k==='sign',h.family54);
+        const hit=hurt(impactCost(h),labels[k]||seaNames[k]||'怪物撞击',k==='wave'||k==='sign',h.family54,h.shooter?.x??h.x);
         if(hit&&G.state==='race'){
           if(endless&&h.monsterId)afterContact54(h);
           if(k==='bird'){

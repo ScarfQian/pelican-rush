@@ -1,3 +1,5 @@
+// 到这里海湾已准备好。预览直接使用 loop.js 中提升的函数，跳过战斗、读写存档和音频初始化。
+if(harborPreview57){previewLoop57();return}
 // 第一人称单独使用近景相机，保持喙尖、车把和水炮都在前景内。
 const hands=group(cockpit), fpBill=group(cockpit);
 loft(fpBill,slick(0xffba21),[

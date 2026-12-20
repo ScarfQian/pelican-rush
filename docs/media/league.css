@@ -1,11 +1,11 @@
-/* 深潮契约排行榜 · 全屏与独立页共享。所有样式限定在自己的对话框。 */
+/* 浪涌回响排行榜 · 游戏和独立页共用。 */
 #prBoard {
-  --pb-navy:#071e39;
+  --pb-navy:#06182d;
   --pb-ink:#0d2b49;
   --pb-foam:#f5fcff;
-  --pb-aqua:#7ef6ed;
+  --pb-aqua:#70f8df;
   --pb-ice:#b6d9ed;
-  --pb-sun:#ffde43;
+  --pb-sun:#ffe16b;
   --pb-edge:clamp(12px,3.5vw,40px);
   --pb-gap:clamp(12px,1.75vw,20px);
   --pb-pad:clamp(14px,2vw,22px);
@@ -25,8 +25,8 @@
   isolation:isolate;
   color-scheme:dark;
   border:none;
-  background:radial-gradient(ellipse at 80% -10%,#156591 0,transparent 58%),
-    radial-gradient(ellipse at 3% 20%,#123f6b,transparent 52%),var(--pb-navy);
+  background:radial-gradient(ellipse at 90% 0,#0b525d 0,transparent 48%),
+    radial-gradient(ellipse at 4% 14%,#173c64,transparent 53%),var(--pb-navy);
   color:var(--pb-foam);
   font:700 15px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
   font-variant-numeric:tabular-nums;
@@ -211,8 +211,8 @@
 #prBoard .pb-bar {
   flex:none;
   z-index:1;
-  background:#0a2645;
-  border-bottom:2px solid #041932;
+  background:linear-gradient(110deg,#091e38,#0a314c 70%,#0b3144);
+  border-bottom:1px solid #73d8e13d;
   box-shadow:0 4px 15px #06193136;
   padding-top:env(safe-area-inset-top,0px);
 }
@@ -246,12 +246,12 @@
   place-items:center;
   width:48px;
   height:48px;
-  background:linear-gradient(135deg,#fff7ac,#ffd636 70%);
+  background:linear-gradient(135deg,#d4fffa,#5ff2d9 70%);
   color:var(--pb-navy);
   font-size:24px;
   border:2px solid #041932;
   border-radius:17px;
-  box-shadow:inset 0 -4px #ff9a29,0 3px #03172f;
+  box-shadow:inset 0 -4px #0dabb4,0 3px #03172f;
   transform:rotate(-8deg);
 }
 #prBoard .pb-nav, #prBoard .pb-segments {
@@ -329,6 +329,44 @@
   min-height:44px;
 }
 #prBoard .pb-events .pb-segments .pb-btn { min-width:0; padding-inline:3px }
+#prBoard .pb-events .pb-segments .pb-btn[aria-pressed="true"] {
+  color:#07273d;
+  background:linear-gradient(#a9ffef,#50ebd1);
+  box-shadow:inset 0 -3px #15b3b6;
+}
+#prBoard .pb-editions57 {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:0 14px;
+  margin-block:calc(var(--pb-gap) * -.48);
+  font-size:13px;
+}
+#prBoard .pb-editions57 .pb-note { margin-right:auto; font-size:13px }
+#prBoard .pb-editions57 a, #prBoard .pb-archives57 summary {
+  display:inline-flex;
+  align-items:center;
+  padding:4px 0;
+  min-height:36px;
+  text-decoration:none;
+  cursor:pointer;
+  color:#acfff4;
+  touch-action:manipulation;
+}
+#prBoard .pb-archives57 summary::after { content:'＋'; margin-left:4px }
+#prBoard .pb-archives57[open] summary::after { content:'−' }
+#prBoard .pb-archives57 summary::-webkit-details-marker { display:none }
+#prBoard .pb-archives57[open] { flex:1 0 100% }
+#prBoard .pb-history57 {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),1fr));
+  gap:4px;
+  padding:7px;
+  border-radius:14px;
+  background:#061c32;
+}
+#prBoard .pb-history57 > div { display:flex; gap:12px; justify-content:center }
+#prBoard .pb-editions57 a:hover { color:white; text-decoration:underline }
 #prBoard .pb-events select { flex:1 1 245px; font-weight:800; border-color:#52cae0 }
 #prBoard .pb-rule {
   display:grid;
@@ -368,6 +406,16 @@
   border-radius:16px;
 }
 #prBoard .pb-report56 .pb-stats { grid-template-columns:repeat(4,minmax(0,1fr)) }
+#prBoard .pb-tide57 { display:grid; grid-template-columns:repeat(9,1fr); gap:4px }
+#prBoard .pb-tide57 span {
+  border-radius:5px;
+  background:#1e425e;
+  color:#bad0e0;
+  font:400 15px/1.6 var(--pb-display);
+  text-align:center;
+}
+#prBoard .pb-tide57 .pb-passed57 { background:#57dfcb; color:#082b3c }
+#prBoard .pb-tide57 .pb-peak57 { background:#ffe06c; color:#3e2a00; box-shadow:0 0 0 2px #fff6c6 }
 #prBoard .pb-source56 { display:grid; gap:5px }
 #prBoard .pb-source56 b { color:#d8f1ff; font-size:14px }
 #prBoard .pb-track56 { height:6px; background:#03172d; border-radius:5px; overflow:hidden }
@@ -422,27 +470,35 @@
   flex-direction:column;
   overflow:hidden;
   padding:0;
-  background:radial-gradient(ellipse at 79% 52%,#aaf2e5 0,transparent 48%),
-    linear-gradient(165deg,#0b477d,#1399c3 46%,#73e7ec 74%);
+  background:radial-gradient(ellipse at 85% 39%,#ffe7a6 0,#ff9680 23%,transparent 53%),
+    linear-gradient(155deg,#282f6a,#576abc 34%,#f48ca5 66%);
 }
 #prBoard .pb-bay::before {
   content:"";
   position:absolute;
   inset:0;
   z-index:-1;
-  background:linear-gradient(143deg,#072d5d 0%,#073267ad 32%,transparent 64%);
+  background:linear-gradient(112deg,#071c45f5,#152b62ba 44%,transparent 79%);
 }
 #prBoard .pb-bay::after {
   content:"";
   position:absolute;
   z-index:-1;
   inset:44% 0 0;
-  background:radial-gradient(ellipse at 80% 0,#83f4e5,transparent 45%),
-    repeating-linear-gradient(172deg,#ffffff10 0 2px,transparent 3px 24px),
-    linear-gradient(#219ab7,#136e9c 38%,#0c4978);
+  background:radial-gradient(ellipse at 80% 0,#ffdd9e,transparent 34%),
+    repeating-linear-gradient(174deg,#ffffff12 0 2px,transparent 3px 22px),
+    linear-gradient(#1fbcbd,#047e98 38%,#103b68);
   border-top:3px solid #d4fff5a3;
   box-shadow:inset 0 6px #a9fcff45;
 }
+#prBoard .pb-swell57 {
+  position:absolute;
+  inset:auto 0 0;
+  width:100%;
+  height:52%;
+  pointer-events:none;
+}
+#prBoard .pb-compact .pb-swell57 { height:24% }
 #prBoard .pb-beacon {
   width:30%;
   height:44%;
@@ -520,6 +576,8 @@
 #prBoard .pb-place-2 { grid-column:1; --pb-rise:91px }
 #prBoard .pb-place-1 { grid-column:2; --pb-rise:111px; z-index:1 }
 #prBoard .pb-place-3 { grid-column:3; --pb-rise:76px }
+#prBoard .pb-sprint57 .pb-step { min-height:calc(var(--pb-rise) + 21px) }
+#prBoard .pb-pace57 { font-size:12px; font-weight:850; color:#103352 }
 #prBoard .pb-place-1, #prBoard .pb-tone-1 { --pb-metal:#ffdf50; --pb-rim:#f2a024 }
 #prBoard .pb-place-2, #prBoard .pb-tone-2 { --pb-metal:#ceecff; --pb-rim:#82b2d0 }
 #prBoard .pb-place-3, #prBoard .pb-tone-3 { --pb-metal:#ffb579; --pb-rim:#dc7744 }
@@ -557,7 +615,8 @@
   display:flex;
   flex-direction:column;
   gap:9px;
-  background:radial-gradient(ellipse at 80% 0,#165579,transparent 65%),linear-gradient(#143f69,#0c2c4c);
+  border-color:#27828c;
+  background:radial-gradient(ellipse at 95% 0,#106c73,transparent 61%),linear-gradient(#113c59,#0a273f);
 }
 #prBoard .pb-standing > .pb-primary, #prBoard .pb-standing > .pb-btn:last-child { margin-top:auto }
 #prBoard .pb-standing strong { color:var(--pb-sun); font-size:22px }
@@ -581,7 +640,7 @@
 #prBoard .pb-row {
   width:100%;
   display:grid;
-  grid-template-columns:minmax(48px,7%) minmax(0,1fr) 18% 15% 18% 22px;
+  grid-template-columns:minmax(48px,7%) minmax(0,1fr) 12% 17% 20% 22px;
   align-items:center;
   gap:10px;
   padding:10px 15px;
@@ -594,7 +653,7 @@
 }
 #prBoard .pb-row + .pb-row { margin-top:6px }
 #prBoard .pb-row:nth-child(odd) { background:#12395c }
-#prBoard .pb-row.pb-self { border-color:#56e5e4; background:#085067 }
+#prBoard .pb-row.pb-self { border-color:#68eadb; background:#085065; box-shadow:inset 4px 0 #6effdf }
 #prBoard .pb-row.pb-target { box-shadow:0 0 0 2px #ffdf4b; background:#105171 }
 #prBoard .pb-row.pb-columns {
   background:none;
@@ -607,6 +666,20 @@
 #prBoard .pb-row > :nth-child(5), #prBoard .pb-secondary { text-align:right }
 #prBoard .pb-row > .pb-icon, #prBoard .pb-record > .pb-icon, #prBoard .pb-honor > .pb-icon { color:#71b4d3 }
 #prBoard .pb-rank { color:#c2ecff; font-size:20px }
+#prBoard .pb-rank:is(.pb-tone-1,.pb-tone-2,.pb-tone-3) {
+  display:grid;
+  place-items:center;
+  justify-self:center;
+  width:32px;
+  height:32px;
+  background:var(--pb-metal);
+  border-radius:50%;
+  box-shadow:inset 0 -3px var(--pb-rim), inset 0 2px #fff9;
+  color:#0c2847;
+}
+#prBoard .pb-mini57 { display:none }
+#prBoard .pb-elite57 { text-align:right; font-variant-numeric:tabular-nums }
+#prBoard .pb-sprint57 .pb-row .pb-result { color:#8cffe6 }
 #prBoard .pb-rider { display:flex; align-items:center; gap:11px }
 #prBoard .pb-text { display:flex; flex-direction:column; gap:2px; text-align:left }
 #prBoard .pb-secondary, #prBoard .pb-extra { font-size:14px; color:#b8dcf3 }
@@ -825,6 +898,7 @@
   #prBoard .pb-standing .pb-my-run { padding:8px 12px }
   #prBoard .pb-row { grid-template-columns:48px 1fr 18% 23% 20px; padding-inline:10px; gap:7px }
   #prBoard .pb-row .pb-extra { display:none }
+  #prBoard .pb-mini57 { display:inline; color:var(--pb-aqua) }
   #prBoard .pb-grid { grid-template-columns:1fr }
   #prBoard .pb-profile { grid-template-columns:150px minmax(0,1fr) }
   #prBoard .pb-beacon { width:27% }
@@ -832,6 +906,11 @@
 @media (max-width:560px) {
   #prBoard { --pb-edge:11px; --pb-pad:13px; font-size:14px }
   #prBoard .pb-head { padding-block:6px; gap:5px }
+  #prBoard .pb-editions57 { justify-content:space-between; gap:0 8px; font-size:12px }
+  #prBoard .pb-editions57 .pb-note { flex-basis:100%; font-size:12px }
+  #prBoard .pb-editions57 a, #prBoard .pb-archives57 summary { min-height:40px }
+  #prBoard .pb-sprint57 .pb-pace57 { font-size:11px }
+  #prBoard .pb-sprint57 .pb-step .pb-result { font-size:clamp(11px,3.25vw,17px) }
   #prBoard .pb-brand { gap:6px }
   #prBoard .pb-brand > div > span { font-size:10px }
   #prBoard .pb-emblem { width:36px; height:36px; font-size:18px; border-radius:12px }
@@ -908,6 +987,7 @@
   #prBoard { --pb-edge:8px; --pb-pad:11px }
   #prBoard .pb-user .pb-icon, #prBoard .pb-nav .pb-icon, #prBoard .pb-rider .pb-avatar { display:none }
   #prBoard .pb-head h1 { font-size:16px }
+  #prBoard .pb-brand > div > span { letter-spacing:.06em }
   #prBoard .pb-nav .pb-btn { font-size:13px }
   #prBoard .pb-emblem { width:32px; height:32px }
   #prBoard .pb-row { grid-template-columns:34px 1fr 32% 14px }

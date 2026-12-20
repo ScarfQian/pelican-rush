@@ -23,10 +23,10 @@ function renderRules(){
 }
 function showBayHome(){
   G.cosmetic54=profile.cosmetic54;
-  reduced=profile.still;
-  document.body.classList.toggle('calm',reduced);
+  // HUD 设置统一处理动态偏好，返回基地不重写当前选择。
   renderRules();
   $('wallet').innerHTML=`<b>Lv.${bayLevel(profile.xp)}</b> ${bayCoins(profile.coins)}`;
+  refreshPort57();
   const alert=$('saveAlert');
   alert.hidden=!bayStorage&&!bayMigration56;alert.textContent=bayStorage||bayMigration56;
   alert.classList.toggle('migrated56',!!bayMigration56&&!bayStorage);
@@ -113,7 +113,7 @@ function portProgress(value,max){
 function wardrobe54(){
   const list=CONFIG.power.forms,earned=profile.honors56.formVoyages;
   return `<details class="costumes54"><summary>形态收藏 · ${profile.cosmetic54?list[profile.cosmetic54].name:'随战斗变化'}　${list.filter(f=>f.bosses<=earned).length}/${list.length}</summary>
-    <p>单次无限远征通过指定圈数即可收藏。旧版形态继承至天空之王，新增三种形态需在 V5.6 达成。外观不改变战斗力，两组均可穿戴。</p>
+    <p>已记录单局通关 ${bayNum(earned)} 圈。穿戴只改变外观，两组均可用。实战能力随本局通关圈数解锁。</p>
     <div>${list.map((f,i)=>`<button data-outfit="${i}" aria-pressed="${i===profile.cosmetic54}" ${f.bosses>earned?'disabled':''}>${i?f.name:'随战斗变化'}<small>${i?f.bosses+' 圈':'默认'}</small></button>`).join('')}</div></details>`;
 }
 function portSummary(){
@@ -131,7 +131,7 @@ function portSummary(){
     <div class="portTiles">
       ${[['tune','永久强化','lightning',totalTuning(profile)+' / '+bayItems.length*BAY.prices.length+' 级'],
          ['shop','骑手和涂装','bird',ownedCount(profile)+' / '+bayParts.reduce((n,k)=>n+BAY.shop[k].length,0)+' 件'],
-         ['awards','深潮荣誉','trophy','海湾成就 '+profile.badges.length+' / '+BAY.achievements.length],
+         ['awards','远征荣誉','trophy','海湾成就 '+profile.badges.length+' / '+BAY.achievements.length],
          ['save','骑行档案','flag-checkered',profile.stats.runs+' 次结算']].map(([tab,title,symbol,count])=>
         `<button data-page="${tab}">${icon(symbol)}<span>${title}<small>${count}</small></span></button>`).join('')}
     </div><div class="baySub">选择赛程</div>
@@ -159,6 +159,23 @@ function facilityView(){
 function portMarketItem(kind,index,item){
   return (kind!=='skin'||index<10)&&!item.unlock&&Number.isSafeInteger(item.price)&&item.price>0;
 }
+function portSpecialties57(){
+  const h=profile.honors56,c=BAY.honors56,legend=CONFIG.power.legend;
+  const styles=Object.entries(legend.specs).map(([id,row])=>{
+    const index=c.weapons.findIndex(([name])=>name===row.name);
+    const xp=h.weapons[index]||0,target=c.spec.ranks.find(n=>n>xp);
+    const paint=honorGear56(profile,'weapon-'+index);
+    const branches=legend.finals57[id].map(b=>
+      '<p><b>'+(h.finals57.includes(b.id)?'✓ ':'')+b.name+'</b>　'+b.desc+'</p>').join('');
+    return '<article><b>'+row.name+'</b><small>熟练度 '+bayNum(xp)+(target?' / '+bayNum(target):' · 大师')+'</small>'+
+      portProgress(xp,target||c.spec.ranks.at(-1))+'<p>'+row.desc+'</p>'+branches+
+      (paint?'<small>水炮涂装 · '+paint.name+' · '+(h.paint.gun===paint.id?'已装备':paint.owned?'已拥有':'精通后解锁')+'</small>':'')+'</article>';
+  });
+  const total=Object.values(legend.finals57).flat().length;
+  return '<details class="specialties57"><summary>专精与终极分支 · '+h.finals57.length+' / '+total+'</summary>'+
+    '<p>在无限远征把武器升到十级再选择专精。专精满级后选择终极分支，用它击败首领即可记录。基地涂装不改变武器能力。</p>'+
+    styles.join('')+honorCabinet56.link('riders','查看专精熟练度和涂装')+'</details>';
+}
 function shopView(){
   const k=portKind,id=portLook[k],item=BAY.shop[k][id],equipped=profile.equipped[k]===id,owned=profile.owned[k].includes(id);
   const forSale=!owned&&portMarketItem(k,id,item);
@@ -176,7 +193,8 @@ function shopView(){
   const rack=items=>`<div class="paintRack">${items.join('')}</div>`;
   return `<div class="portRules minor">${bayParts.map((s,i)=>tabButton(s,partNames[s],['bird','feather','wind','crosshair'][i],s===k,'kind')).join('')}</div>
     ${honorCabinet56.rack()}
-    <p class="portTip">${honorCabinet56.link('legend','试穿传奇皮肤')}　${honorCabinet56.link('bosses','首领限定装备')}</p>
+    <p class="portTip">${honorCabinet56.link('challenges','尾迹与击杀特效')}　${honorCabinet56.link('legend','传奇皮肤')}　${honorCabinet56.link('bosses','首领限定装备')}</p>
+    ${k==='gun'?portSpecialties57():k==='hero'?wardrobe54():''}
     <div class="bayOffer"><strong>${item.name}</strong><p>${partText}${fairRide&&k==='hero'?' 公平组关闭被动。':''}</p>
     ${item.unlock?`<p class="portUnlock">${icon('trophy')}${owned?'已获得远征限定皮肤。':bayHall.skinGoal(item)}</p>`:''}
     ${status?portBtn('equip',status,'sunBtn',equipped||difference>0):''}
@@ -201,19 +219,19 @@ function medalView(){
 function saveView(){
   return `<div class="baySub">骑行档案 · Lv.${bayLevel(profile.xp)}</div>
     <p class="portTip">累计 ${bayNum(profile.stats.meters)} 米 · ${bayNum(profile.stats.bosses)} 只首领 · 收入 ${bayNum(profile.stats.earned)} 枚</p>
-    <table><thead><tr><th>纪录</th><th>成长</th><th>公平</th><th>V4</th></tr></thead>
-    <tbody>${bayModes.map((k,i)=>`<tr><th>${['无限','冒险','挑战','生存'][i]}</th>`+['growth','fair','legacy'].map(key=>{
+    <table><thead><tr><th>V5.7 纪录</th><th>成长</th><th>公平</th></tr></thead>
+    <tbody>${bayModes.map((k,i)=>`<tr><th>${['无限','冒险','挑战','生存'][i]}</th>`+['growth','fair'].map(key=>{
       const n=profile.records[key][k];return `<td>${k==='seconds'?timeLabel(n):bayNum(n)}</td>`;
     }).join('')+'</tr>').join('')}</tbody></table>
-    <p class="portTip">V5.6 首次打开时优先继承同一浏览器的 V5.5 金币、等级、强化、图鉴、外观和自动精通。原版存档保留。新版本的成长组、公平组纪录和首领最快用时从零开始，V4 栏仅供回顾。</p>
-    <p class="portTip">可导入 V5 至 V5.6 的游戏备份。旧版已击败的首领可直接练习，V5.6 首次遇见即可练习。V5.6 备份还保留本机熟练度、称号、八岛目标、荣誉装扮和赛季记录。换设备前请先导出。</p>
+    <p class="portTip">首次打开优先继承本机 V5.6 的金币、等级、强化、图鉴、熟练度和装扮。新旧版本独立保存，旧成绩、首领用时、赛季记录与续玩点保留在原版。</p>
+    <p class="portTip">可导入 V5 至 V5.7 的游戏备份。V5.7 备份包含本机熟练度、个人挑战、尾迹、击杀特效和终极分支记录。换设备前请先导出。</p>
     <p class="portTip">官网骑手证沿用原账号，恢复码和未提交成绩不在成长备份中。导入不会改动云端成绩或旧版。${honorCabinet56.link('season','我的赛季荣誉')}</p>
     <p class="portTip">${bayHall.summary(profile.expedition)}</p>
     <div class="bayPair">${portBtn('export',icon('arrow-up')+'导出存档','sunBtn')}${portBtn('import','导入存档')}</div>
     <div class="bayRow optionRow"><span>自动精通</span>${portBtn('autoMastery',profile.autoMastery55?'已开启':'已关闭')}</div>
     <p class="portTip">基础技能满级且没有觉醒可选时，自动使用三选一中的第一张精通卡。关闭后每次都由你选择。</p>
-    <div class="bayRow optionRow"><span>减少动态效果</span>${portBtn('still',profile.still?'已开启':'已关闭')}</div>
-    <div class="bayRow optionRow"><span>重置 V5.6 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
+    <div class="bayRow optionRow"><span>比赛界面与动态效果</span>${portBtn('settings57','设置')}</div>
+    <div class="bayRow optionRow"><span>重置 V5.7 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
 }
 function showPortLook(){
   const entry=portTab==='hall'?bayHall.exhibit():null;
@@ -234,7 +252,8 @@ function showPortLook(){
   if(entry){
     $('lookLabel').innerHTML=`<span>${entry.kind==='boss'?'首领':entry.elite?'精英':'怪物'}</span> ${entry.name}`;
   }else if(honor){
-    $('lookLabel').innerHTML=`<span>${profile.honors56.paint[honor.part]===honorId?'已装备':'试装'}</span> ${honor.name}`;
+    const colorPreview=honor.part==='trail'||honor.part==='kill';
+    $('lookLabel').innerHTML=`<span>${profile.honors56.paint[honor.part]===honorId?'已装备':colorPreview?'颜色预览':'试装'}</span> ${honor.name}`;
   }else{
     const k=trial!==null?'skin':portTab==='shop'?portKind:'hero';
     const trying=bayParts.some(key=>look[key]!==profile.equipped[key]);
@@ -249,7 +268,8 @@ function renderPort(){
   const fromNav=$('portNav').contains(active),fromContent=body.contains(active);
   $('portMoney').innerHTML=bayCoins(profile.coins);
   $('portMoney').setAttribute('aria-label',`余额 ${bayNum(profile.coins)} 枚金币，查看基地概览`);
-  $('portTitle').textContent=portTab==='hall'?'远征大厅':portTab==='awards'?'深潮荣誉':'海湾基地';
+  $('portTitle').previousElementSibling.textContent='浪涌回响 · V5.7';
+  $('portTitle').textContent=portTab==='hall'?'远征大厅':portTab==='awards'?'远征荣誉':'海湾基地';
   $('portNav').innerHTML=portTabs.map(([key,label,sym])=>tabButton(key,label,sym,key===portTab,'page')).join('');
   const view={port:portSummary,hall:bayHall.view,tune:facilityView,shop:shopView,awards:honorCabinet56.view,save:saveView};
   body.innerHTML=(bayStorage?`<div class="saveWarning">${bayStorage}</div>`:'')+view[portTab]();
@@ -313,7 +333,7 @@ function equipBay(){
 function exportBay(){
   const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
   const link=document.createElement('a');link.href=URL.createObjectURL(file);
-  link.download='Pelican-Rush-V5.6-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
+  link.download='Tidal-Impact-V5.7-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
@@ -333,19 +353,20 @@ $('bayFile').onchange=async e=>{
     const notice=data.rules===next.rules?
       bayHall.summary(next.expedition)+'\n八岛目标 '+h.islands.reduce((a,b)=>a+b,0)+'/24 · 传奇皮肤 '+h.legendary.length+' 件 · 赛季 '+h.seasons.length+' 个\n':
       '从 V'+(data.rules||'5')+' 导入。继承基础养成'+
-      (['5.3','5.4','5.5'].includes(data.rules)?'、图鉴、限定皮肤和随机起点':'')+
-      (['5.4','5.5'].includes(data.rules)?'、形态收藏':'')+(data.rules==='5.5'?'、自动精通':'')+
-      '。V5.6 组别纪录和首领用时重置，新增荣誉仅保留旧图鉴可证明的普通通关与无伤。\n';
+      (['5.3','5.4','5.5','5.6'].includes(data.rules)?'、图鉴、限定皮肤和随机起点':'')+
+      (['5.4','5.5','5.6'].includes(data.rules)?'、形态收藏':'')+(['5.5','5.6'].includes(data.rules)?'、自动精通':'')+
+      (data.rules==='5.6'?'、熟练度和荣誉装扮':'')+
+      '。组别纪录、首领用时与赛季记录从 V5.7 重新计算。\n';
     if(!bayOpen)return;
-    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.6 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
+    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.7 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
   }catch{showPortNote('无法导入，请选择有效的 V5 游戏存档。当前进度未改动。')}
 };
 const bayActions={
   ride:()=>start(),equip:equipBay,export:exportBay,import:()=>$('bayFile').click(),
   growth:()=>switchRules(false),fair:()=>switchRules(true),
   autoMastery:()=>commitPort({...profile,autoMastery55:!profile.autoMastery55},profile.autoMastery55?'精通改为手选':'已开启自动精通'),
-  still:()=>commitPort({...profile,still:!profile.still},profile.still?'已恢复动态效果':'已减少动态效果'),
-  reset:()=>askBay('清空所有 V5.6 进度？','金币、等级、强化、收藏、图鉴、练习资格、称号、熟练度、荣誉装扮、赛季记录和 V5.6 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
+  settings57:()=>openSettings57('hud'),
+  reset:()=>askBay('清空所有 V5.7 进度？','金币、等级、强化、收藏、图鉴、练习资格、称号、熟练度、荣誉装扮、赛季记录和 V5.7 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
     const next=cleanBay();next.records.legacy={...profile.records.legacy};replaceBay(next);
   })
 };

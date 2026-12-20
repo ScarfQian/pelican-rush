@@ -1,6 +1,13 @@
 const weeklyRoute56=week=>[0,3,6].map(offset=>(week+offset)%8);
-const maxTide56=lap=>[3,5,9,17,25,41].filter(n=>lap>=n).length;
-const risk56=['常规海域','强化精英','协同包夹','岛屿灾害加剧','首领组合技','多轮战术','极限深潮'];
+const maxTide56=lap=>CONFIG.pacts.tideLaps57.filter(n=>lap>=n).length;
+const risk56=['常规海域','强化精英','协同包夹','岛屿灾害加剧','首领组合技','多轮战术','极限深潮','支援回射','岛屿回响','逆潮决战'];
+function riskNote57(tide,mapIndex){
+  if(tide<4)return '';
+  const effects=[tide>=9?'首领末击换道':'首领第三阶段连招'];
+  if(tide>=7)effects.push('先击破回射支援');
+  if(tide>=8)effects.push('休整后'+pactRules56.islands[mapIndex].surge57);
+  return effects.join(' · ')+'。<br>';
+}
 function resetPactRun56(){
   Object.assign(G,{startLook56:{...profile.equipped},tide56:practice56?drill56.tide:0,topTide56:0,pacts56:0,pactTotal56:0,pactCoins56:0,provision56:false,
     counters56:0,attempts56:0,counterTypes56:[0,0,0],exposedTime56:0,bossTime56:0,
@@ -49,15 +56,17 @@ function tideChoice56(i,candidates){
   function redraw(){
     expeditionPanel53(island.name+' · '+name,'第 '+(G.voyages+1)+' 圈 · 达标再击败本岛首领可领取奖金，未达标不扣资源。',[
       {tag:'潮位 '+level+' / '+max+' · '+risk56[level],name,icon:island.icon,shade:island.shade,tint:island.tint,
-        desc:pactGoal56(i,level)+'。<br>基础航段收入 +'+10*level+'% · 传说首选概率 +'+level*4.5+' 个百分点',
+        desc:pactGoal56(i,level)+'。<br>'+riskNote57(level,i)+'基础航段收入 +'+10*level+'% · 传说首选概率 +'+level*4.5+' 个百分点',
         action:'签下契约',next:()=>{G.preferTide56=level;launch(level)}},
       {tag:'潮位 0',name:'常规航线',icon:'anchor',desc:'保留原有赛段委托和本岛奖励，跳过额外的契约与风险。',action:'直接启程',next:()=>launch(0)}
     ]);
     const menu=document.createElement('div');menu.id='tideMenu56';
-    for(let t=1;t<=6;t++){
+    for(let t=1;t<=pactRules56.tideLaps57.length;t++){
       const b=document.createElement('button');b.type='button';b.disabled=t>max;
-      b.textContent=t>max?'第 '+[3,5,9,17,25,41][t-1]+' 圈':'潮位 '+t;
-      b.setAttribute('aria-pressed',String(level===t));b.title=risk56[t];
+      b.textContent=t>max?'第 '+pactRules56.tideLaps57[t-1]+' 圈':'潮位 '+t;
+      b.setAttribute('aria-pressed',String(level===t));
+      b.title=risk56[t]+' · 精英耐久 ×'+Number(raidTactics56.eliteHealth[t].toFixed(3));
+      b.setAttribute('aria-label','潮位 '+t+' · '+b.title+(t>max?' · '+b.textContent+'解锁':''));
       b.onclick=()=>{level=t;redraw();$('tideMenu56').children[t-1].focus({preventScroll:true})};
       menu.appendChild(b);
     }

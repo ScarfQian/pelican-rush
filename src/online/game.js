@@ -6,7 +6,7 @@ let raceTicket=null;
 league.localRun56=()=>G.state!=='home'&&(practice56||solo56);
 function rankLink(){
   const r=league.room;
-  $('rankEntry').title=league.player?league.player.name+' #'+league.player.id+(r?' · '+r.name:''):'V5.6 在线排行榜与好友赛';
+  $('rankEntry').title=league.player?league.player.name+' #'+league.player.id+(r?' · '+r.name:''):'V5.7 在线排行榜与好友赛';
   $('rankEntry').classList.toggle('connected',!!league.player);
 }
 function startOnline(){
@@ -40,7 +40,7 @@ function expeditionReceipt54(parent,stats,opts){
   const panel=document.createElement('details');
   panel.className='leagueJourney';
   const caption=document.createElement('summary');
-  caption.textContent=`契约总榜 · 第 ${stats.cycle} 周目 · 完成 ${stats.voyages} 圈 · 击败 ${stats.bosses} · 无伤 ${stats.flawless}`;
+  caption.textContent=`契约总榜 · 第 ${stats.cycle} 周目 · ${stats.voyages} 圈 · 首领 ${stats.bosses} · 精英 ${stats.elites} · 无伤 ${stats.flawless}`;
   panel.append(caption);
   resultText(panel,`本局打断 ${stats.interrupts} 次 · 损失 ${stats.wounds} 心 · 恢复 ${stats.healed} 心 · 护盾格挡 ${stats.blocks} 次`);
   resultText(panel,`完成契约 ${stats.contracts56} 份 · 最高潮位 ${stats.tide || '—'} · 高阶契约 ${stats.pacts} 份 · 高阶反制 ${stats.counters} 次`);
@@ -73,25 +73,31 @@ function expeditionReceipt54(parent,stats,opts){
 // 三岛只展示开局周的两项成绩。跨周回执不把本周的名次套到上周的对局。
 function trioReceipt56(numbers,buttons,s,res){
   const data=s.data56;
+  if(res.status==='review')return resultText(numbers,'三岛成绩待复核，暂不参与排名。');
+  const score=bayNum(res.score),time=league.sprintTime57(res.sprintMs57);
+  const summary=time+' · '+score+' 分 · 精英 '+bayNum(res.elites)+' 只';
   if(data.end!=='win'){
-    resultText(numbers,'每周三岛 · 完成 '+data.voyages+' / 3 岛，通关后可参加得分榜和竞速榜。');
+    resultText(numbers,'完成 '+data.voyages+' / 3 岛 · '+summary);
+    resultText(numbers,'通关三岛后可参加得分榜和竞速榜。');
     return;
   }
-  if(res.status==='review')return resultText(numbers,'三岛成绩待复核，暂不参与排名。');
+  resultText(numbers,'三岛完赛 · '+summary);
   if(res.previousWeek)return resultText(numbers,'开局周已结束，本局不参加新一周的排名。');
   if(res.status!=='accepted'||!res.ranked)return resultText(numbers,'本局未计入三岛周榜。');
-  const score=bayNum(res.score??data.score),time=timeLabel(res.seconds??data.seconds);
-  resultText(numbers,'每周三岛通关 · '+score+' 分 · 用时 '+time);
   const best=(label,entry)=>entry?.me?label+' #'+entry.me.rank+(entry.me.run===res.run?'（本局）':''):'';
   const places=[best('得分',res.week),best('竞速',res.sprint)].filter(Boolean);
   if(places.length)resultText(numbers,'本周个人最佳排名　'+places.join('　'));
+  const personal=res.sprint?.me;
+  if(personal&&personal.run!==res.run)resultText(numbers,'本周最快 '+league.sprintTime57(personal.sprintMs57));
   const url=new URL(league.playURL);
   url.search=new URLSearchParams({mode:'weekly',group:'fair',metric:'score',period:'week',player:s.id});
-  resultButton(buttons,'分享三岛战绩',()=>league.share('我在《鹈鹕飞骑 V5.6》通关了每周三岛！'+score+' 分，用时 '+time+'。来挑战本周航线！',url.href));
+  resultButton(buttons,'分享三岛战绩',()=>league.share('我在《鹈鹕飞骑 V5.7》通关了每周三岛！'+score+' 分，用时 '+time+'，击败 '+bayNum(res.elites)+' 只精英。来挑战本周航线！',url.href));
 }
 function onlineReceipt(copy){
   const s=raceTicket;if(!s||practice56||solo56)return;
   const weekly=s.mode==='weekly',tourMode=weekly||s.mode==='endless';
+  // 等待回执、游客挑战和断网时也显示本局的竞速钟，不用生存整秒代替。
+  const localClock57=weekly?'三岛计时 '+league.sprintTime57(G.sprintMs57)+' · 精英 '+bayNum(G.elites)+' 只　':'';
   const card=document.createElement('section');card.className='leagueReceipt';
   const numbers=document.createElement('div'),buttons=document.createElement('div');
   numbers.setAttribute('aria-live','polite');card.append(numbers,buttons);
@@ -99,13 +105,13 @@ function onlineReceipt(copy){
   if(points?.parentNode===copy)points.after(card);else copy.prepend(card);
   const opts={group:s.group,mode:s.mode,player:s.id,...(weekly?{period:'week',metric:'score'}:{})};
   if(!league.configured){
-    resultText(numbers,'V5.6 排行榜尚未开放，本局不参与排名。');
+    resultText(numbers,localClock57+'V5.7 排行榜尚未开放，本局不参与排名。');
     return;
   }
   resultButton(buttons,league.offline?'前往官网':weekly?'三岛得分榜':'查看榜单',()=>window.PRBoard.open(opts));
   if(weekly&&!league.offline)resultButton(buttons,'三岛竞速榜',()=>window.PRBoard.open({...opts,metric:'sprint'}));
   if(!s.ready){
-    resultText(numbers,weekly?(league.offline?'离线版 · 本局不参加三岛周榜。':'本局为游客挑战。下次出发前登记骑手证，即可参加三岛周榜。'):
+    resultText(numbers,weekly?localClock57+(league.offline?'离线版 · 本局不参加三岛周榜。':'本局为游客挑战。下次出发前登记骑手证，即可参加三岛周榜。'):
       league.offline?'离线版 · 本局记录保存在此设备':'本局仅保存在本机，下次出发前可登记在线骑手。');
     if(!league.offline)resultButton(buttons,'登记骑手',()=>window.PRBoard.open({...opts,tab:'identity'}));
     return;
@@ -113,7 +119,9 @@ function onlineReceipt(copy){
   // 在离开结算界面之前固定整局统计，异步请求只操作该局的回执。
   if(!s.receipt){
     const data=s.data56={
-      mode:s.mode,group:s.group,score:G.score,seconds:Math.floor(G.elapsed),hits:G.hits,combo:G.longest,dodges:G.perfect,
+      rules:league.rules,mode:s.mode,group:s.group,score:G.score,seconds:Math.floor(G.elapsed),hits:G.hits,combo:G.longest,dodges:G.perfect,
+      elites:G.elites,...(tourMode&&s.group==='fair'?{week53:s.week53}:{}),
+      ...(weekly?{sprintMs57:Math.round(G.sprintMs57)}:{}),
       meters:Math.round(G.distance),bosses:tourMode?G.bossCount:Number(champion),
       ...(tourMode?{
         ...pactPayload56(),
@@ -130,13 +138,14 @@ function onlineReceipt(copy){
     s.receipt=s.ready.then(ticket=>{
       if(!ticket)return null;
       s.run=ticket.run;
-      return league.finish(s.id,{...ticket,week53:ticket.week53??(weekly?s.week53:undefined),localStart:s.localStart},data);
+      // 等在线开局与好友房回退完成后，再锁定实际参赛房。切换赛程不会污染补交快照。
+      return league.finish(s.id,{...ticket,localStart:s.localStart},{...data,room:s.room?.code??null});
     });
   }
-  numbers.textContent='正在同步成绩…';
+  numbers.textContent=localClock57+'正在同步成绩…';
   s.receipt.then(res=>{
     numbers.replaceChildren();
-    if(!res)return resultText(numbers,'未能在线开局，本局不参与排名。'+(s.failure||''));
+    if(!res)return resultText(numbers,localClock57+'未能在线开局，本局不参与排名。'+(s.failure||''));
     if(weekly)return trioReceipt56(numbers,buttons,s,res);
     if(res.status!=='accepted')return resultText(numbers,'成绩待复核，暂不参与排名。');
     const rank=x=>x?.me?'第 '+x.me.rank+' 名':'暂无名次';
@@ -145,7 +154,7 @@ function onlineReceipt(copy){
     const weekRank=(res.previousWeek?'开局周 ':'本周 ')+rank(res.week);
     resultText(numbers,`${s.group==='fair'?'公平':'成长'}组 · ${weekRank} · ${res.seasonId} 赛季 ${rank(res.season)}`);
     if(res.previousWeek)resultButton(buttons,'查看开局周',()=>window.PRBoard.open({...opts,period:'week:'+res.expedition.week53}));
-    resultText(numbers,'得分总榜 '+rank(res.all)+up+(res.survival?' · 生存总榜 '+rank(res.survival):''));
+    resultText(numbers,'得分总榜 '+rank(res.all)+up+(res.survival?' · 生存总榜 '+rank(res.survival):'')+' · 精英 '+bayNum(res.elites)+' 只');
     if(now&&prev)resultText(numbers,`距 ${prev.name} 还差 ${bayNum(prev.score-now.score+1)} 分即可反超`);
     else if(now?.rank===1)resultText(numbers,'你目前是得分总榜第一名！');
     if(res.expedition)expeditionReceipt54(numbers,{...s.data56,...res.expedition},opts);
@@ -156,12 +165,12 @@ function onlineReceipt(copy){
     }else if(s.missedRoom)resultText(numbers,'开局时无法参加「'+s.missedRoom+'」，本局仅计入世界榜。');
     else if(s.room)resultText(numbers,'本局仅计入世界榜，好友房已结束或已退出。');
     const tour=res.expedition&&{...s.data56,...res.expedition};
-    const extra=tour?`抵达第 ${tour.cycle} 周目，完成 ${tour.voyages} 圈，击败 ${tour.bosses} 只首领。总有效伤害 ${bayNum(tour.totalDamage)} 点，峰值 ${bayNum(tour.peakDamage)} 点/秒。`+
+    const extra=tour?`抵达第 ${tour.cycle} 周目，完成 ${tour.voyages} 圈，击败 ${tour.bosses} 只首领、${tour.elites} 只精英。总有效伤害 ${bayNum(tour.totalDamage)} 点，峰值 ${bayNum(tour.peakDamage)} 点/秒。`+
       (tour.tide?'最高潮位 '+tour.tide+' 级，高阶契约 '+tour.pacts+' 份。':'')+(tour.counters?'高阶反制 '+tour.counters+' 次。':''):'';
-    resultButton(buttons,'分享战绩',()=>league.share(`我在《鹈鹕飞骑 V5.6》${s.group==='fair'?'公平':'成长'}组拿到 ${bayNum(res.score)} 分，骑行 ${timeLabel(res.seconds)}。${extra}来挑战我！`,league.playURL+'?player='+s.id));
+    resultButton(buttons,'分享战绩',()=>league.share(`我在《鹈鹕飞骑 V5.7》${s.group==='fair'?'公平':'成长'}组拿到 ${bayNum(res.score)} 分，骑行 ${timeLabel(res.seconds)}。${extra}来挑战我！`,league.playURL+'?player='+s.id));
   }).catch(e=>{
-    numbers.textContent=league.player?.id===s.id&&league.pending(s.run)?
-      '成绩已留在本机，联网后会尝试补交。开局 24 小时后截止。':e.message;
+    numbers.textContent=localClock57+(league.player?.id===s.id&&league.pending(s.run)?
+      '成绩已留在本机，联网后会尝试补交。开局 24 小时后截止。':e.message);
   });
 }
 function launchOnline(){

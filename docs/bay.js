@@ -52,7 +52,7 @@ function bindShare(buttonId, inputId, getUrl) {
     }
   };
 }
-bindShare('share', 'manual', () => new URL('./play/?v=5.6.0', location.href).href);
+bindShare('share', 'manual', () => new URL('./play/?v=5.7.0', location.href).href);
 
 const gallery = document.querySelector('#gallery');
 if (gallery) {
@@ -128,6 +128,83 @@ if (islandList) {
 }
 const glory = byId('glory');
 if (!glory) return;
+// 首页只在玩家主动选择时加载真实 3D 海湾。离屏即释放，避免持续占用图形资源。
+const view57 = byId('seaView57');
+if (view57) {
+  let preview = null;
+  function closeSea57() {
+    preview?.remove();
+    preview = null;
+    view57.setAttribute('aria-pressed', 'false');
+    view57.textContent = '看海湾实景';
+  }
+  view57.hidden = false;
+  view57.onclick = () => {
+    if (preview) return closeSea57();
+    preview = document.createElement('iframe');
+    preview.className = 'harbor57';
+    preview.title = 'V5.7 海湾 3D 远景';
+    preview.tabIndex = -1;
+    preview.src = './play/?v=5.7.0&preview=1';
+    view57.before(preview);
+    view57.textContent = '返回骑手封面';
+    view57.setAttribute('aria-pressed','true');
+  };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      if (!entries[0].isIntersecting && preview) closeSea57();
+    }).observe(view57.closest('.hero'));
+  }
+}
+function chartWeek57() {
+  const rows = byId('seaRoute57');
+  if (!rows) return;
+  const delta = Date.now() + 28800000 + 259200000;
+  const week = Math.floor(delta / 604800000);
+  if (rows.dataset.route !== String(week)) {
+    rows.dataset.route = week;
+    for (const row of rows.children) row.hidden = true;
+    for (const n of [0,3,6]) {
+      const row = rows.querySelector('[data-stage="'+(week+n)%8+'"]');
+      if (row) { row.hidden = false; rows.append(row); }
+    }
+  }
+  const h = Math.ceil((604800000 - delta % 604800000) / 3600000);
+  byId('turn57').textContent = '每周一换线 · 还剩约 ' + (h>=24 ? Math.floor(h/24)+' 天 ' : '') + h%24 + ' 小时';
+}
+chartWeek57();
+setInterval(chartWeek57,60000);
+for (const [id, key] of [['gunDial57','gun'],['skillDial57','skill']]) {
+  const control = byId(id);
+  if (!control) continue;
+  const show = () => {
+    for (const section of document.querySelectorAll('[data-'+key+']')) section.hidden = section.dataset[key] !== control.value;
+  };
+  control.addEventListener('input', show);
+  show();
+}
+async function tideBoard57() {
+  const list = byId('tideTop57'), status = byId('tideLoad57');
+  if (!list || !status) return;
+  try {
+    const result = await window.PRCloud.api('/board?group=growth&mode=endless&metric=tide&period=week&size=3');
+    if (!Array.isArray(result?.rows)) throw new Error('排行榜未就绪');
+    list.replaceChildren();
+    for (const row of result.rows.slice(0,3)) {
+      if (!Number.isSafeInteger(row.id) || typeof row.name !== 'string' || !row.tide) continue;
+      const item = element('li'), link = element('a');
+      link.href = './leaderboard/?player='+row.id+'&group=growth';
+      link.append(element('bdi',row.name),element('strong','潮位 '+row.tide));
+      item.append(link);list.append(item);
+    }
+    status.hidden = list.children.length > 0;
+    status.textContent = '还没有骑手完成契约，第三圈起就能签约。';
+  } catch {
+    status.hidden = false;
+    status.textContent = '暂时无法读取契约榜，请稍后再来。';
+  }
+}
+tideBoard57();
 const initial = boardOptions(location.href);
 let group = initial.group;
 let period = 'week';

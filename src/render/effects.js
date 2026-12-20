@@ -6,6 +6,34 @@ egg(dome,glassShield,0,1.875,-.24,1.245,2.041,2.127,28);
 for(const z of [-.98,.98])torus(aura,flat(0xffdf3d),0,.551,z,.569,.032,'x',36);
 egg(aura,glowMaterial,0,1.984,-.364,.897,1.974,1.849,28);
 const engines=[],plumes=[];
+// 尾焰与车轮拖影共用独立色板，换装不改动 paint 缓存里的武器或怪物材质。
+const trailTint57=new T.MeshBasicMaterial({color:0x18bbff});
+const wakeTint57=new T.MeshBasicMaterial({color:0x229dff});
+const echoTint57=new T.MeshBasicMaterial({color:0x88ffff});
+const echoLimits57=[1,2,4,6],smokeLimits57=[1,3,5,7];
+const echoSlots57=Array.from({length:echoLimits57[3]},()=>({o:null,t:0,live:false}));
+let lastTrail57='',nextEcho57=0;
+function updateTrail57(){
+  const color=cosmetic57()?.trail||'';
+  if(color===lastTrail57)return;
+  lastTrail57=color;
+  trailTint57.color.set(color||0x18bbff);wakeTint57.color.set(color||0x229dff);echoTint57.color.set(color||0x88ffff);
+}
+function addEcho57(){
+  const q=fxQuality57();
+  if(echoes.length>=echoLimits57[q]||sim<nextEcho57)return;
+  const e=echoSlots57.find(slot=>!slot.o);
+  if(!e)return;
+  const o=grab('ghost');
+  if(!o.userData.rim57){
+    const rim=flat(0x88ffff);
+    o.traverse(m=>{if(m.material===rim)m.material=echoTint57});
+    o.userData.rim57=true;
+  }
+  o.position.copy(bike.position);o.rotation.copy(bike.rotation);
+  e.o=o;e.t=0;e.live=true;echoes.push(e);
+  nextEcho57=sim+.205/echoLimits57[q];
+}
 for(const s of [-1,1]){
   const motor=group(jets,s*.368,.798,.945),jetshell=group(motor);
   engines.push(jetshell);
@@ -13,7 +41,7 @@ for(const s of [-1,1]){
   torus(jetshell,alloy,0,0,.272,.148,.041);
   rod(jetshell,flat(0x25c8ff),[0,0,.163],[0,0,.297],.124);
   const plume=group(motor,0,0,.278);plumes.push(plume);
-  rod(plume,flat(0x18bbff),[0,0,0],[0,0,1.799],.158,.004);
+  rod(plume,trailTint57,[0,0,0],[0,0,1.799],.158,.004);
   rod(plume,flat(0xd5ffff),[0,.022,0],[0,.022,1.232],.149,.001);
   for(let i=0;i<6;i++){
     const feather=egg(petal,flat(i%2?0xffe84d:0xffc424),s*(.541+i*.205),2.06+i*.037,.26,.159,.091,.483-i*.024,12);
@@ -66,7 +94,7 @@ const syncFormRig54=(()=>{
         }
       }
       for(const s of sides){
-        rod(wake,blue,[s*.15,.06,0],[s*.23,.015,1.85],.061,.004,6);
+        rod(wake,wakeTint57,[s*.15,.06,0],[s*.23,.015,1.85],.061,.004,6);
         rod(wake,ice,[s*.155,.08,0],[s*.205,.07,1.21],.044,.003,6);
         rod(grips,blue,[s*.36,-.293,-.751],[s*.55,-.253,-.699],.031,.016,6);
         rod(grips,ice,[s*.35,-.267,-.75],[s*.505,-.238,-.71],.009,.006,6);
@@ -190,6 +218,8 @@ function pose(dt,menu=false){
   const flying=active&&endless&&G.flying;
   const wing=win?1.95:flying?1.75:superOn?1.6:active&&G.gliding?1.51:active&&G.brake?.882:0;
   const t=menu?homeT:sim;
+  if(menu||!G.dodge)nextEcho57=0;
+  if(bike.visible||G.dodge)updateTrail57();
   const float54=syncFormRig54(t,menu);
   duck.visible=active&&(G.pet||ability('duck'));
   secondTurret.visible=G.pet&&ability('duck');
@@ -215,9 +245,7 @@ function pose(dt,menu=false){
     groundShadow.visible=G.chase&&!flying;
     bike.position.x=groundShadow.position.x=G.x;
     groundShadow.scale.setScalar(1-.074*Math.min(G.air,4));
-    if(G.dodge){
-      const o=grab('ghost');o.position.copy(bike.position);o.rotation.copy(bike.rotation);echoes.push({o,t:0,live:true});
-    }
+    if(G.dodge&&!reduced)addEcho57();
     for(const e of echoes){
       e.t+=dt;e.o.position.z+=dt*G.v;e.o.scale.setScalar(Math.max(.01,1-e.t/.21));if(e.t>.203)e.live=false;
     }
@@ -229,9 +257,10 @@ function pose(dt,menu=false){
   jets.visible=active&&(superOn||G.boosting);
   dome.visible=active&&!!G.shield;
   engines.forEach(o=>o.visible=superOn);
-  plumes.forEach((o,i)=>o.scale.z=(superOn?1:.64)*(.91+.216*sin(t*31+i)));
+  plumes.forEach((o,i)=>o.scale.z=(superOn?1:.64)*(reduced?.91:.91+.216*sin(t*31+i)));
   brakeSmoke.forEach((o,i)=>{
-    o.visible=active&&!flying&&(G.brake>0||(!reduced&&G.land>0&&G.landForce>.65));
+    o.visible=active&&!reduced&&!flying&&i<smokeLimits57[fxQuality57()]&&(G.brake>0||(G.land>0&&G.landForce>.65));
+    if(!o.visible)return;
     const f=(t*2.7+i*.147)%1;
     o.position.set(.135*sin(i*3.22),.149+.51*f,1.16+1.339*f);o.scale.setScalar(.094+f*.274);
   });

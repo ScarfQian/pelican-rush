@@ -1,9 +1,10 @@
 let lockActive=false;
-const pedestalL=group(menuCoast),pedestalR=group(menuCoast);
-for(const p of [pedestalL,pedestalR]){
+const pedestalL=makePedestal57(),pedestalR=makePedestal57();
+function makePedestal57(){
+  const p=group(menuCoast);
   rock(p,0xc4a06c,0,-.51,0,1.99,.781,1.88,1);rock(p,0x74cb53,0,-.134,0,1.642,.652,1.44,1);
   for(let i=0;i<6;i++)rock(p,greens[i%4],sin(i*1.05)*.916,.34,cos(i*1.05)*.956,.58,.49,.76);
-  batch(p);
+  batch(p);return p;
 }
 // 开场和比赛共享同一辆车。相机的视锥偏移给横屏的左侧标题、竖屏的上方标题留出位置。
 function previewCamera(){
@@ -34,6 +35,24 @@ function previewCamera(){
   place(yacht,portrait?.839:.568,24.9);
   yacht.position.y=-.696+.046*sin(homeT*1.32);
   yacht.rotation.x=.04*cos(homeT*1.2);
+}
+// 官网封面使用海湾本身的灯塔、白帆和近岸椰树。相机慢移，地标保持在各自的世界坐标上。
+function bayAerial57(t,ratio){
+  const portrait=ratio<1;
+  const a=1.98+.061*sin(t*.111),r=portrait?33:28;
+  view.clearViewOffset();
+  view.fov=portrait?61:48;view.aspect=ratio;
+  view.position.set(-20+r*sin(a),10.6+.42*cos(t*.156),11+r*cos(a));
+  view.up.set(0,1,0);view.lookAt(-20,1.33,11);view.updateProjectionMatrix();
+  beacon.position.set(-26,0,portrait?14:19);beacon.scale.setScalar(1.2);
+  yacht.position.set(-16+1.15*sin(t*.12),-.696+.063*sin(t*1.37),7+2.55*cos(t*.115));
+  yacht.rotation.x=.059*cos(t*1.32);
+  for(let i=0;i<gulls.length;i++){
+    const gull=gulls[i],a=t*.16+i*2.51;
+    gull.position.set(-24+9*cos(a),4.61+1.24*sin(a*2.2),10+12*sin(a));
+    gull.rotation.y=-a;
+    gull.children[0].rotation.z=.32*sin(4*t+i);gull.children[1].rotation.z=-gull.children[0].rotation.z;
+  }
 }
 // 展厅沿用首页的海岸机位。按可见区域的宽、高分别约束取景，避免窄屏裁掉翼尖或车轮。
 function garageCamera(first,tall){
@@ -72,12 +91,12 @@ function cameraRace(dt){
   if(game.chase){
     const h=aspect<1?5.73:5.48, distance=aspect<1?6.55:5.72;
     view.position.set(game.x-.105*steer,h,distance);
-    view.rotation.set(-.296+game.pitch*.75,game.yaw*.76-.012*steer,0,'YXZ');
+    view.rotation.set(-.296+game.pitch*.75,game.yaw*.76,0,'YXZ');
     F+=3;
   }else{
     const bob=sway*(.018*sin(2*pedalPhase)+.008*cos(pedalPhase));
     view.position.set(game.x+.019*steer,2.92+bob,-.544);
-    view.rotation.set(-.062+game.pitch+.0018*game.recoil,game.yaw-.009*steer,sway*(-.0068*steer+.0021*sin(pedalPhase)),'YXZ');
+    view.rotation.set(-.062+game.pitch,game.yaw,0,'YXZ');
   }
   // 飞行时保持地平线稳定，升高相机不会把准星压向已经消失的路面。
   const flight=endless&&G.flying;
@@ -87,33 +106,52 @@ function cameraRace(dt){
     if(game.chase)view.position.z+=.45;
   }
   const landing=flight||reduced?0:landingCompression();
-  const lift=R.wingActive&&!flight&&!reduced?clamp(G.vy/11,-1,1):0;
+  const lift=!flight&&!reduced&&G.air>0?clamp(G.vy/11,-1,1):0;
+  const brake57=!flight&&G.brake>0?sway*sin(PI*clamp(G.brake/.67,0,1)):0;
+  const return57=landing*sin(TAU*(1-G.land/jumpRules.landingSeconds));
+  const kick57=sway*clamp(G.recoil,0,1.25);
   view.position.y+=flight?G.air:G.air*(G.chase?.82:.96)-landing*(G.chase?.09:.145)-(G.saved>.93?.57:0);
-  view.rotation.x+=(flight?(G.chase?.118:.025):-.029*G.air+(G.chase?-.023:-.031))+sway*(G.jolt*.042*sin(sim*74)+.015*G.recoil);
-  view.rotation.x+=lift*.012-landing*.015;
+  view.rotation.x+=flight?(G.chase?.118:.025):-.029*G.air+(G.chase?-.023:-.031);
   if(!flight)view.rotation.y+=yawAt(1)*.51;
-  view.rotation.z+=sway*(G.dodge?-.051*G.dodgeDir:G.slip?.071*sin(sim*8):0);
+  // 赛道朝向与玩家瞄准是基准姿态。额外转角按三轴合向量限幅，避免着陆、受击和连射叠加。
+  if(!reduced){
+    const degree=PI/180;
+    const pitch57=Math.min(.35,kick57*.35)*degree+G.jolt*.042*sin(sim*74)+lift*.009-landing*.011-return57*.005-brake57*.004;
+    const yaw57=-.00125*steer;
+    const roll57=-.0014*steer+(G.chase?0:.0021*sin(pedalPhase))+(G.dodge?-.014*G.dodgeDir:G.slip?.017*sin(sim*8):0);
+    const norm=Math.hypot(pitch57,yaw57,roll57),factor=norm>1.2*degree?1.2*degree/norm:1;
+    view.rotation.x+=pitch57*factor;view.rotation.y+=yaw57*factor;view.rotation.z+=roll57*factor;
+    const age=sim-(G.eliteStart57??-100);
+    if(age>=0&&age<.2)F+=1.5*ease(age<.04?age/.04:(.2-age)/.16);
+  }
   view.fov=F+sway*(boost*2.46+(G.boosting?6:0)+(G.super?4:0));view.aspect=aspect;view.updateProjectionMatrix();view.updateMatrixWorld(true);
   firstCam.aspect=aspect;firstCam.fov=aspect<1?76:64;firstCam.updateProjectionMatrix();
   const k=clamp(aspect/.995,.448,1);
-  const handleBob=flight?.006*sin(sim*7.5):.009*sin(pedalPhase*2);
-  hands.position.set((-.026*steer+game.yaw*.39)*k,-.009+handleBob*sway-game.pitch*.19+lift*.026-landing*.047,.016*game.recoil);
+  // 踩踏左右交替承重，制动时前压，腾空上提，着地时车把先压低再回弹。只改前景，不改变射线。
+  const stroke57=flight?0:sway*sin(pedalPhase)*clamp(moving,.3,1.42);
+  const handleBob=flight?.006*sin(sim*7.5):.008*sin(pedalPhase*2)+.003*sin(pedalPhase*4+.32);
+  hands.position.set((-.026*steer+game.yaw*.39+.011*stroke57)*k,
+    -.009+handleBob*sway-game.pitch*.19+lift*.03-landing*.038-return57*.022-brake57*.023,
+    .016*kick57+.019*lift-.022*landing-.023*brake57);
   hands.scale.set(k,1,1);
-  hands.rotation.z=.026*steer;
-  fpBill.scale.x=clamp(aspect,.63,1);fpBill.position.set(.012*sin(pedalPhase)*sway,-.031+game.recoil*.006,0);
-  fpBill.rotation.x=-.021-.011*moving+.004*sin(sim*6.32);
-  fpGun.position.z=-.805+.087*game.recoil;
-  fpGun.rotation.x=.135+game.recoil*.118+(locked()?0:-game.aimY*.275);
+  hands.rotation.set(.019*lift-.023*brake57-.026*return57,-.007*stroke57,.026*steer+.014*stroke57);
+  fpBill.scale.x=clamp(aspect,.63,1);fpBill.position.set(.012*stroke57,-.031+kick57*.006-.012*return57,0);
+  fpBill.rotation.x=-.021+sway*(-.011*moving+.004*sin(sim*6.32));
+  fpGun.position.z=-.805+.087*kick57;
+  fpGun.rotation.x=.135+kick57*.118+(locked()?0:-game.aimY*.275);
   fpGun.rotation.y=.205+(locked()?0:-game.aimX*.42);
   cockpit.updateMatrixWorld(true);
 }
-function coast(dz,dt,preview){
-  if(preview)travel+=dz;
+function coastalSky57(tick,meters){
   sky.position.copy(view.position);
-  const tick=preview?homeT:sim;
-  seaMaterial.uniforms.progress.value=preview?travel*.12:travel;
+  seaMaterial.uniforms.progress.value=meters;
   seaMaterial.uniforms.clock.value=tick;
   clouds.rotation.y=.008*sin(tick*.16)+.012*tick;
+}
+function coast(dz,dt,preview){
+  if(preview)travel+=dz;
+  const tick=preview?homeT:sim;
+  coastalSky57(tick,preview?travel*.12:travel);
   if(!preview&&!bayBackdrop.visible)return;
   if(preview){
     stripes.position.z=rails.position.z=menuStripe.position.z=travel%4;

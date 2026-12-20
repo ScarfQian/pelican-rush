@@ -26,6 +26,13 @@
 .legendPanel56 small{display:block;font-size:.93em;margin-top:3px;line-height:1.5}
 .legendSelect56,.legendSwitch56{display:grid;gap:7px;margin-top:9px}
 .legendSwitch56{grid-template-columns:repeat(2,minmax(0,1fr))}
+.legendFinal57{margin:9px 0;padding:10px 12px;border-left:4px solid #e8a541;border-radius:8px;
+  background:linear-gradient(105deg,#103451,#195378);color:#ecfbff}
+.legendFinal57 b{color:#ffdf84}
+.legendChoices57{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr))}
+.legendPanel56 .legendChoices57 button{background:#fffaed;border-color:#e7b752}
+.legendPanel56 .legendChoices57 button:focus-visible,.legendPanel56 .legendChoices57 button:hover{
+  background:#fff2c7;border-color:#b57b15}
 .legendPanel56 button{display:block;width:100%;min-height:42px;white-space:normal;color:#14405e;background:#fff;
   border:2px solid #a3d3eb;padding:9px 11px;border-radius:13px;cursor:pointer;text-align:left;
   font-family:inherit;font-size:inherit;font-weight:700;line-height:1.45;touch-action:manipulation}

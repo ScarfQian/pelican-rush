@@ -1,4 +1,4 @@
-// 鹈鹕飞骑 · 深潮契约排行榜。游戏与独立页共用。
+// 鹈鹕飞骑 · 浪涌回响排行榜。游戏与独立页共用。
 ;(function () {
   'use strict';
 
@@ -26,10 +26,10 @@
     cycle:'从第 1 周目出发。每完成 8 圈主线，最高周目加 1。隐藏战不计圈数，周目相同时得分高者优先。',
     totalDamage:'按单局累计的有效伤害排名，超过目标剩余耐久的部分不计入。同值时得分高者优先。',
     peakDamage:'取单局任意连续 1 秒内造成的最高有效伤害，单位为点/秒。同值时得分高者优先。',
-    tide:'至少完成 1 份契约才上榜。按本局完成的最高契约潮位排名，最高 6 级。同潮位时，完成主线圈数更多的骑手领先。',
+    tide:'按单局已完成契约的最高潮位排名，最高 9 级。同潮位先比主线圈数，再比得分。',
     pacts:'按单局完成的 4 级及以上契约数量排名。至少完成 1 份才上榜。',
     counters:'只计算 4 级及以上契约场内的成功反制次数。至少成功反制 1 次才上榜。',
-    sprint:'连续通关三岛后，单局总用时越短，排名越高。',
+    sprint:'三岛通关用时越短越好。用时四舍五入至 0.1 秒，同档得分高者优先。',
     speed:'每位首领单独计时，取最快一次。用时越短越好，精确至毫秒。'
   };
   const periods = {week:'本周', season:'本赛季', all:'总榜'};
@@ -64,20 +64,25 @@
     const minutes = Math.floor(seconds / 60);
     return (minutes >= 60 ? Math.floor(minutes/60) + ':' + pad(minutes%60) : minutes) + ':' + pad(seconds%60);
   };
+  const raceTime57 = row => isWeekly56(row) ? cloud.sprintTime57(row.sprintMs57) : clock(row.seconds);
   function valueOfRun(row, metric) {
     if (speed(metric)) return row.times?.[metric.slice(6)] ?? row.milliseconds;
-    return row[metric === 'time' || metric === 'sprint' ? 'seconds' : metric];
+    if (metric === 'sprint') return cloud.sprintTicks57(row.sprintMs57);
+    return row[metric === 'time' ? 'seconds' : metric];
   }
   function mark(row, metric) {
     const value = valueOfRun(row, metric);
     if (speed(metric)) return cloud.lapTime(value);
-    return metric === 'time' || metric === 'sprint' ? clock(value) : num(value);
+    return metric === 'time' || metric === 'sprint' ? raceTime57(row) : num(value);
   }
   function gapLabel(me, above, metric) {
     const a = valueOfRun(me, metric), b = valueOfRun(above, metric);
     if (metric === 'tide' && a === b && above.voyages > me.voyages) return '潮位相同，上一名多完成 ' + num(above.voyages - me.voyages) + ' 圈';
+    if (metric === 'sprint' && a === b) return above.score > me.score ?
+      '用时同档，上一名多得 ' + num(above.score - me.score) + ' 分' :
+      above.finishedAt < me.finishedAt ? '用时同档、得分相同，上一名更早入榜' : '用时同档，得分和入榜时间相同';
     if (a === b) return '与上一名的' + headings[family(metric)] + '相同';
-    if (metric === 'sprint') return '比上一名慢 ' + num(a - b) + ' 秒';
+    if (metric === 'sprint') return '距上一名 ' + ((a - b) / 10).toFixed(1) + ' 秒';
     if (speed(metric)) return '比上一名慢 ' + num(a - b) + ' 毫秒';
     return '距上一名还差 ' + num(b - a) + units[metric];
   }
@@ -278,7 +283,7 @@
     user.title = cloud.player ? '管理骑手证' : '注册或找回骑手证';
     if (view.tab === 'identity') user.setAttribute('aria-current', 'page');
     const brand = div('pb-brand', span('pb-emblem', icon('trophy')),
-      div('', span('', 'PELICAN RUSH'), el('h1', '', 'V5.6 契约榜')));
+      div('', span('', 'PELICAN RUSH  /  V5.7'), el('h1', '', '浪涌回响排行榜')));
     ui.head.replaceChildren(brand, nav, user,
       round(webPage() ? 'back' : 'close', webPage() ? '返回官网' : '关闭排行榜', exitBoard));
   }
@@ -312,7 +317,7 @@
     focus(ui.main);
     if (cloud.offline) {
       if (!cloud.configured) {
-        ui.main.append(empty('V5.6 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
+        ui.main.append(empty('V5.7 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
           button(webPage() ? '返回官网' : '返回游戏', exitBoard)));
         return;
       }
@@ -438,17 +443,17 @@
       return;
     }
     const area = selectable(code, '我的恢复码');
-    sheet('V5.3 至 V5.6 骑手恢复码', el('p', 'pb-warning', '四版共用这张骑手证。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
+    sheet('V5.3 至 V5.7 骑手恢复码', el('p', 'pb-warning', '五版共用这张骑手证。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
       area, actions(copyButton(code, '复制恢复码', area), button('隐藏并关闭', hideSheet, 'pb-primary')));
   }
   function renderIdentity(host, view) {
     const me = cloud.player;
     const after = view.after || ui.world;
     const panel = div('pb-card pb-pass pb-stack',
-      span('pb-kicker', icon('lock'), '深潮契约  /  V5.6 骑手证'),
+      span('pb-kicker', icon('lock'), '浪涌回响  /  V5.7 骑手证'),
       title(me ? me.name + ' · #' + me.id : '登记你的骑手'),
-      el('p', 'pb-edition', 'V5.3 至 V5.6 共用骑手证、昵称和恢复码。四版成绩、奖牌与好友房分开计算。V5.1 和 V5.2 的恢复码仅适用于旧站。'),
-      note('参榜后会公开昵称、编号、成绩和装扮。无限与每周三岛战报还显示专精、操作方式、反制统计及伤害来源。请避免填写真实姓名或联系方式。'));
+      el('p', 'pb-edition', 'V5.3 至 V5.7 共用骑手证、昵称和恢复码。五版成绩、奖牌与好友房分开计算。V5.1 和 V5.2 的恢复码仅适用于旧站。'),
+      note('参榜后会公开昵称、编号、成绩、精英击杀数和装扮。无限与每周三岛战报还显示专精、操作方式、反制统计及伤害来源。请避免填写真实姓名或联系方式。'));
     const name = input('骑手昵称', 'text', me?.name || '');
     const save = button(me ? '修改昵称' : '注册并继续', null, 'pb-primary');
     const nameForm = form('pb-stack', save, () => {
@@ -468,8 +473,8 @@
     }, field('公开昵称', name), actions(save, me && button('查看我的恢复码', showRecovery, '', 'lock')));
     panel.append(nameForm);
     if (me?.renamedAt) panel.append(note('上次改名 ' + when(me.renamedAt)));
-    const recover = el('details', 'pb-details', el('summary', '', me ? '使用恢复码切换骑手' : '已有 V5.3 至 V5.6 骑手证？使用恢复码找回'));
-    const code = input('V5.3 至 V5.6 恢复码', 'password');
+    const recover = el('details', 'pb-details', el('summary', '', me ? '使用恢复码切换骑手' : '已有 V5.3 至 V5.7 骑手证？使用恢复码找回'));
+    const code = input('V5.3 至 V5.7 恢复码', 'password');
     code.placeholder = 'PR53-…';
     code.autocomplete = 'new-password';
     code.autocapitalize = 'none';
@@ -481,12 +486,12 @@
         code.value = '';
         ui.first = false;
         go(me && !mine(me) ? {tab:'profile'} : after);
-        sheet('已找回骑手证', el('p', 'pb-warning', '四版的旧恢复码都已失效。请妥善保存新恢复码，不要转发给他人。'),
+        sheet('已找回骑手证', el('p', 'pb-warning', '五版的旧恢复码都已失效。请妥善保存新恢复码，不要转发给他人。'),
           actions(button('查看新恢复码', showRecovery, 'pb-primary', 'lock'), button('稍后保存', hideSheet)));
       });
     }, note(me ? '切换前请保存当前骑手的恢复码。找回的骑手将获得新恢复码，旧码随即失效。' :
       '仅接受 PR53- 开头的完整恢复码。找回后请保存新码。'),
-    field('V5.3 至 V5.6 恢复码', code), actions(submit)));
+    field('V5.3 至 V5.7 恢复码', code), actions(submit)));
     recover.addEventListener('toggle', () => {
       nameForm.hidden = recover.open;
       if (!recover.open) code.value = '';
@@ -520,13 +525,14 @@
     const label = isWeekly56(event) ? monday(row.week53) + ' 起的三岛周榜' : event.period ? periodName(period) : '历史最佳';
     const rank = row.rank ? '，第 ' + row.rank + ' 名' : '';
     const result = mark(row, event.metric) + (event.metric === 'time' || event.metric === 'sprint' || speed(event.metric) ? '' : units[event.metric]);
-    const extra = isWeekly56(event) ? '三岛通关 · ' + num(row.score) + ' 分 · 用时 ' + clock(row.seconds) :
+    const extra = isWeekly56(event) ? '三岛通关 · ' + num(row.score) + ' 分 · 用时 ' + raceTime57(row) :
       event.mode === 'endless' ? '完成 ' + num(row.voyages) + ' 圈 · ' + (row.tide ? '潮位 ' + row.tide + ' 级' : '未完成契约') +
         ' · 高阶契约 ' + num(row.pacts) + ' 份 · 高阶反制 ' + num(row.counters) + ' 次' : '';
     const url = new URL(cloud.playURL);
     url.search = new URLSearchParams({player:row.id, group:event.group, mode:event.mode, metric:event.metric, period});
-    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.6》的战绩｜' + row.name + ' #' + row.id +
-      '\n' + rules(event) + ' · ' + label + '\n' + result + rank + (extra ? '\n' + extra : '') + '。来深海一起骑！', url.href);
+    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.7》的战绩｜' + row.name + ' #' + row.id +
+      '\n' + rules(event) + ' · ' + label + '\n' + result + rank + (extra ? '\n' + extra : '') +
+      ' · 击败 ' + num(row.elites) + ' 只精英。来深海一起骑！', url.href);
   }
   function report(row) {
     const reason = el('textarea');
@@ -562,15 +568,22 @@
   function podium(rows, event) {
     const stage = div('pb-podium');
     stage.setAttribute('aria-label', '前三名领奖台');
+    const winner = rows.find(r => Number(r.rank) === 1);
     for (const place of [2, 1, 3]) {
       const row = rows.find(r => Number(r.rank) === place);
       if (!row) continue;
+      let pace = '';
+      if (event.metric === 'sprint' && winner) {
+        const ticks = valueOfRun(row, 'sprint') - valueOfRun(winner, 'sprint');
+        pace = place === 1 ? '本周最快' : ticks ? '+' + (ticks / 10).toFixed(1) + ' 秒' : '与榜首同档';
+      }
       const card = button([
         portrait(row),
         span('pb-step', span('pb-medal', place), span('pb-cut', row.name),
-          span('pb-result', mark(row, event.metric)))
+          span('pb-result', mark(row, event.metric)), pace && span('pb-pace57', pace))
       ], () => details(row, event), 'pb-place pb-place-' + place);
-      card.setAttribute('aria-label', '第 ' + place + ' 名，' + row.name + '，' + mark(row, event.metric) + '，查看战绩');
+      card.setAttribute('aria-label', '第 ' + place + ' 名，' + row.name + '，' + mark(row, event.metric) +
+        (pace ? '，' + pace : '') + '，查看战绩');
       stage.append(card);
     }
     return stage;
@@ -614,13 +627,16 @@
     const windowPct = row.bossMs > 0 ? pct(row.vulnerableMs, row.bossMs).toFixed(1) + '%' : '—';
     const body = div('pb-report56',
       line(el('h3', '', '契约与反制'), chip(device + ' · ' + (row.spec56 || '尚无专精'))),
+      row.mode === 'endless' && div('pb-tide57', Array.from({length:9}, (_, i) =>
+        span((row.tide > i ? 'pb-passed57 ' : '') + (row.tide === i + 1 ? 'pb-peak57' : ''), i + 1))),
       div('pb-stats', stat('最高契约潮位', row.tide ? row.tide + ' 级' : '—'),
         stat('完成契约', num(row.contracts56)), stat('高阶契约', num(row.pacts)), stat('高阶反制', num(row.counters)),
-        stat('打断机会', num(row.attempts56)), stat('射击打断', num(types[0] ?? 0)),
+        stat('反制机会', num(row.attempts56)), stat('射击打断', num(types[0] ?? 0)),
         stat('极限反击', num(types[1] ?? 0)), stat('环境反制', num(types[2] ?? 0))),
       note('高阶统计只计 4 级及以上契约场。三类反制次数统计整局。'),
       line(el('h3', '', '首领可攻击时间'), chip(windowPct)),
       note('可攻击 ' + cloud.lapTime(row.vulnerableMs) + ' ／ 首领战共 ' + cloud.lapTime(row.bossMs)));
+    body.querySelector('.pb-tide57')?.setAttribute('aria-hidden', 'true');
     if (sources.length) {
       body.append(el('h3', '', '有效伤害来源'), note('最多展示 6 项，百分比按本局总有效伤害计算。'));
       for (const [label, value] of sources) {
@@ -659,8 +675,10 @@
       note((event.room ? '好友房 · ' : '') + rules(event) +
         (!event.room && event.period ? ' · ' + periodName(event.period) : '') + ' ／ ' + when(row.finishedAt)),
       fairTour(event) && note('本局使用 ' + monday(row.week53) + ' 开始的公平组航线。'),
-      isWeekly56(event) && note(monday(row.week53) + ' 起的每周三岛 · 已通关，排名仅统计当周。'),
-      div('pb-stats', stat('得分', num(row.score)), stat(event.mode === 'endless' ? '生存时间' : '用时', clock(row.seconds)),
+      isWeekly56(event) && note(monday(row.week53) + ' 起的每周三岛 · 已通关，排名仅统计当周。首领战触发慢动作时，竞速钟随战斗减速。'),
+      div('pb-stats', stat('得分', num(row.score)), stat(isWeekly56(event) ? '三岛竞速' : event.mode === 'endless' ? '生存时间' : '用时', raceTime57(row)),
+        isWeekly56(event) && stat('生存时间（整秒）', clock(row.seconds)),
+        stat('击败精英', num(row.elites)),
         stat('最长连击', num(row.combo)), stat('命中', num(row.hits)), stat('完美闪避', num(row.dodges)),
         stat('击败首领', num(row.bosses)), stat('骑行距离（米）', num(row.meters)),
         tour && stat(isWeekly56(event) ? '通关岛屿' : '完成圈数', num(row.voyages)),
@@ -742,7 +760,7 @@
       } else wins.append(note('暂未获得赛季奖牌。'));
       const recordCard56 = r => {
         const row = {...r, id:p.id, name:p.name};
-        return button([span('pb-text', el('b', '', rules(r)), span('pb-muted', when(r.finishedAt))),
+        return button([span('pb-text', el('b', '', rules(r)), span('pb-muted', when(r.finishedAt) + ' · 精英 ' + num(r.elites))),
           span('pb-result', mark(r, r.metric)), icon('next')], () => details(row, r), 'pb-record');
       };
       const history = div('pb-stack', title('常规赛程历史最佳'), note('每个项目单独取最佳一局，首领极速按击杀用时从短到长排名。'));
@@ -822,13 +840,13 @@
   }
   function rowButton(row, view) {
     const byScore = view.metric === 'score', byTide = view.metric === 'tide';
-    const badge = list(row.badges)[0];
+    const elite = num(row.elites);
     return button([
-      span('pb-rank', row.rank),
+      span('pb-rank' + (row.rank <= 3 ? ' pb-tone-' + row.rank : ''), row.rank),
       span('pb-rider', avatar(row), span('pb-text', span('pb-cut', row.name),
-        span('pb-sub', 'Lv.' + row.level + ' · #' + row.id))),
-      span('pb-extra pb-cut', badge || ''),
-      span('pb-secondary', byScore ? clock(row.seconds) : byTide ? num(row.voyages) : num(row.score)),
+        span('pb-sub', 'Lv.' + row.level + ' · #' + row.id, span('pb-mini57', ' · 精英 ' + elite)))),
+      span('pb-extra pb-elite57', elite),
+      span('pb-secondary', byScore ? raceTime57(row) : byTide ? num(row.voyages) : num(row.score)),
       span('pb-result', mark(row, view.metric)), icon('next')
     ], () => details(row, view), 'pb-row' + (mine(row) ? ' pb-self' : ''));
   }
@@ -901,6 +919,17 @@
     paint('#e2fdff', 'M8 28q10-3 15 4 5-8 16-6-11 2-16 11-6-7-15-9ZM42 12q7-2 11 3 3-6 11-4-7 1-11 8-4-5-11-7Z');
     return svg;
   }
+  // 奖台后的浪线只画一次，位于骑手画布下方。
+  function swell57() {
+    const sea = svgNode('svg', {class:'pb-swell57', viewBox:'0 0 800 180', preserveAspectRatio:'none', 'aria-hidden':'true'});
+    const crest = 'M-8 55Q64 9 159 37T342 48Q412 19 504 42T674 30Q740 6 808 24';
+    sea.append(svgNode('path', {d:crest+'V180H-8Z', fill:'#006887', opacity:'.58'}));
+    for (const [offset, color, width] of [[0,'#c4fff3',5],[10,'#70eddb',3],[29,'#1fb9be',8],[42,'#baf6f1',2]]) {
+      sea.append(svgNode('path', {d:crest, transform:'translate(0 '+offset+')', fill:'none',
+        stroke:color, 'stroke-width':width, opacity:'.68'}));
+    }
+    return sea;
+  }
   function highlight(data, view) {
     const room = view.room;
     const lead = view.page === 1 && data.rows.length;
@@ -912,7 +941,7 @@
     else if (view.period === 'season' && data.seasonEnd) subtitle = data.season + ' 赛季 · ' + when(data.seasonEnd) + ' 截止';
     else if (month(view.period)) subtitle = periodName(view.period);
     else if (data.now) subtitle = when(data.now) + ' 更新';
-    const poster = div('pb-bay' + (lead ? '' : ' pb-compact'), beacon(),
+    const poster = div('pb-bay' + (lead ? '' : ' pb-compact'), beacon(), swell57(),
       div('pb-caption', span('pb-kicker', (room ? '好友房' : periodName(view.period)) + '  /  ' + rules(view)),
         el('h2', '', num(data.total) + ' 人上榜'), note(subtitle)),
       lead ? podium(data.rows, view) : null);
@@ -932,7 +961,7 @@
       table.append(div('pb-found', line(span('', label), tools), result && rowButton(result, view)));
     }
     if (data.rows.length) {
-      table.append(div('pb-row pb-columns', span('', '排名'), span('', '骑手'), span('pb-extra', '勋章'),
+      table.append(div('pb-row pb-columns', span('', '排名'), span('', '骑手'), span('pb-extra pb-elite57', '击败精英'),
         span('pb-secondary', view.metric === 'score' ? '用时' : view.metric === 'tide' ? '主线圈数' : '得分'),
         span('', headings[family(view.metric)]), span('')));
       for (const row of data.rows) {
@@ -946,6 +975,7 @@
         view.room ? '房间成员完成对局并同步后，成绩会出现在这里。' : '可以切换时间、组别或赛程查看其他排名。'));
     }
     if (speed(view.metric) || view.metric === 'sprint') box.classList.add('pb-timed');
+    if (view.metric === 'sprint') box.classList.add('pb-sprint57');
     if (view.metric === 'totalDamage' || view.metric === 'peakDamage') box.classList.add('pb-damage54');
     box.append(highlight(data, view), table);
     if (list(data.changes).length) {
@@ -976,18 +1006,18 @@
       }
     } else {
       const controls = filters(view);
-      const archives = ['5.5','5.4','5.3','5.2','5.1'].map(version => {
-        const link = el('a', 'pb-link', 'V' + version + ' 榜 ↗');
-        link.href = new URL('../leaderboard-v' + version + '/', cloud.playURL).href;
+      const archiveLink = (version, play = false) => {
+        const link = el('a', 'pb-link', 'V' + version + (play ? ' 游戏 ↗' : ' 榜 ↗'));
+        link.href = new URL('../' + (play ? '' : 'leaderboard-') + 'v' + version + '/', cloud.playURL).href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         return link;
-      });
-      const classic = el('a', 'pb-link', '玩 V5.5');
-      classic.href = new URL('../v5.5/', cloud.playURL).href;
-      classic.target = '_blank';
-      classic.rel = 'noopener noreferrer';
-      host.append(controls.deck, line(note('深潮契约 · 各版本独立排名'), actions(classic, ...archives)));
+      };
+      const archives = el('details', 'pb-archives57', el('summary', '', '更早版本'),
+        div('pb-history57', ['5.5','5.4','5.3','5.2','5.1'].map(version =>
+          div('', archiveLink(version,true), archiveLink(version)))));
+      host.append(controls.deck, div('pb-editions57', note('各版独立排名，旧局从原版补交'),
+        archiveLink('5.6',true), archiveLink('5.6'), archives));
       time = controls.time;
     }
     host.append(area);
@@ -996,7 +1026,7 @@
     if (group === 'fair' && mode === 'endless') {
       guide.append(note('公平无限每周使用同一条主路线，周一零时（北京时间）换线。这里的排名与每周三岛分开。'));
     } else if (isWeekly56(view)) {
-      guide.append(note('5 级炮出发 · 最多 4 个基础技能、2 对进化 · 无隐藏航线。每周一零时（北京时间）换线，按开局周统计，仅设世界周榜。'));
+      guide.append(note('5 级炮出发，最多 4 个基础技能、2 对进化，无隐藏航线。周一零时（北京时间）换线，按开局周统计。'));
     }
     area.before(guide);
     const query = new URLSearchParams({group, mode, metric, period, page, size});
@@ -1060,7 +1090,7 @@
   }
   function inviteFriends(room) {
     const url = cloud.playURL + '?room=' + encodeURIComponent(room.code);
-    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.6》参加「' + room.name + '」\n' + rules(room) +
+    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.7》参加「' + room.name + '」\n' + rules(room) +
       '\n房间码 ' + room.code + ' · 截止 ' + when(room.endsAt), url, room.code);
   }
   function leaveRoom(room) {
@@ -1117,7 +1147,7 @@
       const panel = div('pb-card pb-pass pb-stack', span('pb-kicker', icon('lock'), '房间邀请 · ' + code), roomSummary(r));
       if (data.joined) panel.append(note('你已加入此房间。'),
         button('查看房间榜', () => go(roomView(r)), 'pb-primary', 'trophy'));
-      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 至 V5.6 骑手证，再查看参赛资格。'),
+      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 至 V5.7 骑手证，再查看参赛资格。'),
         button('注册 / 找回', () => identity(), 'pb-primary'));
       else if (ended(r)) panel.append(note('该房间已经结束。'));
       else if (r.count >= r.capacity) panel.append(note('该房间已满员。'));

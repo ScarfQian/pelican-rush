@@ -115,6 +115,56 @@ article .back{text-decoration:none}
  .keys{padding:24px 20px}.keys dl{font-size:15px}
  .news nav a,footer nav,footer .wrap{gap:14px;font-size:14px}
 }
+
+/* 浪涌回响 */
+.harbor57{position:absolute;inset:0;width:100%;height:100%;border:none;pointer-events:none;z-index:-1}
+#seaView57{position:absolute;z-index:1;bottom:max(6%,28px);right:5vw;color:white;font-size:15px;font-weight:900;line-height:1.4;padding:.65em 1.18em;background:#092e4ce8;border:1px solid #ecfffaad;border-radius:32px;box-shadow:0 3px #0b2d46}
+#seaView57:before{content:"";display:inline-block;width:.65em;height:.65em;border:2px solid #7af7ef;border-radius:50%;margin-right:.45em}
+#seaView57[aria-pressed=true]:before{background:var(--gold);border-color:var(--gold)}
+.hero:has(#seaView57[aria-pressed=true]) .pitch,.hero:has(#seaView57[aria-pressed=true]) .heroTools{background:#fffceced;border-radius:20px;padding-inline:1em}
+.dispatch57{display:grid;grid-template-columns:1fr 1fr 1.14fr;gap:clamp(18px,3vw,52px);margin-top:clamp(36px,5vw,72px);padding-block:8px;border-bottom:2px solid #aecdcc}
+.dispatch57>div{display:flex;flex-direction:column;padding-block:6px 28px}
+.dispatch57>div+div{padding-left:clamp(18px,3vw,52px);border-left:1px dashed #8eb6ba}
+.dispatch57 h2{font-size:clamp(25px,2.6vw,37px);margin-bottom:.42em}
+.dispatch57 p,.dispatch57 li{font-size:16px;line-height:1.65}
+.dispatch57 p+p{margin-top:.7em}
+.dispatch57 ol{list-style:none;padding:0;margin:.4em 0 1em}
+.dispatch57>div>a{margin-top:auto;width:max-content;color:var(--sea);font-weight:900;border-bottom:2px solid;padding-top:14px}
+.dispatch57 a:hover,.hangar57 a:hover{text-decoration:underline}
+#seaRoute57 li,#tideTop57 a{display:flex;align-items:center;gap:.5em;padding-block:.27em;font-weight:800}
+#seaRoute57 li:before{content:"";width:.64em;height:.64em;background:var(--buoy);border-radius:50%;border:2px solid var(--navy)}
+#seaRoute57 li span{margin-left:auto;font-size:13px;font-weight:700}
+#tideTop57{counter-reset:rank}
+#tideTop57 li{counter-increment:rank}
+#tideTop57 a:before{content:counter(rank);color:var(--sea);font:23px Lilita,sans-serif}
+#tideTop57 bdi{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tideTop57 strong{background:#c6f9eb;border-radius:40px;padding:.1em .58em;font-size:14px}
+.hangar57{background:#0b2c49;color:#edfcfa;padding-block:clamp(34px,4vw,68px)}
+.hangar57 .eyebrow,.hangar57 a,.gunRack57 b{color:#7cf6e6}
+.hangar57 h2,.hangar57 h3{color:#fff}
+.hangarTitle57{display:flex;justify-content:space-between;gap:1em;align-items:flex-end;flex-wrap:wrap}
+.hangarTitle57 nav{display:flex;flex-wrap:wrap;gap:1em;font-size:15px;font-weight:800}
+.arsenal57{display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin-top:32px}
+.arsenal57>div{border-top:2px solid #4594a8;padding-top:21px}
+.arsenal57 label{display:block;font-weight:800;color:#bcdfe9;font-size:14px}
+.arsenal57 h3,.gunRack57 b{display:inline-block;font-size:24px;line-height:1.4;margin-block:.52em}
+.gunRack57 b{font:31px Lilita,sans-serif;color:#ffe16b;margin-right:.3em}
+.arsenal57 small{display:block;color:#bcdfe9;padding-top:.75em}
+.arsenal57 summary{cursor:pointer;color:#ffe16b;font-weight:900;padding-block:12px}
+#gunDial57,#skillDial57{width:100%;margin:8px 0 0;min-height:42px;accent-color:var(--gold);cursor:pointer}
+#skillDial57{font:inherit;font-weight:700;background:#fffbed;color:var(--navy);border-radius:12px;padding:.3em .6em}
+@media(max-width:890px){
+ .dispatch57{grid-template-columns:1fr 1fr}
+ .dispatch57>div:last-child{grid-column:1/-1;padding-left:0;border-left:0;border-top:1px dashed #8eb6ba;padding-top:16px}
+}
+@media(max-width:620px){
+ #seaView57{top:13px;right:14px;bottom:auto;font-size:12px}
+ .dispatch57,.arsenal57{grid-template-columns:1fr;gap:13px}
+ .dispatch57>div+div{padding-left:0;border-left:none;padding-top:16px;border-top:1px dashed #8eb6ba}
+ .dispatch57>div{padding-bottom:12px}
+ .dispatch57 ol{margin-bottom:5px}
+ .hangarTitle57 nav{font-size:14px}
+}
 @media(max-width:820px){
  .bar{height:auto;min-height:66px;flex-wrap:wrap;gap:12px}
  .bar .brand{margin-right:auto}.brand img{width:42px}.git{order:2}#toggle{order:3;display:block;font-size:15px;padding:10px 0}

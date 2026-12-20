@@ -1,0 +1,303 @@
+/* 海港。主角在横屏右侧、竖屏中段，海面与车轮之间不放整块面板。 */
+#home{--sea57:#082e50;--cyan57:#72f0ee;--safe57:max(2.2vh,env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,#00365b69,transparent 19%),linear-gradient(115deg,#00689b21,transparent 50%)}
+#home .topLeft{z-index:3}
+#home #intro{inset:48.5% auto auto 24.8%;display:flex;transform:translate(-50%,-50%);width:min(44vw,68vh,746px);
+  flex-direction:column;align-items:center;gap:clamp(10px,1.7vh,21px);height:auto}
+#home #logo{position:static;display:block;transform:rotate(-5deg);width:104%;margin:0 0 2.2vh;
+  filter:drop-shadow(0 .6vmin #05355833) drop-shadow(0 10px 13px #04558e24)}
+#home #logo #cn57{font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif;
+  font-weight:1000;letter-spacing:.035em}
+#home #logo #en57{font-family:var(--round);letter-spacing:.035em}
+#home #modePick,#home #rulesPick,#home #actions{position:static;transform:none;margin:0}
+#home #modePick,#home #rulesPick{background:#092f51f7;box-shadow:0 3px 0 #021e38,0 5px 16px #06264326;
+  border:1px solid #ffffff49;max-width:100%}
+#home #intro #modePick button{padding:.76em .95em;font-size:clamp(12px,min(1.4vw,2.12vh),21px)}
+#home #rulesPick{font-size:clamp(12px,min(1.25vw,1.89vh),19px);padding:3px}
+#home #currentHero{max-width:9em;overflow:hidden;text-overflow:ellipsis;font-size:.94em}
+#home #intro #actions{width:100%;display:flex;align-items:center;justify-content:center;
+  gap:clamp(8px,1vw,16px);margin-top:1.1vh;--action57:clamp(52px,8.7vh,94px)}
+#home #actions #start{font-size:clamp(20px,min(2.4vw,3.54vh),38px);min-width:0;
+  height:var(--action57);padding:0 1.24em;overflow:hidden;isolation:isolate;flex:1;max-width:11em}
+#home #actions #start:after{content:"";position:absolute;inset:-50% auto -50% -35%;width:22%;
+  background:linear-gradient(90deg,transparent,#fff9,transparent);transform:skewX(-24deg);pointer-events:none}
+#home #actions #guide{flex:none;width:calc(var(--action57)*.83);height:calc(var(--action57)*.83);
+  font-size:clamp(19px,3.2vmin,39px)}
+#home #actions #voyages56{display:grid;justify-items:center;align-content:center;gap:.26em;
+  padding:.5em 1.05em;min-height:calc(var(--action57)*.81);font-size:clamp(13px,min(1.4vw,2.15vh),22px)}
+#resumeNote57{font-size:.7em;letter-spacing:0;font-variant-numeric:tabular-nums;color:white}
+#home #riderOpen57{position:absolute;left:49%;width:43%;top:23%;bottom:14%;
+  align-items:end;padding:0;transform:none;outline:none;display:flex}
+#riderOpen57 span{display:flex;align-items:center;gap:.5em;background:#082d4cf0;color:#fff;padding:.62em 1em;
+  border-radius:24px;border:1px solid #8cffffbd;box-shadow:0 3px #04233d;
+  font-size:clamp(13px,2.03vmin,21px);transition:transform .18s}
+#riderOpen57 span small{color:#8ffff4;font-size:.86em;font-weight:800}
+#riderOpen57 span .ico:first-child{color:var(--yellow)}
+#riderOpen57 span .ico:last-child{width:.93em;color:var(--cyan57)}
+#riderOpen57:focus-visible span{outline:3px solid #fff;outline-offset:3px}
+#home #weekTicket57{position:absolute;left:70%;top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 1.9vh);
+  transform:translateX(-50%);color:#f4feff;gap:.9em;padding:.64em 1em;border-radius:17px;border:2px solid #e5fffde0;
+  background:linear-gradient(120deg,#063656f5,#076084ed);box-shadow:0 4px 0 #01274355,0 8px 22px #0f43751a;
+  font-size:clamp(12px,min(1.17vw,1.91vh),18px);z-index:1}
+#weekTicket57>span:first-child{display:grid;text-align:left;gap:.34em;color:#ffeb79;padding-right:.88em;border-right:1px solid #d6fafa54}
+#weekTicket57 small{display:block;font-weight:700;font-size:.86em;color:#b8f4ff}
+#weekTrail57{display:flex;align-items:center;gap:.75em}
+#weekTrail57 span{display:grid;gap:.32em}
+#weekTrail57 i{font-size:1.3em;font-style:normal;color:#58f7ff}
+#weekTicket57>.ico{color:var(--cyan57)}
+#home #marinaDock{bottom:var(--safe57);background:#092e4ef7;border:1.5px solid #a2f6ff8a;
+  box-shadow:0 4px #031e36,0 8px 22px #03193830;max-width:96vw}
+#home #marinaDock button{min-height:38px}
+#home #saveAlert{z-index:3;max-width:min(46vw,510px)}
+@media(hover:hover){#home #riderOpen57:hover span{transform:translateY(-4px)}#home #weekTicket57:hover{filter:brightness(1.13)}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.calm57) #logo .spray57{animation:portSpark57 3.5s ease-in-out infinite}
+  body:not(.calm57) #home #actions #start:after{animation:portSun57 4.6s 1.3s ease-in-out infinite}
+}
+@keyframes portSpark57{0%,100%{transform:translateY(2px);opacity:.8}50%{transform:translateY(-6px);opacity:1}}
+@keyframes portSun57{0%{left:-40%}22%,100%{left:132%}}
+@media(min-aspect-ratio:1/1) and (max-width:980px){
+  #home #intro{width:46vw}
+  #home #intro #modePick button{font-size:clamp(10px,1.52vw,14px);padding:.74em .67em}
+  #home #rulesPick{font-size:clamp(10px,1.48vw,15px)}
+  #home #actions #start{font-size:clamp(15px,2.38vw,24px);padding:0 .56em}
+  #home #intro #actions{--action57:clamp(43px,7.9vh,67px);gap:6px}
+  #home #actions #voyages56{font-size:clamp(11px,1.72vw,16px);padding-inline:.66em}
+  #home #weekTicket57{left:73.6%;font-size:clamp(10px,1.39vw,14px);gap:.55em;padding:.59em .62em}
+  #home #weekTrail57{gap:.4em}
+  #home #weekTicket57>.ico{display:none}
+  #home #marinaDock button{padding:.7em .87em}
+}
+@media(min-aspect-ratio:1/1) and (max-height:550px){
+  #home #intro{top:49%;gap:clamp(5px,1.52vh,9px)}
+  #home #logo{width:min(77%,52vh);margin-bottom:1vh}
+  #home #intro #modePick button,#home #rulesPick{font-size:clamp(10px,2.85vh,14px)}
+  #home #intro #modePick button,#home #rulesPick button{padding:.52em .73em}
+  #home #intro #actions{margin-top:1vh;--action57:clamp(40px,10.3vh,55px)}
+  #home #actions #start{font-size:clamp(15px,4.1vh,22px);max-width:10em;padding-inline:.75em}
+  #home #actions #voyages56{min-height:var(--action57)}
+  #home #weekTicket57{top:max(3vh,env(safe-area-inset-top));left:57.5%;font-size:clamp(10px,2.8vh,14px)}
+  #home #riderOpen57{bottom:15%}
+  #home #riderOpen57 span{font-size:12px;padding:.48em .8em}
+  #home #marinaDock{padding:2px;bottom:max(1.65vh,env(safe-area-inset-bottom))}
+  #home #marinaDock button{min-height:30px;font-size:clamp(11px,2.75vh,14px);padding:.54em .86em}
+  #home #saveAlert{font-size:10px;max-width:41vw}
+}
+@media(min-aspect-ratio:1/1) and (max-width:760px){
+  #home #weekTicket57{left:74%;top:calc(max(9px,env(safe-area-inset-top)) + 46px);font-size:11px}
+  #weekTicket57>span:first-child{display:none}
+  #home #intro #modePick button .ico,#home #actions #start .ico{display:none}
+  #home #marinaDock button{font-size:11px;padding:.42em .62em}
+  #home #intro #actions{gap:5px}
+  #home #actions #voyages56{font-size:11px;padding-inline:.5em}
+}
+@media(min-aspect-ratio:1/1) and (max-width:540px){
+  #home #modePick :is(#adventure,#quick) b,#home #rulesPick #currentHero,#home #marinaDock .ico{display:none}
+  #home #intro #modePick button{padding:.64em .44em}
+  #home #intro #actions{--action57:38px;flex-wrap:wrap}
+  #home #actions #start{font-size:14px}
+  #home #actions #voyages56{font-size:10px}
+  #home #weekTrail57 small{font-size:9px}
+  #home #weekTicket57{font-size:10px;padding:.5em}
+  #home #marinaDock button{padding:.5em .42em}
+}
+@media(max-aspect-ratio:999/1000){
+  #home{--foot57:clamp(46px,6.9vh,72px);--go57:clamp(44px,6.55vh,76px);
+    --pick57:clamp(34px,4.6vh,46px);--gap57:clamp(7px,1.2vh,13px);
+    --actionY57:calc(var(--safe57) + var(--foot57) + var(--gap57));
+    --ruleY57:calc(var(--actionY57) + var(--go57) + var(--gap57))}
+  #home #intro{position:absolute;inset:0;width:100%;height:100%;display:block;transform:none;pointer-events:none}
+  #home #logo{position:absolute;top:17.8%;left:50%;transform:translate(-50%,-50%) rotate(-4deg);
+    margin:0;width:min(77vw,39vh,492px)}
+  #home #weekTicket57{top:29.7%;left:50%;transform:translate(-50%,-50%);max-width:96vw;
+    font-size:clamp(11px,3.05vw,17px);gap:.61em;padding:.58em .82em;line-height:1.18;border-radius:14px}
+  #weekTicket57>span:first-child{display:grid}
+  #weekTrail57{gap:.43em}
+  #weekTicket57>.ico{display:none}
+  #home #intro #modePick{position:absolute;left:50%;transform:translateX(-50%);width:max-content;
+    bottom:calc(var(--ruleY57) + var(--pick57) + var(--gap57));padding:3px}
+  #home #intro #modePick button{font-size:clamp(12px,3.45vw,18px);padding:.67em .93em}
+  #home #intro #rulesPick{position:absolute;left:5%;bottom:var(--ruleY57);height:var(--pick57);padding:2px;width:43%}
+  #home #rulesPick #currentHero{display:none}
+  #home #rulesPick button{font-size:clamp(12px,3.3vw,17px);padding:.42em .55em;height:100%;flex:1}
+  #home #riderOpen57{inset:35% 5% var(--ruleY57) 50%;width:auto;pointer-events:none}
+  #riderOpen57 span{width:100%;height:var(--pick57);padding:.42em .65em;justify-content:center;font-size:clamp(12px,3.35vw,18px);
+    gap:.36em;pointer-events:auto}
+  #riderOpen57 span b{overflow:hidden;text-overflow:ellipsis}
+  #home #intro #actions{position:absolute;bottom:var(--actionY57);left:50%;transform:translateX(-50%);width:91%;max-width:96vw;
+    --action57:var(--go57);gap:2.5vw}
+  #home #actions #start{font-size:clamp(19px,5.08vw,29px);max-width:none;padding-inline:.65em}
+  #home #actions #voyages56{font-size:clamp(13px,3.73vw,20px);padding-inline:.85em;min-height:var(--go57)}
+  #home #actions #guide{width:var(--go57);height:var(--go57);font-size:clamp(20px,5.06vw,28px)}
+  #home #marinaDock{height:var(--foot57);width:95vw;max-width:690px;padding:2px;gap:1px}
+  #home #marinaDock button{flex:1;min-width:0;font-size:clamp(10px,2.75vw,15px);padding:.42em .15em;gap:.27em;
+    flex-direction:column;border-radius:20px;min-height:0;height:100%}
+  #home #saveAlert{max-width:93vw;top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 4px)}
+  #home .topLeft,#tools:has(#settingsOpen57:not([hidden])){--size:clamp(31px,8.6vw,46px);gap:5px}
+  #home #wallet{font-size:clamp(14px,3.85vw,21px);padding:0 .49em}
+}
+@media(max-aspect-ratio:999/1000) and (max-height:690px){
+  #home{--foot57:42px;--go57:42px;--pick57:31px;--gap57:6px;--safe57:max(7px,env(safe-area-inset-bottom))}
+  #home #logo{width:min(67vw,33vh);top:17.4%}
+  #home #weekTicket57{top:29%;padding-block:.42em}
+  #home #intro #modePick button{padding:.53em .72em;font-size:12px}
+  #home #actions #start{font-size:17px}
+  #home #marinaDock button{font-size:10px}
+}
+@media(max-width:370px){
+  #home #weekTicket57{padding-inline:.5em;font-size:10px}
+  #home #actions #start .ico,#riderOpen57 .ico:first-child{display:none}
+  #home #intro #actions{gap:6px}
+  #home #rulesPick button{padding-inline:.38em}
+  #home #rankEntry b{max-width:11vw}
+  #home #marinaDock{max-width:98vw}
+}
+
+/* 两处设置使用同一个原生对话框，打开期间保留当前暂停页、选卡和战报。 */
+#settingsPort57{padding:0;width:min(550px,94vw);max-height:90dvh;border-radius:24px;overflow:hidden;
+  color:var(--ink);background:var(--paper);border:3px solid var(--ink);box-shadow:0 5px #08223c,0 20px 60px #061a3894}
+#settingsPort57[open]{display:flex;flex-direction:column}
+#settingsPort57::backdrop{background:#092640a8}
+#settingsPort57 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;
+  background:var(--ink);color:white}
+#settingsPort57 h2{font-size:clamp(20px,3.1vmin,27px);margin:0}
+#settingsClose57{height:38px;width:38px;border-radius:50%;font-size:26px;color:white;background:#266683}
+#settingsPort57 nav,.reportTabs57{display:flex;align-items:stretch;background:#def2f8;padding:4px;border-radius:16px;gap:4px}
+#settingsPort57 nav{margin:15px 17px 0}
+#settingsPort57 nav button,.reportTabs57 button{font-weight:900;border-radius:13px;flex:1;min-height:40px;
+  font-size:clamp(14px,1.93vmin,17px);color:#0e5471;transform:none}
+#settingsPort57 nav [aria-pressed=true],.reportTabs57 [aria-selected=true]{color:#fff;background:#0e466a;
+  box-shadow:inset 0 -3px #06354c,0 2px 4px #14567d28}
+#prefBody57{min-height:0;overflow:auto;overscroll-behavior:contain;padding:15px 20px 23px;font-size:15px}
+#settingsPort57,#prefBody57,#prefBody57 *{touch-action:pan-y}
+#prefBody57 input[type=range]{touch-action:pan-y;max-width:100%;accent-color:#007b98}
+#prefBody57 input[type=checkbox]{accent-color:#007b98}
+#prefBody57 select{max-width:100%}
+.preference57{overflow-wrap:anywhere}
+.preference57 h3{margin:.35em 0;font-size:1.08em}
+.preference57 p{line-height:1.56;font-weight:600;font-size:.93em}
+.preference57 button{white-space:normal;min-height:38px}
+#harbor56{width:min(94vw,810px)}
+#harbor56 .routes56{grid-template-columns:minmax(0,1.23fr) minmax(0,1fr)}
+#harbor56 .routes56>section,.drill56 label{min-width:0}
+#harbor56 .drill56>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+#harbor56 .routes56 button{margin:6px 4px 4px 0}
+#harbor56 #resume56{margin-left:0}
+#harbor56.drillOnly57{width:min(94vw,580px)}
+#harbor56.drillOnly57 .drill56>strong{display:none}
+#routeGuide57{margin:.5em 0 .8em;display:grid;gap:5px}
+#routeGuide57 details{color:white;background:#092b48;border:1px solid #82d1db4d;border-radius:11px}
+#routeGuide57 summary{display:flex;align-items:center;gap:.47em;list-style:none;font-size:.9em;padding:.66em .65em;cursor:pointer;min-height:40px}
+#routeGuide57 summary::-webkit-details-marker{display:none}
+#routeGuide57 summary i{font:400 1.13em var(--round);color:#51eae9}
+#routeGuide57 summary span{margin-left:auto;font-size:.91em;color:#a3eeff}
+#routeGuide57 summary:after{content:'+';font-size:1.2em;color:#ffea79}
+#routeGuide57 details[open] summary:after{content:'−'}
+#harbor56 #routeGuide57 p{border-top:1px solid #82d1db38;margin:0;padding:.65em .9em .85em;font-size:.85em}
+#harbor56 select{font-size:16px;text-overflow:ellipsis}
+#harbor56 header{position:sticky;top:0;z-index:1;background:#0c3c5c;padding:.35em .65em;border-radius:15px}
+@media (max-width:645px){
+  #harbor56 .routes56{grid-template-columns:minmax(0,1fr)}
+  #harbor56{padding:12px}
+  #harbor56 section{padding:.87em}
+  #harbor56 header{margin-bottom:.6em}
+  #harbor56 header h2{font-size:1.45em}
+  #harbor56 #back56{height:38px;width:38px}
+  #harbor56 header small{font-size:11px}
+  #harbor56 .drill56>div{gap:.65em}
+  .drill56 select{padding-inline:.25em}
+}
+@media(max-aspect-ratio:999/1000){
+  #home #riderOpen57:before{content:"";position:absolute;left:-77%;right:8%;top:0;bottom:calc(var(--pick57) + 80px);pointer-events:auto}
+}
+
+/* 战报切换只改变各页可见性，战绩回执和设置用独立的滚动区域。 */
+#modal.reportOpen57{padding:max(12px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom))}
+#modal.reportOpen57 .sheet{width:min(620px,96vw);padding:19px 22px 12px;
+  max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)));
+  scrollbar-width:thin;scroll-padding:62px 0 80px}
+#modal.reportOpen57 #heading{margin:0 24px 14px;line-height:1.28;font-size:clamp(19px,3.2vmin,27px);overflow-wrap:anywhere}
+#modal.reportOpen57 #close{top:11px;right:11px}
+#modal.reportOpen57 #dialogActions{position:sticky;z-index:4;background:var(--paper);bottom:-12px;
+  margin:9px -4px 0;padding:12px 0 16px;border-top:1px solid #c3dde7}
+.reportTabs57{position:sticky;top:-19px;z-index:3;margin:0 auto 15px;box-shadow:0 -12px 0 var(--paper),0 5px 0 var(--paper)}
+.page57{font-size:clamp(14px,1.85vmin,16px);overflow-wrap:anywhere}
+.page57 h3{margin:.9em 0 .42em;line-height:1.38;color:#093d62;font-weight:950;font-size:1.12em}
+.page57 .stat>span{flex:0 1 auto}
+.page57 .stat>b{min-width:0;text-align:right}
+.page57 details summary{cursor:pointer;color:#004767;font-weight:900;font-size:.96em;padding-block:.24em}
+.page57 button,.page57 .reportBtn57{white-space:normal}
+.reportLead57{text-align:center;line-height:1.35;color:#187590;font-weight:900;margin-bottom:7px}
+#copy .page57 #points{font-size:clamp(39px,6.8vmin,64px);letter-spacing:.02em;-webkit-text-stroke:5px var(--ink);
+  margin-bottom:13px;overflow-wrap:anywhere}
+#copy .page57 #pauseOptions{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));margin-bottom:13px}
+#copy #pauseOptions button{min-height:40px;margin:0;padding:.52em .33em;border:none;box-shadow:none;border-radius:14px;
+  font-size:clamp(12px,1.6vmin,15px);background:#e1f2f6}
+#copy .reportBtn57{margin:.78em auto .28em;display:flex;min-height:43px;background:#dbf3f8;color:#07516d;
+  border:1px solid #95cddf;border-radius:16px;padding:.75em 1em;font-size:.97em;font-weight:900;
+  text-align:center;line-height:1.35;width:100%;transform:none}
+#copy .reportBtn57[aria-haspopup=dialog],#copy .reportBtn57[aria-pressed=true]{background:#0b5475;color:#fff}
+#copy .reportBtn57.stop57{color:#963f22;background:#fff3dc;border-color:#e7c57c}
+#copy .reportBtn57:hover{filter:brightness(.94)}
+#copy .page57>small{display:block;color:#42667a;text-align:center;font-size:.85em;line-height:1.55;margin-top:6px}
+.reviewStats57{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+.reviewStats57>div{display:grid;justify-items:center;gap:.2em;text-align:center;background:linear-gradient(#e5f7fc,#d7eff6);
+  color:#0b4467;padding:.65em .3em .58em;border:1px solid #c5e7ef;border-radius:13px}
+.reviewStats57 small{font-size:.85em;color:#2f6375;line-height:1.3}
+.reviewStats57 strong{font-size:1.18em;letter-spacing:.01em;line-height:1.33;font-weight:950;align-self:end;
+  font-variant-numeric:tabular-nums}
+.sourceBars57{display:grid;gap:.52em;padding:.84em 1em;background:#082f50;color:white;border-radius:16px}
+.sourceBars57>div{display:grid;grid-template-columns:minmax(0,1fr) auto 3.75em;gap:6px;align-items:center;
+  position:relative;padding-bottom:7px;font-variant-numeric:tabular-nums}
+.sourceBars57>div:after{content:"";position:absolute;bottom:0;left:0;right:0;height:5px;border-radius:6px;
+  background:linear-gradient(to right,#46e3df var(--share57),#225171 var(--share57))}
+.sourceBars57>div:first-child:after{background:linear-gradient(to right,#ffdc4a var(--share57),#225171 var(--share57))}
+#copy .sourceBars57 b{color:#fcfffe;font-size:.93em;font-weight:800}
+.sourceBars57 small{text-align:right;color:#acedef}
+.impactRecap57,.weak57{display:grid;gap:2px;padding:.82em 1em;border-radius:14px;background:#dbf7ee;color:#115d56;
+  border-left:5px solid #20b89c;font-size:.95em;margin-bottom:12px;line-height:1.51}
+.impactRecap57 strong{font-size:1.11em;font-weight:950}
+.impactRecap57 small{font-size:1em;font-weight:850}
+.impactRecap57 span{font-size:.92em}
+.fatal57{color:#922c23;background:#ffede2;border-color:#ee6b3d}
+.relicReport57{margin-top:10px;padding:.32em .77em;border:1px solid #c0e4ec;border-radius:12px;background:#f0fbfe}
+#copy .page57 .legendPanel56 [aria-pressed=true] b{color:white}
+#copy .page57 .legendPanel56 p{margin:.33em 0}
+#copy .page57 .own{justify-content:flex-start}
+#copy .page57 .own span{white-space:normal}
+@media (max-width:515px){
+  #modal.reportOpen57 .sheet{padding:14px 13px 10px;border-width:3px;border-radius:20px}
+  #modal.reportOpen57 #heading{font-size:19px;margin:4px 31px 12px 5px}
+  #modal.reportOpen57 #close{top:9px;right:8px;width:34px;height:34px}
+  #modal.reportOpen57 #copy{font-size:14px}
+  #modal.reportOpen57 #dialogActions{bottom:-10px;gap:7px}
+  #modal.reportOpen57 #dialogActions .mainButton{min-width:0;flex-shrink:1;padding-inline:.6em;font-size:16px}
+  .reportTabs57{top:-14px;margin-bottom:11px}
+  .reviewStats57{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reviewStats57>div{grid-template-columns:auto 1fr;align-items:center;padding:.7em .49em}
+  .reviewStats57 strong{justify-self:end;font-size:1.07em}
+  #copy .page57 .payout .coinRows{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #copy .legendPanel56{padding:10px}
+  #settingsPort57 nav{margin:10px 10px 0}
+  #prefBody57{padding:12px}
+}
+@media (max-width:360px){
+  .reviewStats57>div{grid-template-columns:1fr}
+  .reviewStats57 strong{justify-self:center}
+  #modal.reportOpen57 #dialogActions .bubble{height:39px;width:39px}
+  #modal.reportOpen57 #dialogActions .mainButton{font-size:15px}
+}
+@media (max-height:495px){
+  #modal.reportOpen57 .sheet{padding:12px 15px 8px}
+  #modal.reportOpen57 #dialogActions{bottom:-8px;padding:8px 0 11px;gap:9px}
+  #modal.reportOpen57 #dialogActions .mainButton{font-size:16px;height:40px}
+  #modal.reportOpen57 #dialogActions .bubble{width:38px;height:38px;font-size:17px}
+  .reportTabs57{top:-12px;margin-bottom:9px}
+  .reportTabs57 button,#settingsPort57 nav button{min-height:35px}
+  #modal.reportOpen57 #heading{font-size:18px;margin-bottom:9px}
+  #settingsPort57 header{padding-block:6px}
+  #settingsPort57 nav{margin-top:7px}
+  #harbor56 header{position:static}
+}
+@media(prefers-reduced-motion:reduce){#riderOpen57 span,#home button{transition:none}}
+body.calm57 #riderOpen57 span,body.calm57 #home button{transition:none}

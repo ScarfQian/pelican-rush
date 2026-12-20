@@ -9,11 +9,30 @@ const legendKit56=(()=>{
   const full=()=>enabled()&&G.level>=CONFIG.power.weapons.length;
   const capacity=()=>Math.min(cfg.slots,Math.floor(G.voyages/cfg.period));
   const dual=()=>G.voyages>=forms[9].bosses;
-  const fresh=()=>({specs:[],active:0,plan:'',reselectAt:0,boons:[],award:0,slots:[],off:[],until:{}});
+  const fresh=()=>({specs:[],active:0,plan:'',reselectAt:0,refit57:0,boons:[],award:0,slots:[],off:[],until:{},procs57:[]});
   let s=fresh(),mark=null,burn=null,shieldPulse=false,probe=0,dock=null,reticle=null;
   const current=()=>full()?s.specs[s.active]:null;
   const rank=()=>current()?.level||0;
   const selected=id=>current()?.id===id;
+  const finalOf57=slot=>slot?.level===maxRank&&slot.branch57?
+    cfg.finals57[slot.id].find(v=>v.id===slot.branch57):null;
+  const branch57=()=>finalOf57(current())?.id||'';
+  const nextRefit57=()=>Math.max(cfg.refitFrom57,cfg.period*(Math.floor(G.voyages/cfg.period)+1));
+  // 一个附加技能释放只记一次，范围命中、后续跳伤和实际伤害统计均不走这个入口。
+  // 使用与伤害窗口相同的实战秒数。暂停、换岛、换专精和读档都不能刷新额度。
+  function canProc57(){
+    if(!endless)return true;
+    if(G.state!=='race'||G.hp<=0)return false;
+    const times=s.procs57;
+    while(times.length&&G.elapsed-times[0]>=1)times.shift();
+    return times.length<Math.min(8,cfg.procLimit57);
+  }
+  function claimProc57(){
+    if(!endless)return true;
+    if(!canProc57())return false;
+    s.procs57.push(G.elapsed);
+    return true;
+  }
   const bonus=id=>enabled()&&s.boons.includes(id)?cfg.boons[id].value:1;
   const remaining=key=>Math.max(0,(s.until[key]||0)-sim);
   const arm=(key,time)=>{s.until[key]=sim+time};
@@ -31,6 +50,7 @@ const legendKit56=(()=>{
     const left={};
     for(const key of cooldownKeys)if(remaining(key))left[key]=remaining(key);
     return {specs:s.specs.map(v=>({...v})),active:s.active,plan:s.plan,reselectAt:s.reselectAt,
+      refit57:s.refit57,procs57:s.procs57.map(t=>G.elapsed-t).filter(age=>age>=0&&age<1),
       award:s.award,boons:s.boons.slice(),slots:s.slots.slice(),off:s.off.slice(),left};
   }
   function restore(data){
@@ -41,7 +61,9 @@ const legendKit56=(()=>{
     if(full()&&Array.isArray(data.specs)){
       for(const item of data.specs){
         if(!specIds.includes(item?.id)||s.specs.some(o=>o.id===item.id))continue;
-        s.specs.push({id:item.id,level:Math.max(1,number(item.level,maxRank))});
+        const slot={id:item.id,level:Math.max(1,number(item.level,maxRank)),branch57:item.branch57};
+        slot.branch57=finalOf57(slot)?.id||'';
+        s.specs.push(slot);
         if(s.specs.length===(dual()?2:1))break;
       }
       s.active=number(data.active,Math.max(0,s.specs.length-1));
@@ -50,6 +72,9 @@ const legendKit56=(()=>{
         s.reselectAt=number(data.reselectAt,G.voyages+cfg.period)||G.voyages+cfg.period;
       }
     }
+    s.refit57=number(data.refit57,G.voyages);
+    if(Array.isArray(data.procs57))s.procs57=data.procs57.slice(-8)
+      .filter(age=>Number.isFinite(age)&&age>=0&&age<1).map(age=>G.elapsed-age).sort((a,b)=>a-b);
     const awards=Math.max(0,Math.floor((G.voyages-forms[9].bosses)/cfg.period));
     s.award=number(data.award,awards);
     s.boons=unique(data.boons,boonIds).slice(0,Math.min(cfg.slots,s.award));
@@ -96,7 +121,7 @@ const legendKit56=(()=>{
       G.cores-=cost();current().level++;
     }
     if(rank()>before){
-      pop(shortName()+'专精 Lv.'+rank(),'#ffe579',.41);
+      pop(shortName()+'专精 Lv.'+rank()+(rank()===maxRank?' · 暂停选终极分支':''),'#ffe579',.41);
       sound('gold');
     }
     return !!cost();
@@ -105,11 +130,17 @@ const legendKit56=(()=>{
     if(!full()||!specIds.includes(id)||s.specs.some(o=>o.id===id))return;
     if(replace){
       if(!current()||G.voyages<s.reselectAt)return;
-      current().id=id;s.reselectAt=G.voyages+cfg.period;
+      current().id=id;current().branch57='';
+      s.reselectAt=nextRefit57();
+      if(G.voyages>=cfg.refitFrom57&&G.voyages%cfg.period===0)s.refit57=G.voyages;
     }else if(s.specs.length<(dual()?2:1)){
-      if(!s.specs.length)s.reselectAt=G.voyages+cfg.period;
-      s.specs.push({id,level:1});
+      if(!s.specs.length)s.reselectAt=nextRefit57();
+      s.specs.push({id,level:1,branch57:''});
     }
+  }
+  function setFinal57(slot,id){
+    if(!slot||slot.level!==maxRank||slot.branch57||!cfg.finals57[slot.id].some(v=>v.id===id))return;
+    slot.branch57=id;
   }
   function setPlan(plan){
     if(!current())return;
@@ -120,6 +151,44 @@ const legendKit56=(()=>{
     const v=cfg.specs[id];
     return {name:v.name,icon:v.icon,tag:'十级专精',tint:v.color,shade:'#12365b',desc:v.desc,action:'装备专精',next};
   }
+  function offerFinal57(slot,next){
+    const rule=cfg.specs[slot.id];
+    expeditionPanel53(rule.name+' · 终极分支',(slot===current()?'当前':'备用')+'专精已达 Lv.5 · 两项选一，重配时可改选',
+      cfg.finals57[slot.id].map(v=>({name:v.name,desc:v.desc,tag:'终极 · '+rule.short,
+        icon:rule.icon,tint:rule.color,shade:'#12365b',action:'装备分支',next:()=>{
+          setFinal57(slot,v.id);beforeGate(next);
+        }})));
+  }
+  function offerRefit57(next){
+    // 同一主线里程碑只发一次。换槽不改变另一槽、在途特效、核心或冷却。
+    function finish(slot,id){
+      if(slot){
+        slot.id=id;slot.branch57='';
+        s.reselectAt=nextRefit57();
+      }else s.reselectAt=G.voyages;
+      s.refit57=G.voyages;
+      beforeGate(next);
+    }
+    const keep={name:'沿用配置',icon:'arrow-fat-right',tag:'稍后调整',
+      desc:'保留现有专精和分支。本次重配可留到暂停页使用，次数不累积。',action:'继续',next:()=>finish()};
+    function choose(slot){
+      const cards=specIds.filter(id=>!s.specs.some(v=>v.id===id)).map(id=>({
+        ...specCard(id,()=>finish(slot,id)),action:'换为'+cfg.specs[id].short+' Lv.'+slot.level
+      }));
+      if(finalOf57(slot))cards.push({name:'改选终极分支',icon:cfg.specs[slot.id].icon,tag:'保留专精',
+        desc:cfg.specs[slot.id].name+' · 当前为「'+finalOf57(slot).name+'」。',action:'重新二选一',next:()=>finish(slot,slot.id)});
+      cards.push(s.specs.length===1?keep:{...keep,name:'重新选槽',desc:'返回选择当前或备用专精。',action:'返回',next:show});
+      expeditionPanel53('重配 · '+cfg.specs[slot.id].name,'第 '+G.voyages+' 圈 · 保留 Lv.'+slot.level+'、剩余核心与冷却',cards,true);
+    }
+    function show(){
+      if(s.specs.length===1){choose(current());return}
+      const cards=s.specs.map(slot=>({...specCard(slot.id,()=>choose(slot)),
+        tag:(slot===current()?'当前':'备用')+' · Lv.'+slot.level,action:'重配此槽',
+        desc:finalOf57(slot)?.name||cfg.specs[slot.id].desc}));
+      expeditionPanel53('第 '+G.voyages+' 圈 · 专精重配','任选一个槽更换专精或终极分支，保留等级。',[...cards,keep]);
+    }
+    show();
+  }
   function beforeGate(next){
     if(!enabled()){next();return}
     sync();clearCombat();
@@ -129,7 +198,7 @@ const legendKit56=(()=>{
         setSpec(id);beforeGate(next);
       }));
       expeditionPanel53(second?'永恒海神 · 备用专精':'终极潮汐炮 · 选择专精',
-        second?'按 B 切换两种专精，两者独立升级。':'每过 8 圈可在暂停页重选一次，保留专精等级。',cards);
+        second?'用切换按钮或 B 键切换专精，两者独立升级。':'Lv.5 开启终极分支。第 24 圈起每 8 圈可重配一次，保留等级。',cards);
       return;
     }
     if(current()&&!s.plan){
@@ -140,6 +209,10 @@ const legendKit56=(()=>{
       ]);
       return;
     }
+    if(current()&&!G.lastWin?.secret&&G.voyages>=cfg.refitFrom57&&
+       G.voyages%cfg.period===0&&s.refit57<G.voyages){offerRefit57(next);return}
+    const pending=s.specs.find(slot=>slot.level===maxRank&&!finalOf57(slot));
+    if(pending){offerFinal57(pending,next);return}
     const round=Math.floor((G.voyages-forms[9].bosses)/cfg.period);
     if(round>s.award&&G.voyages%cfg.period===0){offerBoons(round,next);return}
     next();
@@ -173,12 +246,21 @@ const legendKit56=(()=>{
     if(!enabled())return 1;
     const gun=source==='gun'||source==='riderCopy';
     let factor=gun?bonus('tide'):1;
+    if(source==='gun'&&(G.air>.18||G.gliding||G.flying))factor*=bonus('sky57');
     if(charged||source==='tide54')factor*=bonus('rift');
     if(source==='gun'&&remaining('pursuit')&&resonant('edge'))factor*=cfg.resonances.edge.factor;
     const item=current();
     if(!item)return factor;
     const rule=cfg.specs[item.id];
-    if(item.id==='siege'&&(gun||source==='blast'||source==='tide54'))factor*=rule.damage+(item.level-1)*rule.growth;
+    if(item.id==='siege'&&(gun||source==='blast'||source==='tide54')){
+      factor*=rule.damage+(item.level-1)*rule.growth;
+      const fin=finalOf57(item);
+      if(fin){
+        if(gun&&charged)factor*=fin.charge||1;
+        if(source==='blast')factor*=fin.splash||1;
+        if(source==='tide54')factor*=fin.tide||1;
+      }
+    }
     if(item.id==='volley'&&gun)factor*=rule.damage;
     if(item.id==='prism'&&source==='blast')factor*=rule.splash;
     return factor;
@@ -190,25 +272,30 @@ const legendKit56=(()=>{
     if(selected('volley'))t/=cfg.specs.volley.rate+(rank()-1)*cfg.specs.volley.growth;
     return t;
   }
-  const radius=()=>selected('siege')?cfg.specs.siege.radius:1;
+  const radius=()=>selected('siege')?cfg.specs.siege.radius*(finalOf57(current())?.radius||1):1;
   const marked=q=>!!mark&&mark.end>sim&&foeID(q)===mark.key;
   const piercing=(q,source)=>marked(q)||selected('prism')&&(source==='gun'||source==='riderCopy');
   function targetScale(q,source,weak){
-    let factor=marked(q)?forms[7].multiplier:1;
-    if(selected('prism')&&(source==='gun'||source==='riderCopy'||source==='aurora54'||source==='rail54')&&
-       (weak||armoured54(q)))factor*=cfg.specs.prism.damage+(rank()-1)*cfg.specs.prism.growth;
+    const direct=source==='gun'||source==='riderCopy'||source==='aurora54'||source==='rail54';
+    let factor=marked(q)?forms[7].multiplier*(direct?bonus('lock57'):1):1;
+    if(selected('prism')&&direct&&(weak||armoured54(q))){
+      const fin=finalOf57(current());
+      factor*=cfg.specs.prism.damage+(rank()-1)*cfg.specs.prism.growth;
+      factor*=(weak?fin?.weak:fin?.plate)||1;
+    }
     return factor;
   }
   function counter(q,source){
-    if(source==='gun'&&ready('fang')&&B.titan?.counterTarget55(q)===true){
+    if(source==='gun'&&ready('fang')&&B.titan?.counterTarget55(q)===true&&claimProc57()){
       use('fang');arm('focus',cfg.resonances.fang.duration);
       pop('共鸣 · 精准打断','#ffe476',.37);
     }
   }
   function breakScale(){
     if(!enabled())return 1;
-    return bonus('ring')*(selected('prism')?cfg.specs.prism.counter:1)*
-      (remaining('focus')&&resonant('fang')?cfg.resonances.fang.factor:1);
+    const scale=bonus('ring')*(selected('prism')?cfg.specs.prism.counter:1)*
+      (finalOf57(current())?.counter||1)*(remaining('focus')&&resonant('fang')?cfg.resonances.fang.factor:1);
+    return Math.min(1.6,scale);
   }
   const ready=id=>resonant(id)&&!remaining(id);
   const use=id=>arm(id,cfg.resonances[id].cd*bonus('chorus'));
@@ -261,15 +348,15 @@ const legendKit56=(()=>{
   }
   function onHit(q){
     // 只接收已实际扣血的主弹。所有派生伤害使用单独来源，不能再进入这个分支。
-    if(!running()||!enemy(q))return;
-    if(ready('permafrost')&&(q.ref?.ice>0||chilled(foeID(q))||q.type==='boss'&&B.ice>0)){
+    if(!running()||!enemy(q)||!canProc57())return;
+    if(ready('permafrost')&&(q.ref?.ice>0||chilled(foeID(q))||q.type==='boss'&&B.ice>0)&&claimProc57()){
       shock('permafrost',q.p,0x99ffff,'ice');
     }
-    if(ready('thunder')){
+    if(ready('thunder')&&canProc57()){
       const first=targetsAt(q.p,16,1)[0];
-      if(first){use('thunder');bolt(first,cfg.resonances.thunder.power,'resonance56')}
+      if(first&&claimProc57()){use('thunder');bolt(first,cfg.resonances.thunder.power,'resonance56')}
     }
-    if(ready('blast')&&alive(q)){
+    if(ready('blast')&&alive(q)&&claimProc57()){
       use('blast');
       const c=cfg.resonances.blast;
       burn={key:foeID(q),at:sim+c.period,left:c.count};
@@ -278,19 +365,22 @@ const legendKit56=(()=>{
   function volley(){
     if(!running())return;
     const storm=selected('volley')&&!remaining('volley'),extra=ready('chip');
-    if(!storm&&!extra)return;
+    if((!storm&&!extra)||!canProc57())return;
     const center=pilot(),c=cfg.specs.volley,r=cfg.resonances.chip;
-    const list=targetsAt(center,55,Math.max(c.targets,r.targets));
+    const fin=storm?finalOf57(current()):null;
+    const count=fin?.targets||c.targets;
+    const list=targetsAt(center,55,Math.max(count,r.targets));
     if(!list.length)return;
-    if(storm){
-      arm('volley',c.cooldown*bonus('tempest'));
-      for(let i=0;i<c.targets;i++){
-        const q=list[i%list.length];if(!alive(q))continue;
-        const from=center.clone();from.x+=i?.73:-.73;from.z-=1.2;
-        chainBeam(from,q.p,'bolt',1.12);strike(q,c.power,'spec56','bolt');
+    if(storm&&claimProc57()){
+      arm('volley',(fin?.cooldown||c.cooldown)*bonus('tempest'));
+      const arcs=fin?.id==='net'?Math.min(count,list.length):count;
+      for(let i=0;i<arcs;i++){
+        const q=fin?.id==='fork'?list[0]:list[i%list.length];if(!alive(q))continue;
+        const from=center.clone();from.x+=i%2 ? .73 : -.73;from.z-=1.2;
+        chainBeam(from,q.p,'bolt',1.12);strike(q,c.power*(fin?.power||1),'spec56','bolt');
       }
     }
-    if(extra){
+    if(extra&&running()&&list.slice(0,r.targets).some(alive)&&claimProc57()){
       use('chip');
       for(const [i,q] of list.slice(0,r.targets).entries()){
         if(!alive(q))continue;
@@ -412,16 +502,31 @@ const legendKit56=(()=>{
     }
     function render(){
       const slot=current(),free=s.slots.length<capacity();
-      let html='<h3>深潮契约</h3>';
-      if(!full())html+='<p>终极潮汐炮达到十级后，选择重炮、穿甲或弹幕。第 32 圈解锁标记，第 40 圈追加雷暴，第 48 圈开启备用专精。</p>';
+      let html='<h3>浪涌回响 · 武器工坊</h3>'+
+        '<p>主弹触发的附加技能每秒共用 8 次释放机会。主弹照常射击，连锁和范围内的多次命中只占一次。削韧加成合计最高 1.6 倍。</p>';
+      if(!full())html+='<p>主炮达到十级后，选择重炮、穿甲或弹幕。专精 Lv.5 解锁终极分支。第 24 圈起每 8 圈可重配一次，第 32 圈解锁标记，第 40 圈追加雷暴，第 48 圈开启备用专精。</p>';
       else{
         const choosing=s.specs.length<(dual()?2:1);
         const canChange=slot&&!choosing&&G.voyages>=s.reselectAt;
         html+='<h4>武器专精 · '+(slot?cfg.specs[slot.id].name+' Lv.'+slot.level:'待选')+'</h4>';
         if(slot){
           html+='<p>'+cfg.specs[slot.id].desc+'</p>';
-          if(s.specs.length===2)html+='<p>备用 · '+cfg.specs[s.specs[1-s.active].id].name+' Lv.'+s.specs[1-s.active].level+'　战斗时按 B 切换。</p>';
-          html+='<p>'+(canChange?'本次可重选当前专精，等级保留，下一次需再通关 8 圈。':'通关 '+s.reselectAt+' 圈后可重选当前专精。')+'</p>';
+          if(s.specs.length===2){
+            const other=s.specs[1-s.active];
+            html+='<p>备用 · '+cfg.specs[other.id].name+' Lv.'+other.level+' '+(finalOf57(other)?.name||'')+'　战斗时用切换按钮或 B 键切换。</p>';
+          }
+          html+='<p>'+(canChange?'可重配当前专精一次，等级保留。下次补充在第 '+nextRefit57()+' 圈。':'通关 '+s.reselectAt+' 圈后可重配当前专精。')+'</p>';
+          const fin=finalOf57(slot);
+          if(fin){
+            html+='<div class="legendFinal57"><b>终极 · '+fin.name+'</b><small>'+fin.desc+'</small></div>';
+            if(canChange){
+              const alt=cfg.finals57[slot.id].find(v=>v.id!==fin.id);
+              html+=btn('<b>重配为「'+alt.name+'」</b><small>'+alt.desc+'</small>','switchFinal57',alt.id);
+            }
+          }else if(slot.level===maxRank){
+            html+='<h4>终极分支 · 二选一</h4><div class="legendChoices57">'+cfg.finals57[slot.id].map(v=>
+              btn('<b>'+v.name+'</b><small>'+v.desc+'</small>','final57',v.id)).join('')+'</div>';
+          }else html+='<p>Lv.5 可选终极分支 · '+cfg.finals57[slot.id].map(v=>v.name).join(' / ')+'</p>';
         }
         if(choosing||canChange){
           html+='<div class="legendSelect56">';
@@ -456,7 +561,7 @@ const legendKit56=(()=>{
       if(later)html+='<details><summary>查看未激活的共鸣</summary>'+later+'</details>';
       html+='<h4>传奇强化 · '+s.boons.length+' / '+cfg.slots+'</h4>';
       for(const id of s.boons)html+='<p><b>'+cfg.boons[id].name+'</b>　'+cfg.boons[id].desc+'</p>';
-      html+='<p>第 56 圈起每通关 8 圈三选一，满槽时可替换或保留。</p>';
+      html+='<p>第 56 圈起每通关 8 圈，从尚未装备的传奇强化中抽取 3 项供选择。共 '+boonIds.length+' 项，满槽时可替换或保留。</p>';
       box.innerHTML=html;
     }
     box.onclick=event=>{
@@ -471,6 +576,11 @@ const legendKit56=(()=>{
           s.off=s.off.filter(k=>k!==id);s.slots.push(id);
         }
         sync(false);
+      }else if(task==='final57')setFinal57(current(),id);
+      else if(task==='switchFinal57'&&G.voyages>=s.reselectAt&&finalOf57(current())&&
+              cfg.finals57[current().id].some(v=>v.id===id&&v.id!==branch57())){
+        current().branch57=id;s.reselectAt=nextRefit57();
+        if(G.voyages%cfg.period===0)s.refit57=G.voyages;
       }else if(task==='plan'&&['forge','drive'].includes(id))setPlan(id);
       else if(task==='replace'||task==='choose')setSpec(id,task==='replace');
       sound('tap');
@@ -488,7 +598,7 @@ const legendKit56=(()=>{
     render();
   }
   return {reset,dump,restore,clearCombat,full,shortName,coreLabel,cost,bank,planned:()=>!!s.plan,specId:()=>current()?.id||'',
-    beforeGate,menu,breakScale,bonus,output,interval,radius,targetScale,marked,piercing,counter,
+    beforeGate,menu,breakScale,canProc57,claimProc57,branch57,bonus,output,interval,radius,targetScale,marked,piercing,counter,
     sync,resonant,resonanceText,collapse,onHit,shield,perfect,volley,tick};
 })();
 function legendReset56(){legendKit56.reset()}

@@ -4,6 +4,7 @@ wakeTabs54.id='wakeTabs54';wakeTabs54.hidden=true;
 wakeTabs54.setAttribute('role','group');wakeTabs54.setAttribute('aria-label','本次可选的觉醒配方');
 $('cards').before(wakeTabs54);
 let atlasOrigin='',selectionLock=0;
+let armedCard57=-1,confirmAt57=0;
 const namesOf=r=>r.requires.map(id=>spec(id).name).join(' ＋ ');
 const ownName=id=>spec(id).name+' Lv.'+level(id);
 function tagOf(id,tiny=false){
@@ -32,32 +33,39 @@ function need(r,after=''){
   }).filter(Boolean).join('、');
 }
 function detailsFor(s){
-  if(s.halfAt)return '<strong>精通 · 不占技能槽</strong><small>可重复选择，收益逐层递减</small>';
+  if(s.halfAt)return '<strong>精通 · 不占技能槽</strong><small>可重复叠加，收益逐层递减，上限 '+s.limitPct+'%。</small>';
   const id=s.id,bind=R.pairs[id],r=nextPair(id);
   if(bind){
-    const recipe=recipeMap.get(bind),mate=partner(recipe,id);
-    const left=2*buildRules.maxLevel-level(id)-level(mate)-buildRules.levelPerPick;
-    const goal=left>0?'材料还差 '+left+' 级':G.voyages<awakeKit54.cfg.unlock?
-      '还需击败 '+(awakeKit54.cfg.unlock-G.voyages)+' 位主线首领':'下次可觉醒';
-    return '<strong>'+recipe.name+' · '+goal+'</strong><small>'+awakeKit54.paths.get(bind).map(p=>p.name).join(' / ')+'</small>';
+    const recipe=recipeMap.get(bind),mate=partner(recipe,id),active=awakeKit54.active(bind);
+    const left=Math.max(0,2*buildRules.maxLevel-level(id)-level(mate)-buildRules.levelPerPick);
+    const goal=active?active.name:left?'觉醒还差 '+left+' 级':G.voyages<awakeKit54.cfg.unlock?
+      '觉醒需再过 '+(awakeKit54.cfg.unlock-G.voyages)+' 圈':'下一轮可觉醒';
+    return '<strong>'+spec(mate).name+' Lv.'+level(mate)+' · 已进化 '+recipe.name+'</strong><small>'+goal+'</small>';
   }
   if(r){
+    const mate=partner(r,id);
     const blocked=[...new Set(r.requires.flatMap(k=>openRoutes(k)).filter(p=>p!==r).map(p=>p.name))];
-    return '<strong>立即进化 · '+r.name+'</strong><small>绑定'+spec(partner(r,id)).name+(blocked.length?'，关闭'+blocked.join('、'):'')+'</small>';
+    return '<strong>立即进化 · '+r.name+'</strong><small>搭档 '+ownName(mate)+'　'+cardText(r)+
+      (blocked.length?' 此后无法进化成'+blocked.join('、')+'。':'')+'</small>';
   }
+  if(R.evolved.length>=pairs56())return '<strong>进化槽已满</strong><small>保留本次基础强化。</small>';
   const available=openRoutes(id).filter(p=>level(partner(p,id))||R.order.length+Number(!level(id))<slots56());
-  if(!available.length)return '强化基础效果 · 本局无可用搭档';
-  const first=available.find(p=>level(partner(p,id)));
-  if(first)return '<strong>通往「'+first.name+'」</strong><small>'+need(first,id)+'</small>';
-  return '<strong>可搭配</strong><small>'+available.map(p=>spec(partner(p,id)).name).join(' / ')+'</small>';
+  if(!available.length)return '<strong>独立强化</strong><small>当前没有可用的进化搭档。</small>';
+  available.sort((a,b)=>level(partner(b,id))-level(partner(a,id)));
+  return '<strong>搭档 · 双方达到 Lv.'+buildRules.levelForEachIngredient+' 进化</strong>'+
+    available.map(route=>{
+      const m=partner(route,id);
+      return '<small>'+spec(m).name+' '+(level(m)?'Lv.'+level(m):'未持有')+' → '+route.name+'</small>';
+    }).join('');
 }
 function renderWake54(s,i){
   const pair=s.awakePair54,r=recipeMap.get(pair),old=awakeKit54.active(pair);
   const kind=old?'改选':'觉醒 '+(s.side54?'B':'A');
+  const change=old?'原分支 · '+old.name+'　'+cardText(old):'进化 · '+r.name+'　'+namesOf(r)+' 均满级';
   return '<button class="pick wakeCard54'+(old?' rewake54':'')+'" data-choice="'+i+'" aria-pressed="false">'+
     '<div class="cardArt"><kbd class="keyIndex">'+(i+1)+'</kbd><small>'+kind+' · '+s.style+'</small>'+
     '<div class="seal">'+icon(s.icon)+'</div><h3>'+s.name+'</h3></div>'+
-    '<div class="cardMain"><b>'+(old?'替换「'+old.name+'」':r.name+' · 双技能满级')+'</b><span>'+cardText(s)+'</span></div>'+
+    '<div class="cardMain"><small class="prior57">'+change+'</small><b>选后 · '+s.name+'</b><span>'+cardText(s)+'</span></div>'+
     '<div class="cardBottom"><strong>'+(old?'本对仅可改选一次，选后锁定':s.style+' · 不占新槽位')+'</strong>'+
     '<small>'+awakeKit54.tip(s)+'</small></div></button>';
 }
@@ -79,21 +87,23 @@ function paintWakeTabs54(){
     if(G.state!=='draft'||R.commit||performance.now()<selectionLock||focus===b.dataset.pair)return;
     const cards=awakeKit54.focus(b.dataset.pair);
     if(!cards)return;
-    R.cards=cards;R.selected=-1;selectionLock=performance.now()+180;
+    R.cards=cards;R.selected=-1;selectionLock=performance.now()+225;
     sound('tap');paintChoices();
     wakeTabs54.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
   };
 }
 function renderPick(s,i){
   if(s.awakePair54)return renderWake54(s,i);
-  const id=s.id,m=!!s.halfAt,n=m?R.masteries[id]||0:level(id),v=n+1,pair=m?null:nextPair(id);
+  const id=s.id,m=!!s.halfAt,n=m?R.masteries[id]||0:level(id),v=n+(m?1:buildRules.levelPerPick),pair=m?null:nextPair(id);
   const cls=m?'master':pair?'evolve':n?'up':'new';
-  const type=m?'精通':s.category,kind=m?'第 '+v+' 层':n?'Lv.'+n+' → '+v:'新技能';
-  const line=n?renderValues(s,n)+' → '+renderValues(s,v):(m?'加成 ':'Lv.1　')+renderValues(s,v);
+  const type=m?'精通':s.category,kind=m?'第 '+v+' 层':n?'Lv.'+n+' → '+v:'新技能 Lv.'+v;
+  const stat=m?'累计加成':({damagePct:'伤害',radiusM:'半径',slowPct:'减速',cooldownS:'恢复间隔',bonusPct:'增伤'})[s.parameter]||'效果';
+  const before=n||m?renderValues(s,n):'未习得';
+  const line='<em>'+stat+'</em> <i>'+before+'</i> → '+renderValues(s,v);
   const effect=m?s.description+'，本局持续生效。':cardText(s,v);
   return '<button class="pick '+cls+'" data-choice="'+i+'" aria-pressed="false">'+
     '<div class="cardArt"><kbd class="keyIndex">'+(i+1)+'</kbd><small>'+type+' · '+kind+'</small><div class="seal">'+icon(s.icon)+'</div><h3>'+s.name+'</h3></div>'+
-    '<div class="cardMain"><b>'+line+'</b><span>'+effect+'</span></div>'+
+    '<div class="cardMain"><b class="delta57">'+line+'</b><span>'+effect+'</span></div>'+
     '<div class="cardBottom">'+detailsFor(s)+'</div></button>';
 }
 function paintChoices(){
@@ -107,17 +117,23 @@ function paintChoices(){
   $('cards').innerHTML=R.cards.map(renderPick).join('');
   $('rollBtn').disabled=!mayReroll();
   $('rollBtn').innerHTML=icon('arrows-clockwise')+(R.awake54.focus?'刷新普通卡':'刷新')+' ×'+R.rolls;
-  $('chooseBtn').hidden=!touch;
-  $('chooseBtn').disabled=true;
-  $('deckHint').textContent=touch?'点选卡片后确认 · 战斗已暂停':'按 1 / 2 / 3 或点击选卡　·　F 刷新　·　Esc 暂停';
+  armedCard57=-1;confirmAt57=0;
+  $('choiceHint57').textContent=touch?'点一下选中，再点同一张确认':'';
+  $('deckHint').textContent=touch?'战斗已暂停':'按 1 / 2 / 3 或点击选卡　·　F 刷新　·　Esc 暂停';
   if(R.auto55&&R.cards.some(k=>k.awakePair54&&awakeKit54.active(k.awakePair54)))$('deckHint').textContent='选普通牌可保留改选机会，继续自动精通 · 暂停页可恢复询问';
   for(const b of $('cards').children){
     b.onclick=e=>{
-      if(e.detail>1||performance.now()<selectionLock)return;
+      const now=performance.now();
+      if(now<selectionLock||G.state!=='draft'||R.commit)return;
       const j=+b.dataset.choice;
-      if(touch||e.pointerType==='touch'){
-        $('chooseBtn').hidden=false;highlight(j);
-      }else submitCard(j);
+      if(touch||e.pointerType==='touch'||e.pointerType==='pen'){
+        if(j===armedCard57&&j===R.selected){
+          if(now>=confirmAt57)submitCard(j);
+          return;
+        }
+        highlight(j);armedCard57=j;confirmAt57=now+225;
+        $('choiceHint57').textContent='已选「'+R.cards[j].name+'」· 再点同一张确认';
+      }else if(e.detail<=1)submitCard(j);
     };
   }
   if(R.selected>=0)highlight(R.selected);
@@ -129,7 +145,7 @@ function highlight(i){
     b.classList.toggle('chosen',active);b.setAttribute('aria-pressed',String(active));
     if(active&&!touch)b.focus({preventScroll:true});
   }
-  $('chooseBtn').disabled=i<0;
+  if(i!==armedCard57){armedCard57=-1;$('choiceHint57').textContent=touch?'点一下选中，再点同一张确认':''}
 }
 // 道路升阶立即加面板数值，卡片留给两段休整。首领与隐藏航线必须等到结算。
 function draftWindow55(){
@@ -202,7 +218,7 @@ function inspectBuild(origin){
   const playing=origin!=='help';
   let html=playing?'<div class="own">'+(inventory()||'还没有获得技能')+'</div>':'';
   if(playing)html+=awakeSummary54();
-  if(playing&&G.runRelics)html+=relicList53();
+  if(playing&&G.runRelics)html+=specReport57()+relicReport57();
   if(playing&&R.order.length){
     html+='<h3>本局技能</h3>'+R.order.map(id=>'<p><b>'+ownName(id)+'</b>　'+cardText(spec(id),level(id))+'</p>').join('');
     html+=masteryList.filter(s=>R.masteries[s.id]).map(s=>'<p>'+s.name+'　'+s.description+' '+renderValues(s,R.masteries[s.id])+'</p>').join('');
@@ -227,7 +243,7 @@ function inspectBuild(origin){
 function closeAtlas(){
   $('atlas').hidden=true;
   if(atlasOrigin==='draft'){
-    G.state='draft';$('choicePanel').hidden=false;$('catalogBtn').focus({preventScroll:true});selectionLock=performance.now()+140;
+    G.state='draft';$('choicePanel').hidden=false;$('catalogBtn').focus({preventScroll:true});selectionLock=performance.now()+225;
   }else{
     $('draft').hidden=true;$('modal').hidden=false;$('primary').focus({preventScroll:true});
   }
@@ -244,7 +260,6 @@ function returnToDraft(){
   selectionLock=performance.now()+225;paintChoices();
 }
 $('rollBtn').onclick=reroll;
-$('chooseBtn').onclick=()=>submitCard(R.selected);
 $('catalogBtn').onclick=()=>inspectBuild('draft');
 $('atlasReturn').onclick=closeAtlas;
 $('draftPause').onclick=pauseChoice;

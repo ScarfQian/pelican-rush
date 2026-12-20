@@ -2,8 +2,9 @@
 const foeID=q=>q.ref||q.part||B;
 const pilot=()=>new V(G.x,G.air+1.54,-.8);
 const petGun=()=>duck.position.clone().add(new V(.23,1.04,-.38));
-function triggerReady(id){
+function triggerReady(id,fromGun57=false){
   if(!evolved(id)||R.next[id]>sim)return false;
+  if(fromGun57&&!legendKit56.claimProc57())return false;
   R.next[id]=sim+recipeMap.get(id).cooldownS;
   return true;
 }
@@ -59,7 +60,7 @@ function bounceHit(main,side=false){
     strike(link,amount('split')*(other?cfg.bounce:cfg.solo)/100,true);return;
   }
   strike(link,amount('bank')*(other?1:rule.solo));
-  if(!triggerReady('arc'))return;
+  if(!triggerReady('arc',true))return;
   const arc=params('arc'),d=p.clone().sub(anchor),denom=Math.max(.0001,d.lengthSq());
   chainBeam(anchor,p,'bolt',1.29);
   const hit=shootables().filter(q=>{
@@ -87,7 +88,7 @@ function discharge(main){
     chainBeam(at,q.p,'bolt',1.22);strike(q,amount('spark'));at=q.p;
   }
   burst(at.x,at.y,at.z,1.3,0xffdf45);note(740,153,.172,.022,'triangle');
-  if(freeze&&triggerReady('thunder')){
+  if(freeze&&triggerReady('thunder',true)){
     const p=params('thunder');areaAt(freeze,p.radius,p.power,0x7affff,true);
     sparkMark(freeze,0x98fbff,1.58);
     awakeKit54.event('thunder',freeze);
@@ -101,6 +102,7 @@ function riderArcs(main){
     .sort((a,b)=>a.p.distanceTo(main.p)-b.p.distanceTo(main.p));
   for(const q of nearby){
     if(used.has(key(q))||!alive(q))continue;
+    if(used.size===1&&!legendKit56.claimProc57())return;
     used.add(key(q));
     chainBeam(main.p,q.p,'bolt',1.22);strike(q,100);
     if(used.size===3||G.state!=='race')break;
@@ -109,15 +111,16 @@ function riderArcs(main){
 function primaryConnected(main){
   G.hits++;relicVolley53(main);
   if(G.state!=='race')return;
-  if(isRider(3)&&G.hits%6===0)riderArcs(main);
+  if(isRider(3)&&G.hits%6===0&&legendKit56.canProc57())riderArcs(main);
   if(!endless||G.state!=='race')return;
-  if(ability('shoal')&&++R.shoalHits%params('shoal').virtual===0)fishCredit();
-  if(ability('bank'))bounceHit(main);
-  if(ability('spark')&&++R.sparkHits%params('spark').every===0)discharge(main);
-  if(ability('eddy')&&++R.eddyHits%params('eddy').every===0){
+  // 先记真实命中与各技能的触发进度，只在技能即将释放时申请共享额度。
+  if(ability('shoal')&&++R.shoalHits%params('shoal').virtual===0)fishCredit(true);
+  if(ability('bank')&&legendKit56.claimProc57())bounceHit(main);
+  if(ability('spark')&&++R.sparkHits%params('spark').every===0&&legendKit56.claimProc57())discharge(main);
+  if(ability('eddy')&&++R.eddyHits%params('eddy').every===0&&legendKit56.claimProc57()){
     R.vortices.push({p:main.p.clone(),end:sim+params('eddy').duration,boss:main.type==='boss',radius:amount('eddy')});
   }
-  if(ability('fuse')&&!(R.next.fuse>sim)){
+  if(ability('fuse')&&!(R.next.fuse>sim)&&legendKit56.claimProc57()){
     const p=params('fuse');R.next.fuse=sim+p.cd;
     areaAt(main.p,p.radius,amount('fuse'),0xff9851);
   }
@@ -127,6 +130,7 @@ function extraShots(origin,shot){
   if(isRider(5)){
     for(const c of R.phantoms){
       if(!c.rider||!c.remaining||c.until<=sim)continue;
+      if(!legendKit56.claimProc57())break;
       c.remaining--;c.until=Math.min(c.until,sim+.25);
       const from=c.o.position.clone().add(new V(0,1.99,-1.06));
       fireWeaponVolley(shot,project(from),from);
@@ -136,7 +140,7 @@ function extraShots(origin,shot){
   if(!endless)return;
   const {x,y}=shot;
   const p=params('split');
-  if(ability('split')&&++R.splitShots%p.every===0){
+  if(ability('split')&&++R.splitShots%p.every===0&&legendKit56.claimProc57()){
     const list=shootables();
     for(let i=0;i<p.sideCount;i++){
       const aim=x+(i%2?1:-1)*(1+Math.floor(i/2))*H*p.angle;
@@ -148,6 +152,7 @@ function extraShots(origin,shot){
   }
   for(const c of R.phantoms){
     if(c.rider||c.remaining<=0||c.until<=sim)continue;
+    if(!legendKit56.claimProc57())break;
     const m=params('phantom');c.remaining--;
     launch(c.o.position.clone().add(new V(0,1.99,-1.06)),c.count||m.count,c.power||m.power,true,'ice',Infinity,c.awake54);
   }
@@ -177,15 +182,16 @@ function processSeekers(){
     }
   }
 }
-function fishCredit(){
+function fishCredit(fromGun57=false){
   if(!ability('shoal')||++R.fish%params('shoal').every!==0)return;
+  if(fromGun57&&!legendKit56.claimProc57())return;
   const count=params('shoal').count;
   launch(pilot(),count,amount('shoal')/count,false,'gold');
-  if(triggerReady('fleet')){
+  if(triggerReady('fleet',fromGun57)){
     const f=params('fleet');launch(petGun(),f.count,f.power,true,'ocean');
     awakeKit54.event('fleet');
   }
-  if(triggerReady('pearl')){
+  if(triggerReady('pearl',fromGun57)){
     const f=params('pearl');
     if(G.shield)forwardPulse(f.range,f.power,0xe9ffff,true);
     else R.shieldTime+=f.shave;

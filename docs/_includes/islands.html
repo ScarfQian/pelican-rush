@@ -55,6 +55,7 @@
         <h3>{{ island.boss.name }}</h3>
         <p>{{ island.boss.weakness }}</p>
         <dl><dt>契约</dt><dd>{{ island.pact.name }} · {% for goal in island.pact.goals %}{{ goal[2] }}{% unless forloop.last %}，{% endunless %}{% endfor %}</dd>
+        <dt>高潮位</dt><dd>{{ island.pact.surge57 }}</dd>
         <dt>连招</dt><dd>{{ island.boss.combo56.name }} · {{ island.boss.combo56.moves }}</dd>
         <dt>赛道</dt><dd>{{ island.advice }}</dd><dt>时机</dt><dd>{{ island.hunt55.name }} · 常规航线第 {{ island.hunt55.elite | join: "、" }} 秒进入精英段</dd>
         <dt>精英</dt><dd>{{ island.foes[4] }}、{{ island.foes[5] }}</dd>

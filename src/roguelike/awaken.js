@@ -115,9 +115,10 @@ const awakeKit54=(()=>{
   const bolt=q=>!!q.ref?.bolt53||q.ref?.kind==='ball';
   const enemy=q=>q.type==='boss'||q.ref?.monsterId||seaNames[q.ref?.kind];
   const key=q=>q.type==='boss'?B:q.ref;
-  function ready(s){
+  function ready(s,fromGun57=false){
     const a=R.awake54;
     if(a.next[s.id]>sim)return false;
+    if(fromGun57&&!legendKit56.claimProc57())return false;
     a.next[s.id]=sim+s.params.cd;return true;
   }
   function closest(list,p,r,priority=false){
@@ -214,8 +215,8 @@ const awakeKit54=(()=>{
     const a=R.awake54,shot=active('shoal_burst'),ambush=a.ambush;
     if(a.gunStamp===G.shots||shot?.id!=='pierce54'&&!ambush)return;
     a.gunStamp=G.shots;
-    if(shot?.id==='pierce54'&&ready(shot))pierce(q,shot.params);
-    if(ambush&&sim<ambush.end&&running()){
+    if(shot?.id==='pierce54'&&ready(shot,true))pierce(q,shot.params);
+    if(ambush&&sim<ambush.end&&running()&&legendKit56.claimProc57()){
       if(alive(q)){
         chainBeam(ambush.from,q.p,'ice',1.27);
         hit(q,ambush.power);

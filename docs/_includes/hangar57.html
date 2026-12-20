@@ -1,0 +1,32 @@
+<section class="hangar57" aria-labelledby="bayHangar57">
+  <div class="wrap">
+    <div class="hangarTitle57">
+      <div><span class="eyebrow">WATER CANNON LAB</span><h2 id="bayHangar57">下一枚核心，能换什么？</h2></div>
+      <nav><a href="#guide">新手操作</a><a href="./design.html#skills57">进化与觉醒</a><a href="./design.html#tide57">后期数值</a></nav>
+    </div>
+    <div class="arsenal57">
+      <div class="gunRack57">
+        <label for="gunDial57">水炮等级</label>
+        <input aria-label="选择水炮等级" type="range" id="gunDial57" min="1" max="10" value="5">
+        {% for w in site.data.arsenal.weapons %}
+        <div data-gun="{{ w.level }}" {% unless w.level == 5 %}hidden{% endunless %}>
+          <b>Lv.{{ w.level }}</b><h3>{{ w.name }}</h3>
+          <p>{{ w.desc }}</p>
+          <small>{% if w.cores == 0 %}基础装备{% else %}本级需 {{ w.cores }} 枚核心{% if w.bosses > 0 %} · 通关 {{ w.bosses }} 圈{% endif %}{% if w.cooldown > 0 %} · 招式冷却 {{ w.cooldown }} 秒{% endif %}{% endif %}</small>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="pairRack57">
+        <label for="skillDial57">查找进化搭档</label>
+        <select id="skillDial57">{% for skill in site.data.arsenal.skills %}<option value="{{ forloop.index }}">{{ skill.name }} · {{ skill.category }}</option>{% endfor %}</select>
+        {% for skill in site.data.arsenal.skills %}
+        <div data-skill="{{ forloop.index }}" {% unless forloop.first %}hidden{% endunless %}>
+          <h3>{{ skill.name }}</h3>
+          <p>{{ skill.pairs | join: '　/　' }}</p>
+          <details><summary>查看 1 至 5 级效果</summary><ol>{% for level in skill.levels %}<li>{{ level }}</li>{% endfor %}</ol></details>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>

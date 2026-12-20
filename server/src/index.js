@@ -30,6 +30,10 @@ const bossKeys=Array.from({length:11},(_,i)=>'speed:'+i);
 const weaponGates54=[0,0,0,0,0,1,2,4,6,8];
 // 与 src/expedition/pact-run.js 的 maxTide56 同步，编号表示签约所在的主线圈。
 const tideGates56=[0,3,5,9,17,25,41];
+// 仅 V5.7 使用 config/pacts.json 的 tideLaps57。
+const tideGates57=[...tideGates56,49,57,65];
+// D1 与前端均按最接近的十分之一秒取整，原始毫秒仅用于核验和回执。
+const sprintTicks57=ms=>Math.floor((ms+50)/100);
 const weekOf=now=>Math.floor((now+ZONE+3*DAY)/(7*DAY));
 function calendar(now){
   const t=new Date(now+ZONE),year=t.getUTCFullYear(),month=t.getUTCMonth();
@@ -42,19 +46,24 @@ function roomCode(code){
 }
 // 同一 Worker 只按固定路径选规则。V5.3 起共享骑手证，榜单按规则分开。
 function makeLeague(RULES,prefix){
-const pact56=RULES==='5.6',hunt55=pact56||RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
+const impact57=RULES==='5.7',pact56=impact57||RULES==='5.6',hunt55=pact56||RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
+// 只根据固定 API 路径选择表名，旧版的表、潮位及整秒排序保持原样。
+const reportTable56=impact57?'impact_reports':'pact_reports';
+const gates=impact57?tideGates57:tideGates56;
 const modes56=pact56?[...MODES,'weekly']:MODES;
 const weekly56=mode=>pact56&&mode==='weekly';
 const explore56=mode=>expedition&&(mode==='endless'||weekly56(mode));
 const pactMetrics56=['tide','pacts','counters'];
 const pactKeys56=[...pactMetrics56,'contracts56','attempts56','vulnerableMs','bossMs','device56','spec56','sources56','counterTypes56'];
-const pactDetails56=row=>Object.fromEntries(pactKeys56.map(k=>[k,row[k]]));
+const impactDetails57=row=>impact57?{elites:row.elites,...(weekly56(row.mode)?{sprintMs57:row.sprintMs57}:{})}:{};
+const pactDetails56=row=>({...Object.fromEntries(pactKeys56.map(k=>[k,row[k]])),...impactDetails57(row)});
 // 仅相应版本读取附表，列名和 /finish 顶层字段一致。两个 JSON 字段保留字符串。
 const reportFields=(hunt55?'h.interrupts,h.wounds,h.healed,h.blocks,':'')+
+  (impact57?'w.elites,w.sprint_ms AS sprintMs57,':'')+
   (pact56?`w.tide,w.pacts,w.counters,w.contracts56,w.attempts56,w.vulnerable_ms AS vulnerableMs,
     w.boss_ms AS bossMs,w.device56,w.spec56,w.sources56,w.counter_types56 AS counterTypes56,`:'');
 const reportJoin=(hunt55?'LEFT JOIN hunt_reports h ON h.run=s.run':'')+
-  (pact56?' LEFT JOIN pact_reports w ON w.run=s.run':'');
+  (pact56?' LEFT JOIN '+reportTable56+' w ON w.run=s.run':'');
 const cycleSize54=8,cycleOf54=voyages=>1+Math.floor(voyages/cycleSize54);
 // 保留原设备凭据的命名空间及 PR53- 恢复码，不重签已有骑手证。
 const deviceHash=key=>digest(expedition?'5.3|'+key:key);
@@ -120,20 +129,21 @@ function standings(filter,metric,bySeason=false,weekly=false){
   const sprint=weekly&&metric==='sprint';
   need(weekly?pact56&&!bySeason&&(sprint||metric==='score'):
     timed||count||metric==='score'||metric==='time','不支持该排行规则');
-  const primary=sprint?'seconds ASC':timed?'milliseconds ASC':count?
+  const primary=sprint?(impact57?'sprint_ticks ASC':'seconds ASC'):timed?'milliseconds ASC':count?
     'metric_value DESC'+(metric==='tide'?',voyages DESC':''):metric==='time'?'seconds DESC':'';
   const order=(primary?primary+',':'')+'score DESC,'+(metric==='score'?'bosses DESC,combo DESC,':'')+'finished ASC,run ASC';
   const partition=(bySeason?'season,':'')+'rules,division,mode,category';
   // 计时总类一次计算 11 个独立分榜。没有对应击杀记录的对局不进入该榜。
   const category=timed?"'speed:'||t.boss":`'${metric}'`;
   const join=timed?'JOIN boss_times t ON t.run=s.run'+(boss>=0?' AND t.boss='+boss:''):
-    contract||weekly?'JOIN pact_reports w ON w.run=s.run':'';
+    contract||weekly?'JOIN '+reportTable56+' w ON w.run=s.run':'';
   // 即使调用方只按规则查询（如个人最佳、跨月归档），默认得分榜也不能收入周赛。
   const scope=weekly?`AND s.mode='weekly' AND s.division='fair' AND s.room IS NULL AND s.week53 IS NOT NULL
-    AND s.voyages=3 AND s.bosses=3 AND w.weekly_win=1`:
+    AND s.voyages=3 AND s.bosses=3 AND w.weekly_win=1`+(impact57?' AND w.sprint_ms>=360000':''):
     metric!=='score'?"AND s.mode='endless'":pact56?"AND s.mode<>'weekly'":'';
   // 排序窗口只携带名次计算所需的列。成绩详情在选出目标行后按对局主键读取。
   const field=timed?'t.milliseconds':count?'('+counters[metric]+') AS metric_value'+(metric==='tide'?',s.voyages':''):
+    sprint&&impact57?'CAST((w.sprint_ms+50)/100 AS INTEGER) AS sprint_ticks':
     metric==='time'||sprint?'s.seconds':'s.bosses,s.combo';
   return `WITH entries AS (
       SELECT s.run,s.player,s.rules,s.division,s.mode,s.finished,s.score,${bySeason?'s.season,':''}
@@ -159,6 +169,7 @@ function unpack(row){
   const r={...row};
   for(const k of ['look','skills','evolutions','badges'])r[k]=JSON.parse(r[k]);
   if(expedition){
+    if(impact57&&!weekly56(r.mode))delete r.sprintMs57;
     if(deep54&&explore56(r.mode))r.cycle=cycleOf54(r.voyages);
     if(deep54&&!explore56(r.mode)){
       delete r.totalDamage;delete r.peakDamage;delete r.weaponLevel;
@@ -312,7 +323,7 @@ function array56(raw,max){
   return a;
 }
 function pactResult56(v,result,seconds,totalDamage,weekly,issues){
-  const tide=int(v.tide,0,6),pacts=int(v.pacts),counters=int(v.counters);
+  const tide=int(v.tide,0,gates.length-1),pacts=int(v.pacts),counters=int(v.counters);
   const contracts56=int(v.contracts56),attempts56=int(v.attempts56);
   const vulnerableMs=int(v.vulnerableMs,0,DAY),bossMs=int(v.bossMs,0,DAY);
   const device56=choice(v.device56,['touch','mouse']),spec56=v.spec56;
@@ -333,16 +344,17 @@ function pactResult56(v,result,seconds,totalDamage,weekly,issues){
   if(!Number.isSafeInteger(sum)||sum>totalDamage+Math.ceil(sources.length/2))issues.push('sources');
   // 常规航线和周赛不签约。潮位与完成量按已通关的主线圈数校验。
   const wins=result.voyages;
-  if(wins<tideGates56[tide]||contracts56>Math.max(0,wins-tideGates56[1]+1)||
-    pacts>Math.min(contracts56,Math.max(0,wins-tideGates56[4]+1))||
+  if(wins<gates[tide]||contracts56>Math.max(0,wins-gates[1]+1)||
+    pacts>Math.min(contracts56,Math.max(0,wins-gates[4]+1))||
     (tide>0)!==(contracts56>0)||(tide>=4)!==(pacts>0)||weekly&&contracts56)issues.push('pact');
-  // 射击和环境反制都消耗金环机会。极限反击还能针对普通招式，其总数受极限闪避次数限制。
+  // 反制总数受机会数限制，极限反击还要对应有效的极限闪避。
   // 第 17 圈正在进行时就能获得高阶反制，即使该场尚未通关。
   const windowLimit=Math.ceil(bossMs/1000)+v.bosses+1;
-  if(counters>successes||types[1]>v.dodges||types[0]+types[2]>v.interrupts||
+  // V5.7 非蓄力反击及提前引爆沙虫桶都可独立记一次机会，只有金环打断计入 interrupts。
+  if(counters>successes||types[1]>v.dodges||(impact57?successes>attempts56:types[0]+types[2]>v.interrupts)||
     v.interrupts>Math.min(successes,attempts56)||attempts56>Math.min(seconds+1,windowLimit)||
     successes>windowLimit*2||
-    counters>0&&(weekly||wins+1<tideGates56[4]||seconds+1<120*tideGates56[4]))issues.push('counter');
+    counters>0&&(weekly||wins+1<gates[4]||seconds+1<120*gates[4]))issues.push('counter');
   if(vulnerableMs>bossMs||bossMs>(seconds+1)*1000||bossMs+120000*wins>(seconds+1)*1000+v.bosses||
     (!bossMs&&(result.times.length||attempts56||successes)))issues.push('boss-window');
   if(spec56&&(weekly||v.weaponLevel!==10))issues.push('specialization');
@@ -370,16 +382,23 @@ async function finish(db,v,p,now){
   need(r,'找不到本局记录',404);
   const group=r.division,mode=r.mode,metric='score',who={group,mode,metric};
   const weekly=weekly56(mode),explore=explore56(mode);
-  if(pact56){
+  if(impact57){
+    need(v.rules===RULES&&v.mode===mode&&v.group===group&&(v.room??null)===r.room,
+      '结算版本、组别、赛程或好友房与开局不符',409);
+    if(explore&&group==='fair')need(v.week53===weekOf(r.started),'结算周次与开局航线不符',409);
+    need(weekly||v.sprintMs57===undefined,'只有每周三岛提交竞速计时');
+  }else if(pact56){
     need((v.mode===undefined||v.mode===mode)&&(v.group===undefined||v.group===group),'结算赛程与开局不符',409);
-    if(weekly)need(group==='fair'&&!r.room&&!v.room,'每周三岛不能绑定好友房',409);
   }
+  if(weekly)need(group==='fair'&&!r.room&&!v.room,'每周三岛不能绑定好友房',409);
   let old=null;
   if(r.state==='open'){
     const elapsed=(now-r.started)/1000;
     need(elapsed<=86400,'本局提交期限已过',410);
     const score=int(v.score,0,explore?Number.MAX_SAFE_INTEGER:1e9),seconds=int(v.seconds,0,86400);
     const bosses=int(v.bosses,0,explore?4000:1000);
+    const elites=impact57?int(v.elites):null;
+    const sprintMs57=impact57&&weekly?int(v.sprintMs57,0,DAY):null;
     const combo=int(v.combo),dodges=int(v.dodges),meters=int(v.meters),hits=int(v.hits);
     const build=snapshot(v,mode);
     const end=choice(v.end,['retire','failure','win','timeout']);
@@ -401,6 +420,17 @@ async function finish(db,v,p,now){
     const peakDamage=deepRun?int(v.peakDamage,0,Number.MAX_SAFE_INTEGER):0;
     const weaponLevel=deepRun?int(v.weaponLevel,1,weaponGates54.length):null;
     const pact=pact56&&explore?pactResult56(v,result,seconds,totalDamage,weekly,issues):null;
+    if(impact57&&elites>Math.ceil((seconds+1)/2)+2*bosses+4)issues.push('elites');
+    if(impact57&&weekly){
+      // 赛道按有效时间，首领阶段按战斗步长。极限闪避让 0.55 秒的步长变为 38%。
+      // 最多多算一帧（75 ms），保留整秒向下取整和各首领毫秒四舍五入的误差。
+      const kills=result.times.reduce((n,[,ms])=>n+ms,0);
+      const combatMs=Math.max(kills,pact.bossMs);
+      const saving=.62*Math.min(combatMs+75,dodges*625);
+      const minimum=Math.max(seconds*1000,result.voyages*120000+combatMs)-saving;
+      if(sprintMs57>(seconds+1)*1000||sprintMs57>now-r.started+8000||
+          sprintMs57+result.times.length+1<minimum||end==='win'&&sprintMs57<360000)issues.push('sprint-clock');
+    }
     if(deepRun&&(result.voyages<weaponGates54[weaponLevel-1]||weekly&&weaponLevel<5))issues.push('weapon');
     // 单局秒数向下取整，峰值和总量分别四舍五入。每个整秒段均不超过滚动一秒峰值。
     if(deepRun&&(peakDamage>totalDamage||totalDamage>(seconds+1)*(peakDamage+.5)+.5))issues.push('damage');
@@ -422,6 +452,19 @@ async function finish(db,v,p,now){
       old=prev.me?.rank??null;
     }
     const [look,badges,skills,evolutions]=[build.look,build.badges,build.skills,build.evolutions].map(x=>JSON.stringify(x));
+    const reports=[];
+    if(pact||impact57){
+      const fields=impact57?['elites','sprint_ms']:[];
+      const values=impact57?[elites,sprintMs57]:[];
+      if(pact){
+        fields.push('tide','pacts','counters','contracts56','attempts56','vulnerable_ms','boss_ms',
+          'device56','spec56','sources56','counter_types56','weekly_win');
+        values.push(...pactKeys56.map(k=>pact[k]),Number(weekly&&end==='win'&&state==='accepted'));
+      }
+      reports.push(q(db,`INSERT INTO ${reportTable56}(run,${fields.join(',')})
+        SELECT id,${fields.map(()=>'?').join(',')} FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
+        ...values,r.id,p.id,RULES));
+    }
     // scores.season 是既有非空外键。周赛只引用日历，不激活月度赛季或参加奖牌归档。
     await db.batch([
       q(db,'INSERT OR IGNORE INTO seasons(id,ends) VALUES(?,?)',season,seasonEnd),
@@ -438,10 +481,7 @@ async function finish(db,v,p,now){
       ...(report?[q(db,`INSERT ${pact56?'':'OR IGNORE'} INTO hunt_reports(run,interrupts,wounds,healed,blocks)
         SELECT id,?,?,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
         ...report,r.id,p.id,RULES)]:[]),
-      ...(pact?[q(db,`INSERT INTO pact_reports(run,tide,pacts,counters,contracts56,attempts56,vulnerable_ms,
-          boss_ms,device56,spec56,sources56,counter_types56,weekly_win)
-        SELECT id,?,?,?,?,?,?, ?,?,?,?,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
-        ...pactKeys56.map(k=>pact[k]),Number(weekly&&end==='win'&&state==='accepted'),r.id,p.id,RULES)]:[]),
+      ...reports,
       ...result.times.map(([boss,ms])=>q(db,`INSERT INTO boss_times(run,boss,milliseconds)
         SELECT id,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,boss,ms,r.id,p.id,RULES)),
       q(db,`INSERT ${pact56?'':'OR IGNORE'} INTO loadouts(run,level,look,badges,skills,evolutions,weapon_level)
@@ -466,12 +506,13 @@ async function finish(db,v,p,now){
     for(const [key,category] of [['week','score'],['sprint','sprint']]){
       receipt[key]=ranked?await board(db,{...who,metric:category,period:'week'},p,now,true):{me:null,above:null};
       const best=receipt[key].me;
-      if(best)receipt.expedition.ranks[category]={rank:best.rank,best:best.run===r.id,value:key==='week'?best.score:best.seconds};
+      if(best)receipt.expedition.ranks[category]={rank:best.rank,best:best.run===r.id,
+        value:key==='week'?best.score:impact57?sprintTicks57(best.sprintMs57)/10:best.seconds};
     }
     return receipt;
   }
   if(saved.status!=='accepted')return {status:'review',run:r.id};
-  const payload={run:r.id,status:'accepted',old,score:saved.score,seconds:saved.seconds,seasonId:saved.season};
+  const payload={run:r.id,status:'accepted',old,score:saved.score,seconds:saved.seconds,seasonId:saved.season,...impactDetails57(saved)};
   const previousWeek=expedition&&mode==='endless'&&group==='fair'&&saved.week53!==weekOf(now);
   // 补交和重复领取回执时，固定使用已入库对局的公平周次和结算赛季。
   for(const key of ['all','week','season']){
@@ -541,7 +582,7 @@ async function serve(req,db,ctx,url){
         label(v.name),a,b,JSON.stringify(lookOf(v.look)),now);
     }else{
       const raw=String(v.code||'').toLowerCase().replace(/\s/g,'');
-      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),pact56?'请使用 V5.3 至 V5.6 通用的 PR53- 恢复码':'请使用 V5.3 至 V5.5 通用的 PR53- 恢复码');
+      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 至 V5.7 通用的 PR53- 恢复码');
       const code=expedition?'PR53-'+raw.slice(5):raw.replace(/-/g,'');
       need(expedition||/^[a-f0-9]{48}$/.test(code),'恢复码格式不正确');
       rider=await one(db,'UPDATE players SET device_hash=?,recovery_hash=? WHERE recovery_hash=? RETURNING *',a,b,await digest(code));
@@ -599,11 +640,13 @@ async function serve(req,db,ctx,url){
     const run=random(16);
     await q(db,'INSERT INTO runs(id,player,rules,division,mode,room,started) VALUES(?,?,?,?,?,?,?)',
        run,p.id,RULES,group,mode,code,now).run();
-    return {run,started:now,rules:RULES,...(fairWeek?{week53:weekOf(now)}:{})};
+    return {run,started:now,rules:RULES,...(impact57?{player:p.id+1000,mode,group,room:code}:{}),
+      ...(fairWeek?{week53:weekOf(now)}:{})};
   }
   if(write&&path==='/finish'){
     await limit(db,'finish|'+p.id,now,120,600000);
-    return finish(db,v,p,now);
+    const receipt=await finish(db,v,p,now);
+    return impact57?{...receipt,rules:RULES}:receipt;
   }
   if(write&&path==='/report'){
     await limit(db,'report|'+p.id,now,20,DAY);
@@ -619,7 +662,8 @@ return serve;
 }
 const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2'),
   islands=makeLeague('5.3','/api/5.3'),deepSea54=makeLeague('5.4','/api/5.4'),
-  hunt55=makeLeague('5.5','/api/5.5'),pact56=makeLeague('5.6','/api/5.6');
+  hunt55=makeLeague('5.5','/api/5.5'),pact56=makeLeague('5.6','/api/5.6'),
+  impact57=makeLeague('5.7','/api/5.7');
 const cors={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -637,7 +681,8 @@ async function handle(request,env,ctx){
     need(['GET','POST'].includes(request.method),'请求方法不支持',405);
     const origin=request.headers.get('Origin');
     need(!origin||origin===ORIGIN||origin===url.origin,'请从官方游戏页访问',403);
-    const route=url.pathname.startsWith('/api/5.6/')?pact56:url.pathname.startsWith('/api/5.5/')?hunt55:
+    const route=url.pathname.startsWith('/api/5.7/')?impact57:
+      url.pathname.startsWith('/api/5.6/')?pact56:url.pathname.startsWith('/api/5.5/')?hunt55:
       url.pathname.startsWith('/api/5.4/')?deepSea54:url.pathname.startsWith('/api/5.3/')?islands:
       url.pathname.startsWith('/api/5.2/')?tide:legacy;
     const data=await route(request,env.DB,ctx,url);

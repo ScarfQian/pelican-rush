@@ -1,0 +1,61 @@
+// 海港展示仍由 previewCamera 和现有骑手模型驱动。主页只读当前存档和开放中的周赛航线。
+function refreshPort57(){
+  const hero=profile.equipped.hero,name=BAY.shop.hero[hero].name;
+  $('riderName57').textContent=name;
+  const paint=honorGear56(profile,profile.honors56.paint.skin);
+  const look=paint?.name||BAY.shop.skin[profile.equipped.skin].name;
+  const label=name+' · '+look+'，前往基地更换骑手';
+  $('riderOpen57').setAttribute('aria-label',label);
+  $('riderOpen57').title=label;
+  checkpointNote57();routePreview57();
+}
+$('riderOpen57').onclick=()=>{
+  if(G.state!=='home'||bayOpen||!$('modal').hidden)return;
+  portKind='hero';openPort('shop');
+};
+// 回到前台或在首页跨过整分钟时，更新本机续玩有效期。重新进厅再核对一次实际航线。
+function updatePortTime57(){
+  if(harborPreview57||document.hidden||G.state!=='home'||bayOpen)return;
+  checkpointNote57();
+  const trail=$('weekTrail57'),week=String(weekNumber53());
+  if(trail.dataset.week!==week)routePreview57();
+}
+if(!harborPreview57)setInterval(updatePortTime57,60000);
+document.addEventListener('visibilitychange',updatePortTime57);
+window.addEventListener('storage',event=>{
+  if(event.key===checkpointKey56||event.key===null)updatePortTime57();
+});
+
+function openSettings57(initial='graphics'){
+  const panel=$('settingsPort57'),body=$('prefBody57');
+  if(panel.open||!['home','paused'].includes(G.state)||window.PRBoard?.isOpen())return;
+  const pages={graphics:graphicsSettings57,audio:settingsAudio57,hud:hudSettings57};
+  const tabs=[...panel.querySelectorAll('[data-pref57]')];
+  body.replaceChildren();
+  for(const tab of tabs){
+    const id=tab.dataset.pref57,section=document.createElement('div');
+    section.id='pref57-'+id;section.className='preference57';section.hidden=true;
+    section.setAttribute('aria-label',tab.textContent);
+    tab.setAttribute('aria-controls',section.id);
+    body.appendChild(section);
+    tab.onclick=()=>{
+      for(const other of tabs){
+        const active=other===tab;
+        other.setAttribute('aria-pressed',String(active));
+        $('pref57-'+other.dataset.pref57).hidden=!active;
+      }
+      // 让画质和音量调节控件在有实际宽度时创建。一次打开只初始化每页一次。
+      if(!section.childElementCount)pages[id](section);
+      body.scrollTop=0;
+    };
+  }
+  panel.showModal();
+  (tabs.find(t=>t.dataset.pref57===initial)||tabs[0]).click();
+  $('settingsClose57').focus({preventScroll:true});
+}
+$('settingsOpen57').onclick=openSettings57;
+$('settingsClose57').onclick=()=>$('settingsPort57').close();
+$('settingsPort57').addEventListener('close',()=>{
+  updateSound();
+  if(G.state==='paused'&&$('pauseSound'))$('pauseSound').innerHTML=icon(muted?'speaker-slash':'speaker-high')+(muted?'开声音':'静音');
+});

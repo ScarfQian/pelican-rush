@@ -67,8 +67,8 @@ function grow(dt){
 }
 const timerKeys=['overdrive','rankFx','land','jumpQueue','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
 function initRun(){
-  cleanBattle();clearBuild();updateBar();
-  Object.assign(G,{state:'race',v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
+  cleanBattle();clearBuild();clearImpacts57();updateBar();
+  Object.assign(G,{state:'race',sprintMs57:0,lastImpact57:null,eliteStart57:-100,lastSpray57:-100,v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
     rank:0,strength:1,cadence:1,pressure:0,roadSeconds:0,voyages:0,score:0,combo:0,longest:0,hits:0,shots:0,comboLife:0,
     chase:false,aimX:0,aimY:0,yaw:0,pitch:0,recoil:0,hit:0,flash:0,wait:0,fire:false,fireHeld55:false,steer:0,throttle:0,toast:0,
     cores:0,elites:0,lastHitTime:-100,lastHealTime:-100,wounds:0,breaks55:0,wound55:null,lastWound:'',healed:0,blocks:0,impact:null,prevX:0,prevAir:0,defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,glideArmed:false,glideLeft:0,grounded:true,clearedJump:false,jumpWounds:0,landForce:0,
@@ -92,7 +92,7 @@ function pop(msg,color='#fff1a3',y=.48){addText(msg,color,.5,y,.92)}
 function warn(msg,seconds=2,bad=false,symbol='seal-warning'){
   G.warning=msg;G.notice=seconds;$('alert').classList.toggle('danger',bad);
   $('alert').innerHTML=icon(symbol)+msg;$('alert').hidden=false;
-  if(bad){note(529,341,.18,.04,'triangle');note(612,423,.21,.042,'triangle',.22)}
+  if(bad){audioDanger57();note(529,341,.18,.04,'triangle');note(612,423,.21,.042,'triangle',.22)}
 }
 function gain(n){if(!G.super)G.energy=Math.min(100,G.energy+n*(G.curse54?.5:1)*(1+mastery("charge"))*(isRider(7)?1.25:1))}
 function multiplier(){return G.combo>=40?8:G.combo>=20?5:G.combo>=10?3:G.combo>=5?2:1}

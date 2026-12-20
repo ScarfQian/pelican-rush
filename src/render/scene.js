@@ -2,10 +2,94 @@ const $=id=>document.getElementById(id);
 const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#ic-'+name+'"/></svg>';
 const world=$('world'), fx=$('fx'), ctx=fx.getContext('2d');
 const T=window.THREE;
-const lightStart=new URLSearchParams(location.search).get('lite')==='1';
-let lowGraphics=lightStart,renderer;
+const renderQuery57=new URLSearchParams(location.search);
+const harborPreview57=renderQuery57.get('preview')==='1';
+const lightStart=renderQuery57.get('lite')==='1'||renderQuery57.get('quality')==='lite';
+// 官网嵌入只保留世界画布。先屏蔽启动遮罩和交互，即使 WebGL 不可用也不弹出游戏界面。
+if(harborPreview57){
+  const style=document.createElement('style');
+  style.textContent='body>:not(#stage),#stage>:not(#world){display:none!important}#stage,#world{pointer-events:none!important}';
+  document.head.appendChild(style);
+  document.body.inert=true;
+  for(const type of ['keydown','keyup','pointerdown','pointerup','click','touchstart'])
+    window.addEventListener(type,e=>e.stopImmediatePropagation(),true);
+}
+const graphics57=(()=>{
+  const key='pelican.rush.graphics.v5.7',names=['省电','轻量','标准','高'];
+  const labels=['自动',...names];
+  const temporary=lightStart||harborPreview57;
+  let mode=lightStart?0:harborPreview57?1:-1;
+  if(!temporary)try{
+    const saved=localStorage.getItem(key);
+    if(['0','1','2','3'].includes(saved))mode=Number(saved);
+  }catch{}
+  let level=mode<0?(matchMedia('(pointer:coarse)').matches?1:2):mode;
+  let used=0,slow=0,fast=0,after=0,p95=0;
+  const samples=new Float32Array(90);
+  function reset(now=performance.now()){
+    used=slow=fast=0;after=now+1200;
+  }
+  function apply(n,now){
+    reset(now);
+    if(n===level)return;
+    level=n;lowGraphics=level<2;
+    sizeWorld();
+    after=now+4800;
+  }
+  // 每个窗口只看比赛期间的真实 RAF 间隔。换档、切回前台和暂停后的首帧不参加统计。
+  function sample(ms,now){
+    if(mode!==-1||now<after||ms<=0)return;
+    samples[used++]=ms;
+    if(used<samples.length)return;
+    used=0;
+    samples.sort();p95=samples[Math.ceil(.95*samples.length)-1];
+    slow=p95>20?slow+1:0;
+    fast=p95<17.5?fast+1:0;
+    if(level>0&&(slow>=2||p95>45))apply(level-1,now);
+    else if(level<3&&fast>=4)apply(level+1,now);
+  }
+  function settings(container){
+    if(!container)return;
+    const panel=document.createElement('div'),row=document.createElement('div');
+    panel.className='graphics57 layoutConfig57';
+    row.setAttribute('role','group');row.setAttribute('aria-label','3D 画质');
+    row.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+    const title=document.createElement('strong'),status=document.createElement('p');
+    title.textContent='3D 画质';status.setAttribute('aria-live','polite');
+    const buttons=labels.map((label,i)=>{
+      const el=document.createElement('button');
+      el.type='button';el.textContent=label;
+      if(i===0)el.style.gridColumn='1 / -1';
+      el.onclick=()=>{
+        mode=i-1;
+        if(!temporary)try{localStorage.setItem(key,String(mode))}catch{}
+        apply(mode<0?level:mode,performance.now());refresh();
+        if(G.state==='paused'){drawEffects(0);render()}
+      };
+      row.append(el);return el;
+    });
+    function refresh(){
+      buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(mode===i-1)));
+      buttons[0].textContent=mode===-1?'自动 · 当前'+names[level]+'画质':'自动';
+      const speed=p95?'最近 90 帧的 P95 用时为 '+p95.toFixed(1)+' 毫秒。':'';
+      status.textContent=(temporary?'仅本次生效。':'')+(mode===-1?'根据比赛中的帧耗时调节分辨率和特效数量。'+speed:
+        ['减少像素和粒子，关闭动态阴影。','保留环境动态，关闭动态阴影。','开启动态阴影和更细致的沿途景物。','提高 3D 分辨率，显示最丰富的粒子和远景。'][level]);
+    }
+    panel.append(title,row,status);refresh();
+    const old=container.querySelector('.graphics57');
+    if(old)old.replaceWith(panel);else container.append(panel);
+    return panel;
+  }
+  return {quality:()=>level,reset,sample,settings,recover(){
+    if(mode===-1)apply(Math.min(level,1),performance.now());
+  }};
+})();
+function fxQuality57(){return graphics57.quality()}
+function graphicsSettings57(container){return graphics57.settings(container)}
+let lowGraphics=fxQuality57()<2,renderer;
 try{
-  renderer=new T.WebGLRenderer({canvas:world,antialias:!lightStart,alpha:false,powerPreference:'high-performance'});
+  renderer=new T.WebGLRenderer({canvas:world,antialias:!harborPreview57&&fxQuality57()>0,alpha:false,
+    powerPreference:harborPreview57||fxQuality57()===0?'low-power':'high-performance'});
 }catch(e){
   $('loading').textContent='无法启动 3D 画面。请用支持 WebGL 的浏览器打开，并开启硬件加速。';
   return;

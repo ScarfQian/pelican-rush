@@ -66,7 +66,7 @@ function drawSkillFX(){
 
 // 与积分飘字分开，向准星两侧展开。伤害记录按目标和类型合并，渲染只读其时间戳。
 const damageInk54={
-  normal:['','#fffef6'],crit:['暴击 ','#ffda42'],weak:['弱点 ','#ff9782'],
+  normal:['','#fffef6'],armor:['▰ 护甲 ','#c0d6e4'],crit:['✦ 暴击 ','#ff9b40'],weak:['◎ 弱点 ','#ffe553'],
   ice:['冰 ','#91ffff'],bolt:['雷 ','#dfb6ff'],tide:['潮 ','#78ffc0']
 };
 function drawDamage54(){
@@ -83,7 +83,7 @@ function drawDamage54(){
     const [prefix,color]=damageInk54[tag.kind];
     const t=clamp((now-tag.at)/life,0,1),side=tag.slot%2?1:-1;
     const emph=tag.kind==='crit'||tag.kind==='weak';
-    const size=base*(emph?1.15:1)*(reduced?1:1+.13*sin(Math.min(1,t*3)*PI));
+    const size=base*(tag.auto?.7:tag.kind==='armor'?.8:emph?1.25:1)*(reduced?1:1+.13*sin(Math.min(1,t*3)*PI));
     const x=clamp(tag.u*W+side*base*(3.25+(reduced?0:t*1.05)),3.25*base,W-3.25*base);
     const y=clamp(tag.v*H+base*(.95+1.37*Math.floor(tag.slot/2)-(reduced?0:t*1.7)),base,H-base);
     const n=tag.amount<.05?'<0.1':tag.amount<10?tag.amount.toFixed(1):Math.round(tag.amount);

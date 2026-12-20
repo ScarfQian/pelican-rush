@@ -189,8 +189,10 @@ const archipelago53=(()=>{
       model.instanceMatrix.needsUpdate=true;
     }
     for(const {o,fn} of motions)fn(o,clock);
+    islandMotion57.update(clock,scroll);
   }
   function release(){
+    islandMotion57.reset();
     // 包含 batch 为风车、帆船和瀑布创建的子实例，以及粒子池。保留 geom 和 paint 的共享资源。
     root.traverse(o=>{if(o.isInstancedMesh)o.dispose()});
     for(const obj of owned)obj.dispose();
@@ -611,7 +613,7 @@ const archipelago53=(()=>{
     const side=Math.sign(x)||1,edge=x-side*(w*.5+.04);
     box(p,flat(signal),edge,h*.5,z-w*.32,.13,h,.13);
     if(variant!==1)box(p,flat(signal),x,h-.42,z,w+.14,.21,w*.84);
-    const floors=touch?6:10;
+    const floors=Math.min(touch?8:10,[4,6,8,10][fxQuality57()]);
     for(let i=0;i<floors;i++){
       const y=h-(i+1)*(h+7)/(floors+1);
       if((i+seedIndex)%5===0||variant===1&&i%4)continue;
@@ -632,7 +634,7 @@ const archipelago53=(()=>{
       cyl(p,0x1d2146,7,21+j*4,-8,r,2.7,r*.8,10);
       ring(p,flat(j===1?0xff62d8:cyan),7,21+j*4,-8,r,'y');
     }
-    for(let j=0;j<(touch?2:4);j++){
+    for(let j=0;j<fxQuality57()+1;j++){
       const c=moving(p,0,11+j*2.54,j*8,(o,t)=>{o.position.x=(frac(t*.138+j*.37)-.5)*97*(j%2?-1:1)});
       box(c,0x697ed5,0,0,0,3.61,.62,1.77);
       box(c,0x1b183f,0,.49,0,2.12,.53,1.52);
@@ -703,8 +705,12 @@ const archipelago53=(()=>{
     cyl(p,0x17233b,x,h,z,2.23,.84,2.23,8);
     cyl(p,flat(0xb0ffe6),x,h+1.35,z,1.06,2.16,1.06,8);
     cyl(p,0x433150,x,h+3.44,z,1.74,2.16,0,8);
-    const sweep=moving(p,x,h+1.32,z,(o,t)=>{o.rotation.y=t*.66+x});
     const mist=new T.MeshBasicMaterial({color:0x82ffdc,transparent:true,opacity:.106,depthWrite:false});
+    const sweep=moving(p,x,h+1.32,z,(o,t)=>{
+      o.rotation.y=t*.66+x;
+      mist.color.setHex(G.lit>0?0xffedac:variant===1?0xff8387:0x82ffdc);
+      mist.opacity=G.lit>0?.166:.106;
+    });
     owned.push(mist);
     rod(sweep,mist,[0,0,0],[0,-2,18],.32,3.2,12);
   }
@@ -1078,29 +1084,30 @@ const archipelago53=(()=>{
   }
 
   // 近景风雪、火星、尘砂、气泡与飞行气流共用一个实例池。保留准星附近的清晰视野。
-  const grain=new T.Object3D();
+  const grain=new T.Object3D(),grainBudget57=[0,26,64,112],rowBudget57=[5,6,8,9];
+  const grainSeeds57=Array.from({length:grainBudget57[3]},(_,i)=>[noise(9+i*7),noise(4+i*11),noise(18+i*23),noise(i+34)]);
   function makeDust(){
-    if(reduced||lowGraphics)return;
     const colors={bay:variant===2?0xffaf91:0xd9fbff,jungle:variant===2?0xffde53:0xb0fe73,ice:0xe9fbff,
       lava:variant===2?0xac96be:0xffaf27,sand:0xffda98,neon:look.trim,ghost:0x79ffe2,sky:0xe6ffff,
       gold:0xffea79,dragon:0x71dbff,shadow:0xff99ec,time:0xb5cfff};
-    const n=touch?57:112;
+    const n=grainBudget57[3];
     const m=new T.InstancedMesh(geom('box',()=>new T.BoxGeometry(1,1,1)),flat(colors[style]),n);
     m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;
-    const points=[];
-    for(let i=0;i<n;i++)points.push([noise(9+i*7),noise(4+i*11),noise(18+i*23),noise(i+34)]);
-    root.add(m);airDust={m,points};
+    root.add(m);airDust={m,points:grainSeeds57};
   }
   function drift(){
-    if(!airDust)return;
+    const limit=reduced?0:grainBudget57[fxQuality57()];
+    if(!limit){if(airDust)airDust.m.visible=false;return}
+    if(!airDust)makeDust();
     const {m,points}=airDust;
+    m.visible=true;
     const wind=clamp(G.stormPulse||0,0,1);
     const snowing=style==='ice',sandstorm=style==='sand',spark=style==='lava';
     const flight=!!G.flying,trail=flight||style==='time'||style==='neon';
     const rise=spark||style==='ghost'||style==='dragon'||style==='gold'||style==='sky';
     const dense=flight||snowing||spark||(sandstorm&&variant===1);
     const density=dense?1:(style==='bay'&&!variant ? .11 : .45);
-    m.count=Math.floor(points.length*Math.min(1,density+wind*.72));
+    m.count=Math.floor(limit*Math.min(1,density+wind*.72));
     for(let i=0;i<m.count;i++){
       const [u,v,w,a]=points[i],side=i%2?1:-1;
       const d=frac(w-scroll*(trail?.023:.014))*63-6;
@@ -1149,12 +1156,13 @@ const archipelago53=(()=>{
     const [horizon,row]=G.secret?[secretHorizon,secretRow]:scenes[style];
     const far=strip(74,.24);
     horizon(far);variantHorizon(far);celestial();
-    const n=lowGraphics?6:touch?7:9;
+    const n=rowBudget57[fxQuality57()];
     for(let i=0;i<n;i++){
       const p=strip(6+i*18,1,n*18);
       row(p,i);variantRow(p,i);
     }
-    pack();makeDust();place();drift();
+    islandMotion57.reset(style,far.parent.position,part,variant,boss);
+    pack();place();drift();
     if(style==='sky'&&part===1&&!boss)flightGuide54();
     G.weather=look.rain;
     applyWeather(0);

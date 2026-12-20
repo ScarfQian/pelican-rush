@@ -115,7 +115,7 @@ const bossStorm54=(()=>{
       panel.classList.toggle('stormRage54',s.stage>=3);
       cuts.hidden=s.reborn;
     }
-    label(name.lastElementChild,Math.ceil(s.life*100)+'%');
+    label(name.lastElementChild,s.lastStand57?'决战':Math.ceil(s.life*100)+'%');
     width(bar,s.life);
     const cue=s.cue,breaking=cue?.breakable;
     panel.classList.toggle('stormBreak54',!!breaking);
@@ -132,7 +132,7 @@ const bossStorm54=(()=>{
       if(breaking)label(parts.lastElementChild,Math.min(99,Math.floor(cue.stagger*100))+'%');
       width(parts.children[1].firstElementChild,breaking?cue.stagger:s.armor);
     }
-    const prefix=cue?.ready56?'现在横闪 · ':cue?.beat56===1?'① ':cue?.beat56===2?'② ':'';
+    const prefix=cue?.ready56?'现在横闪 · ':cue?.beat56===1?'① ':cue?.beat56===2?'② ':cue?.beat56===3?'③ ':'';
     label(info.firstElementChild,prefix+(cue?.text||s.goal));
     label(info.lastElementChild,cue?(cue.cost?cue.cost+'♥ ':'')+Math.max(0,cue.time).toFixed(1)+'s':'');
     const show=!!cue?.lanes.length;

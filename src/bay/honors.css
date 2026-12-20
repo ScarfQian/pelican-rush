@@ -3,11 +3,15 @@
 .honorDock56{background:linear-gradient(110deg,#162e5b,#454698);border-color:#122849}
 .honorDock56>.ico:first-child{color:#ffdd55}
 .honorDock56 small{color:#e4e5ff}
+.portAtlas.challengeDock57{background:linear-gradient(110deg,#074754,#096b75);border-color:#063b4a;color:#fff}
+.challengeDock57 small{color:#d2fffc}
+.challengeDock57>.ico:first-child{color:#ffdf87}
 #portBody .bayLimit56{color:#006763;font-size:.86em;margin-top:.25em}
 .honorNav56,.honorGrid56,.honorSummary56,.honorGearGrid56{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin:.3em 0 .89em;
 }
 .honorNav56{padding:.38em;background:#102f51;border-radius:18px;gap:.22em}
+.honorNav56 [data-value="challenges"]{grid-column:1/-1;background:#17526b}
 .honorNav56 button{
   padding:.62em .18em;font-weight:900;border-radius:1.1em;color:#d9faff;
   min-width:0;white-space:normal;font-size:.94em;line-height:1.35;
@@ -40,6 +44,28 @@
 }
 .honorChip56 span{display:block;min-width:0;overflow-wrap:anywhere}
 .honorChip56 small{display:block;padding-top:.11em}
+.challengeGrid57{margin:.55em 0 1.15em}
+.challengeGrid57 .honorChip56{margin-top:auto}
+.challengeGrid57 .bayMeter{margin-bottom:.85em}
+.branchStamps57{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.24em;margin-bottom:.65em}
+.branchStamps57 span{font-size:.82em;border-radius:6px;padding:.26em .15em;background:#e9f0f4;color:#446278;text-align:center}
+.branchStamps57 .met{color:#074637;background:#bef8e2}
+.effectSample57,.honorChip56:is([data-part57=trail],[data-part57=kill]) i{
+  background:#0b2944;position:relative;overflow:hidden;display:block;
+}
+.effectSample57{flex:none;width:4.5em;height:3.4em;border-radius:12px}
+.effectSample57::before,.honorChip56:is([data-part57=trail],[data-part57=kill]) i::before{
+  content:"";display:block;position:absolute;inset:0;
+}
+.effectSample57[data-part57=trail]::before,.honorChip56[data-part57=trail] i::before{
+  inset:42% 12% 42% 3%;border-radius:0 100% 100% 0;transform:rotate(-27deg);
+  background:linear-gradient(90deg,transparent,var(--hcolor) 77%,var(--htrim));
+  box-shadow:-.24em .34em .1em -.09em var(--hcolor),-.38em -.34em .1em -.09em var(--hcolor);
+}
+.effectSample57[data-part57=kill]::before,.honorChip56[data-part57=kill] i::before{
+  inset:6%;background:radial-gradient(circle,#fff 0 7%,var(--htrim) 11%,var(--hcolor) 28% 52%,transparent 68%);
+  clip-path:polygon(50% 0,57% 30%,89% 11%,70% 43%,100% 50%,70% 57%,89% 89%,57% 70%,50% 100%,43% 70%,11% 89%,30% 57%,0 50%,30% 43%,11% 11%,43% 30%);
+}
 .honorGearGrid56{margin:0;gap:.37em;grid-template-columns:repeat(auto-fit,minmax(min(8.2em,46%),1fr))}
 .honorGearGrid56 .honorChip56{display:flex;flex-wrap:wrap;justify-content:center;text-align:center;padding:.51em .14em;gap:.32em}
 .honorGearGrid56 i{width:1.65em}

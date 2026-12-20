@@ -27,7 +27,7 @@ function guardName(){
   return '';
 }
 // 扣血、盾、免伤与致命一击只在这里结算。出怪节奏不影响已经抵达的攻击。
-function hurt(amount,msg,force=false,family=''){
+function hurt(amount,msg,force=false,family='',sourceX){
   if(G.state!=='race'||!G.hp||G.bossWon)return false;
   amount=clamp(amount,1,endless&&lap54()>=8?3:2);
   if(endless&&family){
@@ -47,13 +47,15 @@ function hurt(amount,msg,force=false,family=''){
     G.shield=0;G.blocks++;R.shieldTime=0;
     G.ifr=impactRules.shieldProtection;
     impactNote('护盾破裂 · 挡下 '+amount+' ♥','shield');
-    sound('glass');mirrorVolley();if(endless)awakeGuard54('shield');
+    defenseCue57('guard',sourceX);mirrorVolley();if(endless)awakeGuard54('shield');
     return false;
   }
   if(relicSave53(amount)){tally56(G.guards56,'黄金沙漏',1);return false}
   const lost=Math.min(amount,G.hp);
   // 独立保留受击瞬间的血量变化，即使紧接着拾取红心或获得保护也能看清。
   G.wound55={before:G.hp,after:G.hp-lost,until:sim+1.55};
+  G.lastImpact57={msg:msg||'撞击',before:G.hp,after:G.hp-lost,amount:lost,
+    dodgeCD:G.dodgeCD,shield:!!G.shield,at:G.elapsed};
   tally56(G.taken56,msg||'撞击',lost);
   G.hp-=lost;G.wounds+=lost;G.lastWound=msg;G.lastHitTime=G.elapsed;
   R.shieldTime=0;G.combo=G.comboLife=0;
@@ -64,7 +66,7 @@ function hurt(amount,msg,force=false,family=''){
   G.slow=(heavy?.66:.42)*(1+boostOf('shocks')/100);
   G.damage=.47;G.flash=heavy?.7:.52;G.jolt=heavy?.34:.23;
   impactNote((msg||'撞击')+'  −'+lost+' ♥','loss',1.35);
-  sound('bump');
+  defenseCue57('hurt',sourceX);
   if(!G.hp&&revive53()){
     G.healed+=G.hp;tally56(G.recovery56,'凤凰涅槃',G.hp);
     impactNote('凤凰涅槃  +'+G.hp+' ♥','heal',1.6);
@@ -93,21 +95,22 @@ function impactHud(){
   panel.classList.toggle('struck',G.damage>0);
   const loss=G.wound55;
   const recent=loss&&loss.until>sim;
-  $('wound55').hidden=!recent;
+  if($('wound55').hidden===!!recent)$('wound55').hidden=!recent;
   if(recent)hudText('wound55',loss.before+' → '+loss.after+' ♥');
   hudText('hpRead',G.hp+'/'+G.maxHp);
   if(m&&sim<m.until){
     if(note.dataset.kind!==m.kind)note.dataset.kind=m.kind;
-    hudText('impactNote',m.text);note.hidden=false;
-    note.style.opacity=Math.min(1,(m.until-sim)*6);
+    hudText('impactNote',m.text);if(note.hidden)note.hidden=false;
+    const opacity=String(Math.min(1,(m.until-sim)*6));
+    if(note.style.opacity!==opacity)note.style.opacity=opacity;
   }else if(!note.hidden){note.hidden=true;note.textContent=''}
   const air=$('airRead'),cue=rideCue();
   air.classList.toggle('timed',!!cue);
   $('jump').classList.toggle('timed',cue==='现在起跳');
   if(cue){
-    hudText('airRead',cue);air.hidden=false;
+    hudText('airRead',cue);if(air.hidden)air.hidden=false;
   }else if(R.wingActive&&!G.flying&&!G.saved&&!G.super&&G.air>0){
     const label=G.trick?'空翻':G.gliding?'滑翔':G.glideArmed?'准备展翼':G.vy>0?'起跳':'下落';
-    hudText('airRead',label+' · '+G.air.toFixed(1)+' m');air.hidden=false;
+    hudText('airRead',label+' · '+G.air.toFixed(1)+' m');if(air.hidden)air.hidden=false;
   }else if(!air.hidden)air.hidden=true;
 }

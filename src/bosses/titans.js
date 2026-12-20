@@ -854,6 +854,9 @@ const titans53=(()=>{
     let apparition=null,aimMark=null,deck=[],round=0,turn=0,chain=false;
     let sampled56=G.elapsed,riposteUntil56=0,mirrorStep56=0;
     let attemptFamily56='',scoredFamily56='',lastStrike56=null,comboRest56=0;
+    // 主岛每战只安排一次三段决战。首领自己的两段组合接原金环大招，隐藏战和涅槃不重复触发。
+    const finale57=!G.secret&&pactDepth56(G.tide56)>=4?
+      {side:0,family:'',done:false,lethal:false,reverse:G.tide56>=9}:null;
     for(const p of parts){
       p.object.visible=true;p.max=p.life=Math.round(p.hp*B.armor);
     }
@@ -942,6 +945,7 @@ const titans53=(()=>{
       B.family54='';
     }
     function opening(duration,label,interrupt=false){
+      if(interrupt&&action?.final57&&action.scored55)finale57.done=true;
       if(interrupt){clearAction();chain=false}
       B.opening=B.phase+duration;
       B.next=interrupt?B.opening+.42:Math.max(B.next,B.opening+.33);
@@ -1070,6 +1074,7 @@ const titans53=(()=>{
     }
     function revive(){
       clearAction(true);
+      if(finale57){finale57.done=true;finale57.lethal=false}
       riposteUntil56=0;
       revived=G.flying=true;G.air=2.83;G.vy=G.flightLift=0;
       G.trick=G.glided=false;G.gliding=true;
@@ -1083,6 +1088,7 @@ const titans53=(()=>{
       if(!winding55()||!action.attempt56||B.eye<=0||rule.phase(B.eye/max,revived)!==stage)return false;
       if(!recordCounter56(kind))return false;
       G.breaks55++;
+      impact57('interrupt',at||(action.spot55?point55(action.spot55,new V()):null));
       opening(duration,label+' · 打断成功',true);
       if(at)burst(at.x,at.y,at.z,2.67,0x7cffff);
       return true;
@@ -1132,7 +1138,7 @@ const titans53=(()=>{
         // 非终结技的桶只有在沙虫出土前引爆才是环境反制，事后补枪仅造成伤害。
         if(action&&!action.counter55&&B.phase<action.at&&!G.families54.has(action.family54))recordCounter56('env');
         shatter(2.34,'引爆金环桶');
-        B.eye=Math.max(0,B.eye-max*.175);
+        damageCore57(max*.175);
         burst(at.x,at.y,at.z,5.1,0xff8d32);
         return;
       }
@@ -1182,6 +1188,24 @@ const titans53=(()=>{
       action.hit+=amount*breakScale56();B.stagger=action.hit;action.flash55=B.phase+.1;
       if(action.hit>=action.stagger)finishCounter55(octo?2.4:2.14,action.name,at);
     }
+    function damageCore57(amount){
+      const hp=Math.max(sealed()?max*.35:0,B.eye-amount);
+      // 只暂存致命一击的最后 1 点。余下伤害照常扣除，打断或躲过整轮后兑现，不要求补射。
+      if(!hp&&finale57&&!finale57.done){
+        if(!finale57.lethal){
+          finale57.lethal=true;
+          say('致命一击已命中 · 打断或躲过决战',2.1);
+        }
+        B.eye=Math.min(1,B.eye);
+      }else B.eye=hp;
+    }
+    function settleFinal57(){
+      if(!finale57||!finale57.done||!finale57.lethal||ended||G.state!=='race'||G.hp<=0)return;
+      finale57.lethal=false;
+      B.eye=0;
+      if(id==='phoenix'&&!revived)revive();
+      else defeatBoss53();
+    }
     function hit(q,amount){
       if(ended||B.phase<rebornUntil||!(amount>0))return;
       const p=q.part,marked=counterTarget55(q)===true;
@@ -1218,19 +1242,28 @@ const titans53=(()=>{
           else opening(2.26,'蓄力贯喉',true);
         }else factor=Math.max(factor,1.48);
       }
-      B.eye=Math.max(sealed()?max*.35:0,B.eye-factor*amount);
+      damageCore57(factor*amount);
       if(marked)addCounter55(amount,q.p);
       if(B.eye===0&&id==='phoenix'&&!revived)revive();
     }
     function checkPhase(){
       const next=rule.phase(B.eye/max,revived);
       if(next<=stage)return;
-      clearAction(true);chain=false;
+      // 连招已经起手时，越过两道血线也保留已给出的标记，不在玩家变向途中换招。
+      const carry=finale57&&active('combo56')&&!G.families54.has(action.family54)&&
+        (zones.length||queue.length||pendingBalls56.length||threats56());
+      if(!carry)clearAction(true);
+      chain=false;
       stage=next;cursor=round=0;
-      B.next=Math.max(B.phase+1.45,B.opening+.33);
       if(stage===2&&gearShield){
         gearShield.life=gearShield.max;gearShield.object.visible=true;
       }
+      if(carry){
+        action.stage=stage;
+        if(stage===3)startFinal57();
+        return;
+      }
+      B.next=finale57&&stage===3?Math.max(B.phase+.88,B.opening+.12):Math.max(B.phase+1.45,B.opening+.33);
       bossStorm54.announce(spec,stage,rule.ultimate);
     }
     const sequences={
@@ -1248,6 +1281,11 @@ const titans53=(()=>{
     };
     function chooseAttack(){
       if(chain)return 'pursuit';
+      if(finale57&&!finale57.done&&stage===3&&!finale57.family){
+        // 战车两套武装均被预先拆除，直接进入金环反制，不复活已毁部件。
+        if(id!=='tank'||left('wheel')||has('rack'))return 'combo56';
+        finale57.side=arenaSide();
+      }
       // 狂暴阶段先展示一次本体反制，协同、天气和洗牌不能把它挤到这一阶段末尾。
       const debut=!round&&(stage===3||stage===4&&rule.ultimate);
       // 组合独占一次行动，不占用原本的金环首发、支援或连招轮次。
@@ -1454,7 +1492,7 @@ const titans53=(()=>{
           break;
         case 'tank':
           action.x=s*1.88;
-          first('ram',action.x,left('wheel')===2?3.04:1.97,2,'侧撞 · '+route);
+          if(left('wheel'))first('ram',action.x,left('wheel')===2?3.04:1.97,2,'侧撞 · '+route);
           // 火箭沿用可击落的导弹实体；两段中间拆掉弹仓仍能阻止发射。
           later(wait+.19,()=>{
             if(!has('rack')||G.families54.has(action.family54))return;
@@ -1511,10 +1549,28 @@ const titans53=(()=>{
       action.route56=tip;
       return name+' · '+moves+' · '+tip;
     }
+    function startFinal57(){
+      action.final57=1;
+      finale57.family=action.family54;
+      finale57.side=action.side;
+      comboRest56=2;
+      // 后续依靠真实区域、飞弹与队列清空来衔接，冰冻和暂停不会提前消耗最后一段的预警。
+      B.next=zones.reduce((end,z)=>Math.max(end,z.until+.24),Math.max(B.phase,action.at)+.24);
+      say(finale57.reverse?'三段决战 · 末击换边或射金环':'三段决战 · 末击可射金环打断',2.32);
+    }
     function begin(){
-      const key=chooseAttack(),now=B.phase,x=riderX(),s=arenaSide();
+      const key=chooseAttack(),now=B.phase,x=riderX();
+      const final=finale57&&!finale57.done&&stage===3;
+      const third=final&&key!=='combo56'&&!!spec.counters55[key];
+      const reverse=third&&finale57.reverse;
+      const s=third?finale57.side*(reverse?-1:1):arenaSide();
       const side=B.attacks++%2?-1:1;
       action=rule.action(key,stage,B.attacks);
+      if(third){
+        action.final57=3;
+        if(finale57.family)action.family54=finale57.family;
+        if(reverse)action.wait=Math.max(action.wait,2.52);
+      }
       if(chain){action.family54=chain;chain=false}
       const {wait}=action;
       Object.assign(action,{start:now,at:now+wait,x,side,name:danger[key]||rule.title});
@@ -1593,7 +1649,8 @@ const titans53=(()=>{
           zone(key,s*2.96,1.53,wait,{hold:.97});
           zone(key,0,1.23,wait,{delay:.21,hold:.73});break;
         case 'roll':
-          action.x=0;zone(key,0,2.21,wait,{hold:.32});break;
+          action.x=reverse?s*1.84:0;
+          zone(key,action.x,reverse?3.08:2.21,wait,{hold:.32});break;
         case 'spray':
           label='拦截水弹 · 或左右横闪';
           salvo(ports.core,x,power?3:2,wait);break;
@@ -1658,8 +1715,9 @@ const titans53=(()=>{
           for(const dir of signs)zone(key,dir*3.36,1.99,wait,{hold:.65});
           break;
         case 'maw':
-          action.x=0;zone('maw',0,2.23,wait);
-          kegs(side*3.04,wait);break;
+          action.x=reverse?s*1.84:0;
+          zone('maw',action.x,reverse?3.08:2.23,wait);
+          kegs((reverse?-s:side)*3.04,wait);break;
         case 'track':
           label='追踪中 · 锁定后再横闪';
           action.at=now+2.35;tracking();break;
@@ -1807,17 +1865,21 @@ const titans53=(()=>{
         chain=action.family54;
       }
       for(const z of zones)B.next=Math.max(B.next,z.until+.52);
+      if(final&&key==='combo56')startFinal57();
+      const spent57=third&&G.families54.has(action.family54);
       if(action.counter55){
-        const route=key==='midnight'?'回中央':key==='maw'||key==='roll'?'向两侧骑':
+        const route=reverse?(key==='ghostfire'?dodgeSide+'侧灯带':'转向'+dodgeSide+'侧'):
+          key==='midnight'?'回中央':key==='maw'||key==='roll'?'向两侧骑':
           key==='ghostfire'?dodgeSide+'侧灯带':revived?'向'+dodgeSide+'飞':'靠'+dodgeSide+'侧';
         action.label=action.name+' · '+route;
         const help=action.guide55?'射金环打断':action.counter55.tip||'集火金环';
-        label='−'+action.cost54+' ♥ · '+action.name+' · '+help+'或'+(key==='ghostfire'?'驶入':'')+route;
+        label=spent57?'③ 本轮免伤 · '+help:
+          (third?'③ ':'')+'−'+action.cost54+' ♥ · '+action.name+' · '+help+'或'+(key==='ghostfire'?'驶入':'')+route;
         note(166,69,.34,.065,'triangle');
         note(111,63,.31,.056,'triangle',.34);
       }else action.label=label;
-      warn((action.cost54===3?'危险 ':'')+label,Math.min(B.next-now,wait+.27),
-        key!=='ghost',key==='ghost'?'anchor':'seal-warning');
+      warn((!spent57&&action.cost54===3?'危险 ':'')+label,Math.min(B.next-now,wait+.27),
+        !spent57&&key!=='ghost',spent57?'crosshair':key==='ghost'?'anchor':'seal-warning');
     }
 
     function positionBoss(t){
@@ -1966,7 +2028,7 @@ const titans53=(()=>{
           reveal(2.61,true);say('灯塔照明 · 幽火易伤',2.35);sound('gold');
           continue;
         }
-        const wounded=hurt(z.cost54,z.crew?seaNames[z.crew.kind]:z.source56||danger[z.kind],false,z.family54);
+        const wounded=hurt(z.cost54,z.crew?seaNames[z.crew.kind]:z.source56||danger[z.kind],false,z.family54,z.x);
         if(wounded){
           if(G.state!=='race')return;
           if(z.crew)afterContact54(z.crew);
@@ -2016,6 +2078,7 @@ const titans53=(()=>{
     }
     function step(dt){
       if(ended)return;
+      if(finale57?.done&&finale57.lethal){settleFinal57();return}
       const t=B.phase,held=Math.max(G.frozen54||0,G.stun||0,G.saved||0);
       checkPhase();
       // 只看本轮的 hurt 记录。掉血、毒发不再清空其他攻击或重置打断条。
@@ -2046,10 +2109,17 @@ const titans53=(()=>{
       }
       if(!held&&pendingBalls56.length)releaseBalls56();
       processZones(dt,held);
+      if(action?.final57===3&&!finale57.done&&!zones.some(z=>z.cost54&&!z.spent)){
+        // 前两段触发过保护也保留末段的反制机会。三段同源，最多判伤一次。
+        finale57.done=true;
+      }
+      settleFinal57();
     }
     const ballTime55=h=>h.duration-h.age+Math.max(0,h.ice||0);
     function cue54(t){
-      if(!action||G.families54.has(action.family54))return null;
+      if(!action)return null;
+      const protected57=G.families54.has(action.family54);
+      if(protected57&&action.final57!==3)return null;
       const paired=active('combo56');
       let lead=null;
       for(const z of zones){
@@ -2058,7 +2128,7 @@ const titans53=(()=>{
         if(!lead||lead.at<t&&z.at>=t||lead.at>=t&&z.at>=t&&z.at<lead.at)lead=z;
       }
       const lanes=[];
-      let cost=action.cost54,text=action.label,time=action.at-t,beat56=paired?1:0;
+      let cost=action.cost54,text=action.label,time=action.at-t,beat56=paired?1:action.final57===3?3:0;
       if(lead){
         cost=lead.cost54;time=(lead.at<t?lead.until:lead.at)-t;
         for(const z of zones){
@@ -2089,6 +2159,10 @@ const titans53=(()=>{
         }else if(time<=0||active('ghost')||action.crew&&!action.crew.live)return null;
       }
       const breakable=winding55()&&!!action.spot55;
+      if(protected57){
+        if(!breakable)return null;
+        text='本轮免伤 · 射金环打断';cost=0;
+      }
       const ready56=!G.dodge&&!G.dodgeCD&&imminent56(G.x);
       return {text,cost,time,lanes,beat56,ready56,breakable,target55:action.target55,stagger:breakable?action.hit/action.stagger:0};
     }
@@ -2120,7 +2194,8 @@ const titans53=(()=>{
       else if(id==='dragon'&&!left('pearl'))goal='回流已停 · 攻击龙珠';
       else if(revived)goal=flightHint()+' 升降';
       else if(extras.some(p=>p.life>0&&p.key==='clone'))goal='击破镜像';
-      return {title:rule.title,cuts:rule.cuts,stage,life,reborn:revived,plate,armor,goal,cue:cue54(t),riposte56:t<riposteUntil56};
+      return {title:rule.title,cuts:rule.cuts,stage,life,reborn:revived,plate,armor,goal,cue:cue54(t),
+        lastStand57:!!finale57?.lethal,riposte56:t<riposteUntil56};
     }
     function free(){
       if(ended)return;

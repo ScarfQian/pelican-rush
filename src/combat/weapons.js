@@ -91,8 +91,8 @@ function legendDress56(p){
       if(id)(modules[id]??=muzzle(id)).visible=true;
       lastSpec=id;
     }
-    if(form>=7)forms[form].rotation.z=reduced?0:.056*sin((G.state==='home'?homeT:sim)*3);
-    if(id==='volley')modules[id].rotation.z=reduced?0:sim*2.5;
+    if(form>=7)forms[form].rotation.z=reduced||close?0:.056*sin((G.state==='home'?homeT:sim)*3);
+    if(id==='volley')modules[id].rotation.z=reduced||close&&aspect<1.18?0:sim*2.5;
   };
 }
 function upgrades(p){
@@ -132,11 +132,12 @@ function upgrades(p){
     }
     if(active){
       const shell=shells[active];
-      shell.rotation.z=!reduced&&(active===8||active===10)?sim*(1.45+G.charge*2):0;
+      shell.rotation.z=!reduced&&(p!==fpGun||aspect>=1.18&&legendKit56.specId()!=='volley')&&(active===8||active===10)?sim*(1.45+G.charge*2):0;
       shell.scale.z=1+G.charge*.27;
     }
     extras.forEach((o,i)=>o.visible=i===4?(G.special>0||G.super||G.charging):lv>=i+2);
-    extras[3].rotation.z=sim*3.85;
+    extras[3].rotation.z=reduced||p===fpGun&&active?0:sim*3.85;
+    if(p===fpGun&&active){extras[2].visible=false;extras[3].visible=false}
     rings.scale.setScalar(1+.102*cos(sim*14)+G.charge*.434);
     const c=G.super?0xffdd35:[0x91fcff,0xf6ff65,0xff9766,0xfc4dbe,0xc572fa][specials.indexOf(G.fxMode)]||0xffff69;
     for(const o of rings.children)if(o.material)o.material=flat(c);
@@ -144,20 +145,26 @@ function upgrades(p){
 }
 const attachments=[upgrades(gun),upgrades(fpGun)];
 const cross=()=>locked()?[W*.5,H*.5]:[(G.aimX+1)*.5*W,(G.aimY+1)*.5*H];
+// 只在同一模拟步复用目标坐标。击破、换阶段和新对象入场后立即重建。
+let targetStamp57=-1,targetCount57=0,targetSet57=null;
+function invalidateTargets57(){targetSet57=null}
 function shootables(){
+  if(targetSet57&&sim===targetStamp57&&targetCount57===hazards.length)return targetSet57;
   const arr=[];
   for(const t of targets)if(t.active&&t.d>.32){
     arr.push({type:'target',ref:t,p:t.pivot.position.clone().add(t.disc.position),r:.842});
   }
   for(const h of hazards)if(h.live&&h.hp>0&&h.d>0)arr.push({type:'object',ref:h,p:poolPoint(h),r:h.kind==='shark'?1.74:h.kind==='ball'?.751:h.w+.1});
   bossTargets53(arr);
+  targetSet57=arr;targetStamp57=sim;targetCount57=hazards.length;
   return arr;
 }
 function cast(x,y,choices,width=0){
   ndc.set(x*2/W-1,1-y*2/H);ray.setFromCamera(ndc,view);
   const line=[];
   for(const q of choices){
-    const d=q.p.clone().sub(ray.ray.origin).dot(ray.ray.direction);
+    if(!alive(q))continue;
+    const d=q.p.dot(ray.ray.direction)-ray.ray.origin.dot(ray.ray.direction);
     if(d<0||d>82)continue;
     const radius=q.r+width+d*(touch?.017:.0049);
     if(ray.ray.distanceSqToPoint(q.p)<=radius*radius)line.push({q,d});
@@ -172,14 +179,14 @@ function burst(x,y,z,r,c){
 }
 function alive(q){return q.type==='target'?q.ref.active:q.type==='boss'?boss.visible&&!B.dead&&(!q.part||q.part.life>0):q.ref.live}
 // 射击、技能和变身撞击共用击破奖励，调用前先将目标从存活集合移除。
-function defeatEnemy(t){
+function defeatEnemy(t,impactPoint=null,own=false){
   if(!t.monsterId&&!seaNames[t.kind])return 0;
   recordMonster53(t);
   G.defeated++;gain(4+relicPower53('coil'));
   if(!t.elite)return 0;
   G.elites++;G.overdrive=Math.max(G.overdrive,relicPower53('sun'));
   raiseLevel();
-  pop('精英击破 · 核心 +'+(G.surge54===2?2:1)+(bayExcluded56()?'':' · 金币 +'+BAY.earn.elite),'#ffdf56',.32);
+  impact57('elite',impactPoint||poolPoint(t),own,t);
   return 500;
 }
 // 暂停页与射击结算共用这些公式。目标护甲、暴击和命中后的追加效果留在 damage 中。
@@ -217,7 +224,9 @@ function gunStats54(){
 }
 function damage(q,power,source='gun',shot54=null){
   if(!alive(q)||G.state!=='race')return false;
-  let critical=false;
+  let critical=false,guarded57=false;
+  const direct57=source==='gun',plate57=q.ref?.monsterId&&plateIntact53(q.ref);
+  const piece57=q.part&&!q.part.iris?q.part.life:0;
   const charged54=endless&&shot54?.charged&&combatForm54()>=2;
   const pierced54=endless&&(charged54||source==='aurora54'||source==='rail54');
   const weak54=endless&&weakPoint54(q);
@@ -226,7 +235,9 @@ function damage(q,power,source='gun',shot54=null){
   if(q.type==='object'&&q.ref.monsterId){
     const scale=monsterScale53(q.ref);
     const pierce56=pierced54||endless&&legendKit56.piercing(q,source);
-    power*=pierce56&&scale>0?Math.max(1,scale):scale;
+    const reducedScale=pierce56&&scale>0?Math.max(1,scale):scale;
+    guarded57=reducedScale<1;
+    power*=reducedScale;
   }
   if(source==='gun'||source==='riderCopy'){
     const crit=perk('crit'),critPower=perk('critPower');
@@ -255,58 +266,73 @@ function damage(q,power,source='gun',shot54=null){
       // 穿甲强化可命中的部位，所有阶段锁和生命下限仍由首领自己处理。
       if(pierced54&&!weak54)power*=1.25;
       legendKit56.counter(q,source);
-      lost54=strikeMeasured54(q,power);
-    }else strikeBoss(q,power);
+    }
+    lost54=strikeMeasured54(q,power);
+    guarded57=lost54+.001<power&&!weak54&&!(piece57>0&&q.part.life===0);
+    if(B.dead||piece57>0&&q.part.life<=0||B.eye<=0||lost54===0)invalidateTargets57();
     n=13;gain(.42);
   }else if(q.type==='target'){
-    t.active=false;t.pivot.visible=false;G.targetHits++;collectRune53(t);big=true;n=t.isGold?250:100;
+    invalidateTargets57();t.active=false;t.pivot.visible=false;G.targetHits++;collectRune53(t);big=true;n=t.isGold?250:100;
   }else{
     const before54=t.hp;
     t.hp-=power;
     if(endless&&t.monsterId)hitFoe54(t,power,source);
     lost54=before54-Math.max(0,t.hp);
     if(t.hp<=0){
-      t.live=false;big=true;n=raids.points[t.kind]||(t.kind==='ball'?160:80);G.kills++;
-      n+=defeatEnemy(t);
+      t.live=false;big=true;invalidateTargets57();n=raids.points[t.kind]||(t.kind==='ball'?160:80);G.kills++;
+      n+=defeatEnemy(t,p,direct57);
       if(t.kind==='barrel'){
         burst(p.x,p.y,p.z,5.4,0xff9841);blast(p,5.4,6);
-        if(t.d<3.51)hurt(1,'水桶冲击');
+        if(t.d<3.51)hurt(1,'水桶冲击',false,'',t.x);
       }
       if(t.kind==='bird')for(let j=0;j<(t.stolen||0)+2;j++)loot(j===0?'box':'fish',clamp(t.x,-3.28,3.28),Math.max(4,t.d)+j*1.82);
       if(t.kind==='drop'||(t.kind==='shark'&&!t.elite)||(t.kind==='crate'&&rand()<.42))loot(t.kind==='shark'?'core':pick(['fish','gem','box','boost']),clamp(t.x,-3.5,3.5),Math.max(2,t.d));
     }
   }
+  const broken57=piece57>0&&q.part.life<=0||plate57&&t.plateFloor===1;
+  if(lost54>0||q.type==='target'||guarded57){
+    const kind=broken57?'break':guarded57?'armor':critical?'crit':weak54||t?.isGold?'weak':'normal';
+    if(!big||!t?.elite||broken57)impact57(kind,p,direct57,t||q.part);
+    if(big&&t?.monsterId&&!t.elite)impact57('kill',p,false,t);
+    if(t?.monsterId&&t.live&&(direct57||broken57)){
+      t.kick57=sim;t.kickSize57=broken57?.19:critical?.12:.068;
+    }
+    if(big||direct57&&!guarded57&&sim-(G.lastSpray57??-1)>.064){
+      G.lastSpray57=sim;splash(p,big);
+    }
+  }
   if(endless&&lost54>0){
-    recordDamage54(q,lost54,source,critical,weak54,shot54?.style,u,v);
+    recordDamage54(q,lost54,source,critical,weak54,shot54?.style,u,v,guarded57);
     if(q.type==='boss'||t?.monsterId)wakeOnHit54(q,power,source);
     if(source==='gun')legendKit56.onHit(q);
   }
   if(big||q.type==='boss'&&source==='gun'&&sim-G.lastFire>.38){combo();G.lastFire=sim}
   if(source==='gun')relicImpact53(q,critical);
-  splash(p,big);G.hit=.155;
   if(n){
     const score=points(n*(G.air>.2&&!G.super?2:1),true);
     if(big||G.lastFire===sim)addText('+'+score,t?.isGold?'#ffe13e':'#ffffff',u,Math.max(.22,v-.055),.72);
   }
-  // 同一步中的穿透、溅射和补发共用同类命中声。得分与受击逻辑仍分别结算。
-  const cue55=big?(t?.isGold?4:2):1;
-  if(hitAudio55.at!==sim){hitAudio55.at=sim;hitAudio55.mask=0}
-  if(!(hitAudio55.mask&cue55)){
-    hitAudio55.mask|=cue55;
-    if(big)sound(t?.isGold?'gold':'hit',Math.min(5,multiplier()));
-    else note(243,342,.082,.022,'triangle');
-  }
   return true;
 }
-const hitAudio55={at:-1,mask:0};
 function blast(at,r,power,exclude){
   for(const q of shootables()){
     if(q.ref&&q.ref===exclude)continue;
     if(q.p.distanceTo(at)<r&&q.type!=='boss')damage(q,power,'blast');
   }
 }
-function tracer(a,b,style,scale=1){
-  rays.push({a,b,style,t:0,len:style==='laser'?.108:.149,scale,seed:rand()});
+function tracer(a,b,style,scale=1,shot=null){
+  const cap=[12,20,32,46][fxQuality57()];
+  const main=!!shot;
+  if(rays.length>=cap){
+    const i=rays.findIndex(o=>!o.main);
+    if(i<0&&!main)return;
+    rays.splice(Math.max(i,0),1);
+  }
+  const rapid=main&&G.wait<G.cadence/6;
+  rays.push({a,b,style,main,level:shot?.level||0,charged:!!shot?.charged,
+    paint:main&&['water','ocean'].includes(style)?shotPaint57(shot):null,
+    t:0,len:main&&shot.charged?.131:rapid?.077:style==='laser'?.088:.106,
+    scale,alpha:rapid&&G.shots%2?.5:main?1:.67,seed:rand()});
 }
 // 松开、失焦和蓄力切换只中断连射。已经发射的那一轮仍要等完冷却。
 function releaseFire55(){
@@ -324,14 +350,11 @@ function fireRound55(charged,feedback){
   const heavy=charged||style==='ocean';
   G.wait=shotInterval54(level,style,charged);
   G.shots++;
-  if(feedback){
-    G.recoil=heavy?1.25:.83;sound(heavy?'boom':'spray');
-    if(style==='laser')note(769,213,.091,.019,'triangle');
-  }
   const gunPoint=G.chase?gun:fpGun;
   const shotOrigin=gunPoint.localToWorld(new V(0,0,-.675));
   const origin=G.chase?project(shotOrigin):(()=>{const p=shotOrigin.project(firstCam);return [(1+p.x)/2,(1-p.y)/2]})();
   const shot={x,y,level,style,charged,heavy};
+  if(feedback)fireCue57(shot,origin);
   const main=fireWeaponVolley(shot,origin);
   if(main)primaryConnected(main);
   extraShots(origin,shot);
@@ -370,7 +393,7 @@ function fireWeaponVolley(shot,origin,copyFrom=null){
     let b=[ax/W,y/H],victims=cast(ax,y,list,width);
     const aim=ray.ray.at(24,new V());
     if(style==='fishgun'&&!charged){
-      const q=victims[0]||list.sort((a,b)=>ray.ray.distanceSqToPoint(a.p)-ray.ray.distanceSqToPoint(b.p))[0];
+      const q=victims[0]||list.filter(alive).sort((a,b)=>ray.ray.distanceSqToPoint(a.p)-ray.ray.distanceSqToPoint(b.p))[0];
       if(q){
         const o=grab('torpedo');
         if(copyFrom)o.position.copy(copyFrom);else o.position.set(G.x+.25,G.air+1.77,-1.38);
@@ -419,7 +442,7 @@ function fireWeaponVolley(shot,origin,copyFrom=null){
         if(heavy){burst(p.x,.15,p.z,4.21*radiusScale,0x6ffbff);blast(p,4.28*radiusScale,3*specialPower)}
       }
     }
-    tracer(a,b,G.overdrive?'gold':charged?'ocean':style,(charged?2.66:heavy?1.98:1)*(1+.29*G.pressure));
+    tracer(a,b,G.overdrive?'gold':charged?'ocean':style,charged?2.4:heavy?1.6:1,copyFrom?null:shot);
   }
   if(endless&&!copyFrom){
     if(level>=6)firePower54(shot,origin,list,firstImpact);
