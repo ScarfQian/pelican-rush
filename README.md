@@ -1,10 +1,16 @@
 # 鹈鹕飞骑 · Pelican Rush
 
-[**立即开玩 V5.3**](https://scarfqian.github.io/pelican-rush/play/)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[V5.2 潮汐试炼](https://scarfqian.github.io/pelican-rush/v5.2/)　·　[V5.2 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.2/)　·　[V5.1 旧版](https://scarfqian.github.io/pelican-rush/v5.1/)　·　[V5.1 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
+[**立即开玩 V5.3.1**](https://scarfqian.github.io/pelican-rush/play/?v=5.3.1)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[V5.2 潮汐试炼](https://scarfqian.github.io/pelican-rush/v5.2/)　·　[V5.2 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.2/)　·　[V5.1 旧版](https://scarfqian.github.io/pelican-rush/v5.1/)　·　[V5.1 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
 
 一只戴头盔的鹈鹕，一辆自行车，一门水炮。从阳光海湾出发，穿过雨林峡谷和霓虹立交，躲开冰墙、追踪弹与落雷，最后在云层上迎战雷霆凤凰。可以贴着车把瞄准，也可以切到车后看路。
 
-[![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/)
+[![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/?v=5.3.1)
+
+## V5.3.1 开局卡顿修复
+
+如果选完技能后画面停在 0:00，请从[流畅画质入口](https://scarfqian.github.io/pelican-rush/play/?v=5.3.1&lite=1)重新打开。补丁调整了画面更新、慢帧计时和海岸布景的绘制方式。网页版沿用原有 V5.3 存档、骑手证和榜单。打开旧标签页时请刷新，保留网站数据。
+
+[下载 V5.3.1 单文件](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.3.1)　·　[修复记录](https://scarfqian.github.io/pelican-rush/devlog.html)
 
 ## V5.3.0 群岛远征
 
@@ -74,7 +80,7 @@
 | [更新计划](docs/roadmap.md) | 目标日期、阶段任务与验收条件 | [阅读](https://scarfqian.github.io/pelican-rush/roadmap.html) |
 | [游戏设计](docs/design.md) | 怪物攻击、排名、养成与技能进化 | [阅读](https://scarfqian.github.io/pelican-rush/design.html) |
 
-[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。V5.3 按照[航线与首领](https://github.com/ScarfQian/pelican-rush/issues/9)和[远征记录与排行](https://github.com/ScarfQian/pelican-rush/issues/10)分别跟进。[V5.2 跟进事项](https://github.com/ScarfQian/pelican-rush/issues/8)记录委托、升级节奏与精英战的反馈计划。本次没有运行游戏测试，兼容性和数值平衡仍待反馈。
+[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。V5.3 按照[航线与首领](https://github.com/ScarfQian/pelican-rush/issues/9)和[远征记录与排行](https://github.com/ScarfQian/pelican-rush/issues/10)分别跟进。[V5.2 跟进事项](https://github.com/ScarfQian/pelican-rush/issues/8)记录委托、升级节奏与精英战的反馈计划。V5.3.1 针对开局卡顿做了访客模式排查，跨设备兼容性和数值平衡仍待反馈。
 
 ## 维护游戏
 

@@ -291,6 +291,6 @@ function victory(){
   release();G.state='victory';G.champ=0;G.air=G.vy=G.flash=G.inked=G.slip=G.saved=0;
   G.super=G.dodge=G.gliding=G.boosting=G.trick=G.brake=G.dizzy=G.touchBoost=0;
   G.chase=true;G.faceWin=true;champion=true;G.x=0;gameCoast.visible=true;
-  $('tools').hidden=$('hud').hidden=true;bike.visible=groundShadow.visible=true;actors.visible=false;renderer.shadowMap.enabled=true;
+  $('tools').hidden=$('hud').hidden=true;bike.visible=groundShadow.visible=true;actors.visible=false;renderer.shadowMap.enabled=!lowGraphics;
   for(let i=0;i<144;i++)fireworks.push({x:rand(),y:range(-1,0),v:range(.25,.53),size:range(3,9),angle:range(0,TAU),color:pick(['#ffcc22','#ee525d','#6cfcff','#fff7db','#ff87cc'])});
 }

@@ -87,7 +87,7 @@ function cottage(p,x,z,c,h){
   for(let j=-6;j<=6;j++)box(g,j%2?snow:tomato,-3.077,2.81,j*.518,1.41,.10,.52).rotation.z=.248;
 }
 for(let i=0;i<14;i++){
-  const village=group(shore),z=0;chunks.push(village);
+  const village=new T.Group(),z=0;chunks.push(village);
   if(i%3!==1)cottage(village,range(12.3,16),z,pick([0xffb67e,0x54d4cf,0xffe491,0x96dfeb,0xff9180]),i%4===0?5.39:3.455);
   else for(let j=0;j<3;j++)rock(village,0x318f78,range(15,21),1,z-j*3,range(2,5),range(2.6,6),3.85,1);
   palm(village,7.35,z+1.01,range(.73,1.352),range(0,PI));
@@ -104,7 +104,42 @@ for(let i=0;i<14;i++){
     rock(village,pick([0x658989,0x437785,0x77a6a0]),-6.94,-.331,z-2.5*j,.645,.6,1.54);
   }
 }
-chunks.forEach(batch);
+// 海岸上的房屋和树木只随路段平移。跨路段合批，同一几何和材质只提交一次。
+const shoreBatches=(()=>{
+  const batches=new Map();
+  for(const village of chunks){
+    village.updateMatrixWorld(true);
+    village.traverse(o=>{
+      if(!o.isMesh)return;
+      const key=o.geometry.id+'/'+o.material.id;
+      if(!batches.has(key))batches.set(key,{geometry:o.geometry,material:o.material,parts:[]});
+      batches.get(key).parts.push({matrix:o.matrixWorld,offset:village.position});
+    });
+    village.clear();
+  }
+  return Array.from(batches.values(),({geometry,material,parts})=>{
+    const model=new T.InstancedMesh(geometry,material,parts.length);
+    model.frustumCulled=false;
+    model.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    parts.forEach(({matrix},i)=>model.setMatrixAt(i,matrix));
+    shore.add(model);
+    return {model,parts};
+  });
+})();
+function moveShore(){
+  for(let j=0;j<chunks.length;j++){
+    const d=((j*12-travel+19)%168+168)%168-19;
+    chunks[j].position.set(deltaX(d)+1,levelY(d)-shore.position.y,-d);
+  }
+  for(const {model,parts} of shoreBatches){
+    const a=model.instanceMatrix.array;
+    for(let i=0,k=12;i<parts.length;i++,k+=16){
+      const {matrix,offset}=parts[i],m=matrix.elements;
+      a[k]=m[12]+offset.x;a[k+1]=m[13]+offset.y;a[k+2]=m[14]+offset.z;
+    }
+    model.instanceMatrix.needsUpdate=true;
+  }
+}
 const arch=group(bayBackdrop);
 for(const x of [-5.267,5.267]){
   cyl(arch,0x038899,x,3.426,0,.173,6.848,.166,12);
@@ -350,10 +385,7 @@ function roadFrame(){
   shore.visible=endless?game.stage===0:!bridge&&game.stage!==3;
   harbor.visible=game.stage===1;
   shore.position.y=-1.56-hill(travel)-rainbowH(0);
-  for(let j=0;j<chunks.length;j++){
-    const d=((j*12-travel+19)%168+168)%168-19;
-    chunks[j].position.set(deltaX(d)+1,levelY(d)-shore.position.y,-d);
-  }
+  if(shore.visible)moveShore();
   harbor.children.forEach((o,j)=>{
     const d=((35*j-travel+23)%175+175)%175-23;
     o.position.set(deltaX(d)+9.15,levelY(d),-d);

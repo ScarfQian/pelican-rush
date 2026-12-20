@@ -45,6 +45,11 @@ function pose(dt,menu=false){
   const flying=active&&endless&&G.flying;
   const wing=win?1.95:flying?1.75:superOn?1.6:active&&G.gliding?1.51:active&&G.brake?.882:0;
   const t=menu?homeT:sim;
+  duck.visible=active&&(G.pet||ability('duck'));
+  secondTurret.visible=G.pet&&ability('duck');
+  duck.position.set(G.x+(G.x>2?-1.28:1.28),.043+.048*sin(t*9.4)+G.air*(flying?1:.64),G.chase?.66:-2.69);
+  duck.rotation.z=sin(t*7)*.062;
+  if(active&&!bike.visible&&!G.dodge&&!echoes.length)return;
   for(const {flipper,s} of flippers){
     const factor=menu?0:approach(flipper.userData.spread||0,wing,13,dt);
     flipper.userData.spread=factor;
@@ -82,10 +87,6 @@ function pose(dt,menu=false){
     const f=(t*2.7+i*.147)%1;
     o.position.set(.135*sin(i*3.22),.149+.51*f,1.16+1.339*f);o.scale.setScalar(.094+f*.274);
   });
-  duck.visible=active&&(G.pet||ability('duck'));
-  secondTurret.visible=G.pet&&ability('duck');
-  duck.position.set(G.x+(G.x>2?-1.28:1.28),.043+.048*sin(t*9.4)+G.air*(flying?1:.64),G.chase?.66:-2.69);
-  duck.rotation.z=sin(t*7)*.062;
   if(menu)for(const update of attachments)update();
 }
 const originalSky=sky.material;

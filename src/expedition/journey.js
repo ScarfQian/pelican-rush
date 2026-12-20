@@ -192,7 +192,7 @@ function returnRoad53(){
   $('journey').hidden=true;
   $('home').inert=$('tools').inert=$('hud').inert=false;
   if(G.relicMessage){pop('获得遗物 · '+G.relicMessage,'#ffe977',.39);G.relicMessage=''}
-  G.state='race';clearInput();lastNow=performance.now();audioOn();captureMouse();drawHud();
+  G.state='race';clearInput();resumeFrames();audioOn();captureMouse();drawHud();
 }
 function flight53(dt,throttle){
   G.gliding=true;G.trick=false;G.air=clamp(G.air+(throttle*5.9+(G.flightLift>0?4:0))*dt,.18,6.35);

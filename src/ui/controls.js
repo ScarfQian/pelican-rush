@@ -65,7 +65,7 @@ function say(msg,seconds=2.5){$('tip').textContent=msg;game.toast=seconds;$('tip
 function switchView(){
   if(game.state!=='race')return;
   game.chase=!game.chase;world.focus?.({preventScroll:true});game.aimX=0;game.aimY=0;game.yaw=game.pitch=0;game.fire=false;
-  bike.visible=groundShadow.visible=game.chase;renderer.shadowMap.enabled=game.chase;
+  bike.visible=groundShadow.visible=game.chase;renderer.shadowMap.enabled=game.chase&&!lowGraphics;
   if(game.chase)updateSun();
   say(game.chase?'第三人称':'第一人称',1.06);sound('tap');
 }
@@ -78,7 +78,7 @@ function setScreen(inGame){
   road.visible=rails.visible=verges.visible=!inGame;stripes.visible=false;
   menuCoast.visible=!inGame;
   bike.visible=groundShadow.visible=!inGame||game.chase;
-  renderer.shadowMap.enabled=bike.visible;
+  renderer.shadowMap.enabled=bike.visible&&!lowGraphics;
 }
 let stickPointer=null,aimPointer=null;
 function clearInput(){
@@ -203,7 +203,7 @@ function start(){
   if(!$('bayAsk').open&&bayOpen)closePort();
   if($('bayAsk').open||!['home','end'].includes(G.state))return;
   eventOff();hideDialog();audioOn();clearInput();initRun();startOnline();
-  lastNow=performance.now();musicNext=0;G.bossDrop=138;
+  musicNext=0;G.bossDrop=138;
   $('tools').hidden=false;$('draft').hidden=true;
   roadStream53('road',()=>{firstWave();
   for(const d of [32,50])spawnTarget(d);
@@ -215,6 +215,7 @@ function start(){
   say(endless?(regionName53()+' · '+region53().advice):(touch?'摇杆控制骑行 · 点按射击 · 双击跳跃键滑翔':'左键射击 · 空格跳跃 · Q / E 闪避 · R 变身'),4.22);
   cameraRace(0);actorStep(0,0);coast(0,0,false);roadFrame();drawHud();
   if(endless){queueReward('start',offerRules.start);render();startChoices()}
+  if(G.state==='race')resumeFrames();
 }
 function pause(){
   if(G.state!=='race')return;
@@ -222,7 +223,7 @@ function pause(){
 }
 function resume(){
   if(R.pending.length){returnToDraft();return}
-  hideDialog();lastNow=performance.now();G.state='race';clearInput();captureMouse();audioOn();sound('tap');
+  hideDialog();G.state='race';resumeFrames();clearInput();captureMouse();audioOn();sound('tap');
 }
 function home(){
   $('draft').hidden=true;cleanBattle();clearBuild();updateBar();
@@ -234,7 +235,7 @@ function home(){
   resetHazards53();setExpeditionScenery();hideRelicDrones53();
   water.position.y=-.75;islands.position.y=0;stageFx(0);pose(0,true);
   refreshBay();showBayHome();paintGarage(profile.equipped);
-  ctx.clearRect(0,0,W,H);previewCamera();updateSun();
+  ctx.clearRect(0,0,W,H);previewCamera();updateSun();resumeFrames();
 }
 function endGame(result){
   if(G.state==='end')return;

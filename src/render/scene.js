@@ -2,15 +2,16 @@ const $=id=>document.getElementById(id);
 const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#ic-'+name+'"/></svg>';
 const world=$('world'), fx=$('fx'), ctx=fx.getContext('2d');
 const T=window.THREE;
-let renderer;
+const lightStart=new URLSearchParams(location.search).get('lite')==='1';
+let lowGraphics=lightStart,renderer;
 try{
-  renderer=new T.WebGLRenderer({canvas:world,antialias:true,alpha:false,powerPreference:'high-performance'});
+  renderer=new T.WebGLRenderer({canvas:world,antialias:!lightStart,alpha:false,powerPreference:'high-performance'});
 }catch(e){
   $('loading').textContent='无法启动 3D 画面。请用支持 WebGL 的浏览器打开，并开启硬件加速。';
   return;
 }
 renderer.outputColorSpace=T.SRGBColorSpace;
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=!lowGraphics;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.autoClear=false;
 const V=T.Vector3, TAU=Math.PI*2, PI=Math.PI, sin=Math.sin, cos=Math.cos, abs=Math.abs;
@@ -140,7 +141,7 @@ function illuminate(root,shadows){
   const light=new T.DirectionalLight(0xfff0d6,2.18);light.position.set(5,8,-4);root.add(light);
   const rim=new T.DirectionalLight(0xbdecff,.87);rim.position.set(-4,3,3);root.add(rim);
   if(shadows){
-    light.castShadow=true;light.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);
+    light.castShadow=true;light.shadow.mapSize.set(1024,1024);
     Object.assign(light.shadow.camera,{left:-4.6,right:4.6,top:4.6,bottom:-4.6,near:.1,far:24});
     light.shadow.camera.updateProjectionMatrix();light.shadow.bias=-.00025;light.shadow.normalBias=.013;
     root.add(light.target);

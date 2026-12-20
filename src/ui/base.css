@@ -83,6 +83,8 @@ body:not(.touch) #pad,.touch #hints{display:none}
 #boot{position:absolute;inset:0;background:#5dd4fa;z-index:10;display:grid;place-content:center;text-align:center;gap:15px;justify-items:center;padding:22px}
 #boot b{font:400 42px/1 var(--round);color:white;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
 #boot span{max-width:480px}
+#recover{padding:12px 22px;border:3px solid var(--ink);border-radius:24px;color:var(--ink);background:var(--yellow);box-shadow:0 4px var(--ink);text-decoration:none}
+#recover:focus-visible{outline:4px solid white;outline-offset:6px}
 @media(max-aspect-ratio:6/5) and (min-aspect-ratio:1/1){
  #intro{width:47vw;left:25%}
  #actions{gap:1.8vmin}

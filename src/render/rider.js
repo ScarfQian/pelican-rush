@@ -373,6 +373,8 @@ function reposition(o,a,b){
 function pedal(dt,v,t,lean){
   wheelPhase=(wheelPhase-v*dt/.55)%TAU;
   pedalPhase=(pedalPhase+v*dt/1.395)%TAU;
+  // 第一人称镜头只需要踏板相位，切回跟车视角再计算车轮、双腿和飘带。
+  if(!bike.visible)return;
   const bob=.026*sin(2*pedalPhase),tilt=.019*cos(pedalPhase);
   for(const wh of wheelsets)wh.rotation.x=wheelPhase;
   bike.rotation.z=lean+tilt;

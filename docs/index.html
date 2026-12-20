@@ -1,7 +1,7 @@
 ---
 layout: bay
 key: home
-title: V5.3 群岛远征
+title: V5.3.1 群岛远征
 description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈鹕飞骑 V5.3 支持第一与第三人称、无限远征、独立公开排行和单文件离线游玩。
 ---
 <section class="hero" aria-label="鹈鹕飞骑 · 群岛远征">
@@ -10,11 +10,12 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
     <h1>{% include logotype.svg %}</h1>
     <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 一圈一座岛，飞上天空之城！</p>
     <div class="actions">
-      <a class="button yellow" href="./play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
+      <a class="button yellow" href="./play/?v=5.3.1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
       <a class="button" href="#glory"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v2h4v3c0 3.6-2.3 6-6 6.5A6 6 0 0 1 13 16v3h4v2H7v-2h4v-3a6 6 0 0 1-3-1.5C4.3 14 2 11.6 2 8V5h4zm0 4H4v1q0 3 2.6 4Q6 10 6 7zm12 0q0 3-.6 5Q20 11 20 8V7z"/></svg>本周前三 ↓</a>
     </div>
     <div class="heroTools">
-      <a class="download" href="./play/index.html" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
+      <a class="download" href="./play/?v=5.3.1&amp;lite=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>流畅画质</a>
+      <a class="download" href="./play/index.html?v=5.3.1" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
       <button class="download" id="share" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12l10-6M8 12l10 6" stroke="currentColor" stroke-width="2.4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg><span aria-live="polite">分享游戏</span></button>
     </div>
     <input id="manual" aria-label="请手动复制游戏地址" readonly hidden>
@@ -101,7 +102,7 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
 <div>
 <span class="eyebrow">CHOOSE A RIDE</span><h2>这次骑多远？</h2>
 <p>第一次玩可以先来一局 60 秒挑战。想试试技能搭配，就选默认的无限模式。</p>
-<a class="button yellow" href="./play/">去选模式 <span aria-hidden="true">→</span></a>
+<a class="button yellow" href="./play/?v=5.3.1">去选模式 <span aria-hidden="true">→</span></a>
 </div>
 <div class="routes">
   <div><strong>∞</strong><div><h3>无限远征</h3><p>开局、每过 30 秒、每次打赢首领都能三选一。三段公路各骑 40 秒，击败首领再选一件遗物。收齐三枚符文，还能去深海遗迹挑战远古海龙。</p></div></div>
@@ -134,7 +135,7 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
   <a class="link" href="./v5/">玩 V5 海湾传奇 →</a>　<a class="link" href="./v4/">玩原版 V4 →</a>　<a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a></div>
   <nav aria-label="开发文档">
     <a href="./devlog.html"><b>开发日志</b>每圈换岛，成绩如何比较 <span>↗</span></a>
-    <a href="./changes.html"><b>版本更新</b>V5.3 群岛远征与历次更新 <span>↗</span></a>
+    <a href="./changes.html"><b>版本更新</b>V5.3.1 开局修复与历次更新 <span>↗</span></a>
     <a href="./roadmap.html"><b>更新计划</b>目标日期与 GitHub 进度 <span>↗</span></a>
     <a href="./design.html"><b>设计方案</b>首领弱点、隐藏航线与遗物 <span>↗</span></a>
   </nav>

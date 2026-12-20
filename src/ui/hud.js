@@ -1,22 +1,26 @@
 function htmlIf(el,s){if(el.__last!==s){el.innerHTML=s;el.__last=s}}
+function hudText(id,value){
+  const el=$(id),text=String(value);
+  if(el.textContent!==text)el.textContent=text;
+}
 function drawHud(){
   const seconds=Math.max(0,Math.ceil(G.time));
-  $('time').textContent=timeLabel(endless?G.elapsed:seconds);
+  hudText('time',timeLabel(endless?G.elapsed:seconds));
   $('clock').classList.toggle('danger',!endless&&seconds<=10);
   $('rankFlash').hidden=!endless||!G.rankFx;
   if(endless){
     const segment=G.elapsed%unitTime;
-    $('tier').textContent='第 '+(G.rank+1)+' 阶';
-    $('nextRank').textContent=Math.ceil(unitTime-segment)+'s 升级';
+    hudText('tier','第 '+(G.rank+1)+' 阶');
+    hudText('nextRank',Math.ceil(unitTime-segment)+'s 升级');
     $('rankBar').style.width=(segment/unitTime*100)+'%';
     $('rankBox').classList.toggle('levelUp',G.rankFx>0);
-    $('powerRead').textContent='伤害 +'+rankDamage(G.rank)+'%';
-    $('rateRead').textContent='射速 +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%';
+    hudText('powerRead','伤害 +'+rankDamage(G.rank)+'%');
+    hudText('rateRead','射速 +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%');
   }
-  $('speed').textContent=Math.round(G.v*3.6);$('gameScore').textContent=G.score;
+  hudText('speed',Math.round(G.v*3.6));hudText('gameScore',G.score);
   $('combo').hidden=G.combo<1;
   const tier=multiplier(),word=({1:'GOOD',2:'GREAT',3:'AWESOME',5:'AMAZING',8:'LEGENDARY'})[tier];
-  $('combo').textContent=word+' '+G.combo+' ×'+tier;
+  hudText('combo',word+' '+G.combo+' ×'+tier);
   $('tip').style.opacity=G.notice?0:clamp(G.toast*3.12,0,1);
   $('alert').hidden=!G.notice;
   if(!G.secret)drawContract();
@@ -26,7 +30,7 @@ function drawHud(){
   if(G.stage===3)bossHud53();
   $('energy').style.width=(G.super?100*G.super/G.superDuration:G.energy)+'%';
   $('nitro').style.width=(100*G.nitro/G.maxNitro)+'%';
-  $('percent').textContent=G.super?Math.ceil(G.super)+'s':Math.floor(G.energy)+'%';
+  hudText('percent',G.super?Math.ceil(G.super)+'s':Math.floor(G.energy)+'%');
   $('ult').classList.toggle('ready',G.energy>=100||G.super>0);
   htmlIf($('hearts'),icon('heart').repeat(G.hp)+icon('heart').replace('class="ico"','class="ico lost"').repeat(Math.max(0,G.maxHp-G.hp)));
   htmlIf($('model'),'<b>Lv.'+(G.super?5:G.level)+'</b>'+(G.super?guns[4]:G.special?lootInfo[G.fxMode][0]:guns[G.level-1])+'<small>'+coreMeter()+'</small>');
@@ -43,7 +47,8 @@ function drawHud(){
   tag('coins',G.spoils);
   if(fairRide)tag('flag-checkered','公平');
   htmlIf($('buffs'),tags.join(''));
-  $('jump').lastChild.nodeValue=G.flying?'上升':G.gliding?'滑翔中':G.air>.06?'展翼':'跳跃';
+  const jumpLabel=G.flying?'上升':G.gliding?'滑翔中':G.air>.06?'展翼':'跳跃';
+  if($('jump').lastChild.nodeValue!==jumpLabel)$('jump').lastChild.nodeValue=jumpLabel;
   $('slideL').style.opacity=$('slideR').style.opacity=G.dodgeCD?.44:1;
 }
 function drawRays(dt){
@@ -88,7 +93,7 @@ function atmosphere(){
   }
   if(G.weather>.05){
     ctx.save();ctx.globalAlpha=G.weather*.48;ctx.strokeStyle='#dfffff';ctx.lineWidth=1.39;ctx.beginPath();
-    for(let j=0;j<165;j++){
+    for(let j=0;j<(lowGraphics?55:165);j++){
       const y=(j*.07654+sim*(.8+(j%4)*.14))%1*H,x=(j*.618035+.41-y*.00031)%1*W;
       ctx.moveTo(x,y);ctx.lineTo(x-4,y+min*.038);
     }
@@ -122,7 +127,7 @@ function drawEffects(dt){
     fade.addColorStop(0,'rgba(255,50,12,0)');fade.addColorStop(1,'rgba(255,83,18,'+game.flash+')');
     ctx.fillStyle=fade;ctx.fillRect(0,0,W,H);
   }
-  if(!reduced&&game.v>9.4){
+  if(!lowGraphics&&!reduced&&game.v>9.4){
     ctx.save();ctx.translate(W*.5,H*.5);
     ctx.strokeStyle='rgba(245,255,255,'+Math.min(.42,(game.v-9.4)*.128)+')';ctx.lineWidth=2.4;
     for(let i=0;i<44;i++){

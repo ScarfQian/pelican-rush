@@ -228,7 +228,7 @@ function fireWeaponVolley(shot,origin,copyFrom=null){
   return firstImpact;
 }
 function weaponTick(dt,dz){
-  for(const update of attachments)update();
+  attachments[G.chase?0:1]();
   if(G.fire||keys.has('KeyJ'))spray();
   if(G.pet){
     G.petWait-=dt*G.cadence;

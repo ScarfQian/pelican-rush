@@ -112,7 +112,7 @@ function submitCard(index){
   if(R.notice){pop('进化 · '+R.notice,'#ffe35a',.426);R.notice=''}
   else if(source!=='start')pop(s.name+' '+(s.halfAt?'×'+R.masteries[s.id]:'Lv.'+level(s.id)),'#faffd3');
   else sound('go');
-  lastNow=performance.now();audioOn();captureMouse();drawHud();
+  resumeFrames();audioOn();captureMouse();drawHud();
 }
 function inspectBuild(origin){
   atlasOrigin=origin;

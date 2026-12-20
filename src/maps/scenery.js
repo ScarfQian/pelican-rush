@@ -1,6 +1,6 @@
 // 群岛远征。布景仅读取比赛状态，不参与碰撞，也不消耗关卡、掉落和选卡的随机序列。
 function setExpeditionScenery(){archipelago53.reset()}
-function sceneryStep(dt,dz){archipelago53.step(dt,dz)}
+function sceneryStep(dt,dz,draw){archipelago53.step(dt,dz,draw)}
 
 const archipelago53=(()=>{
   const root=group(gameCoast);
@@ -1066,7 +1066,7 @@ const archipelago53=(()=>{
   // 近景风雪、火星、尘砂、气泡与飞行气流共用一个实例池。保留准星附近的清晰视野。
   const grain=new T.Object3D();
   function makeDust(){
-    if(reduced)return;
+    if(reduced||lowGraphics)return;
     const colors={bay:variant===2?0xffaf91:0xd9fbff,jungle:variant===2?0xffde53:0xb0fe73,ice:0xe9fbff,
       lava:variant===2?0xac96be:0xffaf27,sand:0xffda98,neon:look.trim,ghost:0x79ffe2,sky:0xe6ffff,
       gold:0xffea79,dragon:0x71dbff,shadow:0xff99ec,time:0xb5cfff};
@@ -1135,7 +1135,7 @@ const archipelago53=(()=>{
     const [horizon,row]=G.secret?[secretHorizon,secretRow]:scenes[style];
     const far=strip(74,.24);
     horizon(far);variantHorizon(far);celestial();
-    const n=touch?7:9;
+    const n=lowGraphics?6:touch?7:9;
     for(let i=0;i<n;i++){
       const p=strip(6+i*18,1,n*18);
       row(p,i);variantRow(p,i);
@@ -1169,7 +1169,7 @@ const archipelago53=(()=>{
   function weather(dt){
     sync();if(active)applyWeather(dt);
   }
-  function step(dt,dz){
+  function step(dt,dz,draw){
     if(!endless||G.state==='home')return;
     sync();
     // G.flying 由凤凰涅槃和战斗清场设置。空战保留地平线与周围空岛，撤去整条道路及车影。
@@ -1177,7 +1177,7 @@ const archipelago53=(()=>{
     groundShadow.visible=G.chase&&!G.flying;
     scroll+=dz;
     if(!reduced)clock+=dt;
-    place();drift();
+    if(draw){place();drift()}
   }
   // 路段中每隔 18 m 放一对主塔。赛道切片据此悬挂缆索，弯道两端都落在塔顶。
   function spanAt(d){return frac((d+scroll-6)/18)}
