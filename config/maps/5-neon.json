@@ -13,6 +13,12 @@
   ],
   "risk": 4,
   "advice": "高速蓄满电磁脉冲，清除敌弹并击晕机械怪",
+  "hunt55": {
+    "name": "脉冲疾驰",
+    "elite": [36, 88],
+    "interval": [0.9, 0.94],
+    "signature": "grid"
+  },
   "course54": {
     "lesson": "加速充电 · 满电自动释放 EMP",
     "chargeRate": 22,

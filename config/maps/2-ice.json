@@ -13,6 +13,12 @@
   ],
   "risk": 3,
   "advice": "刹车蓄力，松开增伤，穿过冰墙缺口",
+  "hunt55": {
+    "name": "刹车突围",
+    "elite": [39, 90],
+    "interval": [1.09, 0.96],
+    "signature": "fissure"
+  },
   "course54": {
     "lesson": "刹车蓄力 · 转向可漂移",
     "brakeSeconds": 0.48,

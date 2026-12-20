@@ -1,7 +1,7 @@
 // 周目统计按进入本周目时的快照作差。后续隐藏航线仍计入整局纪录。
 function resetSummary54(){
   G.reviewReady54=false;
-  G.tourBase54={hits:G.defeated,flawless:G.flawless,damage:G.totalDamage54,elapsed:G.elapsed,
+  G.tourBase54={interrupts:G.breaks55,loss:G.wounds,hits:G.defeated,flawless:G.flawless,damage:G.totalDamage54,elapsed:G.elapsed,
     sources:{...G.sources54},relics:[...G.tourLog.relics]};
 }
 function showReview54(){
@@ -27,7 +27,7 @@ function showReview54(){
   const card=document.createElement('section');card.id='review54';
   card.innerHTML=`<div class="reviewStats54">${summary}</div><div class="reviewDetail54">
     <div>${bars||'本周目没有伤害记录'}</div>
-    <div><b>战斗搭配</b><p>${skills.join(' · ')||'无'}</p><b>本周目获得的遗物</b><p>${relics.join(' · ')||'尚未领取'}</p></div></div>`;
+    <div><b>打断 ${G.breaks55-b.interrupts} 次 · 损失 ${G.wounds-b.loss} 心</b><p>本周目合计，含隐藏航线</p><b>战斗搭配</b><p>${skills.join(' · ')||'无'}</p><b>本周目获得的遗物</b><p>${relics.join(' · ')||'尚未领取'}</p></div></div>`;
   $('journeyOptions').before(card);
   if(!reduced)for(const [i,el] of [...$('journeyRoute').children].entries())el.animate(
     [{transform:'translateY(6px) scale(.74)',opacity:.4},{transform:'translateY(-6px) scale(1.1)'},{transform:'none',opacity:1}],{duration:560,delay:i*76});

@@ -13,6 +13,12 @@
   ],
   "risk": 5,
   "advice": "雷暴空域试飞穿环，神殿滑翔迎战凤凰",
+  "hunt55": {
+    "name": "雷暴决战",
+    "elite": [38, 102],
+    "interval": [0.98, 0.88],
+    "signature": "thunder"
+  },
   "course54": {
     "lesson": "二次跳跃滑翔 · 中段试飞",
     "takeoff": 52,

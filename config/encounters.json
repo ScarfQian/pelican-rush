@@ -6,6 +6,27 @@
   "sprintSeconds": 9,
   "restSeconds": 5.8,
   "hitRest": 1.25,
+  "hunt55": {
+    "recoveryLap": 3,
+    "hitRest": 0.8,
+    "controlRest": 2.2,
+    "pairLap": 5,
+    "pairWind": 0.76,
+    "pairFlight": 1.35,
+    "pairGap": 0.78,
+    "pairBuffer": 1.2,
+    "laneWidth": 2.9,
+    "pairs": [
+      ["squid", "crab"],
+      ["hornet", "boar"],
+      ["seal", "iceBat"],
+      ["fireDrake", "lavaLizard"],
+      ["cactus", "sandLarva"],
+      ["laserTurret", "hound"],
+      ["skeletonPirate", "spectralSailor"],
+      ["skyGuard", "stormFalcon"]
+    ]
+  },
   "bossBuffer": 8,
   "elite": {
     "first": 26,

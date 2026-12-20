@@ -1,8 +1,16 @@
 // 仅无限远征使用。战斗节拍以 B.phase 为准，选卡和暂停不会推进蓄力、援军或演出。
 const bossStorm54=(()=>{
-  const finisher=new Set(['tide','roll','whiteout','meltdown','maw','orbital','ghostfire','judgement','abyss','eclipse','rift','midnight']);
+  // 公平组静态标尺。每圈只计 120 秒赛道的成长，主弹命中折合七成。
+  // 首圈按四级机关炮，其后按五级普通主弹。局内装备、暴击、技能和拖长战斗均不改门槛。
+  const primaryDps55=[20,42,56,65,76,86,93,100];
+  function breakGoal55(lap){
+    const extra=Math.max(0,lap-8);
+    const dps=primaryDps55[Math.min(lap,8)-1]+Math.min(extra,4)*5.9+Math.max(0,extra-4)*4.8;
+    return Math.round(dps*(lap===1?.9:1.2));
+  }
   const heavy=new Set(['cross','tail','bite','breach','wall','breakIce','snowball','dive','inferno','meteor','sweep','ram','anchor','feather','echo','partner']);
   function rules(spec){
+    const lap=lap54(),goal=breakGoal55(lap);
     const ultimate=spec.id==='time'&&B.cycle>=5;
     const cuts=spec.id==='phoenix'?[65,30]:ultimate?[70,35,16]:[70,35];
     const title=ultimate?'终极·时空吞噬者':spec.name.split('·').pop();
@@ -30,14 +38,15 @@ const bossStorm54=(()=>{
       return '';
     }
     function action(key,stage,turn){
-      const critical=finisher.has(key);
+      const counter55=spec.counters55[key];
+      const critical=!!counter55;
       const cost54=critical?(B.band54>=8?3:2):heavy.has(key)?2:1;
       const floor=tide54.warningSeconds[cost54]+.18;
       const tempo=1.98-.18*G.pressure-.072*Math.min(4,B.cycle-1)-(G.variant===1?.07:0);
-      const wait=Math.max(floor,critical?tempo+.79:key==='bite'||key==='dive'?tempo+.42:tempo);
+      const wait=Math.max(floor,critical?tempo+.79+(lap===1?.6:0):key==='bite'||key==='dive'?tempo+.42:tempo);
       const family54='boss54/'+G.voyages+'/'+spec.id+'/'+turn;
-      const stagger=critical?Math.ceil((key==='roll'?6:7)*B.armor):0;
-      return {key,stage,cost54,family54,wait,stagger,hit:0};
+      return {key,stage,cost54,family54,wait,counter55,guide55:critical&&lap===1,
+        stagger:critical?goal:0,hit:0,spot55:null,scored55:false};
     }
     return {title,cuts,ultimate,phase,deck,support,action};
   }
@@ -70,7 +79,7 @@ const bossStorm54=(()=>{
     name.innerHTML='<strong></strong><span></span><b></b>';
     const body=document.createElement('div'),cuts=document.createElement('span');
     body.className='stormRead54';
-    body.innerHTML='<div class="stormPart54"><span></span><div><b></b></div></div>'+
+    body.innerHTML='<div class="stormPart54"><span></span><div><b></b></div><strong hidden></strong></div>'+
       '<div class="stormInfo54"><span></span><strong></strong></div>'+
       '<div class="stormTrack54" aria-hidden="true"><b></b><b></b><b></b><b></b><em></em></div>';
     cuts.className='stormCuts54';
@@ -107,8 +116,10 @@ const bossStorm54=(()=>{
     if(panel.dataset.cost54!==cost)panel.dataset.cost54=cost;
     parts.hidden=!breaking&&!s.plate;
     if(!parts.hidden){
-      label(parts.firstElementChild,breaking?'打断 '+Math.min(99,Math.floor(cue.stagger*100))+'%':s.plate);
-      width(parts.lastElementChild.firstElementChild,breaking?cue.stagger:s.armor);
+      label(parts.firstElementChild,breaking?'打断 · '+cue.target55:s.plate);
+      parts.lastElementChild.hidden=!breaking;
+      if(breaking)label(parts.lastElementChild,Math.min(99,Math.floor(cue.stagger*100))+'%');
+      width(parts.children[1].firstElementChild,breaking?cue.stagger:s.armor);
     }
     label(info.firstElementChild,cue?.text||s.goal);
     label(info.lastElementChild,cue?(cue.cost?cue.cost+'♥ ':'')+Math.max(0,cue.time).toFixed(1)+'s':'');

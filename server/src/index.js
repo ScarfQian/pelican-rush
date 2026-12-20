@@ -38,9 +38,12 @@ function roomCode(code){
   const s=String(code||'').trim().toUpperCase();
   need(/^BAY-[A-F0-9]{10}$/.test(s),'请输入完整的 BAY 房间码');return s;
 }
-// 同一 Worker 只按固定路径选规则。V5.3 与 V5.4 共享骑手证，榜单按规则分开。
+// 同一 Worker 只按固定路径选规则。V5.3 至 V5.5 共享骑手证，榜单按规则分开。
 function makeLeague(RULES,prefix){
-const deep54=RULES==='5.4',expedition=RULES==='5.3'||deep54;
+const hunt55=RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
+// 战报依附于唯一对局。旧版 SQL 不连接 V5.5 的表，也不返回占位值。
+const reportFields=hunt55?'h.interrupts,h.wounds,h.healed,h.blocks,':'';
+const reportJoin=hunt55?'LEFT JOIN hunt_reports h ON h.run=s.run':'';
 const cycleSize54=8,cycleOf54=voyages=>1+Math.floor(voyages/cycleSize54);
 // 保留原设备凭据的命名空间及 PR53- 恢复码，不重签已有骑手证。
 const deviceHash=key=>digest(expedition?'5.3|'+key:key);
@@ -122,9 +125,9 @@ const projection=`SELECT a.run,a.player+1000 AS id,p.name,a.place AS rank,a.divi
   ${expedition?`s.voyages,s.flawless,s.week53,
     (SELECT json_group_object(boss,milliseconds) FROM boss_times WHERE run=a.run) AS times,`:''}
   ${deep54?'s.total_damage AS totalDamage,s.peak_damage AS peakDamage,l.weapon_level AS weaponLevel,':''}
-  a.category AS metric,l.level,l.look,l.skills,l.evolutions,l.badges FROM ranked a
+  ${reportFields}a.category AS metric,l.level,l.look,l.skills,l.evolutions,l.badges FROM ranked a
   JOIN scores s ON s.run=a.run AND s.rules=a.rules
-  JOIN players p ON p.id=a.player JOIN loadouts l ON l.run=a.run `;
+  JOIN players p ON p.id=a.player JOIN loadouts l ON l.run=a.run ${reportJoin} `;
 function unpack(row){
   if(!row)return null;
   const r={...row};
@@ -133,6 +136,7 @@ function unpack(row){
     if(deep54&&r.mode==='endless')r.cycle=cycleOf54(r.voyages);
     if(deep54&&r.mode!=='endless'){
       delete r.totalDamage;delete r.peakDamage;delete r.weaponLevel;
+      if(hunt55){delete r.interrupts;delete r.wounds;delete r.healed;delete r.blocks}
     }
     r.times=JSON.parse(r.times||'{}');
     const boss=bossKeys.indexOf(r.metric);
@@ -260,6 +264,7 @@ async function expeditionReceipt(db,saved){
   const times=Object.fromEntries(rows.pop().results.map(t=>[t.boss,t.milliseconds]));
   const ranks=Object.fromEntries(rows.flatMap(x=>x.results.map(t=>[t.category,{rank:t.place,value:t.value,best:t.run===saved.run}])));
   return {voyages:saved.voyages,bosses:saved.bosses,flawless:saved.flawless,times,ranks,week53:saved.week53,
+    ...(hunt55?{interrupts:saved.interrupts,wounds:saved.wounds,healed:saved.healed,blocks:saved.blocks}:{}),
     ...(deep54?{cycle:cycleOf54(saved.voyages),totalDamage:saved.total_damage,
       peakDamage:saved.peak_damage,weaponLevel:saved.weapon_level}:{})};
 }
@@ -288,6 +293,10 @@ async function finish(db,v,p,now){
     const result=explore?expeditionResult(v,seconds,bosses,week53,issues):{voyages:0,flawless:0,times:[]};
     // 只收本局两个有效伤害读数。周目由服务端推算，觉醒和临时变身不占用技能及装扮字段。
     const deepRun=deep54&&explore;
+    const report=hunt55&&explore?[v.interrupts,v.wounds,v.healed,v.blocks].map(x=>int(x)):null;
+    // 深海之心提升上限的同时会治疗，零损血也可以有恢复记录。
+    if(report&&(report[0]>seconds+1||report[1]>(seconds+1)*6+8||
+       report[2]>report[1]+bosses*4||report[3]>(seconds+1)*4+8))issues.push('combat');
     const totalDamage=deepRun?int(v.totalDamage,0,Number.MAX_SAFE_INTEGER):0;
     const peakDamage=deepRun?int(v.peakDamage,0,Number.MAX_SAFE_INTEGER):0;
     const weaponLevel=deepRun?int(v.weaponLevel,1,weaponGates54.length):null;
@@ -296,7 +305,10 @@ async function finish(db,v,p,now){
     if(deepRun&&(peakDamage>totalDamage||totalDamage>(seconds+1)*(peakDamage+.5)+.5))issues.push('damage');
     const regular=explore?result.voyages:bosses;
     if(regular>(mode==='endless'?Math.floor((seconds+1)/120):mode==='quick'?0:1))issues.push('boss');
-    if(score>20000+seconds*65000||hits>seconds*30+8||combo>seconds*120+50||dodges>seconds*6+3||meters>seconds*25+70)issues.push('pace');
+    // 射速保留时间余量后，激光叠加芯片、连发、雷鸣和都市超频时可能超过旧上限。火山冷却水幕与都市超频不在同一岛。
+    const hitLimit=hunt55&&explore?
+      Math.ceil((1.74*1.14+.94)*1.36*(group==='growth'?1.2:1)/.083)*(seconds+1):seconds*30;
+    if(score>20000+seconds*65000||hits>hitLimit+8||combo>seconds*120+50||dodges>seconds*6+3||meters>seconds*25+70)issues.push('pace');
     const picks=build.skills.reduce((n,k)=>n+k.level,0);
     // 每 30 秒一张，普通和隐藏首领各给一张，隐藏战不增加已完成圈数。
     if(picks>1+Math.floor((seconds+1)/30)+bosses)issues.push('cards');
@@ -316,6 +328,9 @@ async function finish(db,v,p,now){
         FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
         season,now, now,score,seconds,combo, bosses,dodges,meters,hits, state,result.voyages,result.flawless,week53,
         totalDamage,peakDamage,r.id,p.id,RULES),
+      ...(report?[q(db,`INSERT OR IGNORE INTO hunt_reports(run,interrupts,wounds,healed,blocks)
+        SELECT id,?,?,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
+        ...report,r.id,p.id,RULES)]:[]),
       ...result.times.map(([boss,ms])=>q(db,`INSERT INTO boss_times(run,boss,milliseconds)
         SELECT id,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,boss,ms,r.id,p.id,RULES)),
       q(db,`INSERT OR IGNORE INTO loadouts(run,level,look,badges,skills,evolutions,weapon_level)
@@ -328,7 +343,7 @@ async function finish(db,v,p,now){
       q(db,`UPDATE runs SET state=?,reason=? WHERE id=? AND player=? AND rules=? AND state='open'`,state,issues.join(','),r.id,p.id,RULES)
     ]);
   }
-  const saved=await one(db,`SELECT s.*,l.weapon_level FROM scores s JOIN loadouts l ON l.run=s.run
+  const saved=await one(db,`SELECT s.*,${reportFields}l.weapon_level FROM scores s JOIN loadouts l ON l.run=s.run ${reportJoin}
     WHERE s.run=? AND s.player=? AND s.rules=?`,r.id,p.id,RULES);
   need(saved,'本局尚未入库，请稍后重试',503);
   if(saved.status!=='accepted')return {status:'review',run:r.id};
@@ -401,7 +416,7 @@ async function serve(req,db,ctx,url){
         label(v.name),a,b,JSON.stringify(lookOf(v.look)),now);
     }else{
       const raw=String(v.code||'').toLowerCase().replace(/\s/g,'');
-      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 / V5.4 通用的 PR53- 恢复码');
+      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 至 V5.5 通用的 PR53- 恢复码');
       const code=expedition?'PR53-'+raw.slice(5):raw.replace(/-/g,'');
       need(expedition||/^[a-f0-9]{48}$/.test(code),'恢复码格式不正确');
       rider=await one(db,'UPDATE players SET device_hash=?,recovery_hash=? WHERE recovery_hash=? RETURNING *',a,b,await digest(code));
@@ -477,7 +492,8 @@ async function serve(req,db,ctx,url){
 return serve;
 }
 const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2'),
-  islands=makeLeague('5.3','/api/5.3'),deepSea54=makeLeague('5.4','/api/5.4');
+  islands=makeLeague('5.3','/api/5.3'),deepSea54=makeLeague('5.4','/api/5.4'),
+  hunt55=makeLeague('5.5','/api/5.5');
 const cors={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -495,7 +511,7 @@ async function handle(request,env,ctx){
     need(['GET','POST'].includes(request.method),'请求方法不支持',405);
     const origin=request.headers.get('Origin');
     need(!origin||origin===ORIGIN||origin===url.origin,'请从官方游戏页访问',403);
-    const route=url.pathname.startsWith('/api/5.4/')?deepSea54:url.pathname.startsWith('/api/5.3/')?islands:
+    const route=url.pathname.startsWith('/api/5.5/')?hunt55:url.pathname.startsWith('/api/5.4/')?deepSea54:url.pathname.startsWith('/api/5.3/')?islands:
       url.pathname.startsWith('/api/5.2/')?tide:legacy;
     const data=await route(request,env.DB,ctx,url);
     return Response.json(data,{headers:cors});

@@ -124,6 +124,9 @@ body:not(.touch) #pad,.touch #hints{display:none}
 #health #hearts .lost{color:#40566e;stroke:#9bb3c6}
 #health.critical{background:#762238f5;border-color:#ff9c8a}
 #health.struck{background:#ae1435;border-color:white}
+#health{position:relative}
+#wound55{position:absolute;left:calc(100% + .42em);white-space:nowrap;top:50%;transform:translateY(-50%);padding:.18em .55em;border-radius:1em;color:white;background:#a10e2a;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 2px 0 #520c27a8}
+@media(max-width:620px){#wound55{font-size:12px;left:calc(100% + 3px)}}
 #impactNote,#airRead{position:absolute;pointer-events:none;text-align:center;font-variant-numeric:tabular-nums;line-height:1.25;font-weight:900}
 #impactNote{top:61%;left:50%;transform:translate(-50%,-50%);max-width:67vw;padding:.44em .86em;color:white;background:#143759ee;border-radius:.8em;font-size:clamp(14px,2.28vmin,24px);box-shadow:0 3px 0 #05213d99;z-index:1}
 #impactNote[data-kind=loss]{background:#b51c37f5;border:2px solid #ffaf98}
@@ -298,6 +301,7 @@ body:not(.touch) #pad,.touch #hints{display:none}
 #rankBox{font-size:.9em;background:#0b2d4bef;color:white;padding:.48em .69em .51em;border-radius:.89em;min-width:10em;box-shadow:0 2px 0 #061d3599;line-height:1.2}
 #rankBox .line{display:flex;align-items:center;justify-content:space-between;gap:.7em}
 #rankBox strong{color:#ffe150}
+#holdCards55{color:#ffe579;margin-top:.42em;padding-top:.34em;border-top:1px solid #aadaff42;text-align:center;font-size:.96em}
 #rankBox .line+div{margin-top:.36em}
 #rankBox #tempo{font-size:.94em;color:#81f3ff}
 #rankBox .meter{background:#436282;border-radius:10px;overflow:hidden;height:.39em}

@@ -401,12 +401,18 @@ const titans53=(()=>{
       batch(tail);motions.push((t,m)=>tail.rotation.z=(m.rage?.48:.27)*i+.14*sin(3*t+i*.44));
     }
     const halo=group(root,0,5.39,-1.6);
-    ring(halo,sunlit,0,0,0,3.08,.094);
+    const wingRing55=ring(halo,sunlit,0,0,0,3.08,.094);
     for(let i=0;i<20;i++){
       const u=TAU*i/20;
       spike(halo,i%2?blue:sunlit,[3.08*cos(u),3.08*sin(u),0],[(i%2?3.42:3.88)*cos(u),(i%2?3.42:3.88)*sin(u),0],.14,5);
     }
-    batch(halo);motions.push(t=>halo.rotation.z=t*.36);
+    batch(halo);
+    motions.push((t,m)=>{
+      // 雷霆审判时蓝色翼环点亮，唯一的金色瞄准环仍位于胸口太阳石。
+      wingRing55.material=m.judgement55?blue:sunlit;
+      halo.rotation.z=reduced?0:t*.36;
+      halo.scale.setScalar(m.judgement55?1.17+(reduced?0:.043*sin(t*8)):1);
+    });
     ring(g,brass,0,4.04,1.62,1.04,.23,8);
     rock(g,blue,0,4.04,1.79,.83,.83,.47,1);
     rock(g,sunlit,0,4.04,2.19,.49,.49,.25);
@@ -549,7 +555,7 @@ const titans53=(()=>{
     batch(g);
   }
   const builders={crocodile,whale,wyvern,worm,tank,flagship,phoenix,dragon,shadow:shadowRider,time:timeEater};
-  const stance=()=>({jaw:0,sweep:0,lunge:0,open:false,rage:false,veil:false});
+  const stance=()=>({jaw:0,sweep:0,lunge:0,open:false,rage:false,veil:false,judgement55:false});
   function sculpt(id){
     const a=rig();
     builders[id](a);
@@ -836,7 +842,7 @@ const titans53=(()=>{
     const sealed=()=>octo&&left('joint')||id==='whale'&&left('ice');
     const coreBlocked=()=>gearShield?.life>0||sealed()&&B.eye<=max*.35;
     let stage=1,cursor=0,action=null,revived=false,rebornUntil=0,veilUntil=0,litUntil=0,revealUntil=0;
-    let blinkX=0,copyIndex=0,previousLock=0,lastWound=G.wounds,submerged=false,ended=false;
+    let blinkX=0,copyIndex=0,previousLock=0,submerged=false,ended=false;
     let apparition=null,aimMark=null,deck=[],round=0,turn=0,chain=false;
     for(const p of parts){
       p.object.visible=true;p.max=p.life=Math.round(p.hp*B.armor);
@@ -848,7 +854,9 @@ const titans53=(()=>{
       G.lit=0;
     }
     // 统一的弱点蓄力环。每场复用，变色不改场景中共享的材质。
-    const corona=group(arena),halo=ring(corona,aether,0,0,0,1.36,.067,32);
+    const corona=group(arena),halo=ring(corona,sunlit,0,0,0,1.36,.067,32);
+    const secondEye55=octo?ring(arena,sunlit,0,0,0,1.36,.067,32):null;
+    if(secondEye55)secondEye55.visible=false;
     for(let i=0;i<6;i++){
       const angle=TAU*i/6;
       box(corona,sunlit,1.53*cos(angle),1.53*sin(angle),0,.28,.11,.12).rotation.z=angle;
@@ -880,29 +888,36 @@ const titans53=(()=>{
     }
     function temporary(key,object,node,r,hp,duration){
       const p={key,object,node,r,max:hp*B.armor,life:hp*B.armor,until:B.phase+duration};
+      // 专属道具击破即打断。只有终结技召出的桶和分身与本招门槛共用一条耐久。
+      if(action?.counter55?.guard===key)p.max=p.life=action.stagger;
       extras.push(p);return p;
     }
     function removeExtra(p){
       p.life=0;discard(p.object);
       extras.splice(extras.indexOf(p),1);
     }
-    function clearAction(clearShots){
+    function clearAction(allFamilies=false){
+      const family=action?.family54;
       if(action?.pet?.parent)discard(action.pet);
       action=null;queue.length=0;B.charge=B.stagger=0;corona.visible=false;
+      if(secondEye55)secondEye55.visible=false;
       for(const z of zones)dropZone(z);
       zones.length=0;
       while(extras.length)removeExtra(extras[extras.length-1]);
       if(aimMark){discard(aimMark);aimMark=null}
       if(apparition)apparition.visible=false;
-      if(clearShots)for(const h of hazards)if(h.titanShot||h.titanCrew||h.shooter?.titanCrew)h.live=false;
+      for(const h of hazards){
+        if(!h.live||!(h.titanShot||h.titanCrew||h.shooter?.titanCrew))continue;
+        if(allFamilies||family&&(h.family54===family||h.shooter?.family54===family))h.live=false;
+      }
       veilUntil=revealUntil=0;submerged=m.veil=false;root.visible=true;
       B.family54='';
     }
     function opening(duration,label,interrupt=false){
-      if(interrupt){clearAction(true);chain=false}
+      if(interrupt){clearAction();chain=false}
       B.opening=B.phase+duration;
       B.next=interrupt?B.opening+.42:Math.max(B.next,B.opening+.33);
-      warn(label+' · 易伤 '+duration.toFixed(1)+' 秒',duration,false,'crosshair');
+      warn(label+(coreBlocked()?' · 停顿 ':' · 易伤 ')+duration.toFixed(1)+' 秒',duration,false,'crosshair');
       sound('gold');
     }
     function reveal(seconds,beam){
@@ -915,23 +930,80 @@ const titans53=(()=>{
       for(const p of extras)if(p.key==='decoy')p.object.visible=false;
       m.veil=false;root.visible=true;
     }
+    // 判定和金环都使用可射击对象的引用。主核心没有 q.part，章鱼双眼是两个独立瞄点。
+    const markerPoint55=new V();
+    const winding55=()=>!!action?.counter55&&!action.scored55&&B.phase<action.at&&!ended&&B.phase>=rebornUntil;
+    const livePart55=p=>p.life>0&&p.object.visible&&p.node.visible;
+    const point55=(p,v)=>p.joint?p.joint.localToWorld(v.set(0,0,.48)):(p.iris||p.node).getWorldPosition(v);
+    function counterTarget55(q){
+      if(q.type!=='boss'||!winding55())return null;
+      const spot=action.spot55;
+      if(!spot)return false;
+      if(spot.iris)return eyes.includes(q.part)&&!submerged&&!coreBlocked();
+      if(spot===ports.focus)return !q.part&&!submerged&&!coreBlocked()&&spot.node.visible&&
+        (action.counter55.point!=='throat'||m.jaw>=.49);
+      return spot===q.part&&livePart55(spot);
+    }
+    function markCounter55(t){
+      corona.visible=false;
+      if(secondEye55)secondEye55.visible=false;
+      if(!winding55())return;
+      const c=action.counter55;
+      const spare=c.guard==='barrel'||c.guard==='clone';
+      // 只在目标被拆除后转移标记，不能在一次穿透扫射中给所有装甲累计进度。
+      let spot=action.spot55;
+      if(!spot||spot.iris||spot===ports.focus||!livePart55(spot)){
+        spot=null;
+        if(c.guard){
+          let best=Infinity;
+          for(const p of spare?extras:parts){
+            if(!p.key.startsWith(c.guard)||p.life<=0)continue;
+            // 锁住本体的存活装甲必须可选，不能因上一姿态收起瞄点而留下无解的封印。
+            if(!spare&&root.visible&&coreBlocked())p.object.visible=p.node.visible=true;
+            if(!livePart55(p))continue;
+            const distance=abs(point55(p,markerPoint55).x-G.x);
+            if(distance<best){spot=p;best=distance}
+          }
+        }
+        if(!spot&&!submerged&&!coreBlocked()&&root.visible){
+          if(c.point==='eyes')spot=eyes[0];
+          else if(ports.focus.node.visible&&(c.point!=='throat'||m.jaw>=.49))spot=ports.focus;
+        }
+        action.spot55=spot;
+      }
+      if(!spot)return;
+      const guarded=spot!==ports.focus&&!spot.iris;
+      action.target55=guarded?c.guardLabel:c.label;
+      // 窄屏靠边时把整件模型带回有效射界，不能只挪提示环而让命中点留在屏幕外。
+      const anchor=spare&&guarded?spot.object:boss;
+      const pos=point55(spot,corona.position);
+      const reach=Math.max(1,(-pos.z-.6)*Math.min(aspect,1)*.58-1.1);
+      const dx=clamp(pos.x,G.x-reach,G.x+reach)-pos.x;
+      const dy=G.flying?0:Math.max(0,levelY(-pos.z)+.84-pos.y);
+      anchor.position.x+=dx;anchor.position.y+=dy;
+      pos.x+=dx;pos.y+=dy;
+      corona.visible=true;
+      halo.material=action.flash55>t?flat(0xffffff):sunlit;
+      corona.rotation.z=reduced?0:t*2.2;
+      corona.scale.setScalar(.93+.29*clamp((action.at-t)/action.wait,0,1));
+      if(spot.iris){
+        secondEye55.visible=true;
+        point55(eyes[1],secondEye55.position);
+        secondEye55.material=halo.material;
+        secondEye55.scale.copy(corona.scale);
+      }
+    }
     function targets(arr){
       if(ended||B.phase<rebornUntil)return;
-      for(const p of extras){
-        if(p.life>0&&p.object.visible)arr.push({type:'boss',part:p,p:p.node.getWorldPosition(new V()),r:p.r});
-      }
+      for(const p of extras)if(livePart55(p))arr.push({type:'boss',part:p,p:point55(p,new V()),r:p.r});
       if(submerged)return;
+      for(const p of parts)if(livePart55(p))arr.push({type:'boss',part:p,p:point55(p,new V()),r:p.r});
+      if(coreBlocked())return;
       if(octo){
-        for(const p of parts)if(p.life>0)arr.push({type:'boss',part:p,p:p.joint.localToWorld(new V(0,0,.48)),r:p.r});
-        if(!coreBlocked())for(const e of eyes)arr.push({type:'boss',part:e,p:e.iris.getWorldPosition(new V()),r:1.09*e.eye.scale.x});
+        for(const e of eyes)arr.push({type:'boss',part:e,p:point55(e,new V()),r:1.09*e.eye.scale.x});
         return;
       }
-      for(const p of parts){
-        if(p.life<=0||!p.object.visible)continue;
-        arr.push({type:'boss',part:p,p:p.node.getWorldPosition(new V()),r:p.r});
-      }
-      if(coreBlocked())return;
-      const core=ports.focus,p=core.node.getWorldPosition(new V());
+      const core=ports.focus,p=point55(core,new V());
       if(G.flying||p.y>levelY(-p.z))arr.push({type:'boss',p,r:core.r});
     }
     const flightHint=()=>touch?'摇杆上下':'W/S';
@@ -948,7 +1020,21 @@ const titans53=(()=>{
       burst(boss.position.x,boss.position.y+4,boss.position.z,7.6,0xffc132);
       warn('涅槃 50% · '+flightHint()+' 升降，左右躲雷',2.55,false,'feather');sound('go');
     }
-    function breakPiece(p,at){
+    // 只允许命中判定或灯带主动反制进入本入口。清场、切阶段、普通易伤不经过这里。
+    function finishCounter55(duration,label,at){
+      if(!winding55()||B.eye<=0||rule.phase(B.eye/max,revived)!==stage)return false;
+      action.scored55=true;
+      G.breaks55++;
+      opening(duration,label+' · 打断成功',true);
+      if(at)burst(at.x,at.y,at.z,2.67,0x7cffff);
+      return true;
+    }
+    function breakPiece(p,at,marked){
+      // 拆最后一块装甲仍会露出本体。非本招指定的部件不能清掉别的终结技。
+      function shatter(duration,label){
+        if(!action?.counter55)opening(duration,label,true);
+        else if(!marked||!finishCounter55(duration,label,at))say(label,1.48);
+      }
       p.object.visible=false;
       burst(at.x,at.y,at.z,2.15,0xffc64e);
       if(p.key==='ally'){
@@ -959,12 +1045,13 @@ const titans53=(()=>{
       }
       sound('glass');combo();gain(6);
       if(p.key==='barrel'){
+        shatter(2.34,'引爆金环桶');
         B.eye=Math.max(0,B.eye-max*.175);
         burst(at.x,at.y,at.z,5.1,0xff8d32);
-        opening(2.34,'引爆炸药桶 · 沙虫眩晕',true);return;
+        return;
       }
       if(p.key==='clone'){
-        if(active('eclipse'))opening(2.12,'双影瓦解',true);
+        if(active('eclipse'))shatter(2.12,'双影瓦解');
         else say('分身消散 · 追击胸徽',1.48);
         return;
       }
@@ -973,47 +1060,44 @@ const titans53=(()=>{
       if(p.key.startsWith('joint')){
         points(80,true);gain(2);
         if(!left('joint')){
-          G.inked=0;opening(1.86,'甲壳破碎 · 集火双眼',true);
+          G.inked=0;shatter(marked?2.4:1.86,'甲壳破碎 · 集火双眼');
         }else say(['交叉砸击减至一侧','墨汁持续时间缩短','旋炮弹幕减少','第二道巨浪消失'][p.j],1.7);
       }else if(p.key.startsWith('ice')){
-        if(!left('ice'))opening(2.15,'冰甲瓦解 · 集火额头',true);
+        if(!left('ice'))shatter(2.15,'冰甲瓦解 · 集火额头');
         else say('剩余冰晶 × '+left('ice'),1.46);
       }else if(p.key.startsWith('dial')){
-        if(!left('dial'))opening(2.12,'时钟停摆 · 取消回放',true);
+        if(!left('dial'))shatter(2.12,'时钟停摆 · 取消回放');
         else say('还剩一枚时标',1.42);
       }else if(p.key.startsWith('pearl')){
-        if(!left('pearl'))opening(2.12,'回流中断 · 攻击龙珠',true);
+        if(!left('pearl'))shatter(2.12,'回流中断 · 攻击龙珠');
         else say('一侧龙须停止连射',1.54);
-      }else if(p.key==='shield')opening(1.89,'蓝盾击破',true);
+      }else if(p.key==='shield')shatter(1.89,'蓝盾击破');
       else if(p.key==='rack'){
-        if(active('track')){clearAction(true);chain=false}
+        if(active('track')){clearAction();chain=false}
         say('导弹仓瘫痪',1.53);
       }else if(p.key==='gun'){
-        if(active('deploy')){clearAction(true);chain=false}
+        if(active('deploy')){clearAction();chain=false}
         say('停止部署炮台',1.53);
       }else if(p.key.startsWith('wheel')){
-        if(active('ram')){clearAction(true);chain=false}
+        if(active('ram')){clearAction();chain=false}
         say(left('wheel')?'轮胎破损 · 侧撞减弱':'传动失效 · 侧撞停止',1.54);
       }
     }
-    function checkBreak(amount,at){
-      if(!action?.stagger||B.phase>=action.at||B.eye<=0)return;
-      action.hit+=amount;B.stagger=action.hit;
-      if(action.hit<action.stagger)return;
-      const name=action.name;
-      opening(octo?2.4:2.14,name+'打断',true);
-      burst(at.x,at.y,at.z,2.67,0x7cffff);
+    function addCounter55(amount,at){
+      if(!winding55()||B.eye<=0||amount<=0)return;
+      action.hit+=amount;B.stagger=action.hit;action.flash55=B.phase+.1;
+      if(action.hit>=action.stagger)finishCounter55(octo?2.4:2.14,action.name,at);
     }
     function hit(q,amount){
-      if(ended||B.phase<rebornUntil)return;
-      const p=q.part;
+      if(ended||B.phase<rebornUntil||!(amount>0))return;
+      const p=q.part,marked=counterTarget55(q)===true;
       if(p&&!p.iris){
         if(!p.life||!p.object.visible)return;
         p.flash=B.phase+.104;
         const actual=Math.min(amount,p.life);
         p.life-=actual;
-        if(!p.life)breakPiece(p,q.p);
-        if(parts.includes(p))checkBreak(actual,q.p);
+        if(!p.life)breakPiece(p,q.p,marked);
+        if(marked)addCounter55(actual,q.p);
         return;
       }
       if(submerged||coreBlocked())return;
@@ -1029,13 +1113,14 @@ const titans53=(()=>{
       }
       if(id==='crocodile'&&m.jaw>=.49){
         // chargeEnd 在同步结算整轮射击后才清零 charge，松开时才可打断。
-        if((active('bite')||active('roll'))&&B.phase<action.at&&!G.charging&&G.charge>=.57){
-          factor=3.6;opening(2.26,'蓄力贯喉',true);
-          burst(q.p.x,q.p.y,q.p.z,3.3,0xffd554);
+        if((active('bite')||active('roll')&&marked)&&B.phase<action.at&&!G.charging&&G.charge>=.57){
+          factor=3.6;
+          if(active('roll'))finishCounter55(2.26,'蓄力贯喉',q.p);
+          else opening(2.26,'蓄力贯喉',true);
         }else factor=Math.max(factor,1.48);
       }
       B.eye=Math.max(sealed()?max*.35:0,B.eye-factor*amount);
-      checkBreak(amount,q.p);
+      if(marked)addCounter55(amount,q.p);
       if(B.eye===0&&id==='phoenix'&&!revived)revive();
     }
     function checkPhase(){
@@ -1064,12 +1149,18 @@ const titans53=(()=>{
     };
     function chooseAttack(){
       if(chain)return 'pursuit';
-      const extra=rule.support(turn++);
+      // 狂暴阶段先展示一次本体反制，协同、天气和洗牌不能把它挤到这一阶段末尾。
+      const debut=!round&&(stage===3||stage===4&&rule.ultimate);
+      const extra=debut?'':rule.support(turn++);
       if(extra)return extra;
       const list=sequences[id][stage-1];
       for(let j=0;j<list.length;j++){
         if(!cursor||cursor>=deck.length){
           deck=rule.deck(list,stage,round++);cursor=0;
+          if(debut){
+            const first=stage===4?'midnight':list.find(key=>spec.counters55[key]);
+            if(first&&first!==deck[0])deck=[first,...deck.filter(key=>key!==first)];
+          }
         }
         const k=deck[cursor++];
         if(k==='track'&&!has('rack')||k==='deploy'&&!has('gun')||k==='ram'&&!left('wheel'))continue;
@@ -1257,7 +1348,6 @@ const titans53=(()=>{
           }
           break;
         case 'tide':
-          label='怒潮 · '+(coreBlocked()?'射关节':'射双眼')+'或去'+dodgeSide+'侧';
           zone(key,s*1.65,3.12,wait);
           if(has('joint2')){
             later(wait+.39,()=>launchBall(ports.core,s*2.84,1.38));
@@ -1298,7 +1388,6 @@ const titans53=(()=>{
           zone(key,s*2.96,1.53,wait,{hold:.97});
           zone(key,0,1.23,wait,{delay:.21,hold:.73});break;
         case 'roll':
-          label='死亡翻滚 · 蓄力射喉或向外骑';
           action.x=0;zone(key,0,2.21,wait,{hold:.32});break;
         case 'spray':
           label='拦截水弹 · 或左右横闪';
@@ -1330,8 +1419,6 @@ const titans53=(()=>{
           zone(key,s*2.93,1.62,wait);
           zone(key,0,1.33,wait,{delay:.68});B.next+=.68;break;
         case 'whiteout':
-          label='极寒崩裂 · 击晶打断或去'+dodgeSide+'侧';
-          if(!left('ice'))label='极寒崩裂 · 射额头或去'+dodgeSide+'侧';
           zone(key,s*1.62,3.29,wait);break;
         case 'flame':
         case 'inferno':
@@ -1356,7 +1443,6 @@ const titans53=(()=>{
           for(let j=0;j<4;j++)zone(key,j%2?0:s*3.11,1.46,wait,{delay:j*.43});
           B.next+=1.29;break;
         case 'meltdown':
-          label='熔核爆发 · 射胸口或去'+dodgeSide+'侧';
           zone(key,s*1.72,3.45,wait,{hold:.48});break;
         case 'sand':
           label='沙脊追踪 · 射爆金环桶';
@@ -1367,7 +1453,6 @@ const titans53=(()=>{
           for(const dir of signs)zone(key,dir*3.36,1.99,wait,{hold:.65});
           break;
         case 'maw':
-          label='吸扯 · 射桶打断或向外骑';
           action.x=0;zone('maw',0,2.23,wait);
           kegs(side*3.04,wait);break;
         case 'track':
@@ -1384,7 +1469,6 @@ const titans53=(()=>{
           label='车头泄压 · 起跳过冲击波';
           zone('shock',0,5.61,wait,{hi:1.09});break;
         case 'orbital':
-          label='轨道激光 · 射核心或去'+dodgeSide+'侧';
           zone(key,s*1.56,3.36,wait,{hold:.36});break;
         case 'broadside':
           label='舷炮齐射 · 拦截或横闪';
@@ -1402,7 +1486,6 @@ const titans53=(()=>{
           ghostFleet(side);
           B.next=Math.max(B.next,now+3.65);break;
         case 'ghostfire':
-          label='幽火炮 · 驶入'+dodgeSide+'侧灯带打断';
           zone('light',-s*2.89,1.42,.09,{hold:wait-.09});
           zone(key,s*1.59,3.08,wait);break;
         case 'anchor':
@@ -1425,8 +1508,6 @@ const titans53=(()=>{
           launchBall(ports.core,0,wait+.29);
           break;
         case 'judgement':
-          label='雷霆审判 · 射太阳石或向'+dodgeSide+'飞移';
-          if(!revived)label='雷霆审判 · 射太阳石或去'+dodgeSide+'侧';
           zone(key,s*1.73,3.31,wait,{hold:.37});break;
         case 'feather':{
           // 上下通路均覆盖骑手可达高度，不要求同时横闪或特定技能。
@@ -1457,7 +1538,6 @@ const titans53=(()=>{
           for(const dir of signs)zone('eddy',dir*3.47,2.05,wait,{hold:.82});
           break;
         case 'abyss':
-          label='海啸 · 射龙珠或去'+dodgeSide+'侧';
           zone(key,s*1.69,3.48,wait);break;
         case 'copy':
         case 'clone':
@@ -1476,7 +1556,6 @@ const titans53=(()=>{
           const double=sculpt('shadow');
           arena.add(double.root);double.root.scale.setScalar(.74);
           temporary('clone',double.root,double.ports.core,1.03,5.4,wait+.51).rig=double;
-          label='双影突袭 · 破分身或去'+dodgeSide+'侧';
           action.x=s*2.94;
           zone(key,s*2.94,1.67,wait);
           zone(key,0,1.4,wait);break;
@@ -1487,10 +1566,8 @@ const titans53=(()=>{
           zone('lightning',x,1.27,wait+.54);
           break;
         case 'rift':
-          label='时空裂隙 · 射钟眼或去'+dodgeSide+'侧';
           zone(key,s*1.66,3.38,wait);break;
         case 'midnight':
-          label='终焉时刻 · 射钟眼或回到中央';
           for(const dir of signs)zone(key,dir*3.37,2.13,wait,{hold:.49});
           break;
         case 'pursuit':
@@ -1524,12 +1601,16 @@ const titans53=(()=>{
         chain=action.family54;
       }
       for(const z of zones)B.next=Math.max(B.next,z.until+.52);
-      action.label=label;
-      if(action.stagger){
+      if(action.counter55){
+        const route=key==='midnight'?'回中央':key==='maw'||key==='roll'?'向两侧骑':
+          key==='ghostfire'?dodgeSide+'侧灯带':revived?'向'+dodgeSide+'飞':'靠'+dodgeSide+'侧';
+        action.label=action.name+' · '+route;
+        const help=action.guide55?'射金环打断':action.counter55.tip||'集火金环';
+        label='−'+action.cost54+' ♥ · '+action.name+' · '+help+'或'+(key==='ghostfire'?'驶入':'')+route;
         note(166,69,.34,.065,'triangle');
         note(111,63,.31,.056,'triangle',.34);
-      }
-      warn((action.cost54===3?'危险 −3 ♥ · ':'')+label,Math.min(B.next-now,wait+.27),
+      }else action.label=label;
+      warn((action.cost54===3?'危险 ':'')+label,Math.min(B.next-now,wait+.27),
         key!=='ghost',key==='ghost'?'anchor':'seal-warning');
     }
 
@@ -1545,6 +1626,8 @@ const titans53=(()=>{
       const windup=active('bite')||active('maw')||active('roll')||active('flame')||active('inferno')||active('meltdown');
       m.jaw=windup?rise*ease((eta+.14)/.38):.12+.068*sin(t*3.69);
       if(id==='crocodile'&&vulnerable())m.jaw=.87;
+      if(active('roll')&&eta>0)m.jaw=Math.max(.58,m.jaw);
+      m.judgement55=active('judgement')&&eta>0;
       m.lunge=rush?charge:0;m.open=vulnerable();m.rage=stage>=3;
       m.sweep=active('tail')||active('sweep')?action.side*sin(PI*clamp(1-eta/.89,0,1)+PI/2)*charge:0;
       m.veil=t<veilUntil&&t>=revealUntil&&extras.some(p=>p.key==='decoy'&&p.life>0);
@@ -1569,8 +1652,9 @@ const titans53=(()=>{
       root.rotation.set((active('dive')?.36:0)*charge-.063*m.open,
         -.072*sin(1.7*t)+m.sweep*.65,fly?-.13*cos(t*.92):.032*sin(1.62*t));
       if(active('roll')){
-        root.rotation.z+=TAU*ease((.32-eta)/.78);
-        boss.position.y+=2.36*charge;
+        const roll=ease(-eta/.72);
+        root.rotation.z+=TAU*roll;
+        boss.position.y+=2.96*sin(PI*roll);
       }
       root.scale.setScalar(m.veil?.72:revived?.13+.87*ease(1-(rebornUntil-t)/1.26):1);
       ports.core.visible=!coreBlocked()&&t>=rebornUntil;
@@ -1580,21 +1664,6 @@ const titans53=(()=>{
         octopus53.head.rotation.y=rotating?.39*sin(age*4.1):0;
         if(rotating)octopus53.head.rotation.z+=.22*sin(age*5.4);
       }else a.pose(t,m);
-      corona.visible=!!action?.stagger&&eta>0&&!submerged;
-      if(corona.visible){
-        const point=octo?(coreBlocked()?parts.find(p=>p.life>0).joint:eyes[0].iris):ports.core;
-        point.getWorldPosition(corona.position);
-        halo.material=action.cost54===3?plasma:aether;
-        corona.rotation.z=reduced?0:t*2.2;
-        corona.scale.setScalar(1.06+.63*clamp(eta/action.wait,0,1));
-      }
-      rageRing.visible=m.rage&&!m.veil&&!submerged&&t>=rebornUntil;
-      if(rageRing.visible){
-        rageRing.position.copy(boss.position);
-        rageRing.position.y+=3.75;rageRing.position.z-=2.57;
-        rageRing.rotation.z=reduced?0:t*(stage===4?.78:.32);
-        rageRing.scale.setScalar(rule.ultimate&&stage===4?1.42:1.12);
-      }
       const crew=action?.crew;
       if(crew?.live){
         const drone=active('drone');
@@ -1635,11 +1704,20 @@ const titans53=(()=>{
           p.rig.pose(t,m);
         }
       }
+      // 桶、镜像和关节先做姿态更新，再让指示环跟随与武器共用的世界坐标。
+      markCounter55(t);
+      rageRing.visible=m.rage&&!m.veil&&!submerged&&t>=rebornUntil;
+      if(rageRing.visible){
+        rageRing.position.copy(boss.position);
+        rageRing.position.y+=3.75;rageRing.position.z-=2.57;
+        rageRing.rotation.z=reduced?0:t*(stage===4?.78:.32);
+        rageRing.scale.setScalar(rule.ultimate&&stage===4?1.42:1.12);
+      }
     }
-    function processZones(dt){
+    function processZones(dt,held){
       const t=B.phase;
       // 吸力小于最低骑速下的横移速度，闪避期间不更改玩家位置。
-      if(action&&t<action.at&&!G.dodge&&!G.inv&&!G.super&&
+      if(action&&t<action.at&&!held&&!G.dodge&&!G.inv&&!G.super&&
           (active('maw')||active('bite')||active('roll')||active('eddy'))){
         const pull=active('maw')?2.18:active('eddy')?1.89:1.65;
         const limit=widthAt(0)-.69;
@@ -1661,8 +1739,9 @@ const titans53=(()=>{
         }
         z.spent=true;
         if(z.kind==='light'){
-          if(active('ghostfire')&&t<action.at){
-            litUntil=t+2.61;opening(2.61,'灯塔照明 · 炮击中止',true);return;
+          G.curse54=0;
+          if(active('ghostfire')&&winding55()){
+            litUntil=t+2.61;finishCounter55(2.61,'灯塔照明');return;
           }
           reveal(2.61,true);say('灯塔照明 · 幽火易伤',2.35);sound('gold');
           continue;
@@ -1681,20 +1760,48 @@ const titans53=(()=>{
         if(!action||ended)return;
       }
     }
+    function deferForControl55(t,dt,held){
+      // 冰冻、眩晕或救援时只推迟来不及躲的招式。解控后给足对应心数的预警。
+      // 水弹走赛道时钟，沿用已有的冰冻计时，不能用首领时钟调整其位置。
+      for(const h of hazards)if(h.live&&!h.passed&&h.titanShot&&!G.families54.has(h.family54)){
+        const margin=held+tide54.warningSeconds[h.cost54]+.1-(h.duration-h.age);
+        if(margin>0)h.ice=Math.max(h.ice||0,margin);
+      }
+      if(!action||G.families54.has(action.family54))return;
+      let delay=0;
+      for(const z of zones){
+        if(!z.cost54||z.spent)continue;
+        if(z.sounded||z.at<t-dt){z.spent=true;continue}
+        delay=Math.max(delay,t+held+tide54.warningSeconds[z.cost54]+.12-z.at);
+      }
+      if(!delay)return;
+      if(action.at>t-dt){action.at+=delay;action.wait+=delay}
+      for(const z of zones){
+        if(z.spent)continue;
+        if(z.at>=t-dt){z.at+=delay;z.wait+=delay}
+        z.until+=delay;
+      }
+      for(const task of queue)task.at+=delay;
+      for(const p of extras){
+        p.until+=delay;
+        if(p.key==='barrel')p.start+=delay;
+      }
+      B.next+=delay;
+    }
     function step(dt){
       if(ended)return;
-      const t=B.phase,immobile=G.frozen54>0||G.stun>0;
-      if(lastWound!==G.wounds||immobile&&action?.stagger){
-        lastWound=G.wounds;clearAction(true);chain=false;
-        B.next=t+1.74;
-      }
+      const t=B.phase,held=Math.max(G.frozen54||0,G.stun||0,G.saved||0);
       checkPhase();
-      // 同一轮的追击与前一招共用受击记录，延长到整轮结束，避免护盾刚碎又扣血。
-      if(action&&G.families54.has(action.family54))G.families54.set(action.family54,sim+2.75);
-      if(t>=B.next&&!immobile&&!raidRecovering()&&t>=rebornUntil&&!queue.length&&!zones.length){
+      // 只看本轮的 hurt 记录。掉血、毒发不再清空其他攻击或重置打断条。
+      if(action&&G.families54.has(action.family54)){
+        G.families54.set(action.family54,sim+2.75);
+        if(chain===action.family54)chain=false;
+      }
+      if(held)deferForControl55(t,dt,held);
+      if(t>=B.next&&!held&&!raidRecovering()&&t>=rebornUntil&&!queue.length&&!zones.length){
         const flyingShot=hazards.some(h=>h.live&&!h.passed&&h.titanShot);
         if(!flyingShot||action&&t-action.start>9){
-          clearAction(true);begin();
+          clearAction();begin();
         }
       }
       B.charge=action?.stagger?Math.max(0,action.at-t):0;
@@ -1705,8 +1812,9 @@ const titans53=(()=>{
         const [next]=queue.splice(i,1);
         next.fn();
       }
-      processZones(dt);
+      processZones(dt,held);
     }
+    const ballTime55=h=>h.duration-h.age+Math.max(0,h.ice||0);
     function cue54(t){
       if(!action)return null;
       let lead=null;
@@ -1728,17 +1836,17 @@ const titans53=(()=>{
         // 水弹由赛道时钟驱动，按实际剩余飞行时间显示，不依赖首领减速。
         let first=null;
         for(const h of hazards)if(h.live&&h.titanShot&&!h.passed&&h.family54===action.family54){
-          if(!first||h.duration-h.age<first.duration-first.age)first=h;
+          if(!first||ballTime55(h)<ballTime55(first))first=h;
         }
         if(first){
-          time=first.duration-first.age;cost=first.cost54;
+          time=ballTime55(first);cost=first.cost54;
           if(active('tide'))text='旋炮追击 · 跳起或拦截';
-          for(const h of hazards)if(h.live&&h.titanShot&&h.family54===action.family54&&abs(h.duration-h.age-time)<.25)
+          for(const h of hazards)if(h.live&&!h.passed&&h.titanShot&&h.family54===action.family54&&abs(ballTime55(h)-time)<.25)
             lanes.push({x:h.toX,r:h.w+impactRules.riderRadius});
         }else if(time<=0||active('ghost')||action.crew&&!action.crew.live)return null;
       }
-      const breakable=action.stagger>0&&action.at>t;
-      return {text,cost,time,lanes,breakable,stagger:breakable?action.hit/action.stagger:0};
+      const breakable=winding55()&&!!action.spot55;
+      return {text,cost,time,lanes,breakable,target55:action.target55,stagger:breakable?action.hit/action.stagger:0};
     }
     function status(){
       const t=B.phase,life=ended?0:B.eye/max;
@@ -1756,7 +1864,7 @@ const titans53=(()=>{
         }
       }
       if(t<rebornUntil)goal='涅槃 50% · '+flightHint()+' 升降';
-      else if(vulnerable())goal='易伤 · '+(B.opening-t).toFixed(1)+' s';
+      else if(vulnerable())goal=(coreBlocked()?'继续破甲 · ':'易伤 · ')+(B.opening-t).toFixed(1)+' s';
       else if(submerged)goal=active('sand')?'射击金环炸药桶':'潜行 · 避开波纹';
       else if(octo&&!left('joint'))goal='甲壳已碎 · 射击双眼';
       else if(id==='whale'&&!left('ice'))goal='冰甲已碎 · 追击额头';
@@ -1783,7 +1891,7 @@ const titans53=(()=>{
     }
     positionBoss(0);
     warn(hints54[id],1.76,false,'crosshair');
-    return {targets,status,exposed,step,hit,free};
+    return {targets,status,exposed,step,hit,free,counterTarget55};
   }
   return {model,create,launchBall};
 })();

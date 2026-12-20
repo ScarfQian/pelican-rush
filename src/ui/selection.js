@@ -130,8 +130,19 @@ function highlight(i){
   }
   $('chooseBtn').disabled=i<0;
 }
+// 道路升阶立即加面板数值，卡片留给两段休整。首领与隐藏航线必须等到结算。
+function draftWindow55(){
+  if(!endless||!R.pending.length||G.state!=='race')return false;
+  if(R.pending[0]==='start'||R.waitForBoss||G.routeWait)return true;
+  if(G.stage===3||G.secret||G.flying||G.saved||G.dodge||G.frozen54||G.stun||G.trick||G.air>.1)return false;
+  const t=G.roadSeconds,ends=phaseEnds55();
+  if(!(t>=ends[2]&&t<ends[3]||t>=ends[5]))return false;
+  // 不截断补给选择、已经锁定的冲锋或离车前不足一秒的障碍。
+  return !baySupply&&!hazards.some(h=>h.live&&!h.passed&&h.d>0&&
+    (h.locked||h.bolt53||h.kind==='ball'||h.d<Math.max(6,G.v+Math.max(0,h.dv))));
+}
 function startChoices(){
-  if(!endless||G.state!=='race'||!R.pending.length)return;
+  if(!draftWindow55())return;
   G.state='draft';release();
   $('home').inert=$('tools').inert=$('hud').inert=true;
   $('draft').hidden=false;$('atlas').hidden=true;$('choicePanel').hidden=false;
@@ -158,7 +169,8 @@ function submitCard(index){
     R.notice=action+' · '+r.name;sound('gold');
   }else sound('loot');
   updateBar();
-  if(R.pending.length){R.page++;deal();return}
+  const auto=autoPicks55();
+  if(R.pending.length){R.page+=1+auto;deal();return}
   R.cards=[];R.selected=-1;
   $('draft').hidden=true;hideDialog();clearInput();G.state='race';
   if(source!=='start')G.ifr=Math.max(G.ifr,offerRules.resumeProtectionSeconds);
@@ -206,7 +218,7 @@ function inspectBuild(origin){
       wakeGuide54(r.id,playing)+'</div>';
   }
   html+='</div><h3>基础技能</h3><div class="evoGrid">'+skillList.map(s=>'<div class="evoRow"><div class="evoTitle"><b>'+s.name+'</b><small>'+s.category+'</small></div><p>'+cardText(s,1)+'</p><div class="recipe">'+s.values.map((_,n)=>renderValues(s,n+1)).join(' / ')+'</div></div>').join('')+'</div>';
-  html+='<h3>无限精通</h3><p>普通卡不足三张后，精通加入候选。每层都有效，越往后每层提升越小。</p>'+masteryList.map(s=>'<p><b>'+s.name+'</b>　'+s.description+'，上限 '+s.limitPct+'%。</p>').join('');
+  html+='<h3>无限精通</h3><p>普通卡不足三张后，精通加入候选。层数越高，每层提升越小。开启自动精通后，只有三张全是精通才会自动拿第一张。觉醒和改选始终手选。</p>'+masteryList.map(s=>'<p><b>'+s.name+'</b>　'+s.description+'，上限 '+s.limitPct+'%。</p>').join('');
   $('atlasBody').innerHTML=html;$('atlasBody').scrollTop=0;$('atlasReturn').focus({preventScroll:true});
 }
 function closeAtlas(){

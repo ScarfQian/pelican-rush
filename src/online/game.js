@@ -4,7 +4,7 @@ league.outfit=()=>league.raceLook54(profile.equipped);
 let raceTicket=null;
 function rankLink(){
   const r=league.room;
-  $('rankEntry').title=league.player?league.player.name+' #'+league.player.id+(r?' · '+r.name:''):'V5.4 在线排行榜与好友赛';
+  $('rankEntry').title=league.player?league.player.name+' #'+league.player.id+(r?' · '+r.name:''):'V5.5 在线排行榜与好友赛';
   $('rankEntry').classList.toggle('connected',!!league.player);
 }
 function startOnline(){
@@ -36,8 +36,9 @@ function expeditionReceipt54(parent,stats,opts){
   const panel=document.createElement('details');
   panel.className='leagueJourney';
   const caption=document.createElement('summary');
-  caption.textContent=`深海总榜 · 第 ${stats.cycle} 周目 · 完成 ${stats.voyages} 圈 · 击败 ${stats.bosses} · 无伤 ${stats.flawless}`;
+  caption.textContent=`猎手总榜 · 第 ${stats.cycle} 周目 · 完成 ${stats.voyages} 圈 · 击败 ${stats.bosses} · 无伤 ${stats.flawless}`;
   panel.append(caption);
+  resultText(panel,`本局打断 ${stats.interrupts} 次 · 损失 ${stats.wounds} 心 · 恢复 ${stats.healed} 心 · 护盾格挡 ${stats.blocks} 次`);
   const grid=document.createElement('div');
   const add=(metric,value,unit)=>{
     const result=stats.ranks[metric];
@@ -69,7 +70,7 @@ function onlineReceipt(copy){
   copy.insertBefore(card,$('points')?.nextSibling||null);
   const opts={group:s.group,mode:s.mode,player:s.id};
   if(!league.configured){
-    resultText(numbers,'V5.4 排行榜尚未开放，本局成绩保存在此设备。');
+    resultText(numbers,'V5.5 排行榜尚未开放，本局成绩保存在此设备。');
     return;
   }
   resultButton(buttons,league.offline?'前往官网':'查看榜单',()=>window.PRBoard.open(opts));
@@ -84,6 +85,7 @@ function onlineReceipt(copy){
       score:G.score,seconds:Math.floor(G.elapsed),hits:G.hits,combo:G.longest,dodges:G.perfect,
       meters:Math.round(G.distance),bosses:s.mode==='endless'?G.bossCount:Number(champion),
       ...(s.mode==='endless'?{
+        interrupts:G.breaks55,wounds:G.wounds,healed:G.healed,blocks:G.blocks,
         voyages:G.voyages,flawless:G.flawless,times:{...G.times},weaponLevel:G.level,
         totalDamage:Math.round(G.totalDamage54),peakDamage:Math.round(G.peakDamage54)
       }:{}),
@@ -122,7 +124,7 @@ function onlineReceipt(copy){
     else if(s.room)resultText(numbers,'本局仅计入世界榜，好友房已结束或已退出。');
     const tour=res.expedition;
     const extra=tour?`抵达第 ${tour.cycle} 周目，完成 ${tour.voyages} 圈，击败 ${tour.bosses} 只首领。总有效伤害 ${bayNum(tour.totalDamage)} 点，峰值 ${bayNum(tour.peakDamage)} 点/秒。`:'';
-    resultButton(buttons,'分享战绩',()=>league.share(`我在《鹈鹕飞骑 V5.4》${s.group==='fair'?'公平':'成长'}组拿到 ${bayNum(res.score)} 分，骑行 ${timeLabel(res.seconds)}。${extra}来挑战我！`,league.playURL+'?player='+s.id));
+    resultButton(buttons,'分享战绩',()=>league.share(`我在《鹈鹕飞骑 V5.5》${s.group==='fair'?'公平':'成长'}组拿到 ${bayNum(res.score)} 分，骑行 ${timeLabel(res.seconds)}。${extra}来挑战我！`,league.playURL+'?player='+s.id));
   }).catch(e=>{
     numbers.textContent=league.player?.id===s.id&&league.pending(s.run)?
       '成绩已留在本机，联网后会尝试补交。开局 24 小时后截止。':e.message;

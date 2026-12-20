@@ -13,6 +13,12 @@
   ],
   "risk": 3,
   "advice": "远射炸药桶，借滚石或遗迹金印清敌",
+  "hunt55": {
+    "name": "流沙突袭",
+    "elite": [32, 100],
+    "interval": [0.95, 1.02],
+    "signature": "sink"
+  },
   "course54": {
     "lesson": "远射红桶 · 金印启动机关",
     "barrelRadius": 8.6,

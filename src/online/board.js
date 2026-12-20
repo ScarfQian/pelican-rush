@@ -1,4 +1,4 @@
-// 鹈鹕飞骑 · 深海狂潮排行榜。游戏与独立页共用。
+// 鹈鹕飞骑 · 极限猎手排行榜。游戏与独立页共用。
 ;(function () {
   'use strict';
 
@@ -263,7 +263,7 @@
     user.title = cloud.player ? '管理骑手证' : '注册或找回骑手证';
     if (view.tab === 'identity') user.setAttribute('aria-current', 'page');
     const brand = div('pb-brand', span('pb-emblem', icon('trophy')),
-      div('', span('', 'PELICAN RUSH'), el('h1', '', 'V5.4 深海榜')));
+      div('', span('', 'PELICAN RUSH'), el('h1', '', 'V5.5 猎手榜')));
     ui.head.replaceChildren(brand, nav, user,
       round(webPage() ? 'back' : 'close', webPage() ? '返回官网' : '关闭排行榜', exitBoard));
   }
@@ -296,7 +296,7 @@
     focus(ui.main);
     if (cloud.offline) {
       if (!cloud.configured) {
-        ui.main.append(empty('V5.4 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
+        ui.main.append(empty('V5.5 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
           button(webPage() ? '返回官网' : '返回游戏', exitBoard)));
         return;
       }
@@ -420,16 +420,16 @@
       return;
     }
     const area = selectable(code, '我的恢复码');
-    sheet('V5.3 / V5.4 骑手恢复码', el('p', 'pb-warning', '两版共用这张骑手证。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
+    sheet('V5.3 至 V5.5 骑手恢复码', el('p', 'pb-warning', '三版共用这张骑手证。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
       area, actions(copyButton(code, '复制恢复码', area), button('隐藏并关闭', hideSheet, 'pb-primary')));
   }
   function renderIdentity(host, view) {
     const me = cloud.player;
     const after = view.after || ui.world;
     const panel = div('pb-card pb-pass pb-stack',
-      span('pb-kicker', icon('lock'), '深海狂潮  /  V5.4 骑手证'),
+      span('pb-kicker', icon('lock'), '极限猎手  /  V5.5 骑手证'),
       title(me ? me.name + ' · #' + me.id : '登记你的骑手'),
-      el('p', 'pb-edition', 'V5.3 和 V5.4 共用骑手证、昵称和恢复码。两版成绩、奖牌与好友房分开计算。V5.1 和 V5.2 的恢复码仅适用于旧站。'),
+      el('p', 'pb-edition', 'V5.3、V5.4 和 V5.5 共用骑手证、昵称和恢复码。三版成绩、奖牌与好友房分开计算。V5.1 和 V5.2 的恢复码仅适用于旧站。'),
       note('参榜后，昵称、骑手编号、成绩和装扮会公开显示。请使用昵称，避免填写真实姓名或联系方式。'));
     const name = input('骑手昵称', 'text', me?.name || '');
     const save = button(me ? '修改昵称' : '注册并继续', null, 'pb-primary');
@@ -450,8 +450,8 @@
     }, field('公开昵称', name), actions(save, me && button('查看我的恢复码', showRecovery, '', 'lock')));
     panel.append(nameForm);
     if (me?.renamedAt) panel.append(note('上次改名 ' + when(me.renamedAt)));
-    const recover = el('details', 'pb-details', el('summary', '', me ? '使用恢复码切换骑手' : '已有 V5.3 或 V5.4 骑手证？使用恢复码找回'));
-    const code = input('V5.3 / V5.4 恢复码', 'password');
+    const recover = el('details', 'pb-details', el('summary', '', me ? '使用恢复码切换骑手' : '已有 V5.3 至 V5.5 骑手证？使用恢复码找回'));
+    const code = input('V5.3 至 V5.5 恢复码', 'password');
     code.placeholder = 'PR53-…';
     code.autocomplete = 'new-password';
     code.autocapitalize = 'none';
@@ -463,12 +463,12 @@
         code.value = '';
         ui.first = false;
         go(me && !mine(me) ? {tab:'profile'} : after);
-        sheet('已找回骑手证', el('p', 'pb-warning', '两版的旧恢复码都已失效。请妥善保存新恢复码，不要转发给他人。'),
+        sheet('已找回骑手证', el('p', 'pb-warning', '三版的旧恢复码都已失效。请妥善保存新恢复码，不要转发给他人。'),
           actions(button('查看新恢复码', showRecovery, 'pb-primary', 'lock'), button('稍后保存', hideSheet)));
       });
     }, note(me ? '切换前请保存当前骑手的恢复码。找回的骑手将获得新恢复码，旧码随即失效。' :
       '仅接受 PR53- 开头的完整恢复码。找回后请保存新码。'),
-    field('V5.3 / V5.4 恢复码', code), actions(submit)));
+    field('V5.3 至 V5.5 恢复码', code), actions(submit)));
     recover.addEventListener('toggle', () => {
       nameForm.hidden = recover.open;
       if (!recover.open) code.value = '';
@@ -504,7 +504,7 @@
     const result = mark(row, event.metric) + (event.metric === 'time' || speed(event.metric) ? '' : units[event.metric]);
     const url = new URL(cloud.playURL);
     url.search = new URLSearchParams({player:row.id, group:event.group, mode:event.mode, metric:event.metric, period});
-    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.4》的战绩｜' + row.name + ' #' + row.id +
+    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.5》的战绩｜' + row.name + ' #' + row.id +
       '\n' + rules(event) + ' · ' + label + '\n' + result + rank + '。来深海一起骑！', url.href);
   }
   function report(row) {
@@ -611,6 +611,10 @@
         event.mode === 'endless' && stat('无伤击败', num(row.flawless)),
         event.mode === 'endless' && stat('最高周目', '第 ' + num(row.cycle) + ' 周目'),
         event.mode === 'endless' && stat('武器等级', 'Lv.' + row.weaponLevel),
+        event.mode === 'endless' && stat('大招打断', num(row.interrupts)),
+        event.mode === 'endless' && stat('损失生命', num(row.wounds) + ' 心'),
+        event.mode === 'endless' && stat('恢复生命', num(row.healed) + ' 心'),
+        event.mode === 'endless' && stat('护盾格挡', num(row.blocks)),
         event.mode === 'endless' && stat('总有效伤害', num(row.totalDamage)),
         event.mode === 'endless' && stat('峰值秒伤（点/秒）', num(row.peakDamage))),
       event.mode === 'endless' && splits(row, event),
@@ -892,18 +896,18 @@
       }
     } else {
       const controls = filters(view);
-      const archives = ['5.3','5.2','5.1'].map(version => {
+      const archives = ['5.4','5.3','5.2','5.1'].map(version => {
         const link = el('a', 'pb-link', 'V' + version + ' 榜 ↗');
         link.href = new URL('../leaderboard-v' + version + '/', cloud.playURL).href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         return link;
       });
-      const classic = el('a', 'pb-link', '玩 V5.3 ↗');
-      classic.href = new URL('../v5.3/', cloud.playURL).href;
+      const classic = el('a', 'pb-link', '玩 V5.4');
+      classic.href = new URL('../v5.4/', cloud.playURL).href;
       classic.target = '_blank';
       classic.rel = 'noopener noreferrer';
-      host.append(controls.deck, line(note('深海狂潮 · 各版本独立排名'), actions(classic, ...archives)));
+      host.append(controls.deck, line(note('极限猎手 · 各版本独立排名'), actions(classic, ...archives)));
       time = controls.time;
     }
     host.append(area);
@@ -967,7 +971,7 @@
   }
   function inviteFriends(room) {
     const url = cloud.playURL + '?room=' + encodeURIComponent(room.code);
-    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.4》参加「' + room.name + '」\n' + rules(room) +
+    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.5》参加「' + room.name + '」\n' + rules(room) +
       '\n房间码 ' + room.code + ' · 截止 ' + when(room.endsAt), url, room.code);
   }
   function leaveRoom(room) {
@@ -1024,7 +1028,7 @@
       const panel = div('pb-card pb-pass pb-stack', span('pb-kicker', icon('lock'), '房间邀请 · ' + code), roomSummary(r));
       if (data.joined) panel.append(note('你已加入此房间。'),
         button('查看房间榜', () => go(roomView(r)), 'pb-primary', 'trophy'));
-      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 / V5.4 骑手证，再查看参赛资格。'),
+      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 至 V5.5 骑手证，再查看参赛资格。'),
         button('注册 / 找回', () => identity(), 'pb-primary'));
       else if (ended(r)) panel.append(note('该房间已经结束。'));
       else if (r.count >= r.capacity) panel.append(note('该房间已满员。'));

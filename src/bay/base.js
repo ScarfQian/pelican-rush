@@ -181,12 +181,14 @@ function saveView(){
     <tbody>${bayModes.map((k,i)=>`<tr><th>${['无限','冒险','挑战','生存'][i]}</th>`+['growth','fair','legacy'].map(key=>{
       const n=profile.records[key][k];return `<td>${k==='seconds'?timeLabel(n):bayNum(n)}</td>`;
     }).join('')+'</tr>').join('')}</tbody></table>
-    <p class="portTip">V5.4 首次打开时继承本浏览器的旧版养成，之后独立保存。可以导入 V5 至 V5.3 备份。V5.3 图鉴、限定皮肤和随机起点可继承，比赛纪录与首领用时留在原版。V4 栏只供回顾。</p>
-    <p class="portTip">V5.4 备份包含远征图鉴、限定皮肤和随机起点设置。导入会覆盖本机存档，在线成绩不受影响。换浏览器、迁移到离线版或清理网站数据前请先导出。</p>
+    <p class="portTip">V5.5 首次打开时继承本浏览器的旧版养成，之后独立保存。可以导入 V5 至 V5.4 备份。自 V5.3 起继承图鉴、限定皮肤和随机起点，V5.4 还可继承形态收藏，比赛纪录与首领用时留在原版。V4 栏只供回顾。</p>
+    <p class="portTip">V5.5 备份包含图鉴、限定皮肤、骑手形态、自动精通和随机起点设置。导入会覆盖本机存档，在线成绩不受影响。换浏览器、迁移到离线版或清理网站数据前请先导出。</p>
     <p class="portTip">${bayHall.summary(profile.expedition)}</p>
     <div class="bayPair">${portBtn('export',icon('arrow-up')+'导出存档','sunBtn')}${portBtn('import','导入存档')}</div>
+    <div class="bayRow optionRow"><span>自动精通</span>${portBtn('autoMastery',profile.autoMastery55?'已开启':'已关闭')}</div>
+    <p class="portTip">基础技能满级且没有觉醒可选时，自动使用三选一中的第一张精通卡。关闭后每次都由你选择。</p>
     <div class="bayRow optionRow"><span>减少动态效果</span>${portBtn('still',profile.still?'已开启':'已关闭')}</div>
-    <div class="bayRow optionRow"><span>重置 V5.4 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
+    <div class="bayRow optionRow"><span>重置 V5.5 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
 }
 function showPortLook(){
   const entry=portTab==='hall'?bayHall.exhibit():null;
@@ -277,7 +279,7 @@ function equipBay(){
 function exportBay(){
   const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
   const link=document.createElement('a');link.href=URL.createObjectURL(file);
-  link.download='Pelican-Rush-V5.4-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
+  link.download='Pelican-Rush-V5.5-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
@@ -292,16 +294,17 @@ $('bayFile').onchange=async e=>{
   try{
     if(file.size>128*1024)throw new Error('size');
     const data=JSON.parse(await file.text()),next=readBay(data);
-    const notice=data.rules===next.rules?bayHall.summary(next.expedition)+'\n':data.rules==='5.3'?'保留养成、图鉴和限定皮肤。V5.4 本机纪录、首领用时和形态收藏重置。\n':'旧版仅继承养成。V5.4 的比赛纪录、远征图鉴、限定皮肤、形态和起点设置将重置。\n';
+    const notice=data.rules===next.rules?bayHall.summary(next.expedition)+'\n':data.rules==='5.4'?'保留养成、图鉴、形态和限定皮肤。V5.5 本机纪录与首领用时重置。\n':data.rules==='5.3'?'保留养成、图鉴和限定皮肤。V5.5 本机纪录、首领用时和形态收藏重置。\n':'旧版仅继承养成。V5.5 的比赛纪录、远征图鉴、限定皮肤、形态和起点设置将重置。\n';
     if(!bayOpen)return;
-    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.4 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
+    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.5 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
   }catch{showPortNote('无法导入，请选择有效的 V5 游戏存档。当前进度未改动。')}
 };
 const bayActions={
   ride:()=>start(),equip:equipBay,export:exportBay,import:()=>$('bayFile').click(),
   growth:()=>switchRules(false),fair:()=>switchRules(true),
+  autoMastery:()=>commitPort({...profile,autoMastery55:!profile.autoMastery55},profile.autoMastery55?'精通改为手选':'已开启自动精通'),
   still:()=>commitPort({...profile,still:!profile.still},profile.still?'已恢复动态效果':'已减少动态效果'),
-  reset:()=>askBay('清空所有 V5.4 进度？','金币、等级、强化、收藏、勋章、远征图鉴、限定皮肤和 V5.4 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
+  reset:()=>askBay('清空所有 V5.5 进度？','金币、等级、强化、收藏、勋章、远征图鉴、限定皮肤和 V5.5 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
     const next=cleanBay();next.records.legacy={...profile.records.legacy};replaceBay(next);
   })
 };

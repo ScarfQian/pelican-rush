@@ -370,7 +370,7 @@ const awakeKit54=(()=>{
       if(sim>=w.at&&!pulse(w))a.waves.splice(i,1);
     }
   }
-  return {cfg,paths,active,names,progress,summary,tip,relicStyles,focus,offer,select,clearScene,guard,onHit,event,tick};
+  return {cfg,paths,active,candidates,names,progress,summary,tip,relicStyles,focus,offer,select,clearScene,guard,onHit,event,tick};
 })();
 
 function awakenHit54(q,power,source){awakeKit54.onHit(q,power,source)}

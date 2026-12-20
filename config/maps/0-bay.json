@@ -13,6 +13,12 @@
   ],
   "risk": 1,
   "advice": "跃过白浪，或沿青色缺口穿浪",
+  "hunt55": {
+    "name": "浪后反击",
+    "elite": [35, 95],
+    "interval": [1.04, 0.98],
+    "signature": "surf"
+  },
   "course54": {
     "lesson": "试跳白浪 · 看青色缺口",
     "gapWidth": 1.43,

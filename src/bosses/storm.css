@@ -1,4 +1,4 @@
-/* 深海狂潮，分段本体血量、装甲或打断进度与落点预告。仅应用于无限首领战。 */
+/* 极限猎手，分段本体血量、指定弱点、打断进度与安全路线。仅应用于无限首领战。 */
 #bossPanel.storm54{
   --storm-warm:#ff704f;--storm-danger:#ff3539;--storm-line:#f9feff;
   top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + .85vmin);
@@ -30,8 +30,13 @@
 .stormTrack54 em{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:.74em;height:.74em;background:white;border:1px solid #002540;box-shadow:0 0 2px #06101b}
 #bossPanel.stormRage54{border-color:#ff9945;background:linear-gradient(105deg,#542637f7,#341932f7 60%,#172142f7)}
 #bossPanel.stormRage54 #bossLife{background:linear-gradient(90deg,#ff335a,#ff9036)}
-.stormBreak54 .stormPart54{color:#ffdc6b}
+.stormBreak54 .stormPart54{color:#ffed9c;font-weight:900}
+.stormBreak54 .stormPart54 span,.stormBreak54 .stormPart54 strong{white-space:nowrap;flex:none}
+.stormBreak54 .stormPart54 strong{color:#fff;min-width:2.5em;text-align:right}
+.stormBreak54 .stormPart54>div{height:.6em;box-shadow:0 0 0 1px #ffdb6e66}
 .stormBreak54 .stormPart54 b{background:linear-gradient(90deg,#ef922a,#ffdf44)}
+.stormBreak54 .stormInfo54 span{white-space:normal;overflow:visible}
+.storm54 .stormInfo54 strong{flex-shrink:0}
 #bossPanel.stormRed54{border-color:#ff4039;background:#490f24f7;box-shadow:0 0 0 2px #ffb9a6,0 3px 14px #c4001e8a}
 .stormRed54 .stormInfo54 strong{background:#d80b26;color:white;padding:.13em .42em;border-radius:.5em}
 #bossPanel.storm54:not([hidden])~#alert{
@@ -51,8 +56,12 @@
   .storm54 #bossName strong{max-width:100%;flex:1 0 100%}
   .storm54 #bossName span{margin-left:0}
   .stormPart54,.stormInfo54{font-size:.95em}
+  .stormBreak54 .stormPart54{display:grid;grid-template-columns:1fr auto;gap:.16em .23em}
+  .stormBreak54 .stormPart54>div{grid-column:1/-1;grid-row:2}
+  .stormBreak54 .stormPart54 strong{grid-column:2;grid-row:1}
   .stormInfo54 span{white-space:normal;line-height:1.15}
   #bossPanel.storm54:not([hidden])~#alert{top:max(26%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 8.7em));font-size:12px}
+  #bossPanel.stormBreak54:not([hidden])~#alert{top:max(26%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 9.7em))}
 }
 @media(max-height:520px) and (orientation:landscape){
   #bossPanel.storm54{font-size:10px;padding:.25em .47em;border-width:1px}

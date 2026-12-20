@@ -15,7 +15,7 @@ function clearBuild(){
     // 觉醒单独保存，不把路线或改选计入基础技能等级和联网进化数组。
     awake54:{active:{},switched:{},next:{},groups:[],base:[],focus:'',last:'',
       waves:[],guard:'',shieldAt:0,frostCount:0,ambush:null,gunStamp:-1,probe:0},
-    selected:-1,commit:false,waitForBoss:false
+    selected:-1,commit:false,waitForBoss:false,auto55:false,autoCount55:0,lastAuto55:null
   };
 }
 clearBuild();
@@ -136,9 +136,23 @@ function applyCard(s){
   }
   return combo;
 }
+// 依然按手选的抽牌顺序消费随机数。觉醒和改选始终交给玩家。
+function autoPicks55(){
+  if(!R.auto55||!R.pending.length||baseCandidates().length)return 0;
+  let done=0;
+  while(R.pending.length&&R.pending[0]!=='start'&&!R.evolved.some(pair=>awakeKit54.candidates(pair).length)){
+    const card=chooseOffer()[0];
+    if(!card?.halfAt)break;
+    applyCard(card);R.pending.shift();
+    R.lastAuto55={name:card.name,count:R.masteries[card.id],until:G.elapsed+3};
+    done++;R.autoCount55++;
+  }
+  return done;
+}
 function queueReward(source,n){
   if(!endless)return;
   for(let i=0;i<n;i++)R.pending.push(source);
+  if(!R.cards.length)autoPicks55();
 }
 function renderValues(s,n){
   if(s.halfAt)return masteryPct(s.id,n).toFixed(2)+'%';

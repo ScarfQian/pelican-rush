@@ -10,7 +10,10 @@ function tideHud54(){
   const f=combatForm54(),next=CONFIG.power.forms[f+1];
   hudText('formLine54',form54()+(next?' · '+G.voyages+'/'+next.bosses+' 圈':' · 完成突破'));
   const phase=G.stage===3?'首领决战':G.secret?'寻宝':tide54.phases[Math.max(0,G.tidePhase54)]||'换段';
-  const line=G.cycle+' 周目 · '+phase;
+  const ends=phaseEnds55(),road=G.stage!==3&&!G.secret;
+  const elite=road&&(G.tidePhase54===1||G.tidePhase54===4)?ends[G.tidePhase54]:0;
+  const lead=elite?elite-G.roadSeconds:0;
+  const line=lead>0&&lead<=6?'精英将至 · '+Math.ceil(lead)+' 秒':G.cycle+' 周目 · '+phase;
   hudText('tideLine54',line);
   const t=G.roadSeconds;
   el.style.setProperty('--distance54',Math.min(1,t/routeLength));
@@ -25,6 +28,12 @@ function drawHud(){
     const segment=G.elapsed%unitTime;
     hudText('tier','第 '+(G.rank+1)+' 阶');
     hudText('nextRank',Math.ceil(unitTime-segment)+'s 升级');
+    const held=$('holdCards55'),recent=R.lastAuto55;
+    const hand=R.pending.length&&!R.cards.length;
+    held.hidden=!hand&&!(recent&&G.elapsed<recent.until);
+    if(!held.hidden)hudText('holdCards55',hand?
+      (G.stage===3||G.secret?'战后':'休整')+'选卡 ×'+R.pending.length:
+      '自动 · '+recent.name+' ×'+recent.count);
     $('rankBar').style.width=(segment/unitTime*100)+'%';
     $('rankBox').classList.toggle('levelUp',G.rankFx>0);
     hudText('powerRead','伤害 +'+rankDamage(G.rank)+'%');

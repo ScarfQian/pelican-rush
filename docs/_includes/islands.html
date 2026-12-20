@@ -54,9 +54,10 @@
         <span class="eyebrow">首领战 &nbsp; / &nbsp; {{ island.risk }} 星地形</span>
         <h3>{{ island.boss.name }}</h3>
         <p>{{ island.boss.weakness }}</p>
-        <dl><dt>赛道</dt><dd>{{ island.advice }}</dd><dt>精英</dt><dd>{{ island.foes[4] }}、{{ island.foes[5] }}</dd>
+        <dl><dt>赛道</dt><dd>{{ island.advice }}</dd><dt>时机</dt><dd>{{ island.hunt55.name }} · 常规航线第 {{ island.hunt55.elite | join: "、" }} 秒进入精英段</dd>
+        <dt>精英</dt><dd>{{ island.foes[4] }}、{{ island.foes[5] }}</dd>
         <dt>变体</dt><dd>{{ island.variants | join: "、" }}</dd></dl>
-        <a class="link" href="./design.html">首领与觉醒攻略 →</a>
+        <a class="link" href="./design.html">查阅首领反制与觉醒攻略</a>
       </div>
     </article>
   {% endfor %}

@@ -13,6 +13,12 @@
   ],
   "risk": 2,
   "advice": "越藤墙，穿过青绿水幕解除中毒",
+  "hunt55": {
+    "name": "密林伏击",
+    "elite": [31, 96],
+    "interval": [0.91, 1.06],
+    "signature": "thorns"
+  },
   "course54": {
     "lesson": "跳过带刺藤墙 · 绿幕解毒",
     "washLead": 1.62,

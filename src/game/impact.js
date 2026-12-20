@@ -5,6 +5,7 @@ function impactCost(h){
 }
 function impactNote(text,kind,life=1.05){
   // 紧邻的保护提示不能盖掉上一击的伤害和来源。
+  if(kind==='clear'&&G.wound55?.until>sim)return;
   if(kind==='safe'&&G.impact&&G.impact.until>sim&&G.impact.kind!=='safe')return;
   G.impact={text,kind,until:sim+life};
 }
@@ -48,6 +49,8 @@ function hurt(amount,msg,force=false,family=''){
   }
   if(relicSave53(amount))return false;
   const lost=Math.min(amount,G.hp);
+  // 独立保留受击瞬间的血量变化，即使紧接着拾取红心或获得保护也能看清。
+  G.wound55={before:G.hp,after:G.hp-lost,until:sim+1.55};
   G.hp-=lost;G.wounds+=lost;G.lastWound=msg;G.lastHitTime=G.elapsed;
   R.shieldTime=0;G.combo=G.comboLife=0;
   G.ifr=impactRules.hitProtection+boostOf('tough');
@@ -55,7 +58,7 @@ function hurt(amount,msg,force=false,family=''){
   G.v=Math.max(2.7,G.v*((heavy?.32:.51)+boostOf('frame')/100));
   G.slow=(heavy?.66:.42)*(1+boostOf('shocks')/100);
   G.damage=.47;G.flash=heavy?.7:.52;G.jolt=heavy?.34:.23;
-  impactNote((msg||'撞击')+'  −'+lost+' ♥','loss');
+  impactNote((msg||'撞击')+'  −'+lost+' ♥','loss',1.35);
   sound('bump');
   if(!G.hp&&revive53()){
     G.healed+=G.hp;
@@ -83,6 +86,10 @@ function impactHud(){
   const low=G.hp>0&&G.hp<=Math.max(1,Math.floor(G.maxHp*.3));
   panel.classList.toggle('critical',low);
   panel.classList.toggle('struck',G.damage>0);
+  const loss=G.wound55;
+  const recent=loss&&loss.until>sim;
+  $('wound55').hidden=!recent;
+  if(recent)hudText('wound55',loss.before+' → '+loss.after+' ♥');
   hudText('hpRead',G.hp+'/'+G.maxHp);
   if(m&&sim<m.until){
     if(note.dataset.kind!==m.kind)note.dataset.kind=m.kind;

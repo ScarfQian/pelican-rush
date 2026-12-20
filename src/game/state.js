@@ -68,8 +68,8 @@ function initRun(){
   cleanBattle();clearBuild();updateBar();
   Object.assign(G,{state:'race',v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
     rank:0,strength:1,cadence:1,pressure:0,roadSeconds:0,voyages:0,score:0,combo:0,longest:0,hits:0,shots:0,comboLife:0,
-    chase:false,aimX:0,aimY:0,yaw:0,pitch:0,recoil:0,hit:0,flash:0,wait:0,fire:false,steer:0,throttle:0,toast:0,
-    cores:0,elites:0,lastHitTime:-100,lastHealTime:-100,wounds:0,lastWound:'',healed:0,blocks:0,impact:null,prevX:0,prevAir:0,defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,glideArmed:false,glideLeft:0,grounded:true,clearedJump:false,jumpWounds:0,landForce:0,
+    chase:false,aimX:0,aimY:0,yaw:0,pitch:0,recoil:0,hit:0,flash:0,wait:0,fire:false,fireHeld55:false,steer:0,throttle:0,toast:0,
+    cores:0,elites:0,lastHitTime:-100,lastHealTime:-100,wounds:0,breaks55:0,wound55:null,lastWound:'',healed:0,blocks:0,impact:null,prevX:0,prevAir:0,defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,glideArmed:false,glideLeft:0,grounded:true,clearedJump:false,jumpWounds:0,landForce:0,
     stage:0,narrow:0,shield:0,pet:false,petWait:0,fish:0,usedFish:0,kills:0,charge:0,charging:false,boosting:false,
     fxMode:'',stat:'',lastFire:0,spin:0,spinTotal:0,trick:false,land:0,
     serial:0,distance:0,spawn:10,nextWall:42,nextLoot:3,dropIdx:0,obIdx:0,skyStart:-9999,fork:-9999,
@@ -77,6 +77,7 @@ function initRun(){
     lockedLane:0,warning:'',comboLabel:'',lean:0,touchBoost:false,faceWin:false,bossWon:false,ultCount:0,flips:0,perfect:0,ring:0,hot:false});
   for(const k of timerKeys)G[k]=0;
   beginBayRide();
+  R.auto55=profile.autoMastery55;
   sim=travel=0;champion=false;reason='';
   seed=(Date.now()^Math.floor(Math.random()*0xffffffff)^++modeSeed)>>>0;
   for(const arr of [hazards,items,missiles,ringFX,echoes]){for(const e of arr)retire(e);arr.length=0}

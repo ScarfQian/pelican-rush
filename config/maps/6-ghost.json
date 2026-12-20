@@ -13,6 +13,12 @@
   ],
   "risk": 5,
   "advice": "穿过灯塔光区，驱散诅咒，辨认真身",
+  "hunt55": {
+    "name": "雾中猎杀",
+    "elite": [30, 99],
+    "interval": [1.05, 0.92],
+    "signature": "blackout"
+  },
   "course54": {
     "lesson": "穿过灯标 · 显形并解咒",
     "litSeconds": 4.65,

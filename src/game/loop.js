@@ -19,7 +19,7 @@ function drive(frameDt,visualDt=frameDt){
   if(!endless&&Math.ceil(G.time)<before&&before<=6)sound('tick');
   for(const k of timerKeys)G[k]=Math.max(0,G[k]-(k==='slomo'?frameDt:dt));
   G.toast-=dt;G.comboLife-=dt;if(G.comboLife<=0)G.combo=0;
-  G.wait=Math.max(0,G.wait-dt*G.cadence);G.flash=Math.max(0,G.flash-dt*1.82);
+  G.flash=Math.max(0,G.flash-dt*1.82);
   G.hit=Math.max(0,G.hit-dt);G.recoil*=Math.exp(-18*dt);
   tickTide54(dt);
   if(G.state!=='race')return;
@@ -41,7 +41,7 @@ function drive(frameDt,visualDt=frameDt){
   stageFx(dt);
   pedal(dt,G.v*(G.boosting?1.161:1),sim,-G.lean*.034);
   pose(dt);cameraRace(dt);
-  const draw=!!visualDt||R.pending.length>0;
+  const draw=!!visualDt||draftWindow55();
   if(draw)coast(0,dt,false);
   sceneryStep(dt,dz,draw);
   actorStep(dt,dz);
@@ -64,8 +64,9 @@ function drive(frameDt,visualDt=frameDt){
   if(!G.secret)contractStep(dt,dz);
   if(G.state!=='race')return;
   updateSplash(dt,dz);music();
-  if(draw||R.pending.length){drawHud();drawEffects((visualDt||frameDt)*rate)}
-  if(endless&&R.pending.length)startChoices();
+  const draft=draftWindow55();
+  if(draw||draft){drawHud();drawEffects((visualDt||frameDt)*rate)}
+  if(draft)startChoices();
 }
 // 只压低 3D 渲染分辨率，准星、文字和鼠标坐标继续用屏幕尺寸。
 function sizeWorld(){
@@ -104,7 +105,7 @@ function resumeFrames(){
 function interrupt(message){
   const link=$('recover');
   const url=new URL(location.href);
-  url.searchParams.delete('go');url.searchParams.set('v','5.4.0');url.searchParams.set('lite','1');
+  url.searchParams.delete('go');url.searchParams.set('v','5.5.0');url.searchParams.set('lite','1');
   link.href=url.href;
   if(lightStart)link.textContent='重新打开游戏';
   link.hidden=false;
@@ -112,7 +113,7 @@ function interrupt(message){
   $('boot').hidden=false;
 }
 function stopFrame(error){
-  console.error('Pelican Rush V5.4.0',error);
+  console.error('Pelican Rush V5.5.0',error);
   stopped=true;
   G.state='interrupted';release();
   interrupt('画面更新中断，本局已停止。重新打开会返回主菜单，已保存的进度会保留。');

@@ -4,30 +4,42 @@
     "id": "octopus",
     "hp54": 270, "tint54": "#e69cff", "partner54": "whale",
     "stages54": ["钳击", "连浪", "怒潮"],
+    "counters55": {
+      "tide": {"point":"eyes","label":"任一眼","guard":"joint","guardLabel":"标记关节"}
+    },
     "behavior": "触手交叉砸落，墨弹封路。生命降至 70% 后掀起连浪，35% 后用旋转水炮掩护怒潮。",
-    "weakness": "四枚关节分别削弱砸击、墨弹、水炮和巨浪。破甲后连射双眼，打断怒潮可获得 2.4 秒易伤。"
+    "weakness": "四枚关节分别削弱砸击、墨弹、水炮和巨浪。怒潮蓄力时，先打金环标出的关节，破甲后打任一眼。打断后有 2.4 秒可继续拆甲或猛攻双眼。"
   },
   {
     "name": "远古巨鳄",
     "id": "crocodile",
     "hp54": 334, "tint54": "#9ef783", "partner54": "worm",
     "stages54": ["甩尾", "潜猎", "死亡翻滚"],
+    "counters55": {
+      "roll": {"point":"throat","label":"咽喉","tip":"蓄力贯喉"}
+    },
     "behavior": "甩尾后扑击，潜水后从涟漪处破水，藤蔓会使人中毒。狂暴时把骑手吸向中央，发动死亡翻滚。",
-    "weakness": "起跳越过尾巴，避开藤蔓。张嘴时松开蓄力，击中咽喉打断翻滚，也可贴边骑出吸力范围。"
+    "weakness": "起跳越过尾巴，避开藤蔓。死亡翻滚时连射张开的咽喉，或用一次蓄力命中咽喉。也可贴边骑出吸力范围。"
   },
   {
     "name": "极寒暴君·冰川巨鲸",
     "id": "whale",
     "hp54": 284, "tint54": "#86eaff", "partner54": "wyvern",
     "stages54": ["冰刺", "冰墙迷宫", "破冰"],
+    "counters55": {
+      "whiteout": {"point":"core","label":"额头","guard":"ice","guardLabel":"标记冰晶"}
+    },
     "behavior": "水柱和冰锥积累冰冻值，交错冰墙后滚来雪球。濒危时潜入水下，从路面下方撞起碎冰。",
-    "weakness": "优先击碎背部三簇发光冰晶，再集中攻击额头。冰墙留有缺口，碎冰带可以跳过。"
+    "weakness": "极寒崩裂时射击金环标出的冰晶，冰甲全碎后改打额头。冰墙留有缺口，碎冰带可以跳过。"
   },
   {
     "name": "熔核巨龙",
     "id": "wyvern",
     "hp54": 346, "tint54": "#ffac60", "partner54": "phoenix",
     "stages54": ["吐息", "岩浆侵蚀", "陨火"],
+    "counters55": {
+      "meltdown": {"point":"core","label":"胸口熔核"}
+    },
     "behavior": "喷火后掀起冲击波，岩浆会侵占车道。俯冲落地后熔核过载，狂暴时召来陨石雨。",
     "weakness": "绕开岩浆与陨石落点。趁俯冲落地猛攻胸口，熔核蓄能时集火打断。"
   },
@@ -36,30 +48,42 @@
     "id": "worm",
     "hp54": 384, "tint54": "#ffdb74", "partner54": "crocodile",
     "stages54": ["追踪", "幼虫沙暴", "吞噬"],
+    "counters55": {
+      "maw": {"point":"core","label":"口腔","guard":"barrel","guardLabel":"金环桶"}
+    },
     "behavior": "沙脊追踪骑手，锁定后破土横扫。沙暴里钻出幼虫，最后张口把骑手吸向中央。",
-    "weakness": "跳过横扫。在破土和吸扯时射爆带金环的炸药桶，利用冲击炸晕沙虫。"
+    "weakness": "跳过横扫。破土时可射爆炸药桶。吞噬时追打金环桶引爆反制，或向两侧骑出吸力范围。"
   },
   {
     "name": "终极战车·RX-99",
     "id": "tank",
     "hp54": 305, "tint54": "#ffa4eb", "partner54": "shadow",
     "stages54": ["装甲突击", "无人机群", "轨道打击"],
+    "counters55": {
+      "orbital": {"point":"core","label":"车头核心","guard":"shield","guardLabel":"蓝盾"}
+    },
     "behavior": "追踪弹、炮台与侧撞轮番上阵。中段召唤无人机并启动备用蓝盾，最后呼叫轨道激光。",
-    "weakness": "拆轮胎削弱侧撞，毁弹仓和炮塔停止对应攻击。打碎蓝盾后，锁定车头能源核心打断激光。"
+    "weakness": "拆轮胎削弱侧撞，毁弹仓和炮塔停止对应攻击。轨道激光蓄力时射击车头核心，若蓝盾挡住核心则先破盾。"
   },
   {
     "name": "亡灵旗舰",
     "id": "flagship",
     "hp54": 336, "tint54": "#74ffd2", "partner54": "dragon",
     "stages54": ["登船", "幻航", "幽火炮"],
+    "counters55": {
+      "ghostfire": {"point":"core","label":"船首幽火"}
+    },
     "behavior": "舷炮开路，幽灵水手登船。随后投射两艘幻影、抛下船锚，狂暴时开火施咒。",
-    "weakness": "射击船首幽火辨认真身，进入金色灯塔光带可驱散幻影并打断幽火炮。"
+    "weakness": "射击船首幽火辨认真身。幽火炮蓄力时连射船首幽火，或驶入金色灯带打断炮击。"
   },
   {
     "name": "天空之神·雷霆凤凰",
     "id": "phoenix",
     "hp54": 298, "tint54": "#ffe370", "partner54": "tank",
     "stages54": ["雷击", "风暴", "审判", "涅槃"],
+    "counters55": {
+      "judgement": {"point":"core","label":"太阳石"}
+    },
     "behavior": "65% 生命时卷起风暴，30% 时发动雷霆审判。生命耗尽后涅槃一次，以半血进入空中决战。",
     "weakness": "连射胸口的太阳石打断审判。空中左右躲雷柱，上下飞行穿过羽阵。"
   },
@@ -68,6 +92,9 @@
     "id": "dragon",
     "hp54": 354, "tint54": "#4efffb", "partner54": "flagship",
     "stages54": ["回流", "双重涡流", "海啸"],
+    "counters55": {
+      "abyss": {"point":"core","label":"下颌龙珠"}
+    },
     "behavior": "潜行出水，龙须发射回流弹。漩涡成对出现，随后掀起海啸。",
     "weakness": "击碎两侧潮汐宝珠阻断回流。瞄准下颌龙珠打断海啸，或提前转向空道。"
   },
@@ -76,15 +103,22 @@
     "id": "shadow",
     "hp54": 345, "tint54": "#d2a5ff", "partner54": "tank",
     "stages54": ["复制", "幻步", "双影"],
+    "counters55": {
+      "eclipse": {"point":"core","label":"本体胸徽","guard":"clone","guardLabel":"分身胸徽"}
+    },
     "behavior": "模仿骑手的武器和技能，复制霰射、冰冻、落雷或伙伴。闪身后召出分身，最后与分身交叉突袭。",
-    "weakness": "趁闪身停顿追打胸徽。双影蓄力时优先摧毁分身，可阻止交叉突袭。"
+    "weakness": "趁闪身停顿追打本体胸徽。双影蓄力时转火金环内的分身胸徽，击破分身即可阻止交叉突袭。"
   },
   {
     "name": "时空吞噬者",
     "id": "time",
     "hp54": 384, "tint54": "#f4acff", "partner54": "phoenix",
     "stages54": ["迟滞", "错时", "倒流", "终焉"],
+    "counters55": {
+      "rift": {"point":"core","label":"钟眼","guard":"dial","guardLabel":"标记时标"},
+      "midnight": {"point":"core","label":"钟眼"}
+    },
     "behavior": "展开减速区，轮换冰墙、火焰和雷击，再回放上一轮锁定的位置。第五周目起，生命降至 16% 时进入终极阶段，发动终焉时刻。",
-    "weakness": "离开紫色时域。击碎两枚轨道时标可取消回放，集火钟眼打断终焉。"
+    "weakness": "时空裂隙蓄力时打金环标出的时标，时标全碎后改打钟眼。拆掉两枚时标可取消回放。终焉时刻只打钟眼，或骑回中央躲避。"
   }
 ]

@@ -223,10 +223,17 @@ function damage(q,power,source='gun',shot54=null){
     const score=points(n*(G.air>.2&&!G.super?2:1),true);
     if(big||G.lastFire===sim)addText('+'+score,t?.isGold?'#ffe13e':'#ffffff',u,Math.max(.22,v-.055),.72);
   }
-  if(big)sound(t?.isGold?'gold':'hit',Math.min(5,multiplier()));
-  else note(243,342,.082,.022,'triangle');
+  // 同一步中的穿透、溅射和补发共用同类命中声。得分与受击逻辑仍分别结算。
+  const cue55=big?(t?.isGold?4:2):1;
+  if(hitAudio55.at!==sim){hitAudio55.at=sim;hitAudio55.mask=0}
+  if(!(hitAudio55.mask&cue55)){
+    hitAudio55.mask|=cue55;
+    if(big)sound(t?.isGold?'gold':'hit',Math.min(5,multiplier()));
+    else note(243,342,.082,.022,'triangle');
+  }
   return true;
 }
+const hitAudio55={at:-1,mask:0};
 function blast(at,r,power,exclude){
   for(const q of shootables()){
     if(q.ref&&q.ref===exclude)continue;
@@ -236,13 +243,26 @@ function blast(at,r,power,exclude){
 function tracer(a,b,style,scale=1){
   rays.push({a,b,style,t:0,len:style==='laser'?.108:.149,scale,seed:rand()});
 }
+// 松开、失焦和蓄力切换只中断连射。已经发射的那一轮仍要等完冷却。
+function releaseFire55(){
+  G.fireHeld55=false;
+  G.wait=Math.max(0,G.wait);
+}
 function spray(charged=false){
-  if(G.state!=='race'||!charged&&(G.wait>0||G.charging))return;
+  if(G.state!=='race'||G.wait>0||G.charging)return;
+  // 按下时的点射没有前一帧的射击额度。
+  G.fireHeld55=false;
+  fireRound55(charged,true);
+}
+function fireRound55(charged,feedback){
   const [x,y]=cross(),level=gun54(),style=gunStyle54(level);
   const heavy=charged||style==='ocean';
   G.wait=shotInterval54(level,style,charged);
-  G.recoil=heavy?1.25:.83;G.shots++;sound(heavy?'boom':'spray');
-  if(style==='laser')note(769,213,.091,.019,'triangle');
+  G.shots++;
+  if(feedback){
+    G.recoil=heavy?1.25:.83;sound(heavy?'boom':'spray');
+    if(style==='laser')note(769,213,.091,.019,'triangle');
+  }
   const gunPoint=G.chase?gun:fpGun;
   const shotOrigin=gunPoint.localToWorld(new V(0,0,-.675));
   const origin=G.chase?project(shotOrigin):(()=>{const p=shotOrigin.project(firstCam);return [(1+p.x)/2,(1-p.y)/2]})();
@@ -250,6 +270,25 @@ function spray(charged=false){
   const main=fireWeaponVolley(shot,origin);
   if(main)primaryConnected(main);
   extraShots(origin,shot);
+}
+function fireStep55(dt){
+  const held=G.state==='race'&&!G.charging&&(G.fire||keys.has('KeyJ'));
+  const sustained=held&&G.fireHeld55;
+  G.fireHeld55=held;
+  // 只在连续按住时保留本步越过冷却终点的时间。松手后的空闲时间绝不折算为弹药。
+  let remaining=G.wait-dt*G.cadence;
+  G.wait=Math.max(0,remaining);
+  if(!held||G.wait>0)return;
+  if(!sustained)remaining=0;
+  for(let i=0;i<2;i++){
+    fireRound55(false,i===0);
+    if(G.state!=='race'||!G.fireHeld55||G.charging)return;
+    const interval=G.wait;
+    remaining+=interval;
+    if(remaining>0){G.wait=remaining;return}
+    // 超过两轮的整发直接丢弃，只把零头带入下一次正冷却。
+    if(i===1)G.wait=interval-(-remaining%interval);
+  }
 }
 // 分身复用同一轮武器参数，只由玩家射击结算命中次数和技能触发。
 function fireWeaponVolley(shot,origin,copyFrom=null){
@@ -322,7 +361,8 @@ function fireWeaponVolley(shot,origin,copyFrom=null){
 }
 function weaponTick(dt,dz){
   attachments[G.chase?0:1]();
-  if(G.fire||keys.has('KeyJ'))spray();
+  fireStep55(dt);
+  if(G.state!=='race')return;
   if(G.pet){
     G.petWait-=dt*G.cadence;
     if(G.petWait<=0){
@@ -351,9 +391,12 @@ function weaponTick(dt,dz){
   sweep(ringFX);
 }
 function chargeStart(){
-  if(G.state==='race'&&!G.charging){G.charging=true;G.charge=0;note(170,750,.75,.032,'triangle')}
+  if(G.state!=='race'||G.charging)return;
+  releaseFire55();G.charging=true;G.charge=0;note(170,750,.75,.032,'triangle');
 }
 function chargeEnd(){
   if(!G.charging)return;
-  G.charging=false;G.wait=0;spray(G.charge>=.57);G.charge=0;
+  G.charging=false;
+  spray(G.charge>=.57);
+  G.charge=0;releaseFire55();
 }

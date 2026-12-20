@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#39bfea">
-<title>鹈鹕飞骑 V5.4.0 · 深海狂潮 | PELICAN RUSH</title>
+<title>鹈鹕飞骑 V5.5.0 · 极限猎手 | PELICAN RUSH</title>
+<script>
+// 已分享的带版本官网链接继续进入相同规则，离线副本不重定向。
+if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.search).get('v')==='5.4.0'){
+  location.replace('../v5.4/'+location.search+location.hash);
+}
+</script>
 <style>
 {{STYLE}}
 </style>
@@ -26,7 +32,7 @@
   <div class="topLeft"><button id="rankEntry" class="scoreBoard" aria-label="排行榜与好友赛"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg><span>排行榜</span><b id="record" title="本机最高分">0</b><b id="runBest" aria-label="最长生存时间" title="最长生存时间">0:00</b></button>
     <button id="wallet" data-bay-open="port" aria-label="查看海湾基地、骑手等级与金币"></button></div>
   <div id="intro">
-    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 深海狂潮">
+    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 极限猎手">
       <defs>
         <linearGradient id="ice" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".54" stop-color="#fffef7"/><stop offset="1" stop-color="#b9eeff"/></linearGradient>
         <linearGradient id="gold" x2="0" y2="100%"><stop stop-color="#fff595"/><stop offset=".32" stop-color="#ffe450"/><stop offset=".69" stop-color="#ffce27"/><stop offset="1" stop-color="#ff9d21"/></linearGradient>
@@ -51,7 +57,7 @@
         <use href="#rush" fill="url(#gold)" stroke="#ffeb77" stroke-width="4"/>
       </g>
       <path d="M141 288L468 288L451 353L133 351Z" fill="#102e4c" stroke="#102e4c" stroke-width="12" stroke-linejoin="round"/>
-      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">深海狂潮</text></g>
+      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">极限猎手</text></g>
       <path d="M150 315h34l-4 9h-34Zm266 0h34l-4 9h-34Z" fill="#ffda30"/>
       <g stroke="#112f4c" stroke-width="5" stroke-linejoin="round" fill="#fff"><use href="#spark" transform="translate(73 40) scale(.93)"/><use href="#spark" transform="translate(554 282) scale(1.13)"/></g>
       <use href="#spark" fill="white" transform="translate(572 249) scale(.43)"/>
@@ -67,10 +73,10 @@
 <section id="hud" class="layer" hidden aria-label="比赛信息">
   <div class="topLeft"><div class="scoreBoard"><svg class="ico" aria-hidden="true"><use href="#ic-target"/></svg><b id="gameScore">0</b></div></div>
   <div class="centerTop"><div id="clock" class="scoreBoard"><svg class="ico" aria-hidden="true"><use href="#ic-timer"/></svg><span id="endlessMark">∞</span><b id="time">0:00</b></div></div>
-  <div id="status"><div id="voyageMeter" hidden></div><div id="health"><b id="hpRead"></b><div id="hearts"></div></div><div id="model"></div><div id="rankBox" hidden>
+  <div id="status"><div id="voyageMeter" hidden></div><div id="health"><b id="hpRead"></b><div id="hearts"></div><span id="wound55" hidden></span></div><div id="model"></div><div id="rankBox" hidden>
   <div class="line"><strong id="tier">第 1 阶</strong><span id="nextRank">30s 升级</span></div>
   <div id="tempo" class="line"><span id="powerRead">伤害 +0%</span><span id="rateRead">射速 +0%</span></div>
-  <div class="meter"><div id="rankBar"></div></div></div><div id="tidePanel54" hidden><div id="formLine54"></div><div id="tideLine54"></div><div class="tideRail54"><i></i></div></div><div id="combo" hidden></div></div>
+  <div class="meter"><div id="rankBar"></div></div><div id="holdCards55" hidden></div></div><div id="tidePanel54" hidden><div id="formLine54"></div><div id="tideLine54"></div><div class="tideRail54"><i></i></div></div><div id="combo" hidden></div></div>
   <div id="place"></div><div id="buffs"></div><div id="bossPanel" hidden><div id="bossName"></div><div class="bar"><i id="bossLife"></i></div></div>
   <div id="impactNote" role="status" hidden></div><div id="airRead" hidden></div>
   <div id="alert" hidden></div><div id="rankFlash" hidden></div>
@@ -105,7 +111,7 @@
 </section>
 {{CARDS}}
 {{BAY}}
-<div id="boot"><b>PELICAN RUSH</b><span id="loading" role="status">正在准备 V5.4.0 深海狂潮…</span><a id="recover" hidden href="?v=5.4.0&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
+<div id="boot"><b>PELICAN RUSH</b><span id="loading" role="status">正在准备 V5.5.0 极限猎手…</span><a id="recover" hidden href="?v=5.5.0&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
 <script type="text/plain" id="credits">{{NOTES}}</script>
 <script>{{ENGINE}}</script>
 <script>{{LEAGUE}}</script>

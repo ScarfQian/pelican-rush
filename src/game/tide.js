@@ -2,14 +2,24 @@ const tide54=CONFIG.progression.tide;
 const lap54=()=>endless?Math.max(1,1+(G.voyages||0)-(G.secret?1:0)):1;
 const band54=()=>Math.min(8,lap54());
 const world54=()=>endless?Math.max(1,G.cycle||1):1;
+// 各岛与变体只移动两个精英窗口。休整、试飞和 120 秒首领门保持不变。
+function eliteWindows55(map,variant){
+  const [a,b]=map.hunt55.elite;
+  const offset=variant===1?-3:variant===2?3:0;
+  return [clamp(a+offset,29,43),clamp(b-offset,87,103)];
+}
+function phaseEnds55(){
+  return endless&&G.routeEnds55?G.routeEnds55:tide54.phaseEnds;
+}
 function tune54(){
   // 第一周目按圈取表；之后在第八圈基础上平滑接续。配装及战斗时长不参与耐久计算。
   const t=tide54,i=band54()-1,extra=Math.max(0,lap54()-8);
+  const tempo=region53().hunt55.interval[G.roadSeconds>=t.phaseEnds[3]?1:0];
   const mult=1+.104*Math.min(16,extra)+.063*Math.max(0,extra-16);
   return {
     normal:t.normal[i]*mult,elite:t.elite[i]*mult,boss:t.boss[i]*mult,
     interval:Math.max(2.42,(t.interval[i]-Math.min(.32,extra*.022))*
-      (G.surge54===0||G.surge54===3?.91:1)/(G.variant===1?1.13:1))
+      tempo*(G.surge54===0||G.surge54===3?.91:1)/(G.variant===1?1.13:1))
   };
 }
 function pct54(n,steps){
@@ -23,6 +33,8 @@ function pct54(n,steps){
 function rate54(n){return Math.min(rateLimit,pct54(n,baseRules.fireRateSteps))}
 function surgeName54(){return tide54.endlessSurges[G.surge54]||''}
 function startTide54(){
+  G.routeEnds55=tide54.phaseEnds.slice();
+  [G.routeEnds55[1],G.routeEnds55[4]]=eliteWindows55(region53(),G.variant);
   G.surge54=world54()<6?-1:stream53(G.tourSeed,Math.floor(G.voyages/4)+870)%4;
   if(world54()>=6)G.surge54=(G.surge54+G.voyages)%4;
   G.tidePhase54=-1;
@@ -31,7 +43,7 @@ function startTide54(){
 }
 function roadBeat54(){
   if(!endless||G.secret||G.stage===3)return;
-  const n=tide54.phaseEnds.findIndex(t=>t>G.roadSeconds);
+  const n=phaseEnds55().findIndex(t=>t>G.roadSeconds);
   if(n<0||n===G.tidePhase54)return;
   G.tidePhase54=n;
   if(n===0&&G.surge54>=0)say(surgeName54(),3.3);

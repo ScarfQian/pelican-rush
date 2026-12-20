@@ -13,6 +13,12 @@
   ],
   "risk": 4,
   "advice": "80% 预警，跳起散热，蓝幕冷却并提升射速",
+  "hunt55": {
+    "name": "火线追击",
+    "elite": [42, 93],
+    "interval": [1.03, 0.9],
+    "signature": "magma"
+  },
   "course54": {
     "lesson": "跳起散热 · 蓝幕加快射击",
     "warning": 80,

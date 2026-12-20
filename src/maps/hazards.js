@@ -12,7 +12,7 @@ const routeHazards53=(()=>{
   const crabKills=()=>crabEntries.reduce((total,i)=>total+G.tourLog.kills[i],0);
   const safeKinds=['ramp','portal'];
   const protectedRoad=()=>G.saved||G.lockedLane||split(0)||rainbowH(0)>.1;
-  const phase54=()=>CONFIG.progression.tide.phaseEnds.findIndex(end=>G.roadSeconds<end);
+  const phase54=()=>phaseEnds55().findIndex(end=>G.roadSeconds<end);
   const battle54=phase=>phase===1||phase===4||phase===5;
   // 先按种类安排时段，再在时段内随机抽取。相同周次不消耗与画面或玩家操作有关的随机数。
   function itinerary54(){
@@ -25,12 +25,25 @@ const routeHazards53=(()=>{
     };
     // 天空补给段留给飞行训练。避免彩虹桥盖住试飞，入场时只安排可选奖励。
     if(G.map===7||prizes.length>1)slot(prizes.pop(),5,14.6);
-    slot(attacks.shift(),15,23.8);
-    slot(trial,24,34.7);
+    const [,early,,,late]=phaseEnds55();
+    // 每岛一项标志事件留给中段。变体交替安排事件与灾害，抽取走独立的每周事件序列。
+    const index=attacks.findIndex(e=>e.id===region53().hunt55.signature);
+    const signature=attacks.splice(Math.max(0,index),1)[0];
+    if(early<34){
+      slot(trial,15,Math.min(early-.2,27));
+    }else{
+      slot(attacks.shift(),15,23.2);
+      slot(trial,23.4,Math.min(early-.2,36.8));
+    }
     if(G.map!==7)slot(prizes.shift(),52.2,63.8);
-    slot(attacks.shift(),65.5,75);
-    slot(storm||attacks.shift()||prizes.shift(),81,91.4);
-    slot(attacks.shift()||prizes.shift(),100.5,111.5);
+    const challenge=storm||attacks.shift()||prizes.shift();
+    const swap=G.variant===2&&late>=91&&challenge;
+    slot(swap?challenge:signature,65.45,76.8);
+    const second=swap?signature:challenge;
+    // 提前出精英时，中段第二件事挪到精英之后，避开 80 秒的强制换景。
+    const earlyRaid=late<90;
+    if(!earlyRaid)slot(second,80.55,Math.min(late-.25,94.5));
+    slot((earlyRaid&&second)||attacks.shift()||prizes.shift(),late+4,111.7);
     return slots;
   }
   function reset(){
@@ -128,7 +141,7 @@ const routeHazards53=(()=>{
   }
   function projectile(style,x,toX,seconds,onHit,startY=2.6){
     if(!battle54(phase54())||fieldCount54(true)>=raids.tide54.maxBolts)return null;
-    if(G.roadSeconds+seconds>=CONFIG.progression.tide.phaseEnds[phase54()])return null;
+    if(G.roadSeconds+seconds>=phaseEnds55()[phase54()])return null;
     const d=Math.max(18,G.v*seconds);
     const h=actor('bolt53:'+style,x,d,{raid:true,bolt53:style,roadBolt:style,cy:0,
       family54:road.volley,cost54:1,
@@ -342,7 +355,7 @@ const routeHazards53=(()=>{
   }
 
   function mark(id,x,seconds,pass,options={}){
-    if(options.risk&&(!battle54(phase54())||G.flying||G.roadSeconds+seconds>=CONFIG.progression.tide.phaseEnds[phase54()]))return null;
+    if(options.risk&&(!battle54(phase54())||G.flying||G.roadSeconds+seconds>=phaseEnds55()[phase54()]))return null;
     const o=roadModel(id),d=clamp(G.v*seconds,12,46);
     const m={id,o,x,d,pass,y:0,age:0,seconds,width:1.29,risk:false,cost:1,...options};
     if(m.risk)m.family='island:'+G.voyages+':'+(++road.impact);
@@ -626,7 +639,7 @@ const routeHazards53=(()=>{
     }
     if(safe||s.heat<97)s.overheat=0;
     if(s.heat>=100&&!s.overheat&&!safe){
-      if(CONFIG.progression.tide.phaseEnds[phase]-G.roadSeconds<=c.countdown){s.heat=96;return}
+      if(phaseEnds55()[phase]-G.roadSeconds<=c.countdown){s.heat=96;return}
       s.overheat=c.countdown;s.thermalId='heat:'+lap54()+':'+(++s.impact);
       warn('热量满格 · 立即跳跃或进蓝幕',2.1,true,'fire');
       if(!s.marks.some(m=>m.id==='wash54'))cooling(lane(),false,1.75);
@@ -703,7 +716,7 @@ const routeHazards53=(()=>{
       s.power=clamp(s.power+drive*dt*charge,0,100);
       if(s.power>=100)pulseEMP54();
       if(id==='overclock'){
-        G.wait=Math.max(0,G.wait-dt*(.52+drive*.42));
+        G.wait-=dt*(.52+drive*.42);
         G.charge=Math.min(1,G.charge+(G.charging?dt*drive*.88:0));
       }
     }
@@ -1364,7 +1377,7 @@ const routeHazards53=(()=>{
       }
     }
     if(!battle54(phase)||busy||elite||now<s.next||s.guard>0||raidRecovering())return;
-    const until=Math.min((G.stage+1)*baseRules.stageSeconds,CONFIG.progression.tide.phaseEnds[phase],
+    const until=Math.min((G.stage+1)*baseRules.stageSeconds,phaseEnds55()[phase],
       s.slots[s.slot]?.start??routeLength);
     if(until-now<3.07)return;
     const path=G.map*3+G.stage,d=clamp(G.v*2.3,15,43);

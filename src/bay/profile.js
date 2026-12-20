@@ -1,5 +1,5 @@
 // 一次购买或结算只写一份完整存档。局内技能、临时状态和未完成的对局不入档。
-const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5.4', oldBayKey='pelican.rush.bay.v5.3', bayParts=Object.keys(BAY.shop);
+const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5.5', oldBayKey='pelican.rush.bay.v5.4', bayParts=Object.keys(BAY.shop);
 const bayItems=BAY.facilities.flatMap(f=>f.items);
 const bayStatKeys=['runs','hits','dodges','fish','combo','supers','bosses','wins','pairs','survival','meters','earned'];
 const bayModes=['endless','adventure','quick','seconds'];
@@ -38,7 +38,7 @@ function mergeLog53(next,t){
   }
 }
 function cleanBay(){
-  return {game:'pelican-rush',version:BAY.version,rules:'5.4',maxVoyages54:0,cosmetic54:0,expedition:emptyLog53(),randomStart:false,coins:0,xp:0,revision:0,
+  return {game:'pelican-rush',version:BAY.version,rules:'5.5',autoMastery55:false,maxVoyages54:0,cosmetic54:0,expedition:emptyLog53(),randomStart:false,coins:0,xp:0,revision:0,
     equipped:zeroes(bayParts),owned:Object.fromEntries(bayParts.map(k=>[k,[0]])),
     upgrades:zeroes(bayItems.map(u=>u.id)),stats:zeroes(bayStatKeys),badges:[],
     records:{growth:zeroes(bayModes),fair:zeroes(bayModes),legacy:zeroes(bayModes)},
@@ -58,13 +58,14 @@ function readBay(data){
   const p=cleanBay();
   const requireField=ok=>{if(!ok)throw new Error('存档格式、版本或数值无效')};
   const number=(n,max=1e12)=>{requireField(Number.isSafeInteger(n)&&n>=0&&n<=max);return n};
-  requireField(data?.game===p.game&&data.version===p.version&&[undefined,'5.1','5.2','5.3',p.rules].includes(data.rules));
-  if(data.rules===p.rules){
+  requireField(data?.game===p.game&&data.version===p.version&&[undefined,'5.1','5.2','5.3','5.4',p.rules].includes(data.rules));
+  if(data.rules===p.rules)p.autoMastery55=data.autoMastery55===true;
+  if(data.rules===p.rules||data.rules==='5.4'){
     p.maxVoyages54=number(data.maxVoyages54);
     p.cosmetic54=number(data.cosmetic54,CONFIG.power.forms.length-1);
     requireField(CONFIG.power.forms[p.cosmetic54].bosses<=p.maxVoyages54);
   }
-  if(data.rules===p.rules||data.rules==='5.3'){
+  if([p.rules,'5.4','5.3'].includes(data.rules)){
     const log=data.expedition;
     requireField(log&&typeof data.randomStart==='boolean');
     for(const [key,empty] of Object.entries(p.expedition)){
@@ -75,7 +76,7 @@ function readBay(data){
     }
     requireField(log.cycle>=1&&log.perfect.every((x,i)=>x<=log.bosses[i]));
     p.randomStart=data.randomStart&&log.cycle>=2;
-    if(data.rules==='5.3')p.expedition.fastest.fill(0);
+    if(data.rules!==p.rules)p.expedition.fastest.fill(0);
   }
   for(const k of ['coins','revision'])p[k]=number(data[k]);
   p.xp=number(data.xp,xpFor(BAY.xp.maxLevel));
@@ -110,7 +111,7 @@ function loadBay(){
       catch{bayStorage='存档异常，原数据已保留。请导入备份或重置，当前进度仅本次有效。';return fresh}
     }
     // 只在第一次打开新版时读取旧存档，之后两个版本各自保存。
-    const prior=localStorage.getItem(oldBayKey)??localStorage.getItem('pelican.rush.bay.v5.2')??localStorage.getItem('pelican.rush.bay.v5');
+    const prior=localStorage.getItem(oldBayKey)??localStorage.getItem('pelican.rush.bay.v5.3')??localStorage.getItem('pelican.rush.bay.v5.2')??localStorage.getItem('pelican.rush.bay.v5');
     if(prior!==null){
       try{return readBay(JSON.parse(prior))}
       catch{bayStorage='旧存档无法继承，原数据已保留。请导入备份或重置新版进度。';return fresh}

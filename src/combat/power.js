@@ -134,7 +134,11 @@ function strikeMeasured54(q,power){
   return Math.max(0,core-left)+(part?Math.max(0,armor-Math.max(0,part.life)):0);
 }
 function weakPoint54(q){
-  if(q.type==='boss')return q.part&&!q.part.iris?false:exposed()||B.phase<B.opening;
+  if(q.type==='boss'){
+    // 蓄力时弱点加成、飘字和打断共用金环的命中判定。普通阶段沿用破甲规则。
+    const marked=B.titan?.counterTarget55(q);
+    return marked??(q.part&&!q.part.iris?false:exposed()||B.phase<B.opening);
+  }
   return !!(q.ref?.exposed53||q.ref?.spec?.map===6&&G.lit);
 }
 function armoured54(q){

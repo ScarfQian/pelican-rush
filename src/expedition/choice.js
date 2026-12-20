@@ -53,10 +53,10 @@ function regionChoice53(){
   const pool=G.remaining.length?tourShuffle53(G.remaining):[7];
   const candidates=pool.slice(0,fairRide?1:2),nextLap=G.voyages+1;
   const cards=candidates.map(i=>{
-    const m=regions[i],v=variantFor53(i,G.cycle);
+    const m=regions[i],v=variantFor53(i,G.cycle),elite55=eliteWindows55(m,v);
     return {tag:'第 '+nextLap+' 圈 '+('★'.repeat([1,2,2,3,3,4,5,5][Math.min(8,nextLap)-1]))+' · '+(v?'变体 '+v:'常规'),icon:m.icon,shade:m.shade,tint:m.tint,
       name:v?m.variants[v-1]:m.name,
-      desc:`${m.stages.join(' › ')}<br>${m.advice}<br>首领 · ${CONFIG.bosses[i].name}`+(v?'<br>'+tourRules.variantRules[v]:''),
+      desc:`${m.hunt55.name} · 精英 ${elite55.join(" / ")} 秒<br>${m.advice}<br>首领 · ${CONFIG.bosses[i].name}`+(v?'<br>'+tourRules.variantRules[v]:''),
       action:`金币 +${m.coins}%`+(m.heal?' · 回 1 心':m.risk>=4?' · 传说机会提升':' · 启程'),
       next:()=>enterRegion53(i)};
   });

@@ -64,7 +64,7 @@ document.addEventListener('fullscreenchange',()=>{
 function say(msg,seconds=2.5){$('tip').textContent=msg;game.toast=seconds;$('tip').style.opacity='1'}
 function switchView(){
   if(game.state!=='race')return;
-  game.chase=!game.chase;world.focus?.({preventScroll:true});game.aimX=0;game.aimY=0;game.yaw=game.pitch=0;game.fire=false;
+  game.chase=!game.chase;world.focus?.({preventScroll:true});game.aimX=0;game.aimY=0;game.yaw=game.pitch=0;game.fire=false;if(!keys.has('KeyJ'))releaseFire55();
   bike.visible=groundShadow.visible=game.chase;renderer.shadowMap.enabled=game.chase&&!lowGraphics;
   if(game.chase)updateSun();
   say(game.chase?'第三人称':'第一人称',1.06);sound('tap');
@@ -82,7 +82,7 @@ function setScreen(inGame){
 }
 let stickPointer=null,aimPointer=null;
 function clearInput(){
-  keys.clear();game.touchBoost=false;game.charge=0;game.charging=false;game.fire=false;game.throttle=game.steer=0;stickPointer=aimPointer=null;
+  keys.clear();releaseFire55();game.touchBoost=false;game.charge=0;game.charging=false;game.fire=false;game.throttle=game.steer=0;stickPointer=aimPointer=null;
   $('stick').style.transform='translate(0,0)';
 }
 function release(){
@@ -123,10 +123,10 @@ function guideTab(tab){
     ['横向闪避','左闪或右闪'],['氮气冲刺','按住冲刺'],['高压水弹','按住蓄力，松开发射'],['能量变身','能量满后点变身条'],['切换视角 / 暂停','右上角相机 / 暂停']
   ]:[
     ['转向 / 调速','A、D / W、S'],['跳跃 / 滑翔 / 收翼','空格起跳，再按展翼，滑翔时再按收翼'],['左闪 / 右闪','Q / E'],['氮气冲刺','按住 Shift'],
-    ['瞄准 / 连射','移动鼠标 / 按住左键'],['高压水弹','按住右键蓄力，松开发射'],['超级变身','能量满后按 R'],['视角 / 暂停','C / Esc 或 P'],['声音 / 全屏','M / F']
+    ['瞄准 / 连射','移动鼠标 / 按住左键或 J'],['高压水弹','按住右键蓄力，松开发射'],['超级变身','能量满后按 R'],['视角 / 暂停','C / Esc 或 P'],['声音 / 全屏','M / F']
   ];
   const pages=[
-    (endless?'<p><b>无限远征</b>　每圈一座岛，骑完三个赛段后迎战当地首领。成长组可自选航线，公平组每周按同一路线出发。开局、每次升阶和击败首领都从三张牌里选一张。重复选卡升到 '+buildRules.maxLevel+' 级。两项搭档各到 '+buildRules.levelForEachIngredient+' 级自动进化。双双满级并通关 4 圈后，升级时可从两条觉醒路线中选择。第 16 圈后每对可改选一次。最多携带 '+buildRules.slots+' 项技能、'+buildRules.maxEvolutions+' 对进化。</p>':'<p>自行车自动前进。冒险模式要在倒计时结束前击败机械章鱼。挑战模式中，尽量在 60 秒内拿到高分。</p>')+controls.map(r=>row(...r)).join(''),
+    (endless?'<p><b>无限远征</b>　每圈一座岛，骑完三个赛段后迎战当地首领。成长组可自选航线，公平组每周按同一路线出发。开局、升阶和击败首领各得一次三选一。升阶立刻加战力，卡片存到补给区、首领前或战后再选。暂停时可开启本局自动精通，长期偏好在海湾基地的存档页设置。重复选卡升到 '+buildRules.maxLevel+' 级。两项搭档各到 '+buildRules.levelForEachIngredient+' 级自动进化。双双满级并通关 4 圈后，升级时可从两条觉醒路线中选择。第 16 圈后每对可改选一次。最多携带 '+buildRules.slots+' 项技能、'+buildRules.maxEvolutions+' 对进化。</p>':'<p>自行车自动前进。冒险模式要在倒计时结束前击败机械章鱼。挑战模式中，尽量在 60 秒内拿到高分。</p>')+controls.map(r=>row(...r)).join(''),
     (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒升阶。第 '+baseRules.damageBreaks.join('、')+' 次升级后增幅逐段放缓，五段每阶伤害分别增加 '+baseRules.damageSteps.join('、')+' 个百分点，射速增加 '+baseRules.fireRateSteps.join('、')+' 个百分点，最高 +'+rateLimit+'%。每过一圈再增加 '+baseRules.bossRewardPct+'% 基础伤害。</p><p>每 '+baseRules.autoWeaponSeconds+' 秒自动升级，达到 Lv.'+baseRules.autoWeaponCap+' 后改为补 '+baseRules.energyAtAutoCap+' 点能量。Lv.6 起需要通关和核心，提前收集的核心会保留。高级炮保留前级能力，独立冷却。满级每 '+arsenal54.overdrive.cores+' 枚核心触发 '+arsenal54.overdrive.seconds+' 秒双倍伤害。</p>':'<p>满级后每 '+baseRules.coresPerOverdrive+' 枚核心触发 '+baseRules.coreBoostSeconds+' 秒双倍伤害。</p>')+'<p>蓄力超过半圈后松开，发射高压水弹。</p>'+
     arsenal54.weapons.slice(0,endless?arsenal54.weapons.length:baseRules.weaponCap).map(w=>row('Lv.'+w.level+' '+w.name,(w.cores?w.cores+' 核心':'')+(w.bosses?' ＋ '+w.bosses+' 圈':'')+'　'+w.desc)).join('')+
     mods.map((v,i)=>row(v,['冰冻弹 8 秒','连锁电击 8 秒','自动追踪 10 秒','持续穿透 6 秒','聚拢飞靶 8 秒'][i])).join(''),
@@ -134,12 +134,12 @@ function guideTab(tab){
     '<p>带数字的圆形金币可拾取 1、10 或 30 枚，结束时一起结算。成长组可使用永久升级和骑手被动，公平组只保留外观。两组的金币和经验进入同一存档，纪录分开保存。</p>'+
     '<p>收集小鱼、连击、特技和极限闪避都能充能。变身基础时长 '+impactRules.transformSeconds+' 秒，可悬浮、吸附道具和撞碎障碍，火力至少达到 5 级，积分翻倍。</p>',
     '<p>瞄准红靶得 100 分，金靶得 250 分。起跳射击有双倍基础分，3.2 秒内连续命中可延续连击。</p>'+
-    '<p><b>赛段委托</b>　完成上方目标，向左骑回 1 心，满血时获得护盾。居中或向右骑获得 5 秒双倍伤害。金色精英携带武器核心。海湾的机械章鱼破甲后瞄准双眼，打断蓄力可获得 2.4 秒易伤机会。</p>'+
+    '<p><b>赛段委托</b>　完成上方目标，向左骑回 1 心，满血时获得护盾。居中或向右骑获得 5 秒双倍伤害。金色精英携带武器核心。海湾的机械章鱼破甲后瞄准双眼，打断蓄力可获得 2.4 秒易伤机会。看首领提示集火指定弱点，或利用炸药桶、灯带等机关。来不及就驶进安全区。</p>'+
     row('5 / 10 / 20 / 40 连击','×2 / ×3 / ×5 / ×8')+
     '<p><b>受伤与恢复</b>　路锥、香蕉皮、护栏、普通怪物和敌弹命中扣 1 心。货车、断桥落水、鲨鱼、触手重击、自爆怪、炸药桶和精英本体撞击扣 2 心。红心回 1 心，普通护盾抵挡一次。生命归零且没有保命遗物时结束本局。</p>'+
-    (endless?'<p>第 8 圈起，标有三颗心的高危招式会扣 3 心。屏幕会提前标明方向和躲法。同一轮弹幕不会连续扣血。蓝盾或雨林水幕可解毒，横闪破冰，幽灵海域的灯塔可解除诅咒。</p>':'')+
+    (endless?'<p>第 3 圈起受伤后新怪停发 0.8 秒。第 5 圈起远近两敌有机会协同，先看标线再选躲法。第 8 圈起，标有三颗心的高危招式会扣 3 心。屏幕会提前标明方向和躲法。同一轮弹幕不会连续扣血。蓝盾或雨林水幕可解毒，横闪破冰，幽灵海域的灯塔可解除诅咒。</p>':'')+
     '<p>受伤后基础保护 '+impactRules.hitProtection+' 秒，破盾保护 '+impactRules.shieldProtection+' 秒。右上角显示剩余保护时间，扣血和格挡会在准星下方提示。追击蟹锁定后可横闪，敌弹可射落，鲨鱼可冲刺甩开。</p>'+
-    '<p><b>越障</b>　快到护栏前起跳，贴地通过低广告牌。空中再按跳跃可滑翔，上升时提前按会在最高处展翼。滑翔中再按收翼下落。跳台自动空翻，真正越障并安全落地才有越障奖励。临撞前横闪可恢复氮气，触发慢动作和 1.6 秒双倍伤害。</p>'+
+    '<p><b>越障</b>　按高度与车速提示起跳，贴地通过低广告牌。起跳后前 0.15 秒忽略重复按键，之后空中再按可滑翔，上升时提前按会在最高处展翼。滑翔中再按收翼下落。跳台自动空翻，真正越障并安全落地才有越障奖励。临撞前横闪可恢复氮气，触发慢动作和 1.6 秒双倍伤害。</p>'+
     (quick?'<p>限时挑战初始 60 秒。首只精英计划在第 23 秒出现，危险路况下顺延。每枚时钟延长 5 秒。</p>':endless?'<p>每段 '+baseRules.stageSeconds+' 秒，首领战单独计时。每次打赢首领都可以选择遗物，最多携带 8 件，重复选择可以升至 3 级。暂停后可在本局搭配中查看效果。</p><p>一周目游历八座岛，最后在天空之城决战。空中用'+(touch?'摇杆上下':'W / S')+'升降。第二周目起地图出现变体。成长组完成第一周目后可在基地开启随机起点。</p><p>在雨林、沙漠或幽灵海域射中同一圈的三枚青色菱形符文可进入深海遗迹。连续完成三份委托有机会登上黄金岛。第二、第三周目起还可能分别遇到镜像世界、时空裂缝。隐藏首领只计入首领数。</p>':'<p>冒险每 45 秒换一段赛道。最终战先击破四处发光关节，削弱触手、墨汁、水球和巨浪，再瞄准双眼。拾取时钟能延长决战时间。</p>')
   ];
   $('copy').innerHTML='<div id="guidePanel">'+['操作','武器','道具','闯关'].map((n,i)=>'<button type="button" class="'+(i===tab?'selected':'')+'" data-tab="'+i+'">'+n+'</button>').join('')+'</div>'+pages[tab];
@@ -192,6 +192,8 @@ function showDialog(kind){
         line('主炮单发 / 蓄力',stats.power.toFixed(1)+' / '+stats.charged.toFixed(1))+
         line('每秒射击 / 暴击率',stats.rate.toFixed(1)+' / '+Math.min(100,crit).toFixed(1)+'%')+
         '<small>此刻的主炮面板，不含命中后的弱点、护甲与追加伤害。</small>'+
+        line('首领打断 / 自动精通',G.breaks55+' / '+R.autoCount55)+
+        (kind==='paused'&&R.pending.length?line(R.cards.length?'本次剩余选卡':'休整时选卡',R.pending.length+' 次'):'')+
         powerSummary54()+awakeSummary54()+'</section>');
     }
     const viewButton=document.createElement('button');viewButton.className='catalogAction';
@@ -203,7 +205,16 @@ function showDialog(kind){
       copy.appendChild(summary);
     }
     copy.appendChild(viewButton);
-    if(kind==='paused'&&R.pending.length){
+    if(kind==='paused'){
+      const auto=document.createElement('button');auto.className='catalogAction';
+      const label=()=>{
+        auto.textContent='本局自动精通 · '+(R.auto55?'开':'关')+'（仅全精通时）';
+        auto.setAttribute('aria-pressed',String(R.auto55));
+      };
+      label();auto.onclick=()=>{R.auto55=!R.auto55;label()};
+      copy.appendChild(auto);
+    }
+    if(kind==='paused'&&R.cards.length){
       primary('play','返回选卡');$('pauseView').hidden=true;
     }
   }
@@ -223,7 +234,7 @@ function start(){
   });
   setScreen(true);
   if(!endless||!offerRules.start){captureMouse();sound('go')}
-  say(endless?(regionName53()+' · '+region53().advice):(touch?'摇杆控制骑行 · 点按射击 · 双击跳跃键滑翔':'左键射击 · 空格跳跃 · Q / E 闪避 · R 变身'),4.22);
+  say(endless?(regionName53()+' · '+region53().advice):(touch?'摇杆控制骑行 · 点按射击 · 起跳后再按展翼':'左键射击 · 空格跳跃 · Q / E 闪避 · R 变身'),4.22);
   cameraRace(0);actorStep(0,0);coast(0,0,false);roadFrame();drawHud();
   if(endless){queueReward('start',offerRules.start);render();startChoices()}
   if(G.state==='race')resumeFrames();
@@ -233,7 +244,8 @@ function pause(){
   G.state='paused';rememberRun();release();showDialog('paused');
 }
 function resume(){
-  if(R.pending.length){returnToDraft();return}
+  if(R.cards.length){returnToDraft();return}
+  if(endless)autoPicks55();
   hideDialog();G.state='race';resumeFrames();clearInput();captureMouse();audioOn();sound('tap');
 }
 function home(){
@@ -316,9 +328,13 @@ window.addEventListener('keydown',e=>{
   }
   if(['KeyA','KeyD','KeyS','KeyW','Space','KeyJ','ShiftLeft','ShiftRight','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(k)){
     e.preventDefault();keys.add(k);
+    if(k==='KeyJ'&&!e.repeat&&!G.fire)spray();
   }
 });
-window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('keyup',e=>{
+  keys.delete(e.code);
+  if(e.code==='KeyJ'&&!G.fire)releaseFire55();
+});
 window.addEventListener('blur',()=>{if(game.state==='race')pause();else clearInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 document.addEventListener('mousemove',e=>{
@@ -367,6 +383,7 @@ function endPointer(e){
   if(e.pointerId===stickPointer){stickPointer=null;game.throttle=game.steer=0;$('stick').style.transform='none'}
   if(e.pointerId===aimPointer){aimPointer=null;game.fire=false}
   if(e.pointerType==='mouse'&&e.button<=0)game.fire=false;
+  if(!game.fire&&!keys.has('KeyJ'))releaseFire55();
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,endPointer);
 world.addEventListener('contextmenu',e=>e.preventDefault());
