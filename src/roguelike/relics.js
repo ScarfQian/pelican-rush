@@ -25,7 +25,7 @@ function equipRelic53(r,replace){
   const tier=G.runRelics[r.id]=(G.runRelics[r.id]||0)+1;
   G.tourLog.relics[r.i]++;
   const delta=relicPower53('heart')-old;
-  G.maxHp+=delta;
+  G.maxHp=Math.max(1,G.maxHp+delta);
   if(delta>0)healRider(delta,'深海之心');
   else G.hp=Math.min(G.hp,G.maxHp);
   if(r.id==='whale')G.shellDue=Math.min(G.shellDue,sim+relicPower53('whale'));
@@ -109,8 +109,9 @@ function relicImpact53(q,critical){
 function relicVolley53(q){
   if(!endless||!relicPower53('permafrost')||++G.relicShots%8||!legendKit56.claimProc57())return;
   burst(q.p.x,q.p.y,q.p.z,10,0x74ffff);
-  for(const h of hazards)if(h.live&&poolPoint(h).distanceTo(q.p)<10)h.ice=Math.max(h.ice,relicPower53('permafrost'));
-  if(q.type==='boss')B.ice=Math.max(B.ice||0,.48);
+  const duration=freezeTime58(relicPower53('permafrost'));
+  for(const h of hazards)if(h.live&&poolPoint(h).distanceTo(q.p)<10)h.ice=Math.max(h.ice||0,duration);
+  if(q.type==='boss')B.ice=Math.max(B.ice||0,freezeTime58(.48));
 }
 function dronePatrol53(dt){
   if(!droneRig53){

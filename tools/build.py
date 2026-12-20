@@ -13,13 +13,13 @@ ASSETS = ROOT / 'assets'
 CONFIG = ROOT / 'config'
 MODULES = (
     'render/scene', 'render/rider', 'render/coast', 'render/track', 'render/cockpit',
-    'combat/targets', 'roguelike/build', 'game/state', 'game/tide', 'game/impact', 'game/jump', 'combat/power', 'combat/legend', 'bay/profile', 'render/models', 'game/events',
+    'combat/targets', 'roguelike/build', 'game/state', 'game/flow58', 'game/tide', 'game/impact', 'game/jump', 'combat/power', 'combat/legend', 'bay/profile', 'render/models', 'game/events',
     'combat/boss', 'render/camera', 'combat/impact57', 'combat/weapons', 'render/effects',
     'roguelike/combat', 'roguelike/awaken', 'render/skills', 'render/garage', 'ui/controls', 'combat/audio', 'ui/hud', 'ui/selection',
     'expedition/pact-run', 'expedition/journey', 'expedition/choice', 'expedition/review', 'roguelike/relics',
     'maps/scenery', 'render/islands57', 'maps/hazards', 'monsters/bestiary', 'bosses/storm', 'bosses/titans',
     'combat/encounters', 'game/pacts', 'game/contracts', 'bay/honors', 'bay/hall', 'bay/base', 'online/game',
-    'expedition/checkpoint', 'ui/harbor', 'ui/port57', 'game/loop',
+    'expedition/checkpoint', 'ui/harbor', 'ui/port57', 'combat/pressure58', 'expedition/rush58', 'ui/arsenal58', 'game/loop',
 )
 
 
@@ -133,7 +133,7 @@ def assemble(data, league):
     for part in ('ui/pacts', 'ui/legend', 'bay/honors', 'ui/pact-run'):
         css += '\n' + read(SOURCE / (part + '.css'))
     css += '\n' + read(SOURCE / 'expedition/choice.css') + '\n' + read(SOURCE / 'bay/hall.css')
-    css += '\n' + read(SOURCE / 'ui/hud57.css') + '\n' + read(SOURCE / 'ui/port57.css')
+    css += '\n' + read(SOURCE / 'ui/hud57.css') + '\n' + read(SOURCE / 'ui/port57.css') + '\n' + read(SOURCE / 'ui/surge58.css')
     js = '\n\n'.join('// --- ' + part + '.js ---\n' + read(SOURCE / (part + '.js'))
                      for part in MODULES)
     chunks = {
@@ -147,11 +147,11 @@ def assemble(data, league):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.7.0，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.8.0，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
     parser.add_argument('--publish-files', action='store_true', help='同时更新网站游戏和排行榜资源')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-浪涌回响-V5.7.0.html')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-怒涛觉醒-V5.8.0.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:
@@ -170,7 +170,7 @@ def main():
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
     html = assemble(rules, league)
-    folder = ROOT / 'releases' / 'V5.7'
+    folder = ROOT / 'releases' / 'V5.8'
     folder.mkdir(exist_ok=True, parents=True)
     output = folder / args.name
     with output.open('x', encoding='utf-8') as stream:

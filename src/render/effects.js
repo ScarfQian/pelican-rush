@@ -1,7 +1,7 @@
 // 角色特技、同伴与尾焰。
 const aura=group(bike),jets=group(bike),dome=group(bike),petal=group(bird);
-const glowMaterial=new T.MeshBasicMaterial({color:0xffd221,transparent:true,opacity:.214,depthWrite:false,side:T.DoubleSide});
-const glassShield=new T.MeshBasicMaterial({color:0x35edff,transparent:true,opacity:.145,depthWrite:false,side:T.DoubleSide});
+const glowMaterial=new T.MeshBasicMaterial({color:0xffd221,transparent:true,opacity:.089,depthWrite:false});
+const glassShield=new T.MeshBasicMaterial({color:0x35edff,transparent:true,opacity:.072,depthWrite:false});
 egg(dome,glassShield,0,1.875,-.24,1.245,2.041,2.127,28);
 for(const z of [-.98,.98])torus(aura,flat(0xffdf3d),0,.551,z,.569,.032,'x',36);
 egg(aura,glowMaterial,0,1.984,-.364,.897,1.974,1.849,28);
@@ -66,6 +66,49 @@ for(const s of [-1,1]){
 }
 batch(duck);duck.visible=false;
 const brakeSmoke=[];
+// 轮迹记录在赛道里程上，随路面起伏。刹车、落地和压弯共用一个定长实例池。
+const tireWake58=(()=>{
+  const tracks=Array.from({length:16},()=>({at:-1e3}));
+  const mat=new T.MeshBasicMaterial({color:0x10283d,transparent:true,opacity:.49,depthWrite:false});
+  const trail=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat,tracks.length);
+  racingRoad.add(trail);trail.frustumCulled=false;trail.visible=false;
+  let cursor=0,last=-1e3,x0=0,used=0;
+  return (active,feel)=>{
+    const q=fxQuality57();
+    // 冰岛已由 islandMotion57 绘制冰痕，避免同一路面再叠一层深色胎印。
+    if(!active||!q||reduced||G.flying||!G.chase||G.state!=='race'||travel<last||
+      (endless&&!G.secret&&region53().slug==='ice')){
+      last=-1e3;used=0;trail.visible=false;return;
+    }
+    const at=travel-.98;
+    const marking=G.grounded&&!G.saved&&!G.super&&G.air<=0&&
+      (feel.brake>.08||feel.land>.1||abs(feel.bend)>.17||G.slip>0||G.dodge>0);
+    if(marking){
+      const x=G.x+bend(travel)+.98*sin(bike.rotation.y),step=at-last;
+      if(step>=(q===1?.38:.22)){
+        const dx=x0-x;
+        if(step<1.75&&abs(dx)<1.6){
+          const track=tracks[cursor];
+          track.at=at-step*.5;track.x=(x+x0)*.5;track.yaw=Math.atan2(dx,step);
+          track.len=Math.hypot(dx,step)+.035;track.width=.078+feel.brake*.049;
+          cursor=(cursor+1)%tracks.length;used=Math.min(tracks.length,used+1);
+        }
+        x0=x;last=at;
+      }
+    }else last=-1e3;
+    trail.count=0;
+    const count=Math.min(used,q===1?7:tracks.length),offset=bend(travel);
+    for(let i=0;i<count;i++){
+      const track=tracks[(cursor+tracks.length-1-i)%tracks.length],d=track.at-travel;
+      if(d< -5.85||d>0){used=i;break}
+      const pitch=Math.atan((levelY(d+.4)-levelY(d-.4))/.8);
+      placeTile(trail,track.x-offset,levelY(d)+.022,-d,track.width*clamp((d+5.85)*.54,0,1),
+        .009,track.len,track.yaw,pitch);
+    }
+    trail.visible=trail.count>0;
+    if(trail.visible)trail.instanceMatrix.needsUpdate=true;
+  };
+})();
 const dustMat=new T.MeshBasicMaterial({transparent:true,color:0xf6ffff,opacity:.29,depthWrite:false});
 for(let i=0;i<7;i++)brakeSmoke.push(egg(bike,dustMat,0,.34,1.25,.14,.148,.19,8));
 // 每一层只在首次使用时装配。独立挂点跟随现有关节换装，不覆盖骑手、车架和炮身的色板。
@@ -208,7 +251,10 @@ const syncFormRig54=(()=>{
       for(const {pod,z,close} of turrets)pod.position.z=z+kick*(close?.24:.68);
     }
     if(stage<6)return 0;
-    for(const {wing,s} of wings)wing.rotation.z=s*(.08+motion*.12*sin(4*t));
+    for(const {wing,s} of wings){
+      wing.rotation.z=s*(.08+motion*.09*sin(4*t));
+      wing.scale.x=!menu&&G.chase?(aspect<1?.64:.83):1;
+    }
     // 整车同步悬浮，车轮、曲柄和叉架仍共用轴心，碰撞只看原有 G.air。
     return .117+motion*.031*sin(3*t);
   };
@@ -216,7 +262,8 @@ const syncFormRig54=(()=>{
 function pose(dt,menu=false){
   const active=!menu,win=active&&G.faceWin,superOn=active&&G.super>0;
   const flying=active&&endless&&G.flying;
-  const wing=win?1.95:flying?1.75:superOn?1.6:active&&G.gliding?1.51:active&&G.brake?.882:0;
+  const ride=sampleRide58(menu);
+  const wing=win?1.95:flying?1.32:superOn?1.18:active&&G.gliding?1.31:ride.brake*.52;
   const t=menu?homeT:sim;
   if(menu||!G.dodge)nextEcho57=0;
   if(bike.visible||G.dodge)updateTrail57();
@@ -225,24 +272,32 @@ function pose(dt,menu=false){
   secondTurret.visible=G.pet&&ability('duck');
   duck.position.set(G.x+(G.x>2?-1.28:1.28),.043+.048*sin(t*9.4)+G.air*(flying?1:.64),G.chase?.66:-2.69);
   duck.rotation.z=sin(t*7)*.062;
-  if(active&&!bike.visible&&!G.dodge&&!echoes.length)return;
+  if(active&&!bike.visible&&!G.dodge&&!echoes.length){tireWake58(false,ride);return}
+  flexBike58(ride.load,ride.steer,ride.kick,ride.shock);
   for(const {flipper,s} of flippers){
-    const factor=menu?0:approach(flipper.userData.spread||0,wing,13,dt);
+    const factor=menu?0:reduced?wing:approach(flipper.userData.spread||0,wing,13,dt);
     flipper.userData.spread=factor;
     flipper.rotation.order='YZX';flipper.rotation.y=-s*factor*.964;
-    flipper.rotation.z=s*factor*(win?.691+.138*sin(t*10):flying?.218+(reduced?0:.212*sin(t*7.5)):.244+.106*sin(t*5.78));
-    flipper.scale.z=1+.36*factor;
+    const flap=reduced?0:win?.138*sin(t*10):flying?.111*sin(t*7.5):.077*sin(t*5.78);
+    flipper.rotation.z=s*factor*((win?.691:flying?.115:.16)+flap);
+    flipper.scale.z=1+(win?.36:aspect<1?.085:.17)*factor;
   }
   for(const o of spirals){o.visible=active&&G.dizzy>0;o.rotation.z=sim*7}
   pouch.scale.y=1+(active?Math.min(.31,G.fish*.019):0);
-  bird.rotation.x=menu?0:G.brake?.173:-clamp((G.v-7)*.015,0,.126);
-  bird.position.z=-1.79*bird.rotation.x;
+  bird.rotation.x=menu?0:-clamp((G.v-7)*.012,0,.094)-.088*ride.brake-.042*ride.land+.061*ride.shock+.021*ride.kick;
+  bird.position.z=-1.53*bird.rotation.x;
+  bird.rotation.z=-ride.bend*.24+ride.side*.041;
+  bird.position.x=-1.55*bird.rotation.z;
   if(active){
-    const landing=flying||reduced?0:landingCompression();
-    bike.rotation.x=G.trick?ease(G.spin/G.spinTotal)*TAU:clamp(G.vy*.024,-.156,.22)-landing*.061-(G.brake?.293*sin(G.brake/.67*PI):0);
-    bike.position.y=G.air-landing*.084+abs(sin(bike.rotation.x))*.268+Math.max(0,-sin(bike.rotation.x))*.63;
-    bike.rotation.y=-G.lean*.031+(flying?0:yawAt(0)*.37)+(G.slip?.298*sin(sim*7):0);
+    const grade=flying?0:Math.atan((levelY(.98)-levelY(-.98))/1.96);
+    const bank=reduced?0:-ride.bend+.014*cos(pedalPhase)+.047*ride.side;
+    bike.rotation.z=bank;
+    bike.rotation.x=G.trick&&!reduced?ease(G.spin/G.spinTotal)*TAU:
+      grade*clamp(1-G.air,0,1)+(reduced?0:clamp(G.vy*.022,-.15,.21));
+    bike.position.y=G.air+(G.air>0?.28*abs(sin(bike.rotation.x)):0);
+    bike.rotation.y=-ride.steer+(flying?0:yawAt(0)*.63)+(G.slip&&!reduced?.181*sin(sim*7):0);
     groundShadow.visible=G.chase&&!flying;
+    groundShadow.rotation.set(grade,bike.rotation.y,0,'YXZ');
     bike.position.x=groundShadow.position.x=G.x;
     groundShadow.scale.setScalar(1-.074*Math.min(G.air,4));
     if(G.dodge&&!reduced)addEcho57();
@@ -250,16 +305,21 @@ function pose(dt,menu=false){
       e.t+=dt;e.o.position.z+=dt*G.v;e.o.scale.setScalar(Math.max(.01,1-e.t/.21));if(e.t>.203)e.live=false;
     }
     sweep(echoes);
-  }else{bike.position.y=0;bike.rotation.x=0;groundShadow.scale.setScalar(1)}
+  }else{
+    bike.position.y=0;bike.rotation.x=0;groundShadow.scale.setScalar(1);
+    groundShadow.rotation.x=0;
+  }
+  tireWake58(active,ride);
   bike.position.y+=float54;
   victoryFish.visible=win;
   aura.visible=active&&(superOn||G.inv>0);petal.visible=superOn;
-  jets.visible=active&&(superOn||G.boosting);
+  jets.visible=active&&(superOn||G.boosting||G.wave58>0);
   dome.visible=active&&!!G.shield;
   engines.forEach(o=>o.visible=superOn);
   plumes.forEach((o,i)=>o.scale.z=(superOn?1:.64)*(reduced?.91:.91+.216*sin(t*31+i)));
   brakeSmoke.forEach((o,i)=>{
-    o.visible=active&&!reduced&&!flying&&i<smokeLimits57[fxQuality57()]&&(G.brake>0||(G.land>0&&G.landForce>.65));
+    o.visible=active&&!reduced&&!flying&&!G.saved&&G.grounded&&G.air===0&&i<smokeLimits57[fxQuality57()]&&
+      (ride.brake>.15||(G.land>0&&G.landForce>.65)||abs(ride.bend)>.28);
     if(!o.visible)return;
     const f=(t*2.7+i*.147)%1;
     o.position.set(.135*sin(i*3.22),.149+.51*f,1.16+1.339*f);o.scale.setScalar(.094+f*.274);
@@ -283,7 +343,7 @@ function stageFx(dt){
   sky.material=f>.43?stormSky:originalSky;
   sun.color.setHex(0xfff0d6);
   sun.intensity=2.18-f*1.39+(G.boltFlash?2:0);
-  if(f>.51&&!reduced&&rand()<dt*.18)G.boltFlash=.102;
+  if(f>.51&&!reduced&&fxRandom58()<dt*.18)G.boltFlash=.102;
 }
 function celebration(dt){
   G.champ+=dt;sim+=dt;travel+=dt*5.4;

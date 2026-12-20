@@ -14,7 +14,7 @@ function expeditionPanel53(title,subtitle,items,small=false){
   gear.textContent=held.map(([id,level])=>relicTable53.get(id).name+' '+legendRelicLevel56(id)+'级').join('　·　');
   $('journeyDock').hidden=true;
   const ribbon=$('journeyRoute');
-  const route=weekly56?weeklyRoute56(G.week53):[...G.routeHistory,...G.remaining,7].filter((n,i,a)=>a.indexOf(n)===i);
+  const route=isRush58()?rushMode58.maps:weekly56?weeklyRoute56(G.week53):[...G.routeHistory,...G.remaining,7].filter((n,i,a)=>a.indexOf(n)===i);
   ribbon.innerHTML=route.map(n=>regions[n]).map(m=>`<i style="--tint:${m.tint}" class="${m.id===G.map&&G.routeHistory.length?'here':G.routeHistory.includes(m.id)?'visited':''}" title="${m.name}">${icon(m.icon)}</i>`).join('');
   panel.classList.toggle('compact',small);
   panel.replaceChildren();optionLock53=performance.now()+235;
@@ -53,6 +53,7 @@ function regionChoice53(restored=null){
   }
   const pool=restored||(G.remaining.length?tourShuffle53(G.remaining):[7]);
   const candidates=pool.slice(0,fairRide?1:2),nextLap=G.voyages+1;
+  if(typeof warmIsland58==='function')for(const i of candidates)warmIsland58(i);
   const cards=candidates.map(i=>{
     const m=regions[i],v=variantFor53(i,G.cycle),elite55=eliteWindows55(m,v);
     return {tag:'第 '+nextLap+' 圈 '+('★'.repeat([1,2,2,3,3,4,5,5][Math.min(8,nextLap)-1]))+' · '+(v?'变体 '+v:'常规'),icon:m.icon,shade:m.shade,tint:m.tint,
@@ -91,7 +92,8 @@ function tourHud53(){
   if(!endless)return;
   const text=G.secret==='gold'?'黄金岛 · '+Math.ceil(G.secretTime)+'s':
     G.secret?'隐藏首领':G.flying?(touch?'摇杆上下升降':'飞行 · W/S 升降'):regionName53()+' · 第'+lap54()+'圈';
-  htmlIf(bar,icon(region53().icon)+text);
+  htmlIf(bar,icon(region53().icon)+(isRush58()?(G.rushIndex58+1)+'/'+rushMode58.maps.length+' · ':'')+
+    (G.rapid58&&G.voyages<2&&!G.secret?regionName53()+' · 急流 '+(G.voyages+1)+' 圈':text));
   if(G.secret==='gold'){
     $('place').hidden=false;
     htmlIf($('place'),'<div class="bc-goal">'+icon('coins')+' 已收集 '+(G.spoils-G.treasureBefore)+'</div>');

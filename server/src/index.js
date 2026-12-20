@@ -30,7 +30,7 @@ const bossKeys=Array.from({length:11},(_,i)=>'speed:'+i);
 const weaponGates54=[0,0,0,0,0,1,2,4,6,8];
 // 与 src/expedition/pact-run.js 的 maxTide56 同步，编号表示签约所在的主线圈。
 const tideGates56=[0,3,5,9,17,25,41];
-// 仅 V5.7 使用 config/pacts.json 的 tideLaps57。
+// V5.7 起使用 config/pacts.json 的 tideLaps57。
 const tideGates57=[...tideGates56,49,57,65];
 // D1 与前端均按最接近的十分之一秒取整，原始毫秒仅用于核验和回执。
 const sprintTicks57=ms=>Math.floor((ms+50)/100);
@@ -46,19 +46,20 @@ function roomCode(code){
 }
 // 同一 Worker 只按固定路径选规则。V5.3 起共享骑手证，榜单按规则分开。
 function makeLeague(RULES,prefix){
-const impact57=RULES==='5.7',pact56=impact57||RULES==='5.6',hunt55=pact56||RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
+const surge58=RULES==='5.8',impact57=surge58||RULES==='5.7',pact56=impact57||RULES==='5.6',hunt55=pact56||RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
 // 只根据固定 API 路径选择表名，旧版的表、潮位及整秒排序保持原样。
-const reportTable56=impact57?'impact_reports':'pact_reports';
+const reportTable56=surge58?'surge_reports':impact57?'impact_reports':'pact_reports';
 const gates=impact57?tideGates57:tideGates56;
 const modes56=pact56?[...MODES,'weekly']:MODES;
 const weekly56=mode=>pact56&&mode==='weekly';
 const explore56=mode=>expedition&&(mode==='endless'||weekly56(mode));
 const pactMetrics56=['tide','pacts','counters'];
 const pactKeys56=[...pactMetrics56,'contracts56','attempts56','vulnerableMs','bossMs','device56','spec56','sources56','counterTypes56'];
-const impactDetails57=row=>impact57?{elites:row.elites,...(weekly56(row.mode)?{sprintMs57:row.sprintMs57}:{})}:{};
+const impactDetails57=row=>impact57?{elites:row.elites,...(surge58?{volleys58:row.volleys58,mods58:row.mods58}:{}),...(weekly56(row.mode)?{sprintMs57:row.sprintMs57}:{})}:{};
 const pactDetails56=row=>({...Object.fromEntries(pactKeys56.map(k=>[k,row[k]])),...impactDetails57(row)});
 // 仅相应版本读取附表，列名和 /finish 顶层字段一致。两个 JSON 字段保留字符串。
 const reportFields=(hunt55?'h.interrupts,h.wounds,h.healed,h.blocks,':'')+
+  (surge58?'w.volleys AS volleys58,w.mods AS mods58,':'')+
   (impact57?'w.elites,w.sprint_ms AS sprintMs57,':'')+
   (pact56?`w.tide,w.pacts,w.counters,w.contracts56,w.attempts56,w.vulnerable_ms AS vulnerableMs,
     w.boss_ms AS bossMs,w.device56,w.spec56,w.sources56,w.counter_types56 AS counterTypes56,`:'');
@@ -398,6 +399,12 @@ async function finish(db,v,p,now){
     const score=int(v.score,0,explore?Number.MAX_SAFE_INTEGER:1e9),seconds=int(v.seconds,0,86400);
     const bosses=int(v.bosses,0,explore?4000:1000);
     const elites=impact57?int(v.elites):null;
+    const volleys=surge58?int(v.volleys58):0;
+    const mods=surge58?array56(v.mods58,2):[];
+    if(surge58){
+      need(mods.every(id=>['boost','berserk','glass','cold','storm','frame'].includes(id))&&
+        new Set(mods).size===mods.length&&(!mods.length||mode==='endless'),'双刃技能无效');
+    }
     const sprintMs57=impact57&&weekly?int(v.sprintMs57,0,DAY):null;
     const combo=int(v.combo),dodges=int(v.dodges),meters=int(v.meters),hits=int(v.hits);
     const build=snapshot(v,mode);
@@ -440,7 +447,7 @@ async function finish(db,v,p,now){
     // V5.6 第八圈通关后才可能拿到风轮增压。十级炮的雷霆弹幕最高再提高 50%。
     const legendRate=pact56&&explore&&result.voyages>=8?1.14*(weaponLevel===10?1.5:1):1;
     const hitLimit=hunt55&&explore?
-      Math.ceil((1.74*1.14+.94)*1.36*(group==='growth'?1.2:1)*legendRate/.083)*(seconds+1):seconds*30;
+      Math.ceil((1.74*1.14+.94)*1.36*(group==='growth'?1.2:1)*legendRate*(mods.includes('berserk')?1.35:1)/.083)*(seconds+1):seconds*30;
     if(score>20000+seconds*65000||hits>hitLimit+8||combo>seconds*120+50||dodges>seconds*6+3||meters>seconds*25+70)issues.push('pace');
     const picks=build.skills.reduce((n,k)=>n+k.level,0);
     // 每 30 秒一张，普通和隐藏首领各给一张，隐藏战不增加已完成圈数。
@@ -456,6 +463,7 @@ async function finish(db,v,p,now){
     if(pact||impact57){
       const fields=impact57?['elites','sprint_ms']:[];
       const values=impact57?[elites,sprintMs57]:[];
+      if(surge58){fields.push('volleys','mods');values.push(volleys,JSON.stringify(mods))}
       if(pact){
         fields.push('tide','pacts','counters','contracts56','attempts56','vulnerable_ms','boss_ms',
           'device56','spec56','sources56','counter_types56','weekly_win');
@@ -582,7 +590,7 @@ async function serve(req,db,ctx,url){
         label(v.name),a,b,JSON.stringify(lookOf(v.look)),now);
     }else{
       const raw=String(v.code||'').toLowerCase().replace(/\s/g,'');
-      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 至 V5.7 通用的 PR53- 恢复码');
+      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 至 V5.8 通用的 PR53- 恢复码');
       const code=expedition?'PR53-'+raw.slice(5):raw.replace(/-/g,'');
       need(expedition||/^[a-f0-9]{48}$/.test(code),'恢复码格式不正确');
       rider=await one(db,'UPDATE players SET device_hash=?,recovery_hash=? WHERE recovery_hash=? RETURNING *',a,b,await digest(code));
@@ -663,7 +671,7 @@ return serve;
 const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2'),
   islands=makeLeague('5.3','/api/5.3'),deepSea54=makeLeague('5.4','/api/5.4'),
   hunt55=makeLeague('5.5','/api/5.5'),pact56=makeLeague('5.6','/api/5.6'),
-  impact57=makeLeague('5.7','/api/5.7');
+  impact57=makeLeague('5.7','/api/5.7'),surge58=makeLeague('5.8','/api/5.8');
 const cors={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -681,7 +689,7 @@ async function handle(request,env,ctx){
     need(['GET','POST'].includes(request.method),'请求方法不支持',405);
     const origin=request.headers.get('Origin');
     need(!origin||origin===ORIGIN||origin===url.origin,'请从官方游戏页访问',403);
-    const route=url.pathname.startsWith('/api/5.7/')?impact57:
+    const route=url.pathname.startsWith('/api/5.8/')?surge58:url.pathname.startsWith('/api/5.7/')?impact57:
       url.pathname.startsWith('/api/5.6/')?pact56:url.pathname.startsWith('/api/5.5/')?hunt55:
       url.pathname.startsWith('/api/5.4/')?deepSea54:url.pathname.startsWith('/api/5.3/')?islands:
       url.pathname.startsWith('/api/5.2/')?tide:legacy;

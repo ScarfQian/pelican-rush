@@ -83,19 +83,21 @@ function restoreGarageCamera(){
 }
 function cameraRace(dt){
   view.clearViewOffset();
+  const ride=rideFeel58;
   const moving=game.v/8, sway=reduced?0:1;
-  const steer=game.lean||0, boost=clamp((game.v-8)*.55,-1,1);
+  const boost=clamp((game.v-8)*.55,-1,1);
   const yawGoal=locked()?-game.aimX*.58:0, pitchGoal=locked()?-game.aimY*.35:0;
   game.yaw=approach(game.yaw,yawGoal,21,dt);game.pitch=approach(game.pitch,pitchGoal,21,dt);
   let F=aspect<1?76:65;
   if(game.chase){
-    const h=aspect<1?5.73:5.48, distance=aspect<1?6.55:5.72;
-    view.position.set(game.x-.105*steer,h,distance);
-    view.rotation.set(-.296+game.pitch*.75,game.yaw*.76,0,'YXZ');
+    // 给头盔和展翼留出下半屏，侧倾时镜头不横跨准星。
+    const h=aspect<1?6.42:6.09, distance=aspect<1?6.55:5.82;
+    view.position.set(game.x-.86*ride.bend,h,distance);
+    view.rotation.set(-.265+game.pitch*.75,game.yaw*.76,0,'YXZ');
     F+=3;
   }else{
     const bob=sway*(.018*sin(2*pedalPhase)+.008*cos(pedalPhase));
-    view.position.set(game.x+.019*steer,2.92+bob,-.544);
+    view.position.set(game.x+.28*ride.bend,2.92+bob,-.544);
     view.rotation.set(-.062+game.pitch,game.yaw,0,'YXZ');
   }
   // 飞行时保持地平线稳定，升高相机不会把准星压向已经消失的路面。
@@ -105,40 +107,42 @@ function cameraRace(dt){
     F+=aspect<1?3:5;
     if(game.chase)view.position.z+=.45;
   }
-  const landing=flight||reduced?0:landingCompression();
+  const landing=ride.land;
   const lift=!flight&&!reduced&&G.air>0?clamp(G.vy/11,-1,1):0;
-  const brake57=!flight&&G.brake>0?sway*sin(PI*clamp(G.brake/.67,0,1)):0;
-  const return57=landing*sin(TAU*(1-G.land/jumpRules.landingSeconds));
-  const kick57=sway*clamp(G.recoil,0,1.25);
-  view.position.y+=flight?G.air:G.air*(G.chase?.82:.96)-landing*(G.chase?.09:.145)-(G.saved>.93?.57:0);
-  view.rotation.x+=flight?(G.chase?.118:.025):-.029*G.air+(G.chase?-.023:-.031);
+  const brake57=ride.brake,kick57=ride.kick;
+  view.position.y+=G.air*(flight?1:.96)-ride.load*(G.chase?.37:.56)-(G.saved>.93?.57:0);
+  view.position.z+=kick57*(G.chase?.046:.021);
+  view.rotation.x+=flight?(G.chase?.118:.025):G.chase?-.023-.008*G.air:-.031-.029*G.air;
   if(!flight)view.rotation.y+=yawAt(1)*.51;
   // 赛道朝向与玩家瞄准是基准姿态。额外转角按三轴合向量限幅，避免着陆、受击和连射叠加。
   if(!reduced){
     const degree=PI/180;
-    const pitch57=Math.min(.35,kick57*.35)*degree+G.jolt*.042*sin(sim*74)+lift*.009-landing*.011-return57*.005-brake57*.004;
-    const yaw57=-.00125*steer;
-    const roll57=-.0014*steer+(G.chase?0:.0021*sin(pedalPhase))+(G.dodge?-.014*G.dodgeDir:G.slip?.017*sin(sim*8):0);
-    const norm=Math.hypot(pitch57,yaw57,roll57),factor=norm>1.2*degree?1.2*degree/norm:1;
+    const steady=G.fire||G.charging||locked()||sim-G.fireAt58<.16;
+    const pitch57=kick57*.0034+ride.shock*.006+lift*.005-landing*.006-brake57*.003;
+    const yaw57=-ride.steer*.016+ride.side*.003;
+    const roll57=-.034*ride.bend+(G.chase?0:.0016*sin(pedalPhase))+(G.dodge?-.009*G.dodgeDir:G.slip?.011*sin(sim*8):0);
+    const norm=Math.hypot(pitch57,yaw57,roll57),cap=(steady?.34:.87)*degree;
+    const factor=norm>cap?cap/norm:1;
     view.rotation.x+=pitch57*factor;view.rotation.y+=yaw57*factor;view.rotation.z+=roll57*factor;
     const age=sim-(G.eliteStart57??-100);
-    if(age>=0&&age<.2)F+=1.5*ease(age<.04?age/.04:(.2-age)/.16);
+    if(!steady&&age>=0&&age<.2)F+=.85*ease(age<.04?age/.04:(.2-age)/.16);
   }
-  view.fov=F+sway*(boost*2.46+(G.boosting?6:0)+(G.super?4:0));view.aspect=aspect;view.updateProjectionMatrix();view.updateMatrixWorld(true);
+  view.fov=F+sway*(boost*1.47+(G.boosting?3.2:0)+(G.super?2:0));view.aspect=aspect;view.updateProjectionMatrix();view.updateMatrixWorld(true);
   firstCam.aspect=aspect;firstCam.fov=aspect<1?76:64;firstCam.updateProjectionMatrix();
   const k=clamp(aspect/.995,.448,1);
   // 踩踏左右交替承重，制动时前压，腾空上提，着地时车把先压低再回弹。只改前景，不改变射线。
   const stroke57=flight?0:sway*sin(pedalPhase)*clamp(moving,.3,1.42);
   const handleBob=flight?.006*sin(sim*7.5):.008*sin(pedalPhase*2)+.003*sin(pedalPhase*4+.32);
-  hands.position.set((-.026*steer+game.yaw*.39+.011*stroke57)*k,
-    -.009+handleBob*sway-game.pitch*.19+lift*.03-landing*.038-return57*.022-brake57*.023,
-    .016*kick57+.019*lift-.022*landing-.023*brake57);
+  hands.position.set((-.43*ride.bend+game.yaw*.32+.011*stroke57+.019*ride.side)*k,
+    -.025+handleBob*sway-game.pitch*.15+lift*.024-.4*ride.load+.009*kick57,
+    .023*kick57+.019*lift-.017*landing-.018*brake57);
   hands.scale.set(k,1,1);
-  hands.rotation.set(.019*lift-.023*brake57-.026*return57,-.007*stroke57,.026*steer+.014*stroke57);
-  fpBill.scale.x=clamp(aspect,.63,1);fpBill.position.set(.012*stroke57,-.031+kick57*.006-.012*return57,0);
+  hands.rotation.set(.019*lift-.041*brake57-.034*landing+.022*ride.shock,-ride.steer*.64-.007*stroke57,
+    .56*ride.bend+.014*stroke57-.034*ride.side);
+  fpBill.scale.x=clamp(aspect,.63,1);fpBill.position.set(.012*stroke57,-.043+kick57*.006-.11*ride.load,0);
   fpBill.rotation.x=-.021+sway*(-.011*moving+.004*sin(sim*6.32));
-  fpGun.position.z=-.805+.087*kick57;
-  fpGun.rotation.x=.135+kick57*.118+(locked()?0:-game.aimY*.275);
+  fpGun.position.z=-.805+.111*kick57;
+  fpGun.rotation.x=.112+kick57*.09+(locked()?0:-game.aimY*.213);
   fpGun.rotation.y=.205+(locked()?0:-game.aimX*.42);
   cockpit.updateMatrixWorld(true);
 }
@@ -181,4 +185,4 @@ function coast(dz,dt,preview){
     g.children[0].rotation.z=.38*sin(4*tick+j);g.children[1].rotation.z=-.38*sin(4*tick+j);
   }
 }
-const rangeStatic=gulls.map(()=>range(21,36));
+const rangeStatic=gulls.map(()=>21+15*fxRandom58());

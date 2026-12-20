@@ -1,10 +1,10 @@
 // 海港展示仍由 previewCamera 和现有骑手模型驱动。主页只读当前存档和开放中的周赛航线。
 function refreshPort57(){
   const hero=profile.equipped.hero,name=BAY.shop.hero[hero].name;
-  $('riderName57').textContent=name;
+  $('riderName57').textContent=name+' · '+BAY.shop.gun[profile.equipped.gun].name;
   const paint=honorGear56(profile,profile.honors56.paint.skin);
   const look=paint?.name||BAY.shop.skin[profile.equipped.skin].name;
-  const label=name+' · '+look+'，前往基地更换骑手';
+  const label=name+' · '+look+' · '+BAY.shop.bike[profile.equipped.bike].name+' · '+BAY.shop.gun[profile.equipped.gun].name+'，前往基地更换骑手';
   $('riderOpen57').setAttribute('aria-label',label);
   $('riderOpen57').title=label;
   checkpointNote57();routePreview57();
@@ -45,7 +45,15 @@ function openSettings57(initial='graphics'){
         $('pref57-'+other.dataset.pref57).hidden=!active;
       }
       // 让画质和音量调节控件在有实际宽度时创建。一次打开只初始化每页一次。
-      if(!section.childElementCount)pages[id](section);
+      if(!section.childElementCount){
+        pages[id](section);
+        if(id==='hud'){
+          const opt=document.createElement('label'),input=document.createElement('input');
+          input.type='checkbox';input.checked=slideAim58;
+          input.onchange=()=>{slideAim58=input.checked;try{localStorage.setItem('pelican.rush.chargeAim58',slideAim58?'on':'off')}catch{}};
+          opt.className='dragOption58';opt.append(input,'触屏按住蓄力键时可拖动瞄准，松手发射');section.append(opt);
+        }
+      }
       body.scrollTop=0;
     };
   }

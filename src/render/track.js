@@ -2,7 +2,7 @@ const roadTex=texture(768,768,(g,w,h)=>{
   g.fillStyle='#65768a';g.fillRect(0,0,w,h);
   for(let j=0;j<36000;j++){
     g.fillStyle=j%2?'rgba(9,24,56,.095)':'rgba(218,245,247,.14)';
-    g.fillRect(rand()*w,rand()*h,range(.5,2.2),range(1,4.5));
+    g.fillRect(fxRandom58()*w,fxRandom58()*h,fxRange58(.5,2.2),fxRange58(1,4.5));
   }
 });
 roadTex.wrapS=roadTex.wrapT=T.RepeatWrapping;roadTex.repeat.set(1,20);roadTex.anisotropy=4;
@@ -60,7 +60,7 @@ function palm(p,x,z,f,angle=0){
     const o=mesh(g,blades[i%3],leaves[(i*7)%4],.61,4.76+.034*(i%3),0);
     o.rotation.order='YXZ';o.rotation.y=i*2.395;
     o.rotation.x=(i%3===0?.233:i%3===2?-.488:-.108);
-    o.scale.setScalar(range(.82,1.115));
+    o.scale.setScalar(fxRange58(.82,1.115));
   }
   for(let i=0;i<4;i++)egg(g,0x845022,.61+.223*cos(i*1.57),4.57,.223*sin(i*1.57),.189,.23,.186,9);
   return g;
@@ -88,10 +88,10 @@ function cottage(p,x,z,c,h){
 }
 for(let i=0;i<14;i++){
   const village=new T.Group(),z=0;chunks.push(village);
-  if(i%3!==1)cottage(village,range(12.3,16),z,pick([0xffb67e,0x54d4cf,0xffe491,0x96dfeb,0xff9180]),i%4===0?5.39:3.455);
-  else for(let j=0;j<3;j++)rock(village,0x318f78,range(15,21),1,z-j*3,range(2,5),range(2.6,6),3.85,1);
-  palm(village,7.35,z+1.01,range(.73,1.352),range(0,PI));
-  for(let j=0;j<7;j++)rock(village,pick(greens),range(7.73,9.08),.318,z+j*1.74,range(.57,1.16),range(.51,1.395),range(.8,1.453));
+  if(i%3!==1)cottage(village,fxRange58(12.3,16),z,fxPick58([0xffb67e,0x54d4cf,0xffe491,0x96dfeb,0xff9180]),i%4===0?5.39:3.455);
+  else for(let j=0;j<3;j++)rock(village,0x318f78,fxRange58(15,21),1,z-j*3,fxRange58(2,5),fxRange58(2.6,6),3.85,1);
+  palm(village,7.35,z+1.01,fxRange58(.73,1.352),fxRange58(0,PI));
+  for(let j=0;j<7;j++)rock(village,fxPick58(greens),fxRange58(7.73,9.08),.318,z+j*1.74,fxRange58(.57,1.16),fxRange58(.51,1.395),fxRange58(.8,1.453));
   if(i%3===1){
     const g=group(village,-5.952,0,z);
     cyl(g,0x1d738c,0,1.848,0,.063,3.696,.061,8);
@@ -101,7 +101,7 @@ for(let i=0;i<14;i++){
     egg(g,0xffba24,.46,3.174,.096,.21,.21,.018,12);
   }
   for(let j=0;j<3;j++){
-    rock(village,pick([0x658989,0x437785,0x77a6a0]),-6.94,-.331,z-2.5*j,.645,.6,1.54);
+    rock(village,fxPick58([0x658989,0x437785,0x77a6a0]),-6.94,-.331,z-2.5*j,.645,.6,1.54);
   }
 }
 // 海岸上的房屋和树木只随路段平移。跨路段合批，同一几何和材质只提交一次。
@@ -159,7 +159,7 @@ for(let j=0;j<8;j++){
     const piece=group(g);
     curve(piece,flat(j%3?0xffffff:0x32547a),[[0,0,0],[s*.48,.243,0],[s*1.06,.118,.131]],.052,8,5);
   }
-  g.scale.setScalar(range(.44,.888));gulls.push(g);
+  g.scale.setScalar(fxRange58(.44,.888));gulls.push(g);
 }
 
 // 将赛道按纵向距离切片。地形、碰撞和道具采用同一条中心线。
@@ -193,7 +193,7 @@ function deckMaterial(style){
     }else{
       g.fillStyle=style==='dock'?'#586579':'#637489';g.fillRect(0,0,w,h);
       for(let i=0;i<4200;i++){
-        g.fillStyle=i%2?'#ffffff12':'#122d451c';g.fillRect(rand()*w,rand()*h,1,2);
+        g.fillStyle=i%2?'#ffffff12':'#122d451c';g.fillRect(fxRandom58()*w,fxRandom58()*h,1,2);
       }
     }
     for(const x of [0,w-10]){
@@ -206,23 +206,66 @@ function deckMaterial(style){
   return new T.MeshStandardMaterial({map,roughness:.82,side:T.DoubleSide});
 }
 const decks=['road','dock','bridge','rainbow'].map(deckMaterial);
+const deckBox58=new T.BoxGeometry(1,.29,1);
 const roadPool=decks.map(m=>{
-  const o=new T.InstancedMesh(new T.BoxGeometry(1,.29,1),m,171);racingRoad.add(o);
-  o.frustumCulled=false;o.receiveShadow=true;return o;
+  const o=new T.InstancedMesh(deckBox58,m,171);racingRoad.add(o);
+  o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.receiveShadow=true;return o;
 });
 const postPool=[0xfdf0ce,0x248d9e,0x674432,0xffd328].map(c=>{
-  const o=new T.InstancedMesh(new T.BoxGeometry(1,1,1),paint(c),480);racingRoad.add(o);o.frustumCulled=false;return o;
+  const o=new T.InstancedMesh(geom('box',()=>new T.BoxGeometry(1,1,1)),paint(c),480);
+  o.instanceMatrix.setUsage(T.DynamicDrawUsage);racingRoad.add(o);o.frustumCulled=false;return o;
 });
+const railAndDeck58=[...roadPool,...postPool],roadGaps58=[];
 const coastPosts53=postPool.map(p=>p.material);
 let routeDeck53=null;
-// 路面只换材质，仍共用主路的坡度、分岔、缺口、彩虹桥和两侧护栏实例。
-function trackFinish53(style,stage,base,trim,light){
-  if(routeDeck53){
-    for(let i=0;i<3;i++)roadPool[i].material=decks[i];
-    postPool.forEach((p,i)=>p.material=coastPosts53[i]);
-    routeDeck53.map.dispose();routeDeck53.dispose();routeDeck53=null;
-  }
-  if(!style)return;
+const cachedDeck58=islandCache58(m=>m===routeDeck53,m=>{m.map.dispose();m.dispose()});
+const deckClock58={value:new T.Vector4()};
+// 用连续视距和里程给路面添加树影、极光倒影与灯带。沿用原有道路的几何和深度，缺口处不会铺反光面。
+function deckLight58(shader){
+  shader.uniforms.uRoad58=deckClock58;
+  shader.fragmentShader='uniform vec4 uRoad58;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    #ifdef USE_MAP
+      if(uRoad58.z>0. && vViewPosition.z<60.){
+        float x58=vMapUv.x*2.-1.,z58=vViewPosition.z+uRoad58.y,t58=uRoad58.x;
+        float edge58=smoothstep(.18,.91,abs(x58))*(1.-smoothstep(34.,60.,vViewPosition.z));
+        float ripple58=sin(z58*4.3+x58*9.+t58*.7);
+        if(uRoad58.w<1.5){
+          float shadow58=sin(z58*.93+x58*5.7)+cos(x58*12.6-t58*.42+z58*.51)+.43*ripple58;
+          float sun58=smoothstep(.95,1.91,shadow58);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.69,.83,.72),edge58);
+          diffuseColor.rgb+=vec3(.38,.27,.084)*sun58*edge58;
+        }else if(uRoad58.w<2.5){
+          float bend58=sin(z58*.31+x58*4.+t58*.25);
+          float ice58=.45+.55*cos(7.2*x58+1.9*bend58+.087*ripple58);
+          vec3 sheen58=mix(vec3(.24,.21,.71),vec3(.15,.92,.91),ice58);
+          diffuseColor.rgb+=sheen58*edge58*(.13+.31*ice58+.028*ripple58);
+        }else{
+          float streak58=abs(abs(x58)-.72+.025*ripple58+.086*sin(.83*z58+x58*7.));
+          float light58=1.-smoothstep(.018,.24,streak58);
+          float rain58=.76+.13*ripple58+.11*sin(z58*28.+t58*1.3);
+          vec3 lamp58=mix(vec3(1.,.056,.48),vec3(.027,.92,1.),step(0.,x58));
+          totalEmissiveRadiance+=lamp58*edge58*rain58*(light58*.42+.053);
+        }
+      }
+    #endif`);
+}
+function islandDeck58(style,stage,base,trim,light){
+  if(!style)return decks[stage];
+  const key=[style,stage,base,trim,light].join('/');
+  return cachedDeck58(key,()=>makeDeck58(style,stage,base,trim,light));
+}
+let primedDeck58=new WeakSet();
+function resetDeckWarm58(){primedDeck58=new WeakSet()}
+function warmDeck58(material){
+  if(primedDeck58.has(material))return;
+  renderer.initTexture(material.map);
+  const tile=new T.InstancedMesh(deckBox58,material,1);
+  tile.receiveShadow=true;
+  try{renderer.compile(tile,view,scene);primedDeck58.add(material)}
+  finally{tile.dispose()}
+}
+function makeDeck58(style,stage,base,trim,light){
   const hex=n=>'#'+n.toString(16).padStart(6,'0');
   const plank=style==='ghost'||(style==='jungle'&&stage===1)||(style==='bay'&&stage===2)||style==='gold';
   const map=texture(768,144,(g,w,h)=>{
@@ -248,8 +291,10 @@ function trackFinish53(style,stage,base,trim,light){
     }else if(style==='ice'){
       for(let i=0;i<7;i++){
         const x=i*120+4;
+        path('#214f9961',6,x,0,x+44,39,x+21,56,x+120,h);
         path('#d4ffff70',2,x,0,x+44,39,x+21,56,x+120,h);
         path('#ddfff945',1,x+43,39,x+80,25,x+90,35);
+        path('#baf5ff91',1.2,x+55,87,x+38,107,x+41,124,x+14,138);
         g.fillStyle=i%2?'#448ac313':'#baffff22';g.fillRect(x+2,0,33,h);
       }
     }else if(style==='lava'){
@@ -285,6 +330,23 @@ function trackFinish53(style,stage,base,trim,light){
         g.fillStyle='#58331f25';g.fillRect(x,0,13,h);g.fillRect(x+60,0,13,h);
       }
     }
+    // 固定倒影和林间光斑烘进共用底图，省电和轻量档不需要逐像素计算动态光。
+    if(style==='jungle'){
+      for(let k=0;k<22;k++){
+        const x=47+(k*47)%168;
+        g.fillStyle=k%3?'#ffeaa331':'#1935213d';g.beginPath();
+        g.ellipse(k%2?x:w-x,18+k*23%(h-36),15+k%5*4,7,-.31,0,TAU);g.fill();
+      }
+    }else if(style==='neon'){
+      for(const side of [-1,1]){
+        const x=w*.5+side*w*.36,c=side<0?'#ff2583':'#44ffff';
+        const band=g.createLinearGradient(x-76,0,x+76,0);
+        band.addColorStop(0,c+'00');band.addColorStop(.5,c+'54');band.addColorStop(1,c+'00');
+        g.fillStyle=band;g.fillRect(x-76,0,152,h);
+        g.fillStyle=c+'62';
+        for(let j=0;j<10;j++)g.fillRect(x-21+j*23%31,j*37%h,13+j*7%20,1.5);
+      }
+    }
     // 保持三条车道可辨，发光嵌条只放在护栏一侧，留出瞄准和障碍预警空间。
     for(const sign of [-1,1]){
       const x=sign===1?0:w;
@@ -294,8 +356,28 @@ function trackFinish53(style,stage,base,trim,light){
       g.fillStyle='#fffce3ce';g.fillRect(w/2+sign*122-2,8,4,67);
     }
   });
-  map.anisotropy=4;
-  routeDeck53=new T.MeshStandardMaterial({map,roughness:style==='ice'?.26:.76,side:T.DoubleSide});
+  map.anisotropy=touch?2:4;
+  const m=new T.MeshStandardMaterial({map,roughness:style==='ice'?.24:style==='neon'?.33:.76,side:T.DoubleSide});
+  if(style==='jungle'||style==='ice'||style==='neon'){
+    m.onBeforeCompile=deckLight58;
+    m.customProgramCacheKey=()=> 'island-deck-58';
+  }
+  return m;
+}
+function updateDeck58(clock){
+  const v=deckClock58.value;
+  v.x=clock;v.y=travel;v.z=!reduced&&fxQuality57()>=2?1:0;
+}
+function trackFinish53(style,stage,base,trim,light){
+  if(!style){
+    if(routeDeck53){
+      for(let i=0;i<3;i++)roadPool[i].material=decks[i];
+      postPool.forEach((p,i)=>p.material=coastPosts53[i]);
+    }
+    routeDeck53=null;return;
+  }
+  routeDeck53=islandDeck58(style,stage,base,trim,light);
+  deckClock58.value.w=style==='jungle'?1:style==='ice'?2:3;
   for(let i=0;i<3;i++)roadPool[i].material=routeDeck53;
   postPool[0].material=flat(light);postPool[1].material=paint(trim);
   postPool[2].material=paint(trim);postPool[3].material=flat(light);
@@ -355,15 +437,16 @@ function roadFrame(){
   if(!racingRoad.visible)return;
   const bridge=game.stage===2;
   const spans=endless&&!G.secret&&((G.map===0&&bridge)||((G.map===1||G.map===5)&&G.stage===1));
-  for(const p of [...roadPool,...postPool])p.count=0;
-  const gaps=hazards.filter(h=>h.kind==='gap'&&h.live);
+  for(const p of railAndDeck58)p.count=0;
+  const gaps=roadGaps58;gaps.length=0;
+  for(const h of hazards)if(h.kind==='gap'&&h.live)gaps.push(h);
   for(let j=-6;j<67;j++){
     const d=j*2-(travel%2),s=split(d),x=deltaX(d),y=levelY(d),z=-d,w=widthAt(d);
     const a=yawAt(d),pitch=Math.atan((levelY(d+1)-levelY(d-1))*.5);
     const section=rainbowH(d)>.001?3:bridge?2:game.stage===1?1:0;
     const len=2.046/(cos(a)*cos(pitch));
     if(spans)roadside53(d,x,w,a);
-    if(section!==3&&gaps.some(h=>abs(h.d-d)<1.98))continue;
+    if(section!==3&&gaps.length&&gaps.some(h=>abs(h.d-d)<1.98))continue;
     // 平路截面保持横向水平，相邻切片随坡度拼接。
     if(s>0){
       for(const side of [-1,1]){
@@ -379,7 +462,7 @@ function roadFrame(){
       if(bridge&&j%3===0)placeTile(postPool[2],u,y-2.32,z,.425,4.83,.408,0);
     }
   }
-  for(const p of [...roadPool,...postPool])p.instanceMatrix.needsUpdate=true;
+  for(const p of railAndDeck58)if(p.count)p.instanceMatrix.needsUpdate=true;
   if(!bayBackdrop.visible)return;
   water.position.y=-2.21-hill(travel)-rainbowH(0);
   shore.visible=endless?game.stage===0:!bridge&&game.stage!==3;

@@ -1,6 +1,11 @@
 // 群岛远征。布景仅读取比赛状态，不参与碰撞，也不消耗关卡、掉落和选卡的随机序列。
 function setExpeditionScenery(){archipelago53.reset()}
 function sceneryStep(dt,dz,draw){archipelago53.step(dt,dz,draw)}
+function warmIsland58(index){
+  if(harborPreview57||!Number.isInteger(index)||index<0||index>7||document.hidden||renderer.getContext().isContextLost())return false;
+  try{archipelago53.warm(index);return true}
+  catch(error){console.warn('候选岛预热未完成，将在入岛时加载',error);return false}
+}
 
 const archipelago53=(()=>{
   const root=group(gameCoast);
@@ -13,10 +18,10 @@ const archipelago53=(()=>{
   const ring=(p,c,x,y,z,r,axis='z',thin=false)=>{
     const o=torus(p,c,x,y,z,1,thin?.023:.073,axis,24,5);o.scale.setScalar(r);return o;
   };
-  let active=false,style='',part=0,variant=0,boss=false,clock=0,scroll=0,look;
+  let active=false,style='',part=0,variant=0,rule58=0,boss=false,clock=0,scroll=0,look;
   let airDust=null,cloudGlow=null,skyGuide54=null;
-  const domeMap=texture(1024,512,()=>{});
-  const domeMat=new T.MeshBasicMaterial({map:domeMap,side:T.BackSide,fog:false,depthWrite:false});
+  const domeMat=new T.MeshBasicMaterial({side:T.BackSide,fog:false,depthWrite:false});
+  const cachedSky58=islandCache58(tex=>tex===domeMat.map,tex=>tex.dispose());
   const haze=new T.Color(),overcast=new T.Color(),skyLit=new T.Color(),skyShade=new T.Color();
   const white=new T.Color(0xffffff),stormTint=new T.Color(0x8494c2);
   const lavaGlare54=new T.Color(0xff5418),pulseGlow54=new T.Color(0x47edff);
@@ -46,20 +51,35 @@ const archipelago53=(()=>{
     ghost: [[0x280e2d,0x602349,0xe16c75],[0x0c1e36,0x16465c,0x7aa5ae]],
     sky:   [[0x15265e,0x456597,0x9cc9ff],[0x150d40,0x45236e,0xfe9759]]
   };
-  function palette(){
+  // 天色和风云分开取样。周期轮换不依赖进入岛屿的顺序，也不读取战斗种子。
+  function climate58(index,cycle,leg,battle,rule,secret=''){
+    if(secret)return palette(secret,0,0,battle,0,0);
+    const key=regions[index].slug,chosen=themeVariant58(index),n=Math.max(0,cycle-1);
+    const phase=chosen>=0?chosen:rule;
+    const hour=(n*(1+index%2)+leg+Math.floor(n/3))%3;
+    const cloud=Math.floor(noise(103+index*31+n*13+leg*3+phase*61)*3);
+    return palette(key,leg,phase,battle,rule,cloud,hour);
+  }
+  function palette(style,part,variant,boss,rule,cover,hour=1){
     const [top,mid,fog,near,far,bed,paths,rail,trim]=palettes[style];
     const a={top,mid,fog,near,far,bed,path:paths[part]||paths[0],rail,trim,
-      key:0xfff0d6,light:2.12,density:.0095,depth:-2.65,stars:false,rain:0,clouds:true};
+      key:0xfff0d6,light:2.12,density:.0095,depth:-2.65,stars:false,rain:0,clouds:true,
+      phase:variant,cover,hour,style};
     if(style==='bay'){
       a.depth=-2.21;
-      if(part===2&&!boss){a.top=0x263358;a.mid=0x4a6581;a.fog=0xa0c0d8;a.rain=.72}
-      if(variant===1){a.near=0x197287;a.far=0x203f6c;a.rain=.61}
-      if(variant===2){a.near=0xe44251;a.far=0x71365d;a.trim=0xffb977;a.rain=0}
+      if(hour===0)Object.assign(a,{top:0x5164b5,mid:0xffaa84,fog:0xffebad,near:0x39c9bb,far:0x336aad,key:0xffd0a0,light:1.95,trim:0xffd686});
+      if(hour===1)Object.assign(a,{top:0x0358c2,mid:0x5fe3fb,fog:0xfff5ca,near:0x03e2cb,far:0x0877c9,key:0xffffee,light:2.27});
+      if(hour===2)Object.assign(a,{top:0x341653,mid:0xdb525b,fog:0xffba74,near:0xb75b81,far:0x47396e,key:0xffab71,light:1.83,trim:0xffb977});
+      if(variant===1)Object.assign(a,{top:0x1c2b59,mid:[0x666289,0x426786,0x593957][hour],fog:0xaabfce,near:0x197287,far:0x203f6c,cover:2});
+      if(variant===2)Object.assign(a,{near:0xe44251,far:0x71365d,trim:0xffb977});
+      // 原版 G.weather 参与转向阻尼。玩家选时段只改光照与反射，不改湿滑区间。
+      a.rain=rule===1?.61:!rule&&part===2&&!boss?.72:0;
     }
     if(style==='jungle'){
       if(part===1){a.depth=-6.8;a.mid=0x55b5bd;a.fog=0xabeddd}
       if(part===2){a.mid=0xffd979;a.key=0xffcc89}
-      if(variant===1){a.rain=.44;a.near=0x157e75}
+      if(rule===1)a.rain=.44;
+      if(variant===1)a.near=0x157e75;
       if(variant===2){a.path=0xb18040;a.rail=0x93622d;a.trim=0xfff1a5}
     }
     if(style==='ice'){
@@ -93,41 +113,72 @@ const archipelago53=(()=>{
       a.depth=-22;a.key=0xffeed0;a.density=.008;
       if(part===1){a.top=0x162659;a.mid=0x4a66a7;a.fog=0xb7c8f1;a.rain=.34}
       if(part===2){a.mid=0x8caeff;a.fog=0xffdfaa}
-      if(variant===1){a.rain=.42;a.near=0x8bb9ec;a.far=0x314a84}
+      if(rule===1)a.rain=.42;
+      if(variant===1){a.near=0x8bb9ec;a.far=0x314a84}
       if(variant===2){a.near=0xb679ae;a.far=0x3a367f;a.stars=true}
     }
-    if(variant)[a.top,a.mid,a.fog]=skies[style][variant-1];
-    if(G.secret){
+    if(variant&&style!=='bay')[a.top,a.mid,a.fog]=skies[style][variant-1];
+    if(skies[style]&&style!=='bay'){
+      a.light*=[.94,1,.87][hour];
+      if(hour===2&&a.key===0xfff0d6)a.key=0xffc38c;
+    }else if(!skies[style]){
       a.clouds=style==='gold';a.stars=style==='time'||style==='shadow';a.depth=style==='time'?-24:-3.4;
       a.key=style==='gold'?0xffdf8e:style==='dragon'?0x67f8ff:0xc7aaff;
     }
     return a;
   }
 
-  function skyPaint(){
-    const canvas=domeMap.image,g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  function skyTexture58(look){
+    const size=fxQuality57()<2?512:1024;
+    const key=[size,look.style,look.top,look.mid,look.fog,look.far,look.stars,look.cover].join('/');
+    return cachedSky58(key,()=>texture(size,size/2,(g,w,h)=>paintDome58(g,w,h,look)));
+  }
+  function paintDome58(g,w,h,look){
     const grad=g.createLinearGradient(0,0,0,h);
     for(const [v,c] of [[0,look.top],[.29,look.top],[.445,look.mid],[.502,look.fog],[.65,look.far],[1,look.far]])grad.addColorStop(v,css(c));
     g.fillStyle=grad;g.fillRect(0,0,w,h);
     if(look.stars){
-      for(let j=1;j<=880;j++){
+      for(let j=1;j<=(w===512?270:880);j++){
         const x=noise(j*.51)*w,y=(.05+.416*noise(j*3))*h,s=j%17?.8:1.5;
         g.fillStyle=j%3?'#cbeaffb0':'#ffdca7c7';g.fillRect(x,y,s,s);
         if(j%37===0){g.fillStyle='#ecffff77';g.fillRect(x-2,y,5,.9);g.fillRect(x,y-2,.9,5)}
       }
     }
     // 地平线以上的高层卷云，与下方独立旋转的积云分离。
-    for(let j=1;j<=42;j++){
+    for(let j=1;j<=(20+look.cover*16);j++){
       g.fillStyle=look.stars?'#c7aaff0a':'#fff9ea12';g.beginPath();
-      g.ellipse(noise(j*9)*w,(.32+.157*noise(j*17))*h,18+88*noise(j*2),.6+noise(j*4)*2,.013,0,TAU);g.fill();
+      g.ellipse(noise(j*9)*w,(.32+.157*noise(j*17))*h,(.018+.086*noise(j*2))*w,.6+noise(j*4)*2,.013,0,TAU);g.fill();
     }
-    domeMap.needsUpdate=true;sky.material=domeMat;
+    if(look.style==='ice'&&look.stars){
+      // 低档也保留一层极光。高档另外绘制随风摆动的立体光幕。
+      for(let j=0;j<w;j+=2){
+        const a=j/w*TAU,y=(.421+.018*sin(a*6)+.014*cos(a*11))*h;
+        const band=g.createLinearGradient(0,y-.084*h,0,y);
+        band.addColorStop(0,'#af80ff00');band.addColorStop(.78,'#58ebb642');band.addColorStop(1,'#82fff59c');
+        g.fillStyle=band;g.fillRect(j,y-.084*h,2,.084*h);
+      }
+    }
+  }
+  function skyPaint(){
+    domeMat.map=skyTexture58(look);sky.material=domeMat;
     haze.setHex(look.fog);overcast.setHex(look.mid);
     skyLit.copy(white).lerp(haze,look.stars?.84:.37);
     skyShade.setHex(look.mid).lerp(haze,.46);
     cloudWhite.color.copy(skyLit);cloudSoft.color.copy(skyShade);clouds.visible=look.clouds;
     setSea53(look.bed,look.near,look.far,look.fog,look.trim);
     sun.color.setHex(look.key);
+  }
+  // 为候选岛只准备独立的纹理和程序。不能切换当前天空、道路、岛屿实例或任务状态。
+  function warm(index){
+    // 速战候选卡出现时，上一站还在展示。只读取下一站圈数，不提前执行 prepareRush58。
+    const next=G.rushCleared58,route=G.state!=='home'&&isRush58()&&rushMode58.maps[next]===index?rushMode58:null;
+    const n=route?Math.ceil(route.laps[next]/8):G.state==='home'?1:G.cycle||1;
+    const titan=route?.bosses?.[next],secret=titan>=8?CONFIG.bosses[titan].id:'';
+    const leg=titan!==undefined&&!secret?2:0,rule=variantFor53(index,n);
+    const a=climate58(index,n,leg,titan!==undefined,rule,secret);
+    const m=a.style==='bay'&&!a.phase?decks[0]:islandDeck58(a.style,leg,a.path,a.rail,a.trim);
+    const dome=skyTexture58(a);
+    renderer.initTexture(dome);warmDeck58(m);
   }
 
   // 用封装的基本体搭模型；只有同一几何的实例和每段中心位置会留到下一帧。
@@ -170,6 +221,8 @@ const archipelago53=(()=>{
   }
   function place(){
     const floor=hill(travel)+rainbowH(0);
+    updateDeck58(clock);
+    seaLight58(clock,look,fxQuality57());
     water.position.y=look.depth-floor;
     for(const lane of strips){
       const {d,pace,span,node}=lane;
@@ -424,7 +477,7 @@ const archipelago53=(()=>{
       peak(p,x,-5,-8-5*cos(j),11+5*noise(j+3),h,0x4788bc,0xd6faff);
       if(j%2)peak(p,x+5,-3,6,8,h*.68,0x458fab,dayWhite);
     }
-    if(part===2||variant===2)aurora(p,variant===2?3:2,14,variant===2);
+    if(look.stars&&!reduced&&fxQuality57()>0)aurora(p,Math.min(fxQuality57(),variant===2?3:2),14,variant===2);
     if(part===0){
       const whale=moving(p,-19,0,18,(o,t)=>{
         o.position.y=-2.4+1.5*sin(t*.76);o.rotation.z=.14*cos(t*.76);
@@ -543,6 +596,19 @@ const archipelago53=(()=>{
     }
     if(part===2){
       for(const s of [-1,1])obelisk(p,s*15,-3,16,19,0xb76533,luminous);
+    }else{
+      // 半埋的门廊只在地平线一侧出现，留出道路中心和首领轮廓。
+      const portico=group(p,part===0?-21:23,-2.4,22);
+      portico.rotation.y=part===0?.39:-.35;
+      const stone=0xb66a3f,edge=0xf5c079;
+      for(let k=0;k<4;k++){
+        const h=[6,14,14,9][k];
+        column(portico,(k-1.5)*6,0,0,h,1.06,stone,edge);
+      }
+      box(portico,stone,0,15,0,11,1.8,3.1);
+      box(portico,edge,0,16,0,11.9,.54,3.36);
+      ring(portico,luminous,0,14.98,1.61,.72);
+      box(portico,edge,6.69,11.97,0,6,.94,2.8).rotation.z=-.82;
     }
   }
   function sandRow(p,i){
@@ -937,16 +1003,17 @@ const archipelago53=(()=>{
     const blood=style==='ghost'&&variant===1;
     const eclipse=variant===2&&(style==='sky'||style==='sand');
     const moon=style==='ghost'||(style==='ice'&&look.stars);
-    if((style==='bay'||style==='jungle'||style==='sky')&&variant===1)return;
-    const c=blood?0xff6153:eclipse?0xffbb60:moon?0xcaf9ff:0xfff0ae;
-    const x=style==='ghost'?-16:style==='jungle'?12:-13;
+    if((style==='jungle'||style==='sky')&&variant===1)return;
+    const bay=style==='bay';
+    const c=blood?0xff6153:eclipse?0xffbb60:moon?0xcaf9ff:bay?[0xffcf88,0xfffddb,0xff9152][look.hour]:0xfff0ae;
+    const x=bay?[-22,-9,16][look.hour]:style==='ghost'?-16:style==='jungle'?12:-13;
     const r=eclipse||blood?8.6:moon?6:5.18;
     // 日月放在远山之后。关闭雾化以免血月在浓雾中失去轮廓。
     const p=strip(112,0).parent;
     const light=new T.MeshBasicMaterial({color:c,fog:false});
     const dark=new T.MeshBasicMaterial({color:eclipse?0x1d1730:blood?0xd83646:0x86c7d2,fog:false});
     owned.push(light,dark);
-    const y=style==='ice'&&variant===1?18:26;
+    const y=bay?[10,28,8][look.hour]:style==='ice'&&variant===1?18:26;
     egg(p,light,x,y,0,r,r,.45,32);
     if(eclipse)egg(p,dark,x-.34,y+.25,.91,r*.956,r*.956,.39,32);
     if(moon)for(let j=0;j<4;j++){
@@ -973,12 +1040,20 @@ const archipelago53=(()=>{
 
   // 各主题的两个高周目变体。地标放在道路之外，和实际判定的攻击、门、补给分开。
   function variantHorizon(p){
+    if(style==='bay'&&variant===1){
+      funnel(p,-25,-3,15,6.2,0x74a1bf);
+      bolt(p,13,24,7,21,4.21);
+    }
+    if(style==='bay'&&look.hour===1&&variant!==1){
+        for(let i=0;i<3;i++){
+          const k=moving(p,0,10+i*2,17,(o,t)=>{o.position.x=14+i*7+3*sin(t*.41+i);o.rotation.z=.18*cos(t*.81+i)});
+          rock(k,flat([0xff7566,0xffed86,0x54f0dc][i]),0,0,0,1.72,1.15,.27);
+          rod(k,dayWhite,[0,0,0],[.36,-2.86,0],.04,.04,5);
+        }
+    }
     if(!variant)return;
     if(variant===1){
-      if(style==='bay'){
-        funnel(p,-25,-3,15,6.2,0x74a1bf);
-        bolt(p,13,24,7,21,4.21);
-      }else if(style==='jungle'){
+      if(style==='jungle'){
         falls(p,24,-4,13,26,5.18);
       }else if(style==='ice'){
         for(const s of [-1,1]){
@@ -1087,7 +1162,7 @@ const archipelago53=(()=>{
   const grain=new T.Object3D(),grainBudget57=[0,26,64,112],rowBudget57=[5,6,8,9];
   const grainSeeds57=Array.from({length:grainBudget57[3]},(_,i)=>[noise(9+i*7),noise(4+i*11),noise(18+i*23),noise(i+34)]);
   function makeDust(){
-    const colors={bay:variant===2?0xffaf91:0xd9fbff,jungle:variant===2?0xffde53:0xb0fe73,ice:0xe9fbff,
+    const colors={bay:variant===2?0xffaf91:0xd9fbff,jungle:variant===2?0xffde53:variant===1?0xb7f3ea:0xb0fe73,ice:0xe9fbff,
       lava:variant===2?0xac96be:0xffaf27,sand:0xffda98,neon:look.trim,ghost:0x79ffe2,sky:0xe6ffff,
       gold:0xffea79,dragon:0x71dbff,shadow:0xff99ec,time:0xb5cfff};
     const n=grainBudget57[3];
@@ -1104,19 +1179,23 @@ const archipelago53=(()=>{
     const wind=clamp(G.stormPulse||0,0,1);
     const snowing=style==='ice',sandstorm=style==='sand',spark=style==='lava';
     const flight=!!G.flying,trail=flight||style==='time'||style==='neon';
-    const rise=spark||style==='ghost'||style==='dragon'||style==='gold'||style==='sky';
-    const dense=flight||snowing||spark||(sandstorm&&variant===1);
+    const ash=spark&&variant===2;
+    const shower=variant===1&&(style==='bay'||style==='jungle'||style==='sky')&&Math.max(wind,look.rain)<.47;
+    const rise=(spark&&!ash)||style==='ghost'||style==='dragon'||style==='gold'||style==='sky';
+    const dense=flight||snowing||spark||shower||(sandstorm&&variant===1);
     const density=dense?1:(style==='bay'&&!variant ? .11 : .45);
     m.count=Math.floor(limit*Math.min(1,density+wind*.72));
     for(let i=0;i<m.count;i++){
       const [u,v,w,a]=points[i],side=i%2?1:-1;
       const d=frac(w-scroll*(trail?.023:.014))*63-6;
-      const y=frac(v+clock*(rise?.164:-.119)*(.44+a))*(flight?19:15)-2;
+      const y=frac(v+clock*(shower?-.84:rise?.164:-.119)*(.44+a))*(flight?19:15)-2;
       const x=side*(6.6+u*16)+sin(clock*(1+wind)+a*19)*(1.5+wind*2.6);
       const r=.034+a*(snowing?.078:.089);
       grain.position.set(x,y,-d);
       grain.rotation.set(0,0,trail?0:clock+TAU*a);
-      if(trail)grain.scale.set(r*.53,r*.49,.47+a*(flight?2.7:1.53));
+      if(shower){grain.rotation.z=.17;grain.scale.set(.019,.32+a*.39,.019)}
+      else if(ash)grain.scale.set(r*1.36,r*.5,r);
+      else if(trail)grain.scale.set(r*.53,r*.49,.47+a*(flight?2.7:1.53));
       else if(sandstorm){grain.rotation.z=-.22;grain.scale.set(.36+a*.31,r*.46,r)}
       else grain.scale.set(r,r*(spark?2.6:1.21),r);
       grain.updateMatrix();m.setMatrixAt(i,grain.matrix);
@@ -1142,15 +1221,19 @@ const archipelago53=(()=>{
       style='';look=null;backdrop(true);
       trackFinish53();setSea53();
       water.position.y=-.75;islands.position.y=0;
-      sky.material=originalSky;clouds.visible=true;
+      sky.material=originalSky;domeMat.map=null;clouds.visible=true;
       cloudWhite.color.setHex(0xfffefa);cloudSoft.color.setHex(0xddf6ff);
       sun.color.setHex(0xfff0d6);sun.intensity=2.18;
       scene.fog.color.copy(sunColor);scene.fog.density=.0092;
       return;
     }
-    style=G.secret||region53().slug;variant=G.secret?0:G.variant;
+    style=G.secret||region53().slug;rule58=G.secret?0:G.variant;
     part=G.secret?0:Math.min(G.stage,2);boss=G.stage===3;
-    look=palette();backdrop(style==='bay');skyPaint();
+    // 随机起岛等正式抽取结果确定后再补预热，不能预抽或回退航路随机流。
+    if(renderQuery57.get('go')==='1'&&!weekly56&&!practice56&&G.elapsed===0&&G.stage===0&&G.map!==0&&!G.secret)
+      warmIsland58(G.map);
+    look=climate58(G.map,G.cycle||1,part,boss,rule58,G.secret);variant=look.phase;
+    backdrop(style==='bay');skyPaint();
     // 晴天海湾仍用原来的柏油、码头和木桥，不改变冒险和快速挑战。
     trackFinish53(style==='bay'&&!variant?'':style,part,look.path,look.rail,look.trim);
     const [horizon,row]=G.secret?[secretHorizon,secretRow]:scenes[style];
@@ -1161,7 +1244,7 @@ const archipelago53=(()=>{
       const p=strip(6+i*18,1,n*18);
       row(p,i);variantRow(p,i);
     }
-    islandMotion57.reset(style,far.parent.position,part,variant,boss);
+    islandMotion57.reset(style,far.parent.position,part,variant,boss,look.cover);
     pack();place();drift();
     if(style==='sky'&&part===1&&!boss)flightGuide54();
     G.weather=look.rain;
@@ -1169,7 +1252,7 @@ const archipelago53=(()=>{
   }
   function sync(){
     if(!endless||G.state==='home')return;
-    if(!active||style!==(G.secret||region53().slug)||variant!==(G.secret?0:G.variant)||
+    if(!active||style!==(G.secret||region53().slug)||rule58!==(G.secret?0:G.variant)||
        part!==(G.secret?0:Math.min(G.stage,2))||boss!==(G.stage===3))reset();
   }
   function applyWeather(dt){
@@ -1182,8 +1265,9 @@ const archipelago53=(()=>{
     const pulse=reduced?0:Math.pow(Math.max(0,cos(clock*1.49+2.1)),44)*strength;
     const shade=lit?.4:0;
     scene.fog.color.copy(haze).lerp(overcast,.29*stormLevel).lerp(white,.13*fog+.12*shade);
-    scene.fog.density=lit?.008:Math.min(.023,look.density+.009*fog+.0047*strength);
-    domeMat.color.copy(white).lerp(stormTint,.47*stormLevel).lerp(haze,.17*fog);
+    const cloud=look.cover*.055*(1+.18*sin(clock*.34));
+    scene.fog.density=lit?.008:Math.min(.023,look.density+.009*fog+.0047*strength+.009*cloud);
+    domeMat.color.copy(white).lerp(stormTint,.47*stormLevel+cloud).lerp(haze,.17*fog);
     if(!boss&&!G.secret){
       const storm=routeHazards53.storm();
       if(storm)scene.fog.color.lerp(stormTint,storm*.17);
@@ -1224,5 +1308,5 @@ const archipelago53=(()=>{
   }
   // 路段中每隔 18 m 放一对主塔。赛道切片据此悬挂缆索，弯道两端都落在塔顶。
   function spanAt(d){return frac((d+scroll-6)/18)}
-  return {reset,step,weather,spanAt};
+  return {reset,step,weather,spanAt,warm};
 })();

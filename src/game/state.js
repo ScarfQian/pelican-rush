@@ -35,7 +35,7 @@ const timeLabel=seconds=>{
   return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0');
 };
 function rememberRun(){
-  if(endless&&!practice56&&!weekly56)rememberBayScore();
+  if(endless&&!practice56&&!weekly56&&!isRush58())rememberBayScore();
 }
 // 两个时钟分别控制难度和关卡。首领战期间生存计时、成长都继续，下一段赛道在击败首领后开始。
 function rankDamage(n){
@@ -48,8 +48,8 @@ function grow(dt){
       baseRules.adventurePressure*Math.min(1,G.elapsed/135);
   if(!endless)return;
   if(practice56)return;
-  if(G.stage!==3&&!G.secret)G.roadSeconds+=dt;
-  const n=Math.floor(G.elapsed/unitTime);
+  if(G.stage!==3&&!G.secret)advanceRoad58(dt);else G.wave58=0;
+  const n=Math.floor(G.elapsed/unitTime)+(G.rushRanks58||0);
   G.cadence=(1+rate54(n)/100)*(G.surge54===3?1.14:1);
   if(n<=G.rank)return;
   const levels=Math.floor(n*unitTime/baseRules.autoWeaponSeconds)-Math.floor(G.rank*unitTime/baseRules.autoWeaponSeconds);
@@ -68,7 +68,8 @@ function grow(dt){
 const timerKeys=['overdrive','rankFx','land','jumpQueue','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
 function initRun(){
   cleanBattle();clearBuild();clearImpacts57();updateBar();
-  Object.assign(G,{state:'race',sprintMs57:0,lastImpact57:null,eliteStart57:-100,lastSpray57:-100,v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
+  Object.assign(G,{state:'race',rapid58:rapidStart58&&solo56&&!fairRide&&!isRush58(),rushRanks58:0,pressureShot58:0,surges58:0,volleyAt58:-100,heavyAt58:-100,fireAt58:-100,directUntil58:-1,
+    startBias58:'',wave58:0,extraRoad58:0,waveWeak58:0,weakTime58:-100,cleanLeg58:true,cleanPaid58:false,lastBoss58:-1,sprintMs57:0,lastImpact57:null,eliteStart57:-100,lastSpray57:-100,v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
     rank:0,strength:1,cadence:1,pressure:0,roadSeconds:0,voyages:0,score:0,combo:0,longest:0,hits:0,shots:0,comboLife:0,
     chase:false,aimX:0,aimY:0,yaw:0,pitch:0,recoil:0,hit:0,flash:0,wait:0,fire:false,fireHeld55:false,steer:0,throttle:0,toast:0,
     cores:0,elites:0,lastHitTime:-100,lastHealTime:-100,wounds:0,breaks55:0,wound55:null,lastWound:'',healed:0,blocks:0,impact:null,prevX:0,prevAir:0,defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,glideArmed:false,glideLeft:0,grounded:true,clearedJump:false,jumpWounds:0,landForce:0,
@@ -179,6 +180,7 @@ function dodge(s){
   else sound('wing');
 }
 function perfectReward56(){
+    addPressure58('dodge');boostWave58('dodge');
     if(relicPower53('cloak')&&sim>=G.cloakNext56){
       G.cloakNext56=sim+3;G.ifr=Math.max(G.ifr,relicPower53('cloak'));
     }
@@ -196,7 +198,8 @@ function moveRider(dt){
   G.nitro=clamp(G.nitro+dt*(G.boosting?-31:(9.5+G.pressure*4.5+(endless&&G.variant===1?3:0)+boostOf('hub')+(G.surge54===0?5:0))*(G.poison54?.36:1)),0,G.maxNitro);
   if(!G.nitro)G.nitroLock=1.54;
   const targetV=G.frozen54?2.5:G.saved?4.5:G.claw?2:G.slow?4.1:G.boosting?17.8+boostOf('turbo'):G.super?14:8.1+3.34*G.pressure+throttle*4.04+(G.tailwind?3.3:0);
-  G.v=approach(G.v,targetV,throttle<0?5*(1+boostOf('brake')/100):3.76*(1+boostOf('pedal')/100),dt);
+  const pace58=targetV+(G.wave58>0&&!G.slow&&!G.frozen54&&!G.saved&&!G.claw?1.8:0);
+  G.v=approach(G.v,pace58,throttle<0?5*(1+boostOf('brake')/100):3.76*(1+boostOf('pedal')/100)*(mod58('frame')&&pace58>G.v?.85:1),dt);
   const wind=eventIs(4)?2.53*sin(sim*2.67):0;
   const drift=G.slip?4.3*sin(sim*8):0;
   G.dx=approach(G.dx,(G.claw?.17:1)*turn*(3.94+G.v*.22)*(1+boostOf('tire')/100)+wind+drift,G.slip?4:G.weather>.47?4.8:10.4,dt);
@@ -216,8 +219,8 @@ function moveRider(dt){
     const rescue=1-G.saved/1.2;
     G.air=rescue<.36?-.92*sin(PI*rescue/.36):1.46*sin(PI*(rescue-.36)/.64);
     G.vy=0;
-  }else if(G.super){G.air=approach(G.air,1.77+.14*sin(sim*4),6,dt);G.vy=0}
+  }else if(G.super){G.air=approach(G.air,(forkWidth>.03?1.14:.38)+(reduced?0:.055*sin(sim*8)),10,dt);G.vy=0}
   else if(G.air>0||G.vy>0||!G.grounded)airborneStep(dt);
   if(endless&&!G.secret&&G.stage!==3)hazardRide53(dt);
-  if(G.charging)G.charge=Math.min(1,G.charge+dt*G.cadence*(1+boostOf('chargeSpeed')/100)*(1+relicPower53('blast')/100)/.94);
+  if(G.charging)G.charge=Math.min(1,G.charge+dt*G.cadence*(1+boostOf('chargeSpeed')/100)*(1+relicPower53('blast')/100)/(.94*(mod58('boost')?1.25:1)));
 }

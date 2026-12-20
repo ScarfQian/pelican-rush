@@ -1,4 +1,4 @@
-// 鹈鹕飞骑 · 浪涌回响排行榜。游戏与独立页共用。
+// 鹈鹕飞骑 · 怒涛觉醒排行榜。游戏与独立页共用。
 ;(function () {
   'use strict';
 
@@ -283,7 +283,7 @@
     user.title = cloud.player ? '管理骑手证' : '注册或找回骑手证';
     if (view.tab === 'identity') user.setAttribute('aria-current', 'page');
     const brand = div('pb-brand', span('pb-emblem', icon('trophy')),
-      div('', span('', 'PELICAN RUSH  /  V5.7'), el('h1', '', '浪涌回响排行榜')));
+      div('', span('', 'PELICAN RUSH  /  V5.8'), el('h1', '', '怒涛觉醒排行榜')));
     ui.head.replaceChildren(brand, nav, user,
       round(webPage() ? 'back' : 'close', webPage() ? '返回官网' : '关闭排行榜', exitBoard));
   }
@@ -317,7 +317,7 @@
     focus(ui.main);
     if (cloud.offline) {
       if (!cloud.configured) {
-        ui.main.append(empty('V5.7 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
+        ui.main.append(empty('V5.8 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
           button(webPage() ? '返回官网' : '返回游戏', exitBoard)));
         return;
       }
@@ -443,16 +443,16 @@
       return;
     }
     const area = selectable(code, '我的恢复码');
-    sheet('V5.3 至 V5.7 骑手恢复码', el('p', 'pb-warning', '五版共用这张骑手证。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
+    sheet('V5.3 至 V5.8 骑手恢复码', el('p', 'pb-warning', '六版共用这张骑手证。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
       area, actions(copyButton(code, '复制恢复码', area), button('隐藏并关闭', hideSheet, 'pb-primary')));
   }
   function renderIdentity(host, view) {
     const me = cloud.player;
     const after = view.after || ui.world;
     const panel = div('pb-card pb-pass pb-stack',
-      span('pb-kicker', icon('lock'), '浪涌回响  /  V5.7 骑手证'),
+      span('pb-kicker', icon('lock'), '怒涛觉醒  /  V5.8 骑手证'),
       title(me ? me.name + ' · #' + me.id : '登记你的骑手'),
-      el('p', 'pb-edition', 'V5.3 至 V5.7 共用骑手证、昵称和恢复码。五版成绩、奖牌与好友房分开计算。V5.1 和 V5.2 的恢复码仅适用于旧站。'),
+      el('p', 'pb-edition', 'V5.3 至 V5.8 共用骑手证、昵称和恢复码。六版成绩、奖牌与好友房分开计算。V5.1 和 V5.2 的恢复码仅适用于旧站。'),
       note('参榜后会公开昵称、编号、成绩、精英击杀数和装扮。无限与每周三岛战报还显示专精、操作方式、反制统计及伤害来源。请避免填写真实姓名或联系方式。'));
     const name = input('骑手昵称', 'text', me?.name || '');
     const save = button(me ? '修改昵称' : '注册并继续', null, 'pb-primary');
@@ -473,8 +473,8 @@
     }, field('公开昵称', name), actions(save, me && button('查看我的恢复码', showRecovery, '', 'lock')));
     panel.append(nameForm);
     if (me?.renamedAt) panel.append(note('上次改名 ' + when(me.renamedAt)));
-    const recover = el('details', 'pb-details', el('summary', '', me ? '使用恢复码切换骑手' : '已有 V5.3 至 V5.7 骑手证？使用恢复码找回'));
-    const code = input('V5.3 至 V5.7 恢复码', 'password');
+    const recover = el('details', 'pb-details', el('summary', '', me ? '使用恢复码切换骑手' : '已有 V5.3 至 V5.8 骑手证？使用恢复码找回'));
+    const code = input('V5.3 至 V5.8 恢复码', 'password');
     code.placeholder = 'PR53-…';
     code.autocomplete = 'new-password';
     code.autocapitalize = 'none';
@@ -486,12 +486,12 @@
         code.value = '';
         ui.first = false;
         go(me && !mine(me) ? {tab:'profile'} : after);
-        sheet('已找回骑手证', el('p', 'pb-warning', '五版的旧恢复码都已失效。请妥善保存新恢复码，不要转发给他人。'),
+        sheet('已找回骑手证', el('p', 'pb-warning', '六版的旧恢复码都已失效。请妥善保存新恢复码，不要转发给他人。'),
           actions(button('查看新恢复码', showRecovery, 'pb-primary', 'lock'), button('稍后保存', hideSheet)));
       });
     }, note(me ? '切换前请保存当前骑手的恢复码。找回的骑手将获得新恢复码，旧码随即失效。' :
       '仅接受 PR53- 开头的完整恢复码。找回后请保存新码。'),
-    field('V5.3 至 V5.7 恢复码', code), actions(submit)));
+    field('V5.3 至 V5.8 恢复码', code), actions(submit)));
     recover.addEventListener('toggle', () => {
       nameForm.hidden = recover.open;
       if (!recover.open) code.value = '';
@@ -530,7 +530,7 @@
         ' · 高阶契约 ' + num(row.pacts) + ' 份 · 高阶反制 ' + num(row.counters) + ' 次' : '';
     const url = new URL(cloud.playURL);
     url.search = new URLSearchParams({player:row.id, group:event.group, mode:event.mode, metric:event.metric, period});
-    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.7》的战绩｜' + row.name + ' #' + row.id +
+    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.8》的战绩｜' + row.name + ' #' + row.id +
       '\n' + rules(event) + ' · ' + label + '\n' + result + rank + (extra ? '\n' + extra : '') +
       ' · 击败 ' + num(row.elites) + ' 只精英。来深海一起骑！', url.href);
   }
@@ -678,7 +678,8 @@
       isWeekly56(event) && note(monday(row.week53) + ' 起的每周三岛 · 已通关，排名仅统计当周。首领战触发慢动作时，竞速钟随战斗减速。'),
       div('pb-stats', stat('得分', num(row.score)), stat(isWeekly56(event) ? '三岛竞速' : event.mode === 'endless' ? '生存时间' : '用时', raceTime57(row)),
         isWeekly56(event) && stat('生存时间（整秒）', clock(row.seconds)),
-        stat('击败精英', num(row.elites)),
+        stat('击败精英', num(row.elites)), stat('潮压齐射',num(row.volleys58)),
+        stat('双刃技能',reportList56(row.mods58,2).map(k=>({boost:'极限增压',berserk:'狂暴机芯',glass:'玻璃大炮',cold:'极寒弹仓',storm:'风暴骑手',frame:'重型车架'})[k]).filter(Boolean).join('、')||'无'),
         stat('最长连击', num(row.combo)), stat('命中', num(row.hits)), stat('完美闪避', num(row.dodges)),
         stat('击败首领', num(row.bosses)), stat('骑行距离（米）', num(row.meters)),
         tour && stat(isWeekly56(event) ? '通关岛屿' : '完成圈数', num(row.voyages)),
@@ -1014,10 +1015,10 @@
         return link;
       };
       const archives = el('details', 'pb-archives57', el('summary', '', '更早版本'),
-        div('pb-history57', ['5.5','5.4','5.3','5.2','5.1'].map(version =>
+        div('pb-history57', ['5.6','5.5','5.4','5.3','5.2','5.1'].map(version =>
           div('', archiveLink(version,true), archiveLink(version)))));
       host.append(controls.deck, div('pb-editions57', note('各版独立排名，旧局从原版补交'),
-        archiveLink('5.6',true), archiveLink('5.6'), archives));
+        archiveLink('5.7',true), archiveLink('5.7'), archives));
       time = controls.time;
     }
     host.append(area);
@@ -1090,7 +1091,7 @@
   }
   function inviteFriends(room) {
     const url = cloud.playURL + '?room=' + encodeURIComponent(room.code);
-    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.7》参加「' + room.name + '」\n' + rules(room) +
+    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.8》参加「' + room.name + '」\n' + rules(room) +
       '\n房间码 ' + room.code + ' · 截止 ' + when(room.endsAt), url, room.code);
   }
   function leaveRoom(room) {
@@ -1147,7 +1148,7 @@
       const panel = div('pb-card pb-pass pb-stack', span('pb-kicker', icon('lock'), '房间邀请 · ' + code), roomSummary(r));
       if (data.joined) panel.append(note('你已加入此房间。'),
         button('查看房间榜', () => go(roomView(r)), 'pb-primary', 'trophy'));
-      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 至 V5.7 骑手证，再查看参赛资格。'),
+      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 至 V5.8 骑手证，再查看参赛资格。'),
         button('注册 / 找回', () => identity(), 'pb-primary'));
       else if (ended(r)) panel.append(note('该房间已经结束。'));
       else if (r.count >= r.capacity) panel.append(note('该房间已满员。'));

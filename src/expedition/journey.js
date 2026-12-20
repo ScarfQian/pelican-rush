@@ -35,7 +35,9 @@ function resetJourney53(){
     routeWait:false,secretQueue:[],relicReady:false,runRelics:{},routeHistory:[],lastWin:null,lastPrize:undefined,relicMessage:''});
   resetRelics53();
   const start=weekly56?weeklyRoute56(G.week53)[0]:practice56?Math.min(7,drill56.boss):endless&&!fairRide&&profile.randomStart&&profile.expedition.cycle>=2?tourShuffle53(G.remaining)[0]:0;
-  setRegion53(start);
+  const preferred58=endless&&solo56&&!fairRide&&!isRush58()?startIsland58():-1;
+  if(isRush58())prepareRush58(0);
+  setRegion53(isRush58()?rushMode58.maps[0]:preferred58>=0&&preferred58<7?preferred58:start);
 }
 function variantFor53(index,cycle){
   if(cycle<=3)return cycle-1;
@@ -44,6 +46,7 @@ function variantFor53(index,cycle){
   return 1+((cycle&1)^bit);
 }
 function setRegion53(index){
+  G.wave58=G.extraRoad58=G.waveWeak58=0;G.cleanPaid58=false;G.cleanLeg58=G.wounds;
   G.map=index;G.variant=variantFor53(index,G.cycle);G.secret='';G.flying=false;
   G.remaining=G.remaining.filter(n=>n!==index);
   const m=region53();
@@ -68,7 +71,7 @@ function recordMonster53(h){
   if(h.elite&&G.variant===2)gain(15);
 }
 function countTask53(success){
-  if(weekly56||practice56)return;
+  if(weekly56||practice56||isRush58())return;
   G.questChain=success?G.questChain+1:0;
   if(G.questChain>=3){
     G.questChain=0;
@@ -76,7 +79,7 @@ function countTask53(success){
   }
 }
 function expeditionRune53(){
-  if(weekly56||!endless||G.secret||G.stage===3||!tourRules.runeMaps.includes(G.map))return;
+  if(weekly56||isRush58()||!endless||G.secret||G.stage===3||!tourRules.runeMaps.includes(G.map))return;
   const due=tourRules.runeSeconds[G.runeStep];
   if(due===undefined||G.roadSeconds<due)return;
   const t=spawnTarget(45);if(!t)return;
@@ -117,6 +120,7 @@ function clearRoad53(){
 }
 function recordBossStart53(){
   honorMeet56(bossNumber53());
+  G.lastBoss58=bossNumber53();
   G.titanStart=G.elapsed;G.titanHurt=G.wounds;
 }
 function completeBoss53(){
@@ -127,6 +131,7 @@ function completeBoss53(){
   if(clean){G.flawless++;G.tourLog.perfect[n]++}
   G.lastWin={n,clean,ms,secret:G.secret};
   honorWin56(n,clean);
+  if(isRush58()){finishRushBoss58();return}
   if(practice56){champion=true;sound('finish');endGame('试炼成功');return}
   if(main){
     // 仅正常关卡推进圈数。按本地图的实际收入计入路线奖金。
@@ -157,6 +162,7 @@ function completeBoss53(){
 }
 function afterDraft53(){
   if(!G.routeWait)return false;
+  if(isRush58()){nextRush58();return true}
   if(G.reviewReady54){G.reviewReady54=false;showReview54();return true}
   if(G.provision56){G.provision56=false;provision56();return true}
   if(G.relicReady){

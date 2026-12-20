@@ -1,5 +1,48 @@
 // 仅无限远征使用。战斗节拍以 B.phase 为准，选卡和暂停不会推进蓄力、援军或演出。
 const bossStorm54=(()=>{
+  // 两列攻击分别对应沿岸第一击和成功反制后的回击。岛序与主航线一致，隐藏首领不读此表。
+  const coast58=[
+    {name:'浪口',move:['breaker56','ink'],task:'跃浪',parts:'关节'},
+    {name:'毒林',move:['vine','pounce'],task:'过绿幕',parts:'毒腺',mount:[2.58,3.14,2.57]},
+    {name:'冰隙',move:['wall','shard'],task:'刹车',parts:'冰晶'},
+    {name:'冷泉',move:['lava','meteor'],task:'穿冷泉',parts:'翼核',mount:[2.22,4.02,1.08]},
+    {name:'沙脊',move:['sand','sandstorm'],task:'射金桶',parts:'颚甲',mount:[2.48,4.28,3.14]},
+    {name:'电网',move:['orbital','shock'],task:'冲刺',parts:'武装'},
+    {name:'灯塔',move:['anchor','ghostfire'],task:'点灯',parts:'舷炮',mount:[2.61,2.69,3.35]},
+    {name:'气流',move:['lightning','feather'],task:'滑翔',parts:'雷羽',mount:[2.45,4.18,1.42]}
+  ];
+  function tactics58(spec,lap){
+    if(!endless||weekly56||G.secret||CONFIG.bosses[G.map]?.id!==spec.id)return null;
+    const coast=coast58[G.map];
+    if(!coast||lap<9&&G.tide56<6)return null;
+    return {coast,shore:lap>=9,parts:lap>=17,wall:lap>=25||G.tide56>=6,
+      escort:lap>=33,relay:lap>=49,remix:lap>=65};
+  }
+  // 按最低横向速度估算转向、从边线回到安全带的时间，触屏多留一小段操作余量。
+  function travel58(x){
+    const accel=G.slip?4:G.weather>.47?4.8:10.4;
+    const away=Math.max(0,Math.sign(G.x-x)*G.dx);
+    return Math.abs(x-G.x)/3.94+(1+away/3.94)/accel+(touch?.32:.2);
+  }
+  // 只标记本轮投影中留有余量、当前能骑到的位置。跳跃和飞行另有提示，不用横移箭头代替。
+  function passage58(cue,limit){
+    if(!cue.cost||cue.jump58||G.flying||G.frozen54||G.stun||!cue.lanes.length)return null;
+    const guided=Number.isFinite(cue.safe58);
+    let best=null,bestScore=Infinity;
+    for(let i=guided?0:-3;i<=(guided?0:3);i++){
+      const x=guided?cue.safe58:limit*.272*i;
+      if(abs(x)>limit-.12)continue;
+      const step=abs(G.x-x);
+      if(step>.65&&travel58(x)>cue.time+.08)continue;
+      let space=limit-abs(x);
+      for(const z of cue.lanes)space=Math.min(space,abs(x-z.x)-z.r);
+      if(space<.31)continue;
+      if(guided)return x;
+      const score=step-.55*space;
+      if(score<bestScore){bestScore=score;best=x}
+    }
+    return best;
+  }
   // 公平组静态标尺。每圈只计 120 秒赛道的成长，主弹命中折合七成。
   // 首圈按四级机关炮，其后按五级普通主弹。局内装备、暴击、技能和拖长战斗均不改门槛。
   const primaryDps55=[20,42,56,65,76,86,93,100];
@@ -11,6 +54,7 @@ const bossStorm54=(()=>{
   const heavy=new Set(['cross','tail','bite','breach','wall','breakIce','snowball','dive','inferno','meteor','sweep','ram','anchor','feather','echo','partner']);
   function rules(spec){
     const lap=lap54(),goal=breakGoal55(lap);
+    const plan58=tactics58(spec,lap);
     const combined56=()=>B.cycle>=3||G.tide56>=4;
     const ultimate=spec.id==='time'&&B.cycle>=5;
     const cuts=spec.id==='phoenix'?[65,30]:ultimate?[70,35,16]:[70,35];
@@ -39,9 +83,10 @@ const bossStorm54=(()=>{
       return '';
     }
     function action(key,stage,turn){
-      const counter55=spec.counters55[key];
+      const coast=key==='shore58';
+      const counter55=coast?Object.values(spec.counters55)[0]:spec.counters55[key];
       const critical=!!counter55;
-      const cost54=critical?(B.band54>=8?3:2):heavy.has(key)?2:1;
+      const cost54=coast?2:critical?(B.band54>=8?3:2):heavy.has(key)?2:1;
       const floor=tide54.warningSeconds[cost54]+.18;
       const tempo=1.98-.18*G.pressure-.072*Math.min(4,B.cycle-1)-(G.variant===1?.07:0);
       let wait=Math.max(floor,critical?tempo+.79+(lap===1?.6:0):key==='bite'||key==='dive'?tempo+.42:tempo);
@@ -56,7 +101,7 @@ const bossStorm54=(()=>{
       return {key,stage,cost54,family54,wait,counter55,guide55:critical&&lap===1,
         stagger:critical?goal:0,hit:0,spot55:null,scored55:false};
     }
-    return {title,cuts,ultimate,phase,deck,support,action,combined56};
+    return {title,cuts,ultimate,phase,deck,support,action,combined56,plan58,travel58};
   }
   function announce(spec,stage,ultimate){
     const rage=stage>=3,word=spec.stages54[stage-1];
@@ -72,7 +117,8 @@ const bossStorm54=(()=>{
   let ui=null;
   function unmount(){
     if(!ui)return;
-    ui.panel.classList.remove('storm54','stormRage54','stormBreak54','stormRed54','stormPair56','stormReady56','stormRiposte56');
+    ui.panel.classList.remove('storm54','stormRage54','stormBreak54','stormRed54','stormPair56','stormReady56','stormRiposte56','stormFieldOn58','stormHit58');
+    ui.name.style.removeProperty('--jolt58');
     ui.panel.style.removeProperty('--storm-hue');
     ui.panel.removeAttribute('data-cost54');
     ui.name.textContent='';
@@ -89,15 +135,16 @@ const bossStorm54=(()=>{
     body.className='stormRead54';
     body.innerHTML='<div class="stormPart54"><span></span><div><b></b></div><strong hidden></strong></div>'+
       '<div class="stormInfo54"><span></span><strong></strong></div>'+
-      '<div class="stormTrack54" aria-hidden="true"><b></b><b></b><b></b><b></b><em></em></div>';
+      '<div class="stormTrack54" aria-hidden="true"><b></b><b></b><b></b><b></b><em></em><i hidden></i></div>'+
+      '<div class="stormField58" hidden></div>';
     cuts.className='stormCuts54';
     for(const percent of s.cuts){
       const mark=document.createElement('b');mark.style.left=percent+'%';cuts.appendChild(mark);
     }
     bar.parentNode.appendChild(cuts);panel.appendChild(body);
-    const [parts,info,track]=body.children;
-    ui={panel,name,bar,body,cuts,parts,info,track,marks:Array.from(track.children).slice(0,-1),
-      rider:track.lastElementChild,stage:0,spec};
+    const [parts,info,track,field]=body.children;
+    ui={panel,name,bar,body,cuts,parts,info,track,field,marks:Array.from(track.children).slice(0,4),
+      rider:track.children[4],arrow:track.lastElementChild,stage:0,spec};
     name.firstElementChild.textContent=s.title;
     draw(s);
   }
@@ -108,7 +155,17 @@ const bossStorm54=(()=>{
   }
   function draw(s){
     if(!ui)return;
-    const {panel,name,bar,cuts,parts,info,track,marks,rider,spec}=ui;
+    const {panel,name,bar,cuts,parts,info,track,marks,rider,spec,field,arrow}=ui;
+    const age=sim-B.breakAt58,jolt=B.breakAt58>=0&&age>=0&&age<.24;
+    panel.classList.toggle('stormHit58',jolt);
+    if(jolt&&!reduced)name.style.setProperty('--jolt58',(sin(age*109)*(1-age/.24)*2.25).toFixed(2)+'px');
+    else if(name.style.getPropertyValue('--jolt58'))name.style.removeProperty('--jolt58');
+    panel.classList.toggle('stormFieldOn58',!!s.field58);
+    field.hidden=!s.field58;
+    if(s.field58){
+      label(field,s.field58);
+      if(field.dataset.mode!==s.mode58)field.dataset.mode=s.mode58;
+    }
     if(ui.stage!==s.stage){
       ui.stage=s.stage;
       label(name.children[1],spec.stages54[s.stage-1]);
@@ -141,6 +198,10 @@ const bossStorm54=(()=>{
     const limit=widthAt(0)-.69;
     const pos=x=>clamp(.5+.5*x/limit,0,1);
     rider.style.left=(100*pos(G.x)).toFixed(2)+'%';
+    const safe=passage58(cue,limit);
+    track.classList.toggle('stormPath58',safe!==null);
+    arrow.hidden=safe===null;
+    if(safe!==null)arrow.style.left=(100*pos(safe)).toFixed(1)+'%';
     for(let i=0;i<marks.length;i++){
       const zone=cue.lanes[i],mark=marks[i];
       mark.hidden=!zone;
@@ -154,7 +215,9 @@ const bossStorm54=(()=>{
   function finish(){
     if(!ui)return;
     width(ui.bar,0);label(ui.name.lastElementChild,'0%');
-    ui.track.hidden=ui.parts.hidden=true;
+    ui.track.hidden=ui.parts.hidden=ui.field.hidden=true;
+    ui.panel.classList.remove('stormFieldOn58','stormHit58');
+    ui.name.style.removeProperty('--jolt58');
     label(ui.info.firstElementChild,'击破！');label(ui.info.lastElementChild,'');
     ui.panel.classList.remove('stormRed54','stormBreak54','stormPair56','stormReady56','stormRiposte56');
     note(270,108,.27,.054,'triangle');

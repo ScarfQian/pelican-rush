@@ -128,7 +128,7 @@ function stepBaySupply(dt,dz){
 function finishContract(){
   if(!bayJob||bayJob.done)return;
   bayJob.done=true;
-  G.contractsDone++;
+  G.contractsDone++;boostWave58('goal');
   if(endless)countTask53(true);
   if(baySupply)takeBaySupply(baySupply.side);
   pop(practice56?'委托达成 · 练习补给':'委托达成 · '+BAY.earn.contract+' 金币 + '+BAY.earn.contractXp+' 经验','#ffea78',.39);

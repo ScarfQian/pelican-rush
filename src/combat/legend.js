@@ -4,13 +4,19 @@ const legendKit56=(()=>{
   const specIds=Object.keys(cfg.specs),boonIds=Object.keys(cfg.boons);
   const relicIds=Object.keys(cfg.resonances),styles=Object.entries(CONFIG.awaken.styles);
   const maxRank=cfg.costs.length+1;
-  const enabled=()=>endless&&!weekly56&&!practice56;
+  const enabled=()=>endless&&!weekly56&&(!practice56||isDrill58());
   const running=()=>enabled()&&G.state==='race'&&G.hp>0;
-  const full=()=>enabled()&&G.level>=CONFIG.power.weapons.length;
-  const capacity=()=>Math.min(cfg.slots,Math.floor(G.voyages/cfg.period));
-  const dual=()=>G.voyages>=forms[9].bosses;
-  const fresh=()=>({specs:[],active:0,plan:'',reselectAt:0,refit57:0,boons:[],award:0,slots:[],off:[],until:{},procs57:[]});
+  const full=()=>enabled()&&(G.level>=CONFIG.power.weapons.length||
+    s.specs.length>0&&(isRush58()||isDrill58()));
+  const capacity=()=>Math.min(cfg.slots,Math.max(Math.floor(G.voyages/cfg.period),isDrill58()?s.drillSlots58:0));
+  const dual=()=>G.voyages>=forms[9].bosses||isDrill58()&&s.specs.length===2;
+  const fresh=()=>({specs:[],active:0,plan:'',reselectAt:0,refit57:0,boons:[],award:0,slots:[],off:[],until:{},procs57:[],drillSlots58:0});
   let s=fresh(),mark=null,burn=null,shieldPulse=false,probe=0,dock=null,reticle=null;
+  let weakTarget58=null,circuitTarget58=null,breakTarget58=null;
+  let glideStamp58=-1,glideExtra58=0,seenKills58=0;
+  // power.js 在本模块前声明伤害来源。各次级来源独立统计，不回调主弹命中效果。
+  for(const id of ['reflect58','dual58','execute58','circuit58'])sourceNames54[id]=cfg.boons[id].name;
+  sourceNames54.stormRider58=CONFIG.power.mods58.storm.name;
   const current=()=>full()?s.specs[s.active]:null;
   const rank=()=>current()?.level||0;
   const selected=id=>current()?.id===id;
@@ -33,18 +39,28 @@ const legendKit56=(()=>{
     s.procs57.push(G.elapsed);
     return true;
   }
-  const bonus=id=>enabled()&&s.boons.includes(id)?cfg.boons[id].value:1;
+  const hasBoon58=id=>enabled()&&s.boons.includes(id);
+  const bonus=id=>hasBoon58(id)?(cfg.boons[id].value??1):1;
   const remaining=key=>Math.max(0,(s.until[key]||0)-sim);
   const arm=(key,time)=>{s.until[key]=sim+time};
   const shortName=()=>current()?cfg.specs[current().id].short:'';
-  const cooldownKeys=[...relicIds,'mark','swap','storm','volley','focus','pursuit'];
+  const cooldownKeys=[...relicIds,'mark','swap','storm','volley','focus','pursuit','stormRider58',
+    ...boonIds.filter(id=>cfg.boons[id].cd)];
   function clearCombat(){
     mark=null;burn=null;shieldPulse=false;probe=0;
+    weakTarget58=circuitTarget58=breakTarget58=null;
     if(reticle)reticle.hidden=true;
   }
   function reset(){
-    clearCombat();s=fresh();
+    clearCombat();s=fresh();glideStamp58=-1;glideExtra58=0;seenKills58=G.defeated||0;
     if(dock)dock.hidden=true;
+  }
+  function seed58(index){
+    if(!isRush58()||!Number.isInteger(index)||index<0||index>=specIds.length||s.specs.length)return false;
+    // 速战的起始炮级由赛程决定。专精只给一级，绝不抬高武器、核心或通关圈数。
+    s.specs.push({id:specIds[index],level:1,branch57:''});
+    s.active=0;s.plan='forge';s.reselectAt=nextRefit57();
+    return true;
   }
   function dump(){
     const left={};
@@ -58,13 +74,14 @@ const legendKit56=(()=>{
     if(!enabled()||!data||typeof data!=='object')return;
     const number=(v,max)=>Number.isFinite(v)?clamp(Math.floor(v),0,max):0;
     const unique=(arr,ids)=>[...new Set(Array.isArray(arr)?arr.filter(id=>ids.includes(id)):[])];
-    if(full()&&Array.isArray(data.specs)){
+    const drill=isDrill58();
+    if((full()||drill||isRush58())&&Array.isArray(data.specs)){
       for(const item of data.specs){
         if(!specIds.includes(item?.id)||s.specs.some(o=>o.id===item.id))continue;
         const slot={id:item.id,level:Math.max(1,number(item.level,maxRank)),branch57:item.branch57};
         slot.branch57=finalOf57(slot)?.id||'';
         s.specs.push(slot);
-        if(s.specs.length===(dual()?2:1))break;
+        if(s.specs.length===(dual()||drill?2:1))break;
       }
       s.active=number(data.active,Math.max(0,s.specs.length-1));
       if(s.specs.length){
@@ -73,16 +90,17 @@ const legendKit56=(()=>{
       }
     }
     s.refit57=number(data.refit57,G.voyages);
-    if(Array.isArray(data.procs57))s.procs57=data.procs57.slice(-8)
+    if(!drill&&Array.isArray(data.procs57))s.procs57=data.procs57.slice(-8)
       .filter(age=>Number.isFinite(age)&&age>=0&&age<1).map(age=>G.elapsed-age).sort((a,b)=>a-b);
     const awards=Math.max(0,Math.floor((G.voyages-forms[9].bosses)/cfg.period));
-    s.award=number(data.award,awards);
+    s.award=drill?Math.max(number(data.award,1e6),unique(data.boons,boonIds).length):number(data.award,awards);
     s.boons=unique(data.boons,boonIds).slice(0,Math.min(cfg.slots,s.award));
+    if(drill)s.drillSlots58=unique(data.slots,relicIds).length;
     s.slots=unique(data.slots,relicIds).slice(0,capacity());
     s.off=unique(data.off,relicIds).filter(id=>!s.slots.includes(id));
     for(const key of cooldownKeys){
       const value=data.left?.[key];
-      if(Number.isFinite(value)&&value>0)arm(key,Math.min(value,30));
+      if(!drill&&Number.isFinite(value)&&value>0)arm(key,Math.min(value,30));
     }
     sync(false);
   }
@@ -113,7 +131,7 @@ const legendKit56=(()=>{
   const cost=()=>s.plan==='forge'&&current()?cfg.costs[rank()-1]:0;
   const coreLabel=()=>!full()?'超载':!current()||!s.plan?'预存':cost()?'专精':'超载';
   function bank(){
-    if(!full())return false;
+    if(!full()||G.level<CONFIG.power.weapons.length)return false;
     if(!current()||!s.plan)return true;
     if(!cost())return false;
     const before=rank();
@@ -274,8 +292,9 @@ const legendKit56=(()=>{
   }
   const radius=()=>selected('siege')?cfg.specs.siege.radius*(finalOf57(current())?.radius||1):1;
   const marked=q=>!!mark&&mark.end>sim&&foeID(q)===mark.key;
-  const piercing=(q,source)=>marked(q)||selected('prism')&&(source==='gun'||source==='riderCopy');
+  const piercing=(q,source)=>source==='execute58'||marked(q)||selected('prism')&&(source==='gun'||source==='riderCopy');
   function targetScale(q,source,weak){
+    if(source==='gun')weakTarget58=weak?q:null;
     const direct=source==='gun'||source==='riderCopy'||source==='aurora54'||source==='rail54';
     let factor=marked(q)?forms[7].multiplier*(direct?bonus('lock57'):1):1;
     if(selected('prism')&&direct&&(weak||armoured54(q))){
@@ -315,7 +334,7 @@ const legendKit56=(()=>{
   function bolt(q,power,source){
     const high=q.p.clone();high.y+=7;high.z-=.7;
     chainBeam(high,q.p,'bolt',1.86);
-    if(!lowGraphics)burst(q.p.x,q.p.y,q.p.z,1.3,0xb8baff);
+    if(!reduced&&!lowGraphics)burst(q.p.x,q.p.y,q.p.z,1.3,0xb8baff);
     strike(q,power,source,'bolt');
   }
   function shock(id,p,color,style){
@@ -333,7 +352,119 @@ const legendKit56=(()=>{
   function shield(){
     if(running()&&ready('whale'))shieldPulse=true;
   }
+  // 传奇技能先锁定目标，再消耗冷却和主弹触发额度。每次释放只取首领的一个部件。
+  const ready58=id=>hasBoon58(id)&&!remaining(id);
+  const identity58=q=>q.type==='boss'?B:q.ref;
+  function trigger58(id,fromGun=false){
+    if(!running()||!ready58(id)||fromGun&&!claimProc57())return false;
+    arm(id,cfg.boons[id].cd);
+    return true;
+  }
+  function will58(fromGun){
+    if(G.hp!==1||G.maxHp<=1||!trigger58('will58',fromGun))return;
+    const c=cfg.boons.will58;
+    if(healRider(c.heal,c.name))sound('loot');
+  }
+  function stormRider58(){
+    if(!mod58('storm')||remaining('stormRider58'))return;
+    const c=CONFIG.power.mods58.storm,list=targetsAt(pilot(),c.radius,c.targets);
+    if(!list.length)return;
+    arm('stormRider58',c.cd);
+    for(const q of list)if(running()&&alive(q))bolt(q,c.power,'stormRider58');
+  }
+  function reflect58(){
+    if(!ready58('reflect58'))return;
+    const c=cfg.boons.reflect58;
+    let incoming=null,left=Infinity;
+    for(const h of hazards){
+      if(!h.live||h.passed||!h.bolt53&&h.kind!=='ball'||h.hp<=0||h.d<=0||h.d>c.radius)continue;
+      const eta=h.duration>0?h.duration-h.age:h.d/Math.max(1,G.v+(h.dv||0));
+      if(eta>=0&&eta<left){incoming=h;left=eta}
+    }
+    if(!incoming)return;
+    const list=shootables(),shot=list.find(q=>q.ref===incoming&&alive(q));
+    if(!shot)return;
+    const owner=incoming.shooter&&list.find(q=>q.ref===incoming.shooter&&enemy(q)&&alive(q));
+    const back=owner||targetsAt(shot.p,48,1)[0];
+    if(!back||!trigger58('reflect58'))return;
+    chainBeam(pilot(),shot.p,'ice',1.28);
+    strike(shot,Math.max(1,incoming.hp),'reflect58','ice');
+    if(incoming.live||!running()||!alive(back))return;
+    chainBeam(shot.p,back.p,'gold',1.61);
+    strike(back,c.power,'reflect58','gold');
+  }
+  function dualBurst58(){
+    if(!ready58('dual58'))return;
+    const c=cfg.boons.dual58,center=pilot();
+    const lit=q=>{
+      const key=foeID(q);
+      return q.ref?.ice>0||q.type==='boss'&&B.ice>0||chilled(key)||
+        burn?.key===key||G.burns53?.get(key)?.end>sim;
+    };
+    const targets=shootables().filter(q=>enemy(q)&&alive(q)&&q.p.z<0&&q.p.distanceTo(center)<=c.radius+q.r)
+      .map(q=>({q,primed:lit(q)})).sort((a,b)=>Number(b.primed)-Number(a.primed)||order(a.q)-order(b.q));
+    const list=picked54(targets.map(v=>v.q),c.targets);
+    if(!list.length||!trigger58('dual58'))return;
+    for(const q of list){
+      if(!running()||!alive(q))continue;
+      const primed=lit(q);
+      if(q.type==='boss')B.ice=Math.max(B.ice||0,freezeTime58(Math.min(.65,c.freeze)));
+      else q.ref.ice=Math.max(q.ref.ice||0,freezeTime58(c.freeze));
+      chainBeam(center,q.p,primed?'gold':'ice',1.38);
+      if(!reduced&&!lowGraphics)burst(q.p.x,q.p.y,q.p.z,1.64,primed?0xff9539:0x7feaff);
+      strike(q,primed?c.power:c.base,'dual58',primed?'gold':'ice');
+    }
+  }
+  function follow58(main){
+    // 武器统一回调也接收连锁和溅射，只认同一次主弹实际击穿的部位。
+    if(!main?.p||breakTarget58!==main||!running()||!ready58('execute58')||!canProc57())return;
+    breakTarget58=null;
+    const c=cfg.boons.execute58,origin=pilot(),dir=main.p.clone().sub(origin);
+    if(dir.lengthSq()<.001)return;
+    dir.normalize();
+    const line=[];
+    for(const q of shootables()){
+      if(!enemy(q)||!alive(q))continue;
+      const offset=q.p.clone().sub(origin),along=offset.dot(dir);
+      if(along>0&&along<=c.range&&offset.lengthSq()-along*along<=(q.r+c.width)**2)line.push({q,along});
+    }
+    const victims=picked54(line.sort((a,b)=>a.along-b.along).map(v=>v.q),c.targets);
+    if(!victims.length||!trigger58('execute58',true))return;
+    chainBeam(origin,origin.clone().addScaledVector(dir,c.range),'laser',2.2);
+    for(const q of victims)strike(q,c.power,'execute58','laser');
+  }
+  function circuit58(main){
+    if(!hasBoon58('circuit58'))return;
+    const c=cfg.boons.circuit58,key=identity58(main),gen=key.generation,old=circuitTarget58;
+    circuitTarget58={key,gen,at:sim};
+    if(!old||old.key===key&&old.gen===gen||sim-old.at>c.window||remaining('circuit58')||!canProc57())return;
+    const choices=shootables().filter(q=>alive(q)&&enemy(q)&&identity58(q)!==key&&
+      q.p.distanceTo(main.p)<=c.radius+q.r);
+    choices.sort((a,b)=>a.p.distanceToSquared(main.p)-b.p.distanceToSquared(main.p));
+    const list=picked54(choices,c.targets);
+    if(!list.length||!trigger58('circuit58',true))return;
+    let from=main.p;
+    for(const q of list){
+      if(!running()||!alive(q))continue;
+      chainBeam(from,q.p,'bolt',1.45);strike(q,c.power,'circuit58','bolt');from=q.p;
+    }
+  }
+  function glide58(){
+    // 同一击杀可能同时到达即时回调和战斗帧末尾。按真实怪物击杀数去重。
+    if(seenKills58===G.defeated)return;
+    seenKills58=G.defeated;
+    if(!running()||!G.gliding||G.flying||G.glideLeft<=0||!ready58('air58'))return;
+    if(glideStamp58!==G.jumpStart55){glideStamp58=G.jumpStart55;glideExtra58=0}
+    const c=cfg.boons.air58,extra=Math.min(c.seconds,c.limit-glideExtra58);
+    if(extra<.001||!trigger58('air58'))return;
+    G.glideLeft+=extra;glideExtra58+=extra;
+    // 仅放缓下落，避免刚续上滑翔就着地，也不提供额外起跳。
+    G.vy=Math.max(G.vy,-.45);
+    pop('空中霸主 · 滑翔 +'+extra.toFixed(2)+' 秒','#8df9ff',.38);
+  }
   function perfect(){
+    if(!running())return;
+    will58(false);stormRider58();
     if(!running())return;
     if(ready('edge')){
       use('edge');arm('pursuit',cfg.resonances.edge.duration);
@@ -348,7 +479,12 @@ const legendKit56=(()=>{
   }
   function onHit(q){
     // 只接收已实际扣血的主弹。所有派生伤害使用单独来源，不能再进入这个分支。
+    breakTarget58=null;
     if(!running()||!enemy(q)||!canProc57())return;
+    if(q.part?.key!=='decoy'&&(q.part?.life<=0||q.ref?.plateFloor===1))breakTarget58=q;
+    if(weakTarget58===q)will58(true);
+    circuit58(q);
+    if(!running()||!canProc57())return;
     if(ready('permafrost')&&(q.ref?.ice>0||chilled(foeID(q))||q.type==='boss'&&B.ice>0)&&claimProc57()){
       shock('permafrost',q.p,0x99ffff,'ice');
     }
@@ -409,6 +545,7 @@ const legendKit56=(()=>{
     if(!running()||!dual()||s.specs.length!==2||remaining('swap'))return;
     s.active=1-s.active;
     arm('swap',forms[9].cooldown);
+    dualBurst58();
     pop('切换 · '+shortName()+' Lv.'+rank(),cfg.specs[current().id].color,.36);
     sound('wing');
   }
@@ -441,11 +578,11 @@ const legendKit56=(()=>{
   }
   window.addEventListener('keydown',event=>{
     if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.defaultPrevented||
-       !['KeyV','KeyB'].includes(event.code)||!running()||G.voyages<forms[7].bosses)return;
+       !['KeyV','KeyB'].includes(event.code)||!running())return;
     if(event.code==='KeyV')markEnemy();else switchSpec();
   });
   function updateDock(){
-    if(G.voyages<forms[7].bosses)return;
+    if(G.voyages<forms[7].bosses&&s.specs.length<2)return;
     ensureDock();
     const [a,b]=dock.children;
     const update=(btn,title,key)=>{
@@ -453,7 +590,8 @@ const legendKit56=(()=>{
       if(btn.lastChild.textContent!==label)btn.lastChild.textContent=label;
       btn.disabled=t>0;
     };
-    dock.hidden=false;update(a,'标记','mark');
+    dock.hidden=false;a.hidden=G.voyages<forms[7].bosses;
+    if(!a.hidden)update(a,'标记','mark');
     b.hidden=s.specs.length<2;
     if(!b.hidden)update(b,'切'+cfg.specs[s.specs[1-s.active].id].short,'swap');
     if(mark&&mark.end<=sim)mark=null;
@@ -468,6 +606,8 @@ const legendKit56=(()=>{
   }
   function tick(dt){
     if(!running())return;
+    breakTarget58=null;
+    glide58();
     if(shieldPulse){
       shieldPulse=false;
       if(ready('whale'))shock('whale',pilot(),0x80faff,'ice');
@@ -489,7 +629,8 @@ const legendKit56=(()=>{
     if((probe-=dt)>0)return;
     probe=mark?.06:.12;
     updateDock();
-    if(ready('drones'))intercept();
+    reflect58();
+    if(running()&&ready('drones'))intercept();
   }
   function menu(container){
     if(!enabled()||!container)return;
@@ -502,8 +643,11 @@ const legendKit56=(()=>{
     }
     function render(){
       const slot=current(),free=s.slots.length<capacity();
-      let html='<h3>浪涌回响 · 武器工坊</h3>'+
+      let html='<h3>怒涛觉醒 · 武器工坊</h3>'+
         '<p>主弹触发的附加技能每秒共用 8 次释放机会。主弹照常射击，连锁和范围内的多次命中只占一次。削韧加成合计最高 1.6 倍。</p>';
+      const edges=edgeCards58.filter(v=>mod58(v.id));
+      if(edges.length)html+='<h4>本局双刃 · '+edges.length+' / 2</h4>'+edges.map(v=>
+        '<p><b>'+v.name+'</b>　'+v.gain+'　·　'+v.cost+'</p>').join('');
       if(!full())html+='<p>主炮达到十级后，选择重炮、穿甲或弹幕。专精 Lv.5 解锁终极分支。第 24 圈起每 8 圈可重配一次，第 32 圈解锁标记，第 40 圈追加雷暴，第 48 圈开启备用专精。</p>';
       else{
         const choosing=s.specs.length<(dual()?2:1);
@@ -560,7 +704,11 @@ const legendKit56=(()=>{
       html+='<div class="legendSelect56">'+available+'</div>';
       if(later)html+='<details><summary>查看未激活的共鸣</summary>'+later+'</details>';
       html+='<h4>传奇强化 · '+s.boons.length+' / '+cfg.slots+'</h4>';
-      for(const id of s.boons)html+='<p><b>'+cfg.boons[id].name+'</b>　'+cfg.boons[id].desc+'</p>';
+      for(const id of s.boons){
+        const left=remaining(id);
+        html+='<p><b>'+cfg.boons[id].name+'</b>　'+cfg.boons[id].desc+
+          (left?' 还需 '+left.toFixed(1)+' 秒。':'')+'</p>';
+      }
       html+='<p>第 56 圈起每通关 8 圈，从尚未装备的传奇强化中抽取 3 项供选择。共 '+boonIds.length+' 项，满槽时可替换或保留。</p>';
       box.innerHTML=html;
     }
@@ -599,9 +747,13 @@ const legendKit56=(()=>{
   }
   return {reset,dump,restore,clearCombat,full,shortName,coreLabel,cost,bank,planned:()=>!!s.plan,specId:()=>current()?.id||'',
     beforeGate,menu,breakScale,canProc57,claimProc57,branch57,bonus,output,interval,radius,targetScale,marked,piercing,counter,
+    seed58,follow58,glide58,
     sync,resonant,resonanceText,collapse,onHit,shield,perfect,volley,tick};
 })();
 function legendReset56(){legendKit56.reset()}
+function seedKit58(index){return legendKit56.seed58(index)}
+function breakFollow58(q){legendKit56.follow58(q)}
+function glideKill58(){legendKit56.glide58()}
 function legendTick56(dt){legendKit56.tick(dt)}
 function legendMenu56(container){legendKit56.menu(container)}
 function legendBeforeGate56(next){legendKit56.beforeGate(next)}

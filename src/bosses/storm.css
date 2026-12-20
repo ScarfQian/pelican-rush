@@ -28,6 +28,16 @@
 .stormTrack54{position:relative;border-radius:2em;margin:.31em .13em .07em;height:.43em;background:#34d4bd}
 .stormTrack54 b{position:absolute;inset:0 auto 0 0;border-radius:.3em;background:repeating-linear-gradient(125deg,#fb3b31 0 4px,#c62632 4px 7px)}
 .stormTrack54 em{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:.74em;height:.74em;background:white;border:1px solid #002540;box-shadow:0 0 2px #06101b}
+.stormTrack54 i:not([hidden]){position:absolute;top:50%;transform:translate(-50%,-96%);width:1.08em;height:1.08em;filter:drop-shadow(0 0 1px #002b25) drop-shadow(0 1px 1px #003428)}
+.stormTrack54 i::before{content:"";display:block;width:100%;height:100%;background:#52ff97;clip-path:polygon(31% 0,69% 0,69% 43%,100% 43%,50% 100%,0 43%,31% 43%)}
+.stormTrack54.stormPath58{margin-top:.83em}
+.storm54 .stormField58:not([hidden]){display:block;margin-top:.32em;padding:.16em .35em;border-radius:.42em;color:#bcf9ff;background:#022940c9;font-size:.82em;line-height:1.25;font-weight:800;text-align:center;white-space:normal}
+.storm54 .stormField58[data-mode="wall"]{box-shadow:inset 3px 0 #72dfff;color:#dafaff;background:#055380}
+.storm54 .stormField58[data-mode="break"]{color:#91ffbd;background:#063f3b}
+.storm54 .stormField58[data-mode="guard"]{color:#ffe48c}
+#bossPanel.storm54 #bossName{transform:translateX(var(--jolt58,0))}
+#bossPanel.stormHit58 #bossName{color:#fff6ab;text-shadow:0 0 .45em #ffd568}
+#bossPanel.stormHit58 .bar{box-shadow:0 0 0 2px #fff1a0}
 #bossPanel.stormRage54{border-color:#ff9945;background:linear-gradient(105deg,#542637f7,#341932f7 60%,#172142f7)}
 #bossPanel.stormRage54 #bossLife{background:linear-gradient(90deg,#ff335a,#ff9036)}
 .stormBreak54 .stormPart54{color:#ffed9c;font-weight:900}
@@ -51,6 +61,7 @@
   font-size:clamp(12px,1.86vmin,19px);line-height:1.22;padding:.38em .64em;
 }
 #bossPanel.stormRed54:not([hidden])~#alert.danger{background:#c20b23;border-color:#ffe7cf}
+#bossPanel.stormFieldOn58:not([hidden])~#alert{top:max(27%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 9em))}
 @media(max-width:740px){
   #bossPanel.storm54{width:36vw;font-size:clamp(10px,2.5vw,12px);padding:.35em .39em}
   .storm54 #bossName span{font-size:.85em}
@@ -68,11 +79,16 @@
   .stormInfo54 span{white-space:normal;line-height:1.15}
   #bossPanel.storm54:not([hidden])~#alert{top:max(26%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 8.7em));font-size:12px}
   #bossPanel.stormBreak54:not([hidden])~#alert{top:max(26%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 9.7em))}
+  #bossPanel.stormFieldOn58:not([hidden])~#alert{top:max(29%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 12.3em))}
+  .storm54 .stormField58:not([hidden]){font-size:.94em;padding:.14em .2em}
 }
 @media(max-height:520px) and (orientation:landscape){
   #bossPanel.storm54{font-size:10px;padding:.25em .47em;border-width:1px}
   #bossPanel.storm54:not([hidden])~#alert{font-size:11px;top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 62px);padding:.2em .5em;border-width:1px}
+  #bossPanel.stormFieldOn58:not([hidden])~#alert{top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 91px)}
+  .storm54 .stormField58:not([hidden]){font-size:9px;line-height:1.12}
 }
 @media(max-height:405px) and (orientation:landscape){
   #bossPanel.storm54:not([hidden])~#alert{top:auto;bottom:25%;max-width:51vw}
+  #bossPanel.stormFieldOn58:not([hidden])~#alert{top:auto;bottom:25%}
 }

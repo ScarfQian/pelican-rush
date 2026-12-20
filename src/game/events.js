@@ -2,7 +2,7 @@ const poolPoint=(e)=>new V(e.o.position.x,e.o.position.y+(e.cy||0),e.o.position.
 function spawn(kind,x,d,extra={}){
   const [w,height,hp]=hazardTypes[kind];
   const h={o:grab(kind),kind,x,x0:x,d,d0:d,w,height,hp,max:hp,cy:['shark','ball','bird'].includes(kind)?0:kind==='van'?1.63:kind==='crab'?.59:.757,
-    live:true,age:0,ice:0,dx:0,dv:0,y:0,phase:range(0,TAU),...extra};
+    live:true,age:0,ice:0,dx:0,dv:0,y:0,phase:fxRandom58()*TAU,...extra};
   if(endless){
     h.dx*=1+.54*G.pressure;
     h.dv*=1+.36*G.pressure;
@@ -203,6 +203,31 @@ function spawnTarget(d){
   t.y=i===0?2.65:range(1.85,4.02);t.bob=range(0,TAU);t.drift=i<2?.218:range(.34,.9);t.spin=range(.83,1.46)*(1+.63*G.pressure);
   t.generation=(t.generation||0)+1;t.chillUntil=0;t.originalGold=i%5===4;t.ice=0;t.offset=0;t.phase=0;t.rune=false;if(t.runic)t.runic.visible=false;setGold(t,t.originalGold||eventIs(8));return t;
 }
+// 先撤掉上一帧额外的形变，再让怪物更新自身的冲刺、膨胀和转身。
+// 缓存属于本次生成的实体。复用池中的模型时 grab 会复原根节点。
+function restoreKick58(h){
+  const base=h.restPose58;
+  if(!base?.active)return;
+  h.o.scale.set(base.x,base.y,base.z);
+  h.o.rotation.set(base.pitch,base.yaw,base.roll);
+  base.active=false;
+}
+function materialKick58(h){
+  if(reduced||h.kick57==null||!h.live||!h.monsterId)return;
+  const kind=h.kickType58,ice=kind==='ice',plate=kind==='armor',broken=kind==='break';
+  const t=(sim-h.kick57)/(broken?.26:ice?.21:plate?.14:.19);
+  if(t<0||t>=1)return;
+  const o=h.o,r=o.rotation,s=o.scale,base=h.restPose58??={};
+  base.x=s.x;base.y=s.y;base.z=s.z;base.pitch=r.x;base.yaw=r.y;base.roll=r.z;base.active=true;
+  const strength=clamp(h.kickSize57??.068,.025,.21);
+  const side=h.x<G.x?-1:1,decay=(1-t)*(1-t);
+  const rebound=sin(PI*1.62*t)*(1-t),tremor=sin(t*TAU*(ice?3.75:2.25))*decay;
+  // 软体受压时向两侧鼓起，硬甲只短震，冻结时抖动，破甲则有更长的回摆。
+  const squash=strength*(ice?.10*tremor:plate?.16*tremor:broken?.54*rebound:1.24*rebound);
+  s.set(base.x*(1+squash*.55),base.y*(1-squash),base.z*(1+squash*.39));
+  const twist=strength*(ice?.38*tremor:plate?.68*tremor:rebound+(broken?.47*tremor:0));
+  r.set(base.pitch+.5*twist,base.yaw+side*twist,base.roll-side*twist*(broken?.94:.45));
+}
 function actorStep(dt,dz){
   for(const t of targets){
     if(!t.active)continue;
@@ -232,6 +257,7 @@ function actorStep(dt,dz){
   sweep(items);
   for(const h of hazards){
     if(!h.live)continue;
+    restoreKick58(h);
     const k=h.kind,frozen=h.ice>0,previousD=h.d;
     const previousX=h.x+(k==='tire'?.76*sin(h.o.rotation.z):0);
     h.ice-=dt;
@@ -241,7 +267,14 @@ function actorStep(dt,dz){
     h.x+=h.dx*step;
     if(h.dx&&abs(h.x)>4.32&&h.dx*h.x>0)h.dx=-h.dx;
     h.o.rotation.y=yawAt(h.d);
-    if(h.raid){chase(h,step);if(G.state!=='race')break;if(!h.live)continue}
+    if(h.raid){
+      // 旋风弹在 chase 内完成命中结算。保留扣血、护盾及异常状态，驾驶方向由玩家控制。
+      if(h.bolt53==='gust'){
+        const x=G.x,dx=G.dx;chase(h,step);G.x=x;G.dx=dx;
+      }else chase(h,step);
+      if(G.state!=='race')break;
+      if(!h.live)continue;
+    }
     if(k==='drop')h.y=Math.max(0,h.fall-4.9*h.age*h.age);
     if(k==='crab')h.o.rotation.z=.12*sin(h.age*17);
     if(k==='van')h.x=clamp(h.x0+.89*sin(h.age*1.4),-3.28,3.28);
@@ -279,11 +312,7 @@ function actorStep(dt,dz){
       h.y=mix(h.startY,1.28,flight)+sin(PI*flight)*1.98;
     }
     position(h);
-    // 只变动模型姿态，碰撞仍按轨道坐标判定。
-    if(h.monsterId&&h.kick57!==undefined&&!reduced){
-      const t=(sim-h.kick57)/.156;
-      h.o.rotation.y+=t>=0&&t<1?h.kickSize57*sin(t*PI)*(h.x<G.x?-1:1):0;
-    }
+    materialKick58(h);
     if(k==='tire')h.o.position.x+=.76*sin(h.o.rotation.z);
     if(!h.live)continue;
     if(!h.notified&&h.d<G.v*1.86+1.52&&h.d>2){
@@ -338,7 +367,6 @@ function actorStep(dt,dz){
             h.escape=3.64;
           }
           if(k==='peel')G.slip=1.3;
-          if(k==='tire'){G.dx=14*Math.sign(h.dx||1);G.x=clamp(G.x+Math.sign(h.dx||1)*.59,-4.43,4.43)}
           if(k==='crab')G.claw=.56;
           if(k==='van')G.brake=.67;
           if(k==='crate'||k==='drop')G.dizzy=1.26;

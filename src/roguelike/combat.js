@@ -70,10 +70,14 @@ function bounceHit(main,side=false){
   for(const q of singleBossArea(hit))strike(q,arc.power,true);
   awakeKit54.event('arc',p);
 }
+// 只在施加冰冻时换算一次，已生效的剩余时间与玩家自身的冰冻不参与倍率。
+function freezeTime58(seconds){
+  return endless&&!weekly56&&mod58('cold')?seconds*CONFIG.power.mods58.cold.duration:seconds;
+}
 function chill(q){
   if(!ability('frost'))return;
   const target=foeID(q);
-  target.chillUntil=sim+params('frost').duration;
+  target.chillUntil=sim+freezeTime58(params('frost').duration);
   if(q.ref)target.speedRatio=1-amount('frost')/100;
 }
 function chilled(o){return o.chillUntil>sim}
@@ -220,7 +224,9 @@ function startDash(perfect){
 }
 function wingBuff(){return ability('sail')&&(R.wingActive||sim<R.airUntil)&&!G.super&&!G.saved}
 function rawDash56(){return (.83-.22*G.pressure)*(1-mastery('foot'))*(1+boostOf('dash')/100)*(1-relicPower53('edge')/100)}
-function dodgeCooldown(){return Math.max(.42,rawDash56())}
+function dodgeCooldown(){
+  return Math.max(.42,rawDash56())*(endless&&!weekly56&&mod58('storm')?1.12:1);
+}
 function refundNitro56(seconds){
   if(seconds>0)G.nitro=Math.min(G.maxNitro,G.nitro+Math.round(seconds*100));
 }
@@ -271,7 +277,8 @@ function activeVortices(dt,dz){
     const snowstorm=triggerReady('blizzard');
     if(snowstorm){
       const cfg=params('blizzard');
-      for(const q of shootables())if(q.ref&&q.p.distanceTo(p)<v.radius+q.r)q.ref.ice=Math.max(q.ref.ice,cfg.duration);
+      const duration=freezeTime58(cfg.duration);
+      for(const q of shootables())if(q.ref&&q.p.distanceTo(p)<v.radius+q.r)q.ref.ice=Math.max(q.ref.ice||0,duration);
       areaAt(p,v.radius,cfg.power,0x84f8ff,true);
       awakeKit54.event('blizzard',p);
     }
@@ -320,6 +327,7 @@ function abilityFrame(dt,dz){
     }
   }
   activeVortices(dt,dz);processSeekers();
+  glideKill58();
 }
 function cleanBattle(){
   awakeKit54.clearScene();

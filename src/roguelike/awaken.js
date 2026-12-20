@@ -26,12 +26,18 @@ const awakeKit54=(()=>{
   }
   function offer(base,previous){
     const a=R.awake54;
-    a.groups=R.evolved.filter(k=>candidates(k).length);
+    const reserved58=base.some(s=>s.edge58);
+    a.groups=R.evolved.filter(k=>candidates(k).length&&!(reserved58&&R.auto55&&R.defer56&&active(k)));
     if(!a.groups.length){
       a.focus='';a.base=[];return base;
     }
     // 刷新只更换同组的普通选项。主动跳过时，下一张奖励轮到别的达标配方。
     a.base=base.filter(s=>!previous.includes(s)).concat(base.filter(s=>previous.includes(s)));
+    if(draftRules58()&&dangerDraft58()){
+      const safe=a.base.find(s=>defensive58(s)&&!previous.includes(s))||
+        (previous.length&&freshDefense58(previous)[0])||a.base.find(defensive58);
+      if(safe)a.base=[safe,...a.base.filter(s=>s!==safe)].slice(0,offerRules.choices);
+    }
     const index=(a.groups.indexOf(a.last)+1)%a.groups.length;
     const key=previous.length&&a.groups.includes(a.focus)?a.focus:a.groups[index];
     return focus(key);
@@ -148,8 +154,8 @@ const awakeKit54=(()=>{
       if(!running())break;
       if(!alive(q))continue;
       if(freeze){
-        if(q.type==='boss')B.ice=Math.max(B.ice||0,Math.min(.65,freeze));
-        else if(enemy(q)||bolt(q))q.ref.ice=Math.max(q.ref.ice||0,freeze);
+        if(q.type==='boss')B.ice=Math.max(B.ice||0,freezeTime58(Math.min(.65,freeze)));
+        else if(enemy(q)||bolt(q))q.ref.ice=Math.max(q.ref.ice||0,freezeTime58(freeze));
       }
       hit(q,typeof power==='function'?power(q):power);
     }

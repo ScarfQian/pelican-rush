@@ -53,7 +53,9 @@ function hurt(amount,msg,force=false,family='',sourceX){
   if(relicSave53(amount)){tally56(G.guards56,'黄金沙漏',1);return false}
   const lost=Math.min(amount,G.hp);
   // 独立保留受击瞬间的血量变化，即使紧接着拾取红心或获得保护也能看清。
-  G.wound55={before:G.hp,after:G.hp-lost,until:sim+1.55};
+  const heavy=amount>1,offset=Number.isFinite(sourceX)?sourceX-G.x:0;
+  G.wound55={before:G.hp,after:G.hp-lost,at:sim,until:sim+1.55,
+    heavy,side:abs(offset)>.22?Math.sign(offset):0};
   G.lastImpact57={msg:msg||'撞击',before:G.hp,after:G.hp-lost,amount:lost,
     dodgeCD:G.dodgeCD,shield:!!G.shield,at:G.elapsed};
   tally56(G.taken56,msg||'撞击',lost);
@@ -61,9 +63,13 @@ function hurt(amount,msg,force=false,family='',sourceX){
   R.shieldTime=0;G.combo=G.comboLife=0;
   const protection=impactRules.hitProtection+boostOf('tough');
   G.ifr=Math.min(1.05,protection);refundNitro56(protection-G.ifr);
-  const heavy=amount>1;
-  G.v=Math.max(2.7,G.v*((heavy?.32:.51)+boostOf('frame')/100));
-  G.slow=(heavy?.66:.42)*(1+boostOf('shocks')/100);
+  // 三岛沿用原赛制。车架改装只缓冲重击，不抵消生命损失，也不能把低速碰撞变成加速。
+  const frameBonus=heavy&&endless&&!weekly56&&mod58('frame');
+  const keep=weekly56?(heavy?.32:.51):heavy?(frameBonus?.80:.70):.82;
+  const duration=weekly56?(heavy?.66:.42):heavy?(frameBonus?.26:.32):.20;
+  const retained=G.v*(keep+boostOf('frame')/100);
+  G.v=weekly56?Math.max(2.7,retained):Math.min(G.v,retained);
+  G.slow=duration*(1+boostOf('shocks')/100);
   G.damage=.47;G.flash=heavy?.7:.52;G.jolt=heavy?.34:.23;
   impactNote((msg||'撞击')+'  −'+lost+' ♥','loss',1.35);
   defenseCue57('hurt',sourceX);

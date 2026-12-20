@@ -24,10 +24,12 @@ const bayHall=(()=>{
   }
   function startSettings(e){
     const open=e.cycle>=2,enabled=open&&profile.randomStart;
+    const chosen=CONFIG.maps[profile.club58.island];
     const hint=!open?'完成第一周目后解锁。':
       fairRide?'公平组按本周航线出发。切换到成长组即可更改起点。':
       enabled?'下次无限远征从七座普通岛屿中随机出发，终点仍是天空之城。':'下次无限远征从阳光海湾出发。';
-    return `<div class="hallStart"><div><strong id="startSettingName">成长组 · 随机起点</strong><p id="startSettingHint">${hint}</p></div>
+    const priority=!fairRide&&chosen?' 非排位远征优先从'+chosen.name+'出发。':'';
+    return `${portPreferences58(true)}<div class="hallStart"><div><strong id="startSettingName">成长组 · 随机起点</strong><p id="startSettingHint">${hint}${priority}</p></div>
       <button role="switch" data-hall="random" aria-labelledby="startSettingName" aria-describedby="startSettingHint" aria-checked="${enabled}" ${!open||fairRide?'disabled':''}>${open?(enabled?'已开启':'已关闭'):'未解锁'}</button></div>`;
   }
   function secrets(e){
@@ -166,10 +168,12 @@ const bayHall=(()=>{
   function handle({hall,index}){
     const i=Number(index);
     if(hall==='drill'){
-      if(portTab!=='hall'||page!=='boss'||i!==boss||!canPractice56(i))return;
+      if(!bayOpen||!canPractice56(i))return;
+      if(portTab!=='awards'&&!(portTab==='hall'&&(page==='boss'&&i===boss||page==='atlas'&&i===region)))return;
       closePort();openHarbor56();
       if($('harbor56').open&&canPractice56(i)){
         $('enemy56').value=String(i);$('enemy56').onchange?.();
+        $('enemy56').scrollIntoView({block:'center',behavior:'instant'});
         $('enemy56').focus({preventScroll:true});
       }
       return;
@@ -179,7 +183,8 @@ const bayHall=(()=>{
         fairRide=profile.fair;showBayHome();renderPort();showPortNote('存档已变化，请重新确认');return;
       }
       if(fairRide||profile.expedition.cycle<2)return;
-      commitPort({...profile,randomStart:!profile.randomStart},profile.randomStart?'起点已恢复为阳光海湾':'成长组已开启随机起点');
+      const note=profile.randomStart?'常规起点已恢复为阳光海湾':'成长组已开启随机起点';
+      commitPort({...profile,randomStart:!profile.randomStart},note+(profile.club58.island>=0?'，非排位仍优先使用指定岛屿':''));
       return;
     }
     if(hall==='fitting'){

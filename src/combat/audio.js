@@ -5,10 +5,10 @@ const rushMixer57=(()=>{
     ['weapon','武器',78],['hit','命中',88],['enemy','敌人',94],
     ['environment','环境',64],['music','音乐',62],['ui','界面',80]
   ];
-  const storageKey='pelican.rush.audio.v5.7';
+  const storageKey='pelican.rush.audio.v5.8';
   const levels=Object.fromEntries(channels.map(([key,,level])=>[key,level]));
   try{
-    const saved=JSON.parse(localStorage.getItem(storageKey));
+    const saved=JSON.parse(localStorage.getItem(storageKey)??localStorage.getItem('pelican.rush.audio.v5.7'));
     for(const [key] of channels){
       const n=saved?.[key];
       if(Number.isFinite(n))levels[key]=Math.max(0,Math.min(100,Math.round(n)));
@@ -243,6 +243,8 @@ const rushMixer57=(()=>{
   // 优先级、同类最短间隔、冲击、辨识音、材质。受伤和打断能抢占普通命中尾音。
   const impacts={
     normal:[1,.052,['sine',497,293,.064,.081],null,['noise',2460,1020,.044,.073]],
+    ice:[2,.086,['sine',1720,1480,.112,.062],['sine',2490,2080,.161,.037,.032],['noise',6010,2300,.071,.081]],
+    kill:[3,.083,['triangle',321,117,.121,.084],['sine',742,1113,.136,.063,.026],['noise',2650,810,.094,.062]],
     armor:[2,.077,['triangle',292,156,.099,.069],['sine',1536,1481,.134,.072],['noise',3700,1860,.053,.103]],
     weak:[3,.073,['sine',665,951,.113,.083],['sine',1343,1440,.146,.056,.028],null],
     crit:[3,.081,['triangle',834,1250,.112,.093],['sine',1661,1912,.129,.059,.044],['noise',3940,1500,.046,.076]],
@@ -254,6 +256,13 @@ const rushMixer57=(()=>{
   };
   function impact(kind='normal',multiplier=1){
     if(!ready())return;
+    // 满槽提示与齐射归武器声部。沿用三个枪声位，蓄力炮和受击提示各自保留优先级。
+    if(kind==='ready58'||kind==='volley58'){
+      if(!levels.weapon||!accept(kind,.25))return;
+      if(kind==='ready58')pooled('weapon',1,['sine',660,739,.136,.049],['triangle',988,1108,.18,.052,.087]);
+      else pooled('weapon',2,['triangle',239,57,.248,.153],['sine',440,1320,.224,.074,.043],['noise',880,4310,.146,.13]);
+      return;
+    }
     if(kind==='hurt')danger();
     if(!levels.hit)return;
     const [priority,gap,body,ring,grain]=impacts[kind]||impacts.normal;

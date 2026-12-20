@@ -20,7 +20,8 @@ function inventory(empty=false){
   });
   const rest=R.order.filter(id=>!R.pairs[id]).map(id=>tagOf(id));
   const masters=masteryList.filter(s=>R.masteries[s.id]).map(s=>'<span class="token">'+icon(s.icon)+s.name+' ×'+R.masteries[s.id]+'</span>');
-  return [...joined,...rest,...masters].join('')+(empty?'<span class="token empty">空槽</span>'.repeat(slots56()-R.order.length):'');
+  const edges=edgeCards58.filter(s=>mod58(s.id)).map(s=>'<span class="token edgeToken58" title="'+s.gain+' · '+s.cost+'">'+icon(s.icon)+s.name+'</span>');
+  return [...joined,...rest,...masters,...edges].join('')+(empty?'<span class="token empty">空槽</span>'.repeat(Math.max(0,slots56()-R.order.length)):'');
 }
 function updateBar(){
   deckBar.hidden=!endless||!R.order.length;
@@ -92,11 +93,23 @@ function paintWakeTabs54(){
     wakeTabs54.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
   };
 }
+function renderEdge58(s,i){
+  const cost=s.id==='glass'?'最大生命 '+G.maxHp+' → '+Math.max(1,G.maxHp-1)+' 心':s.cost;
+  const detail=s.id==='glass'&&G.hp===G.maxHp?'当前生命同步降至 '+Math.max(1,G.maxHp-1)+' 心。':
+    s.id==='storm'?'至多命中 '+s.targets+' 个敌人，每个受到 '+Math.round(s.power*100)+'% 伤害，冷却 '+s.cd+' 秒。':'收益和代价本局持续有效。';
+  return '<button class="pick edgeCard58" data-choice="'+i+'" aria-pressed="false">'+
+    '<div class="cardArt"><kbd class="keyIndex">'+(i+1)+'</kbd><small>双刃 · 第 '+(R.mods58.length+1)+' 项</small>'+
+    '<div class="seal">'+icon(s.icon)+'</div><h3>'+s.name+'</h3></div>'+
+    '<div class="cardMain"><b>'+s.gain+'</b><span>'+detail+'</span></div>'+
+    '<div class="cardBottom"><strong>代价 · '+cost+'</strong><small>最多两项 · 不占基础技能槽</small></div></button>';
+}
 function renderPick(s,i){
+  if(s.edge58)return renderEdge58(s,i);
   if(s.awakePair54)return renderWake54(s,i);
   const id=s.id,m=!!s.halfAt,n=m?R.masteries[id]||0:level(id),v=n+(m?1:buildRules.levelPerPick),pair=m?null:nextPair(id);
   const cls=m?'master':pair?'evolve':n?'up':'new';
-  const type=m?'精通':s.category,kind=m?'第 '+v+' 层':n?'Lv.'+n+' → '+v:'新技能 Lv.'+v;
+  const preferred=draftRules58()&&R.pending[0]==='start'&&i===0&&s.category===G.startBias58;
+  const type=m?'精通':s.category,kind=preferred?'预设路线':m?'第 '+v+' 层':n?'Lv.'+n+' → '+v:'新技能 Lv.'+v;
   const stat=m?'累计加成':({damagePct:'伤害',radiusM:'半径',slowPct:'减速',cooldownS:'恢复间隔',bonusPct:'增伤'})[s.parameter]||'效果';
   const before=n||m?renderValues(s,n):'未习得';
   const line='<em>'+stat+'</em> <i>'+before+'</i> → '+renderValues(s,v);
@@ -113,6 +126,9 @@ function paintChoices(){
   $('deckSub').textContent='第 '+(G.rank+1)+' 阶　·　技能槽 '+R.order.length+' / '+slots56()+'　·　进化 '+R.evolved.length+' / '+pairs56()+
     '　·　觉醒 '+awakened54().length+' / '+pairs56();
   paintWakeTabs54();
+  const edge=R.cards.find(s=>s.edge58),note=$('draftNote58');
+  note.hidden=!edge;
+  note.textContent=edge?'双刃 '+R.mods58.length+' / 2　·　选第三张同时接受代价，也可选前两张保留机会。':'';
   $('slots').innerHTML=inventory(true);
   $('cards').innerHTML=R.cards.map(renderPick).join('');
   $('rollBtn').disabled=!mayReroll();
@@ -132,7 +148,8 @@ function paintChoices(){
           return;
         }
         highlight(j);armedCard57=j;confirmAt57=now+225;
-        $('choiceHint57').textContent='已选「'+R.cards[j].name+'」· 再点同一张确认';
+        const picked=R.cards[j];
+        $('choiceHint57').textContent='已选「'+picked.name+'」'+(picked.edge58?' · '+picked.cost:'')+' · 再点同一张确认';
       }else if(e.detail<=1)submitCard(j);
     };
   }
@@ -183,7 +200,9 @@ function submitCard(index){
   // 首次有改选机会时仍然询问。挑普通牌即保留机会，暂停页可再次开启。
   if(!s.awakePair54&&R.auto55&&R.cards.some(k=>k.awakePair54&&awakeKit54.active(k.awakePair54)))R.defer56=true;
   const source=R.pending.shift();
-  if(r){
+  if(s.edge58){
+    R.notice='双刃 · '+s.name;sound('gold');
+  }else if(r){
     const action=s.awakePair54?(R.awake54.switched[s.awakePair54]?'改选':'觉醒'):'进化';
     R.notice=action+' · '+r.name;sound('gold');
   }else sound('loot');
@@ -197,7 +216,7 @@ function submitCard(index){
   if(afterDraft53()){R.notice='';return}
   if(R.waitForBoss){R.waitForBoss=false;nextStage(3)}
   if(R.notice){pop(R.notice,'#ffe35a',.426);R.notice=''}
-  else if(source!=='start')pop(s.name+' '+(s.halfAt?'×'+R.masteries[s.id]:'Lv.'+level(s.id)),'#faffd3');
+  else if(source!=='start'&&!s.edge58)pop(s.name+' '+(s.halfAt?'×'+R.masteries[s.id]:'Lv.'+level(s.id)),'#faffd3');
   else sound('go');
   resumeFrames();audioOn();captureMouse();drawHud();
 }
@@ -219,6 +238,11 @@ function inspectBuild(origin){
   let html=playing?'<div class="own">'+(inventory()||'还没有获得技能')+'</div>':'';
   if(playing)html+=awakeSummary54();
   if(playing&&G.runRelics)html+=specReport57()+relicReport57();
+  html+='<h3>战后双刃 · 本局至多两项</h3><p>主航线第 1、3、5 圈等奇数圈击败首领后，有机会在第三张牌看到双刃。'+
+    '觉醒与残血保护优先。双刃占用这次奖励，不能撤销，自动精通不会代选。周赛和练习沿用原发牌。</p>'+
+    '<div class="evoGrid">'+edgeCards58.map(s=>'<div class="evoRow edgeRow58'+(playing&&mod58(s.id)?' active':'')+'">'+
+      '<div class="evoTitle"><b>'+icon(s.icon)+s.name+'</b><small>'+(playing&&mod58(s.id)?'已选择':'双刃')+'</small></div>'+
+      '<p>'+s.gain+'</p><strong>代价 · '+s.cost+'</strong></div>').join('')+'</div>';
   if(playing&&R.order.length){
     html+='<h3>本局技能</h3>'+R.order.map(id=>'<p><b>'+ownName(id)+'</b>　'+cardText(spec(id),level(id))+'</p>').join('');
     html+=masteryList.filter(s=>R.masteries[s.id]).map(s=>'<p>'+s.name+'　'+s.description+' '+renderValues(s,R.masteries[s.id])+'</p>').join('');

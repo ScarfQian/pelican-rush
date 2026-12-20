@@ -1,5 +1,32 @@
 {
   "version": 5,
+  "mastery58": {
+    "biasPrice":800,
+    "islandPrice":1200,
+    "categories":["火力","控场","骑行","伙伴"],
+    "pilots":[
+      {"stat":"contractsDone","target":8,"goal":"累计完成 8 份赛段委托","coins":160,"part":"trail","name":"破晓浪花","color":"#36efdf","trim":"#ffffc5"},
+      {"stat":"longest","peak":true,"target":30,"goal":"单局达到 30 连击","coins":200,"part":"skin","name":"燎原战衣","color":"#b52634","trim":"#ffb84f"},
+      {"stat":"flawless","target":3,"goal":"无限模式累计无伤击败 3 位首领","coins":360,"part":"gun","name":"冰川之心","color":"#428bce","trim":"#dbfcff"},
+      {"stat":"hits","target":600,"goal":"累计命中 600 次","coins":240,"part":"kill","name":"球状闪电","color":"#c5a0ff","trim":"#fffcd6"},
+      {"stat":"blocks","target":10,"goal":"累计用护盾格挡 10 次","coins":240,"part":"bike","name":"铁甲锚链","color":"#344861","trim":"#83f8d4"},
+      {"stat":"perfect","target":12,"goal":"累计极限横闪 12 次","coins":300,"part":"trail","name":"夜行残影","color":"#ff77bd","trim":"#8b87ff"},
+      {"stat":"spoils","target":240,"goal":"累计在航道拾取 240 枚金币","coins":280,"part":"gun","name":"沉船宝藏","color":"#603952","trim":"#ffcf42"},
+      {"stat":"ultCount","target":12,"goal":"累计变身 12 次","coins":320,"part":"skin","name":"朝阳金羽","color":"#ffb42a","trim":"#fffac6"}
+    ],
+    "islandSkins":["海湾逐日","雨林翡羽","冰原霜羽","熔岩余烬","沙海流金","霓虹夜行","幽海灯影","云城天翼"],
+    "armory":[
+      {"part":"barrel","name":"熔核重管","color":"#ef5029","trim":"#ffdc7a"},
+      {"part":"ray","name":"熔岩曳光","color":"#ff703c","trim":"#ffedad"},
+      {"part":"kill","name":"地心喷发","color":"#ff443b","trim":"#ffca64"},
+      {"part":"barrel","name":"寒晶炮管","color":"#22d6cc","trim":"#d7fff5"},
+      {"part":"ray","name":"极夜光束","color":"#4affeb","trim":"#cde7ff"},
+      {"part":"kill","name":"冰棱绽裂","color":"#79c8ff","trim":"#e4ffff"},
+      {"part":"barrel","name":"离子线圈","color":"#9953ed","trim":"#ffee7a"},
+      {"part":"ray","name":"电离紫光","color":"#db85ff","trim":"#fcf5ff"},
+      {"part":"kill","name":"天雷落幕","color":"#fff049","trim":"#ccadff"}
+    ]
+  },
   "honors56": {
     "rider": {"seconds":6,"hits":8,"boss":20,"contract":4,"titleAt":60,"paintAt":240},
     "spec": {"boss":20,"clean":10,"interrupt":5,"ranks":[25,100,250]},

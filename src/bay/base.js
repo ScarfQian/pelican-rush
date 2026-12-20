@@ -61,6 +61,13 @@ function askBay(title,body,ok,accept){
 }
 function leaveBayRide(restart){
   if(G.state!=='paused'&&(G.state!=='expedition'||restart||$('journeyDock').hidden))return;
+  if(isRush58()){
+    askBay(restart?'重开速战？':'退出速战？','主动退出不会更新速战的独立本地战绩。速战不计入基地成长和常规纪录。',restart?'重新出发':'结束速战',()=>{
+      $('draft').hidden=$('journey').hidden=true;G.retired=true;endGame('主动返航');
+      if(restart)start();
+    });
+    return;
+  }
   const paid=G.elapsed>=BAY.earn.minimumExit;
   const body=paid?`本次骑行将结算 ${bayRewards().coins} 枚金币，另计升级和成就奖励。`
     :`主动结束需骑满 ${BAY.earn.minimumExit} 秒才结算，本局将没有金币和经验。`;
@@ -116,6 +123,62 @@ function wardrobe54(){
     <p>已记录单局通关 ${bayNum(earned)} 圈。穿戴只改变外观，两组均可用。实战能力随本局通关圈数解锁。</p>
     <div>${list.map((f,i)=>`<button data-outfit="${i}" aria-pressed="${i===profile.cosmetic54}" ${f.bosses>earned?'disabled':''}>${i?f.name:'随战斗变化'}<small>${i?f.bosses+' 圈':'默认'}</small></button>`).join('')}</div></details>`;
 }
+function portPreferences58(islandOnly=false){
+  const c=BAY.mastery58,h=profile.honors56,s=profile.club58,ready=hasMastery58(profile);
+  const rider=BAY.honors56.rider.paintAt,spec=BAY.honors56.spec.ranks.at(-1);
+  const progress=ready?'骑手和专精已满级，解锁后可免费更换。':
+    '任一骑手 '+Math.min(rider,Math.max(...h.riders))+'/'+rider+' · 任一专精 '+Math.min(spec,Math.max(...h.weapons))+'/'+spec+' 点';
+  function row(key,title,tip,labels,values){
+    const price=c[key+'Price'];
+    const control=s[key+'Open']?
+      `<select data-pref58="${key}" aria-label="${title}">${labels.map((label,i)=>
+        `<option value="${values[i]}" ${s[key]===values[i]?'selected':''}>${label}</option>`).join('')}</select>`:
+      `<button data-buy58="${key}" ${!ready||profile.coins<price?'disabled':''}>${bayCoins(price)} ${!ready?'需两项满级':profile.coins<price?'余额不足':'解锁'}</button>`;
+    return `<div class="preferenceRow58"><span>${title}<small>${tip}</small></span>${control}</div>`;
+  }
+  const islands=CONFIG.maps.slice(0,-1);
+  return `<section class="preferences58" aria-label="出发偏好">
+    <div class="bayFlex"><strong>出发偏好</strong>${honorCabinet56.link('riders','熟练度')}</div>
+    <p>${progress}</p>
+    ${islandOnly?'':row('bias','首抽类别','成长组无限远征的首轮选卡优先提供该类技能。',['随局抽取',...c.categories],['',...c.categories])}
+    ${row('island','首发岛','仅成长组非排位远征。指定岛屿优先于随机起点。',['跟随起点设置',...islands.map(m=>m.name)],[-1,...islands.map(m=>m.id)])}
+    ${fairRide?'<p>当前为公平挑战，已保存的出发偏好暂停生效。</p>':''}</section>`;
+}
+function stalePort58(revision){
+  if(!refreshBay()&&profile.revision===revision)return false;
+  fairRide=profile.fair;showBayHome();renderPort();showPortNote('存档已更新，请重新选择');
+  return true;
+}
+function purchasePreference58(key){
+  const revision=profile.revision;
+  if(!['bias','island'].includes(key)||stalePort58(revision))return;
+  const price=BAY.mastery58[key+'Price'],title=key==='bias'?'首抽类别':'非排位首发岛';
+  const allowed=()=>hasMastery58(profile)&&!profile.club58[key+'Open']&&profile.coins>=price;
+  if(!allowed())return;
+  askBay('解锁「'+title+'」',`花费 ${bayNum(price)} 枚金币，剩余 ${bayNum(profile.coins-price)} 枚。永久解锁后可免费更换，首次选择前沿用原设置。`,'确认解锁',()=>{
+    if(!bayOpen||stalePort58(revision)||!allowed())return;
+    const next=bayClone(profile);
+    next.coins-=price;next.club58[key+'Open']=true;
+    commitPort(next,'已解锁'+title+'，请选择偏好');
+    $('portBody').querySelector('[data-pref58="'+key+'"]')?.focus({preventScroll:true});
+  });
+}
+function selectPreference58(el){
+  const key=el.dataset.pref58,i=Number(el.dataset.index),raw=el.value,v=Number(raw);
+  if(!bayOpen||!key||stalePort58(profile.revision))return;
+  const next=bayClone(profile),s=next.club58;
+  if(key==='weather'){
+    if(!Number.isInteger(i)||!CONFIG.maps[i]||!Number.isInteger(v)||v< -1||v>=next.honors56.islands[i])return;
+    s.weather[i]=v;
+  }else if(key==='bias'){
+    if(!s.biasOpen||raw!==''&&!BAY.mastery58.categories.includes(raw))return;
+    s.bias=raw;
+  }else if(key==='island'){
+    if(!s.islandOpen||!Number.isInteger(v)||v< -1||v>=CONFIG.maps.length-1)return;
+    s.island=v;
+  }else return;
+  commitPort(next,(key==='weather'?CONFIG.maps[i].name+' · 天气':'出发偏好')+'已保存');
+}
 function portSummary(){
   const lv=bayLevel(profile.xp),atMax=lv===BAY.xp.maxLevel;
   const done=profile.xp-xpFor(lv),need=xpFor(lv+1)-xpFor(lv);
@@ -127,6 +190,7 @@ function portSummary(){
     <div class="portRules">${portBtn('growth','成长',!fairRide?'selected':'')}${portBtn('fair','公平挑战',fairRide?'selected':'')}</div>
     ${bayHall.shortcut()}
     ${honorCabinet56.shortcut()}
+    ${portPreferences58()}
     ${wardrobe54()}
     <div class="portTiles">
       ${[['tune','永久强化','lightning',totalTuning(profile)+' / '+bayItems.length*BAY.prices.length+' 级'],
@@ -136,7 +200,7 @@ function portSummary(){
         `<button data-page="${tab}">${icon(symbol)}<span>${title}<small>${count}</small></span></button>`).join('')}
     </div><div class="baySub">选择赛程</div>
     <div class="portRules routeBtns">${[['endless','无限'],['adventure','冒险 180s'],['quick','挑战 60s']].map(([id,n])=>portBtn('mode-'+id,n,bayRunMode()===id?'selected':'')).join('')}</div>
-    <p class="portTip">正常结束会自动结算，主动返航需骑满 ${BAY.earn.minimumExit} 秒。两组共享金币和经验，离线及非排位局也可成长。练习和三岛竞速不写入常规纪录或养成。完成委托得 ${BAY.earn.contract} 金币，击败精英得 ${BAY.earn.elite} 金币，升级得 ${BAY.earn.levelUp} 金币，岛屿契约奖金在结算时单列。</p>`;
+    <p class="portTip">正常结束会自动结算，主动返航需骑满 ${BAY.earn.minimumExit} 秒。两组共享金币和经验，离线和非排位远征也可成长。练习、周赛和深海速战不计入常规纪录和养成。完成委托得 ${BAY.earn.contract} 金币，击败精英得 ${BAY.earn.elite} 金币，升级得 ${BAY.earn.levelUp} 金币，岛屿契约奖金在结算时单列。</p>`;
 }
 function effectText(item,lv){
   const delta=Number((item.step*lv).toFixed(3));
@@ -174,7 +238,7 @@ function portSpecialties57(){
   const total=Object.values(legend.finals57).flat().length;
   return '<details class="specialties57"><summary>专精与终极分支 · '+h.finals57.length+' / '+total+'</summary>'+
     '<p>在无限远征把武器升到十级再选择专精。专精满级后选择终极分支，用它击败首领即可记录。基地涂装不改变武器能力。</p>'+
-    styles.join('')+honorCabinet56.link('riders','查看专精熟练度和涂装')+'</details>';
+    styles.join('')+honorCabinet56.link('riders','查看专精熟练度和涂装')+honorCabinet56.link('arsenal58','武器收藏')+'</details>';
 }
 function shopView(){
   const k=portKind,id=portLook[k],item=BAY.shop[k][id],equipped=profile.equipped[k]===id,owned=profile.owned[k].includes(id);
@@ -219,19 +283,19 @@ function medalView(){
 function saveView(){
   return `<div class="baySub">骑行档案 · Lv.${bayLevel(profile.xp)}</div>
     <p class="portTip">累计 ${bayNum(profile.stats.meters)} 米 · ${bayNum(profile.stats.bosses)} 只首领 · 收入 ${bayNum(profile.stats.earned)} 枚</p>
-    <table><thead><tr><th>V5.7 纪录</th><th>成长</th><th>公平</th></tr></thead>
+    <table><thead><tr><th>V5.8 纪录</th><th>成长</th><th>公平</th></tr></thead>
     <tbody>${bayModes.map((k,i)=>`<tr><th>${['无限','冒险','挑战','生存'][i]}</th>`+['growth','fair'].map(key=>{
       const n=profile.records[key][k];return `<td>${k==='seconds'?timeLabel(n):bayNum(n)}</td>`;
     }).join('')+'</tr>').join('')}</tbody></table>
-    <p class="portTip">首次打开优先继承本机 V5.6 的金币、等级、强化、图鉴、熟练度和装扮。新旧版本独立保存，旧成绩、首领用时、赛季记录与续玩点保留在原版。</p>
-    <p class="portTip">可导入 V5 至 V5.7 的游戏备份。V5.7 备份包含本机熟练度、个人挑战、尾迹、击杀特效和终极分支记录。换设备前请先导出。</p>
+    <p class="portTip">首次打开优先继承同一浏览器、同一站点 V5.7 的金币、等级、强化、图鉴、熟练度和收藏。新旧版本独立保存，旧成绩、首领用时、赛季记录与续玩点保留在原版。</p>
+    <p class="portTip">可导入 V5 至 V5.8 的基地备份。V5.8 另含出发偏好、骑手挑战、主题天气和武器装扮。深海速战战绩单独保存。换设备前请先导出。</p>
     <p class="portTip">官网骑手证沿用原账号，恢复码和未提交成绩不在成长备份中。导入不会改动云端成绩或旧版。${honorCabinet56.link('season','我的赛季荣誉')}</p>
     <p class="portTip">${bayHall.summary(profile.expedition)}</p>
     <div class="bayPair">${portBtn('export',icon('arrow-up')+'导出存档','sunBtn')}${portBtn('import','导入存档')}</div>
     <div class="bayRow optionRow"><span>自动精通</span>${portBtn('autoMastery',profile.autoMastery55?'已开启':'已关闭')}</div>
     <p class="portTip">基础技能满级且没有觉醒可选时，自动使用三选一中的第一张精通卡。关闭后每次都由你选择。</p>
     <div class="bayRow optionRow"><span>比赛界面与动态效果</span>${portBtn('settings57','设置')}</div>
-    <div class="bayRow optionRow"><span>重置 V5.7 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
+    <div class="bayRow optionRow"><span>重置 V5.8 基地</span>${portBtn('reset','重置','redBtn')}</div>`;
 }
 function showPortLook(){
   const entry=portTab==='hall'?bayHall.exhibit():null;
@@ -252,7 +316,7 @@ function showPortLook(){
   if(entry){
     $('lookLabel').innerHTML=`<span>${entry.kind==='boss'?'首领':entry.elite?'精英':'怪物'}</span> ${entry.name}`;
   }else if(honor){
-    const colorPreview=honor.part==='trail'||honor.part==='kill';
+    const colorPreview=['trail','kill','ray'].includes(honor.part);
     $('lookLabel').innerHTML=`<span>${profile.honors56.paint[honor.part]===honorId?'已装备':colorPreview?'颜色预览':'试装'}</span> ${honor.name}`;
   }else{
     const k=trial!==null?'skin':portTab==='shop'?portKind:'hero';
@@ -268,7 +332,7 @@ function renderPort(){
   const fromNav=$('portNav').contains(active),fromContent=body.contains(active);
   $('portMoney').innerHTML=bayCoins(profile.coins);
   $('portMoney').setAttribute('aria-label',`余额 ${bayNum(profile.coins)} 枚金币，查看基地概览`);
-  $('portTitle').previousElementSibling.textContent='浪涌回响 · V5.7';
+  $('portTitle').previousElementSibling.textContent='怒涛觉醒 · V5.8';
   $('portTitle').textContent=portTab==='hall'?'远征大厅':portTab==='awards'?'远征荣誉':'海湾基地';
   $('portNav').innerHTML=portTabs.map(([key,label,sym])=>tabButton(key,label,sym,key===portTab,'page')).join('');
   const view={port:portSummary,hall:bayHall.view,tune:facilityView,shop:shopView,awards:honorCabinet56.view,save:saveView};
@@ -283,7 +347,8 @@ function renderPort(){
   // 重绘后给键盘用户保留导航位置，不把焦点转到购买或出发按钮上。
   if(fromNav)$('portNav').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
   else if(fromContent){
-    const target=active.dataset.h56?'[data-h56=page][aria-pressed=true]':active.dataset.hall==='random'?'[data-hall=random]':
+    const target=active.dataset.pref58?'[data-pref58="'+active.dataset.pref58+'"]'+(active.dataset.index===undefined?'':'[data-index="'+active.dataset.index+'"]'):
+      active.dataset.h56?'[data-h56=page][aria-pressed=true]':active.dataset.hall==='random'?'[data-hall=random]':
       active.dataset.hall==='island'?'[data-hall=island][aria-pressed=true]':'.portRules.minor [aria-pressed=true]';
     (body.querySelector(target)||body).focus({preventScroll:true});
   }
@@ -333,7 +398,7 @@ function equipBay(){
 function exportBay(){
   const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
   const link=document.createElement('a');link.href=URL.createObjectURL(file);
-  link.download='Tidal-Impact-V5.7-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
+  link.download='Tidal-Impact-V5.8-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
@@ -351,14 +416,16 @@ $('bayFile').onchange=async e=>{
     const data=JSON.parse(await file.text()),next=readBay(data);
     const h=next.honors56;
     const notice=data.rules===next.rules?
-      bayHall.summary(next.expedition)+'\n八岛目标 '+h.islands.reduce((a,b)=>a+b,0)+'/24 · 传奇皮肤 '+h.legendary.length+' 件 · 赛季 '+h.seasons.length+' 个\n':
+      bayHall.summary(next.expedition)+'\n八岛目标 '+h.islands.reduce((a,b)=>a+b,0)+'/24 · 传奇皮肤 '+h.legendary.length+' 件 · 赛季 '+h.seasons.length+' 个\n'+
+      '骑手挑战 '+next.club58.quests.filter((n,i)=>n===BAY.mastery58.pilots[i].target).length+'/'+next.club58.quests.length+
+      ' · 出发偏好已解锁 '+(Number(next.club58.biasOpen)+Number(next.club58.islandOpen))+'/2\n':
       '从 V'+(data.rules||'5')+' 导入。继承基础养成'+
-      (['5.3','5.4','5.5','5.6'].includes(data.rules)?'、图鉴、限定皮肤和随机起点':'')+
-      (['5.4','5.5','5.6'].includes(data.rules)?'、形态收藏':'')+(['5.5','5.6'].includes(data.rules)?'、自动精通':'')+
-      (data.rules==='5.6'?'、熟练度和荣誉装扮':'')+
-      '。组别纪录、首领用时与赛季记录从 V5.7 重新计算。\n';
+      (['5.3','5.4','5.5','5.6','5.7'].includes(data.rules)?'、图鉴、限定皮肤和随机起点':'')+
+      (['5.4','5.5','5.6','5.7'].includes(data.rules)?'、形态收藏':'')+(['5.5','5.6','5.7'].includes(data.rules)?'、自动精通':'')+
+      (['5.6','5.7'].includes(data.rules)?'、熟练度和荣誉装扮':'')+(data.rules==='5.7'?'、个人挑战和终极分支记录':'')+
+      '。组别纪录、首领用时与赛季记录从 V5.8 重新计算。\n';
     if(!bayOpen)return;
-    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.7 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
+    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.8 基地的 ${bayNum(profile.coins)} 枚金币及全部基地进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
   }catch{showPortNote('无法导入，请选择有效的 V5 游戏存档。当前进度未改动。')}
 };
 const bayActions={
@@ -366,13 +433,17 @@ const bayActions={
   growth:()=>switchRules(false),fair:()=>switchRules(true),
   autoMastery:()=>commitPort({...profile,autoMastery55:!profile.autoMastery55},profile.autoMastery55?'精通改为手选':'已开启自动精通'),
   settings57:()=>openSettings57('hud'),
-  reset:()=>askBay('清空所有 V5.7 进度？','金币、等级、强化、收藏、图鉴、练习资格、称号、熟练度、荣誉装扮、赛季记录和 V5.7 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
+  reset:()=>askBay('清空 V5.8 基地进度？','金币、等级、强化、收藏、图鉴、练习资格、出发偏好、挑战、熟练度、荣誉装扮、赛季和常规纪录都会清空。旧版存档、独立速战战绩和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
     const next=cleanBay();next.records.legacy={...profile.records.legacy};replaceBay(next);
   })
 };
+$('portPanel').addEventListener('change',e=>{
+  if(e.target.matches('select[data-pref58]'))selectPreference58(e.target);
+});
 $('portPanel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!bayOpen)return;
   const d=b.dataset;
+  if(d.buy58){purchasePreference58(d.buy58);return}
   if(d.h56){honorCabinet56.handle(d);return}
   if(d.page){gotoPort(d.page);return}
   if(d.hall){bayHall.handle(d);return}

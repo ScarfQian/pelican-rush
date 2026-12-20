@@ -107,7 +107,7 @@ function resetBoss(){
   octopus53.root.visible=true;
   Object.assign(B,{id:'octopus',titan:null,cycle:1,armor:1,next:2.6,attacks:0,eye:70,dead:false,
     bossWon:false,phase:0,charge:0,stagger:0,opening:0,ice:0,damage:0,chillUntil:0,ink:null,
-    eyeMax54:0,family54:'',band54:1});
+    eyeMax54:0,family54:'',band54:1,breakAt58:-1});
   octopus53.root.rotation.set(0,0,0);
   octopus53.head.rotation.y=0;
   octopus53.root.scale.setScalar(1);
@@ -123,6 +123,7 @@ function startBoss(){
   B.band54=endless?band54():1;
   // tune54 已含圈次及周目系数。冒险的机械章鱼仍沿用其原有的赛程压力。
   B.armor=endless?tune54().boss:1+.22*G.pressure;
+  B.breakAt58=-1;
   B.lapTempo=0;
   B.phase=0;B.bossWon=G.bossWon=B.dead=false;
   boss.visible=true;G.event=null;musicNext=0;sound('go');
@@ -154,6 +155,12 @@ function bossHud53(){
   const parts=tentacles.slice(0,4),num=parts.filter(a=>a.life>0).length;
   $('bossName').textContent=num?'机械章鱼 · 关节 × '+num:B.charge>0?'打断怒潮 '+Math.floor(100*B.stagger/(6*B.armor))+'% · '+B.charge.toFixed(1)+'s':B.phase<B.opening?'双眼易伤 · '+(B.opening-B.phase).toFixed(1)+'s':'攻击双眼';
   $('bossLife').style.width=clamp((B.eye+parts.reduce((r,a)=>r+a.life,0))*100/(102*B.armor),0,100)+'%';
+}
+// 反馈只作用于首领血条与命中点。镜头、瞄准和碰撞位置保持稳定，周赛也使用这组反馈。
+function bossBreak58(at,heavy){
+  impact57('interrupt',at||null);
+  B.breakAt58=sim;
+  if(heavy)note(134,49,.16,.068,'triangle');
 }
 function exposed(){return B.titan?B.titan.exposed():tentacles.slice(0,4).every(a=>a.life<=0)}
 function chargeTide(){
@@ -275,7 +282,7 @@ function strikeBoss(q,damage){
       B.stagger+=damage;
       if(B.stagger>=6*B.armor){
         B.charge=0;B.opening=B.phase+2.4;B.next=B.opening+.6;
-        impact57('interrupt',q.p);
+        bossBreak58(q.p,true);
         warn('怒潮打断 · 双眼易伤',2.4,false,'crosshair');
         burst(q.p.x,q.p.y,q.p.z,2.8,0x55ffff);sound('gold');
       }

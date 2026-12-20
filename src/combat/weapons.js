@@ -144,40 +144,108 @@ function upgrades(p){
   };
 }
 const attachments=[upgrades(gun),upgrades(fpGun)];
+// 车库与勋章共用原材质，只替换炮管网格的材质引用。配色在进入对局后才读取。
+const barrelTrim58=(()=>{
+  let last='',stamp=-1,finish=null;
+  const pieces=[];
+  function paint(){
+    if(stamp!==sim){
+      stamp=sim;
+      finish=collectible58();
+    }
+    return finish;
+  }
+  function apply(color){
+    if(last===color)return;
+    if(!pieces.length){
+      for(const root of [gun,fpGun])root.traverse(o=>{
+        if(o.material===cannonPaint.nozzle||o.material===cannonPaint.ring)pieces.push([o,o.material]);
+      });
+    }
+    for(const [obj,base] of pieces)obj.material=color?metal(color):base;
+    last=color;
+  }
+  return {paint,update:()=>apply(paint()?.barrel||''),reset:()=>{stamp=-1;finish=null;apply('')}};
+})();
 const cross=()=>locked()?[W*.5,H*.5]:[(G.aimX+1)*.5*W,(G.aimY+1)*.5*H];
-// 只在同一模拟步复用目标坐标。击破、换阶段和新对象入场后立即重建。
-let targetStamp57=-1,targetCount57=0,targetSet57=null;
+// 同一步中，爆炸、反击、破甲都可能再次索敌。失效时换一份快照，下一步才复用旧槽。
+let targetStamp57=-1,targetCount57=0,targetSet57=null,targetCursor58=0;
+const targetFrames58=[];
 function invalidateTargets57(){targetSet57=null}
 function shootables(){
   if(targetSet57&&sim===targetStamp57&&targetCount57===hazards.length)return targetSet57;
-  const arr=[];
-  for(const t of targets)if(t.active&&t.d>.32){
-    arr.push({type:'target',ref:t,p:t.pivot.position.clone().add(t.disc.position),r:.842});
+  if(sim!==targetStamp57)targetCursor58=0;
+  const slot=targetCursor58++;
+  const frame=slot<8?(targetFrames58[slot]??={arr:[],pool:[]}):{arr:[],pool:[]};
+  const {arr,pool}=frame;
+  arr.length=0;
+  function put(type,ref,r){
+    const q=pool[arr.length]??={p:new V()};
+    q.type=type;q.ref=ref;q.r=r;q.generation58=ref.generation;
+    arr.push(q);return q.p;
   }
-  for(const h of hazards)if(h.live&&h.hp>0&&h.d>0)arr.push({type:'object',ref:h,p:poolPoint(h),r:h.kind==='shark'?1.74:h.kind==='ball'?.751:h.w+.1});
+  for(const t of targets)if(t.active&&t.d>.32){
+    put('target',t,.842).copy(t.pivot.position).add(t.disc.position);
+  }
+  for(const h of hazards)if(h.live&&h.hp>0&&h.d>0){
+    const p=put('object',h,h.kind==='shark'?1.74:h.kind==='ball'?.751:h.w+.1);
+    p.copy(h.o.position);p.y+=h.cy||0;
+  }
   bossTargets53(arr);
   targetSet57=arr;targetStamp57=sim;targetCount57=hazards.length;
   return arr;
 }
-function cast(x,y,choices,width=0){
+const clipPoint58=new V(),gunOrigin58=new V(),petOrigin58=new V(),missileDelta58=new V();
+const shotFrames58=[];
+function newShotFrame58(){
+  return {line:[],depths:[],from:new V(),dir:new V(),point:new V(),aim:new V(),
+    seen:new Set(),a:[0,0],b:[0,0]};
+}
+function cast(x,y,choices,width=0,frame=null,first=false){
   ndc.set(x*2/W-1,1-y*2/H);ray.setFromCamera(ndc,view);
-  const line=[];
+  const line=frame?frame.line:[],depths=frame?frame.depths:[];
+  const {origin,direction}=ray.ray;
+  if(frame){frame.from.copy(origin);frame.dir.copy(direction);line.length=depths.length=0}
   for(const q of choices){
     if(!alive(q))continue;
-    const d=q.p.dot(ray.ray.direction)-ray.ray.origin.dot(ray.ray.direction);
-    if(d<0||d>82)continue;
+    const dx=q.p.x-origin.x,dy=q.p.y-origin.y,dz=q.p.z-origin.z;
+    const d=dx*direction.x+dy*direction.y+dz*direction.z;
+    if(d<0||d>82||first&&line.length&&d>=depths[0])continue;
     const radius=q.r+width+d*(touch?.017:.0049);
-    if(ray.ray.distanceSqToPoint(q.p)<=radius*radius)line.push({q,d});
+    if(!(dx*dx+dy*dy+dz*dz-d*d<=radius*radius))continue;
+    // 保留与旧版相同的中心深度顺序，等距时不交换。非穿透弹只保留最近一个。
+    let i=first?0:line.length;
+    while(i>0&&depths[i-1]>d){depths[i]=depths[i-1];line[i]=line[i-1];i--}
+    line[i]=q;depths[i]=d;
   }
-  return line.sort((a,b)=>a.d-b.d).map(l=>l.q);
+  return line;
 }
-function project(p){const a=p.clone().project(view);return [(a.x+1)/2,(1-a.y)/2]}
+function project(p,out=[0,0],camera=view){
+  const a=clipPoint58.copy(p).project(camera);
+  out[0]=(a.x+1)*.5;out[1]=(1-a.y)*.5;return out;
+}
+// 瞄准辅助扩大的是命中判定。火花仍贴在靶面或迎弹面，擦边时收回到可见轮廓内。
+function contactPoint58(frame,q,depth){
+  const {point,from,dir}=frame;
+  const disc=q.type==='target',r=disc ? .755 : q.r*.9;
+  point.copy(from).addScaledVector(dir,depth).sub(q.p);
+  if(disc)point.z=0;
+  const offset2=point.lengthSq();
+  if(offset2>r*r)point.multiplyScalar(r/Math.sqrt(offset2));
+  else if(!disc)point.addScaledVector(dir,-Math.min(Math.max(0,depth-.08),Math.sqrt(r*r-offset2)));
+  if(disc)point.z=.08;
+  return point.add(q.p);
+}
 function burst(x,y,z,r,c){
   const o=grab('ring');o.position.set(x,y,z);
   for(const child of o.children[0].children)if(child.material)child.material=flat(c);
   ringFX.push({o,t:0,r,live:true});
 }
-function alive(q){return q.type==='target'?q.ref.active:q.type==='boss'?boss.visible&&!B.dead&&(!q.part||q.part.life>0):q.ref.live}
+function alive(q){
+  if(q.type==='boss')return boss.visible&&!B.dead&&(!q.part||q.part.life>0);
+  if(q.generation58!==undefined&&q.ref.generation!==q.generation58)return false;
+  return q.type==='target'?q.ref.active:q.ref.live;
+}
 // 射击、技能和变身撞击共用击破奖励，调用前先将目标从存活集合移除。
 function defeatEnemy(t,impactPoint=null,own=false){
   if(!t.monsterId&&!seaNames[t.kind])return 0;
@@ -185,15 +253,22 @@ function defeatEnemy(t,impactPoint=null,own=false){
   G.defeated++;gain(4+relicPower53('coil'));
   if(!t.elite)return 0;
   G.elites++;G.overdrive=Math.max(G.overdrive,relicPower53('sun'));
+  addPressure58('elite');
+  boostWave58('elite');
   raiseLevel();
   impact57('elite',impactPoint||poolPoint(t),own,t);
   return 500;
 }
 // 暂停页与射击结算共用这些公式。目标护甲、暴击和命中后的追加效果留在 damage 中。
-function offense54(source,charged54){
+function offense54(source,charged54,charged=false){
   let power=G.strength*(G.overdrive?2:1)*(isRider(1)&&G.combo>=5?1.12:1);
   if(endless&&G.driftPower54>0)power*=arsenal54.driftDamage;
   if(charged54)power*=arsenal54.forms[2].chargeMultiplier;
+  if(source==='gun'&&!weekly56){
+    if(charged)power*=chargeFactor58();
+    if(mod58('berserk'))power*=.85;
+    if(mod58('glass'))power*=1.6;
+  }
   if(endless&&source==='gun'&&combatForm54()>=6&&(G.air>.18||G.flying))power*=arsenal54.forms[6].airMultiplier;
   if(endless&&G.hp<=Math.ceil(G.maxHp/3))power*=1+relicPower53('rage')/100;
   if(source==='gun'||source==='riderCopy'){
@@ -204,10 +279,13 @@ function offense54(source,charged54){
   return endless?power*legendKit56.output(source,charged54):power;
 }
 function gunStyle54(level){return G.super?'ocean':G.special?G.fxMode:level>=5?'ocean':'water'}
+function mainRadius58(){return !weekly56&&mod58('cold') ? .8 : 1}
+function chargeFactor58(){return !weekly56&&mod58('boost') ? 1.8 : 1}
 function shotInterval54(level,style,charged){
   let seconds=charged?.34:style==='laser'?.083:style==='fishgun'?.265:style==='ocean'?.154:[.185,.156,.14,.096][level-1]||.16;
   seconds/=(1+boostOf('rapid')/100)*(1+relicPower53('chip')/100);
   if(endless)seconds*=legendKit56.interval();
+  if(!weekly56&&mod58('berserk'))seconds/=1.35;
   return endless&&G.wash54>0?seconds/arsenal54.washRate:seconds;
 }
 function magazine54(style){return specials.includes(style)?1+boostOf('magazine')/100:1}
@@ -219,18 +297,20 @@ function gunStats54(){
   return {
     power:roundPower54(level,style,false)*offense54('gun',false),
     rate:G.cadence/shotInterval54(level,style,false),
-    charged:roundPower54(level,style,true)*offense54('gun',combatForm54()>=2)
+    charged:roundPower54(level,style,true)*offense54('gun',combatForm54()>=2,true)
   };
 }
-function damage(q,power,source='gun',shot54=null){
+const hitScreen58=[0,0];
+function damage(q,power,source='gun',shot54=null,contact58=null,screen58=null){
   if(!alive(q)||G.state!=='race')return false;
+  G.directUntil58=-1;
   let critical=false,guarded57=false;
   const direct57=source==='gun',plate57=q.ref?.monsterId&&plateIntact53(q.ref);
   const piece57=q.part&&!q.part.iris?q.part.life:0;
   const charged54=endless&&shot54?.charged&&combatForm54()>=2;
   const pierced54=endless&&(charged54||source==='aurora54'||source==='rail54');
-  const weak54=endless&&weakPoint54(q);
-  power*=offense54(source,charged54);
+  const weak54=weakPoint54(q);
+  power*=offense54(source,charged54,shot54?.charged);
   if(endless)power*=legendKit56.targetScale(q,source,weak54);
   if(q.type==='object'&&q.ref.monsterId){
     const scale=monsterScale53(q.ref);
@@ -249,7 +329,7 @@ function damage(q,power,source='gun',shot54=null){
     if(source==='gun'&&isRider(2)){
       if(q.type==='boss')power*=1.08;
       else if(q.type==='target'||q.ref.raid||q.ref.dx||q.ref.dv||['crab','squid','bird','shark','ball','drop'].includes(q.ref.kind)){
-        q.ref.ice=Math.max(q.ref.ice||0,.65);
+        q.ref.ice=Math.max(q.ref.ice||0,freezeTime58(.65));
       }
     }
     if(endless){
@@ -258,7 +338,9 @@ function damage(q,power,source='gun',shot54=null){
     }
   }
   if(endless&&q.type==='boss')power*=1+mastery('hunter');
-  const t=q.ref,p=q.p,[u,v]=project(p);
+  const t=q.ref,p=q.p,at=contact58||p;
+  const [u,v]=screen58||project(at,hitScreen58);
+  const iced58=shot54?.style==='ice'||t?.ice>0||q.type==='boss'&&B.ice>0;
   let n=0,big=false,lost54=0;
   if(q.type==='boss'){
     if(source==='duck'&&!q.part&&!exposed())power*=.37;
@@ -267,6 +349,7 @@ function damage(q,power,source='gun',shot54=null){
       if(pierced54&&!weak54)power*=1.25;
       legendKit56.counter(q,source);
     }
+    G.directUntil58=direct57&&weak54&&!weekly56?sim+.0001:-1;
     lost54=strikeMeasured54(q,power);
     guarded57=lost54+.001<power&&!weak54&&!(piece57>0&&q.part.life===0);
     if(B.dead||piece57>0&&q.part.life<=0||B.eye<=0||lost54===0)invalidateTargets57();
@@ -280,7 +363,7 @@ function damage(q,power,source='gun',shot54=null){
     lost54=before54-Math.max(0,t.hp);
     if(t.hp<=0){
       t.live=false;big=true;invalidateTargets57();n=raids.points[t.kind]||(t.kind==='ball'?160:80);G.kills++;
-      n+=defeatEnemy(t,p,direct57);
+      n+=defeatEnemy(t,at,direct57);
       if(t.kind==='barrel'){
         burst(p.x,p.y,p.z,5.4,0xff9841);blast(p,5.4,6);
         if(t.d<3.51)hurt(1,'水桶冲击',false,'',t.x);
@@ -290,21 +373,36 @@ function damage(q,power,source='gun',shot54=null){
     }
   }
   const broken57=piece57>0&&q.part.life<=0||plate57&&t.plateFloor===1;
-  if(lost54>0||q.type==='target'||guarded57){
-    const kind=broken57?'break':guarded57?'armor':critical?'crit':weak54||t?.isGold?'weak':'normal';
-    if(!big||!t?.elite||broken57)impact57(kind,p,direct57,t||q.part);
-    if(big&&t?.monsterId&&!t.elite)impact57('kill',p,false,t);
-    if(t?.monsterId&&t.live&&(direct57||broken57)){
-      t.kick57=sim;t.kickSize57=broken57?.19:critical?.12:.068;
+  if(direct57&&lost54>0){
+    pressureKit58.mark(shot54,q);
+    if(weak54&&q.part?.key!=='decoy'){
+      addPressure58('weak');boostWave58('weak');
     }
-    if(big||direct57&&!guarded57&&sim-(G.lastSpray57??-1)>.064){
-      G.lastSpray57=sim;splash(p,big);
+  }
+  if(broken57&&lost54>0&&q.part?.key!=='decoy')addPressure58('break');
+  if(lost54>0||q.type==='target'||guarded57){
+    const material=broken57?'break':guarded57?'armor':iced58?'ice':'flesh';
+    const kill=big&&t?.monsterId&&!t.elite;
+    const kind=broken57?'break':guarded57?'armor':critical?'crit':weak54||t?.isGold?'weak':
+      iced58?'ice':kill?'kill':'normal';
+    if(!big||!t?.elite||broken57)impact57(kind,at,direct57,t||q.part,u,v);
+    if(kill&&kind!=='kill')impact57('kill',at,false,t,u,v);
+    if(t?.monsterId&&t.live){
+      const size=broken57 ? .21 : guarded57 ? .039 : iced58 ? .086 : critical||weak54 ? .134 : direct57 ? .074 : .04;
+      const hold=t.kickType58==='break' ? .26 : t.kickType58==='ice' ? .18 : .086;
+      if(sim-(t.kick57??-1)>hold||size>t.kickSize57){
+        t.kick57=sim;t.kickSize57=size;t.kickType58=material;
+      }
+    }
+    if(big||broken57||direct57&&sim-(G.lastSpray57??-1)>.064){
+      G.lastSpray57=sim;splash(at,big,material);
     }
   }
   if(endless&&lost54>0){
     recordDamage54(q,lost54,source,critical,weak54,shot54?.style,u,v,guarded57);
     if(q.type==='boss'||t?.monsterId)wakeOnHit54(q,power,source);
     if(source==='gun')legendKit56.onHit(q);
+    if(broken57&&q.part?.key!=='decoy')pressureKit58.follow(q);
   }
   if(big||q.type==='boss'&&source==='gun'&&sim-G.lastFire>.38){combo();G.lastFire=sim}
   if(source==='gun')relicImpact53(q,critical);
@@ -317,22 +415,40 @@ function damage(q,power,source='gun',shot54=null){
 function blast(at,r,power,exclude){
   for(const q of shootables()){
     if(q.ref&&q.ref===exclude)continue;
-    if(q.p.distanceTo(at)<r&&q.type!=='boss')damage(q,power,'blast');
+    if(q.type!=='boss'&&q.p.distanceToSquared(at)<r*r)damage(q,power,'blast');
   }
 }
-function tracer(a,b,style,scale=1,shot=null){
-  const cap=[12,20,32,46][fxQuality57()];
-  const main=!!shot;
+const lineSlots58=Array.from({length:46},()=>({a:[0,0],b:[0,0]}));
+let lineCursor58=0,lineAt58=-1,sideLines58=0;
+function tracer(a,b,style,scale=1,shot=null,depth=0,contact=false){
+  const quality=fxQuality57(),cap=reduced?10:[12,20,32,46][quality];
+  const main=!!shot,rapid=main&&G.wait<G.cadence/6;
+  if(lineAt58!==sim){lineAt58=sim;sideLines58=0}
+  // 副射只收束连线。目标命中点由 impact57 独立保留，不占用主炮弹道预算。
+  if(!main&&++sideLines58>(reduced?1:[2,3,5,7][quality]))return;
+  if(depth>(reduced?1:quality+2))return;
   if(rays.length>=cap){
-    const i=rays.findIndex(o=>!o.main);
+    let i=rays.findIndex(o=>!o.main);
     if(i<0&&!main)return;
-    rays.splice(Math.max(i,0),1);
+    if(i<0)i=rays.findIndex(o=>o.depth58);
+    if(i<0&&depth)return;
+    if(i<0)i=rays.findIndex(o=>!o.volley58);
+    if(i<0)return;
+    rays.splice(i,1);
   }
-  const rapid=main&&G.wait<G.cadence/6;
-  rays.push({a,b,style,main,level:shot?.level||0,charged:!!shot?.charged,
-    paint:main&&['water','ocean'].includes(style)?shotPaint57(shot):null,
-    t:0,len:main&&shot.charged?.131:rapid?.077:style==='laser'?.088:.106,
-    scale,alpha:rapid&&G.shots%2?.5:main?1:.67,seed:rand()});
+  // HUD 自行移除已画完的线。只借用不在显示队列中的槽，端点立即复制。
+  let o;
+  do{o=lineSlots58[lineCursor58];lineCursor58=(lineCursor58+1)%lineSlots58.length}while(rays.includes(o));
+  o.a[0]=a[0];o.a[1]=a[1];o.b[0]=b[0];o.b[1]=b[1];
+  o.style=style;o.main=main;o.level=shot?.level||0;o.charged=!!shot?.charged;
+  o.paint=main?shotPaint57(shot):null;
+  o.t=0;
+  o.len=shot?.volley58 ? .164 : o.charged ? .131 : rapid ? .077 : main ? .106 : .072;
+  o.depth58=depth;o.contact58=contact;o.volley58=!!shot?.volley58;
+  o.scale=main?scale/(1+.18*depth):Math.min(1.16,scale*.64);
+  o.alpha=main?(o.volley58?1:rapid&&G.shots%2?.72:1)/(1+.23*depth):reduced?.25:.43;
+  o.seed=sprayRand58();
+  rays.push(o);
 }
 // 松开、失焦和蓄力切换只中断连射。已经发射的那一轮仍要等完冷却。
 function releaseFire55(){
@@ -345,19 +461,24 @@ function spray(charged=false){
   G.fireHeld55=false;
   fireRound55(charged,true);
 }
+function gunScreen58(){
+  const gunPoint=G.chase?gun:fpGun;
+  const muzzle=gunPoint.localToWorld(gunOrigin58.set(0,0,-.675));
+  return project(muzzle,[0,0],G.chase?view:firstCam);
+}
 function fireRound55(charged,feedback){
   const [x,y]=cross(),level=gun54(),style=gunStyle54(level);
   const heavy=charged||style==='ocean';
   G.wait=shotInterval54(level,style,charged);
-  G.shots++;
-  const gunPoint=G.chase?gun:fpGun;
-  const shotOrigin=gunPoint.localToWorld(new V(0,0,-.675));
-  const origin=G.chase?project(shotOrigin):(()=>{const p=shotOrigin.project(firstCam);return [(1+p.x)/2,(1-p.y)/2]})();
-  const shot={x,y,level,style,charged,heavy};
+  G.shots++;G.fireAt58=sim;
+  if(heavy)G.heavyAt58=sim;
+  const origin=gunScreen58();
+  const shot={x,y,level,style,charged,heavy,armed58:pressureKit58.armed()};
   if(feedback)fireCue57(shot,origin);
   const main=fireWeaponVolley(shot,origin);
   if(main)primaryConnected(main);
   extraShots(origin,shot);
+  if(shot.anchor58)pressureKit58.release(shot,origin);
 }
 function fireStep55(dt){
   const held=G.state==='race'&&!G.charging&&(G.fire||keys.has('KeyJ'));
@@ -380,77 +501,108 @@ function fireStep55(dt){
 }
 // 分身复用同一轮武器参数，只由玩家射击结算命中次数和技能触发。
 function fireWeaponVolley(shot,origin,copyFrom=null){
+  const frame=shotFrames58.pop()||newShotFrame58();
+  try{return castVolley58(shot,origin,copyFrom,frame)}
+  finally{
+    frame.line.length=frame.depths.length=0;frame.seen.clear();
+    shotFrames58.push(frame);
+  }
+}
+function castVolley58(shot,origin,copyFrom,frame){
   const {x,y,level,style,charged,heavy}=shot,list=shootables();
   const nozzle=boostOf('nozzle'),width=(heavy?.49:style==='laser'?.312:.024)+nozzle;
-  const radiusScale=heavy?(1+boostOf('boom')/100)*(1+relicPower53('worm')/100)*legendKit56.radius():1;
+  const radiusScale=heavy?(1+boostOf('boom')/100)*(1+relicPower53('worm')/100)*legendKit56.radius()*(copyFrom?1:mainRadius58()):1;
   const specialPower=magazine54(style),power=roundPower54(level,style,charged);
+  const splashPower=specialPower*(charged&&!copyFrom?chargeFactor58():1);
   const source=copyFrom?'riderCopy':'gun';
   const spread=heavy||style==='laser'||style==='fishgun'?[0]:level===2?[-.009,.009]:level>=3?[0,-.069,.069]:[0];
-  let firstImpact=null;const seen=new Set();
+  const single=style!=='laser'&&level<4&&!charged;
+  const {a,b,aim,seen}=frame;
+  const color=G.overdrive?'gold':charged?'ocean':style,size=charged?2.4:heavy?1.6:1;
+  let firstImpact=null;
   for(const step of spread){
     const ax=clamp(x+step*H,0,W);
-    const a=[origin[0]+Math.sign(step)*.021,origin[1]];
-    let b=[ax/W,y/H],victims=cast(ax,y,list,width);
-    const aim=ray.ray.at(24,new V());
+    a[0]=origin[0]+Math.sign(step)*.021;a[1]=origin[1];
+    b[0]=ax/W;b[1]=y/H;
+    const victims=cast(ax,y,list,width,frame,single);
+    aim.copy(frame.from).addScaledVector(frame.dir,24);
     if(style==='fishgun'&&!charged){
-      const q=victims[0]||list.filter(alive).sort((a,b)=>ray.ray.distanceSqToPoint(a.p)-ray.ray.distanceSqToPoint(b.p))[0];
+      let q=victims[0],best=Infinity;
+      if(!q)for(const candidate of list){
+        if(!alive(candidate))continue;
+        const d=ray.ray.distanceSqToPoint(candidate.p);
+        if(d<best){best=d;q=candidate}
+      }
       if(q){
         const o=grab('torpedo');
         if(copyFrom)o.position.copy(copyFrom);else o.position.set(G.x+.25,G.air+1.77,-1.38);
-        missiles.push({o,live:true,age:0,ref:q.ref,part:q.part,kind:q.type,generation:q.ref?.generation,p:q.p.clone(),
-          source,power,radius:.6+nozzle});
+        missiles.push({o,live:true,age:0,ref:q.ref,part:q.part,kind:q.type,generation:q.ref?.generation,
+          source,power,radius:.6+nozzle,shot58:copyFrom?null:shot});
         continue;
       }
     }
-    if(style!=='laser'&&level<4&&!charged)victims=victims.slice(0,1);
     if(style==='ice'){
       const near=victims[0]?.p||aim;
-      for(const q of list)if(q.p.distanceTo(near)<7.55&&q.ref)q.ref.ice=3.15;
+      const freeze=freezeTime58(3.15);
+      for(const q of list)if(q.ref&&q.p.distanceToSquared(near)<7.55*7.55)q.ref.ice=freeze;
       burst(near.x,near.y,near.z,3.93,0xb5ffff);
     }
     if(style==='vortex'){
       const near=victims[0]?.p||aim;
       for(const q of list)if(q.ref&&q.p.distanceTo(near)<10.7){
         const offset=(near.x-q.p.x)*.67;
-        q.ref.x=clamp(q.ref.x+offset,-4,4);q.ref.ice=.44;
+        q.ref.x=clamp(q.ref.x+offset,-4,4);q.ref.ice=freezeTime58(.44);
         if(q.type==='target')q.ref.y=clamp(mix(q.ref.y,near.y-levelY(q.ref.d),.48),1.48,4.4);
         tracer(project(q.p),project(near),'vortex',.67);
       }
       burst(near.x,near.y,near.z,4.15,0xd279ff);
     }
-    for(const q of victims){
-      if(!alive(q)||seen.has(q))continue;
+    let depth=0;
+    for(let i=0;i<victims.length;i++){
+      const q=victims[i];
+      if(!alive(q))continue;
+      const point=contactPoint58(frame,q,frame.depths[i]);
+      project(point,b);
+      tracer(a,b,color,size,copyFrom?null:shot,depth++,true);
+      a[0]=b[0];a[1]=b[1];
+      if(seen.has(q))continue;
       seen.add(q);
-      if(damage(q,power,source,shot)&&!firstImpact)firstImpact=q;
+      if(damage(q,power,source,shot,point,b)&&!firstImpact)firstImpact=q;
       if(heavy){
-        blast(q.p,(charged?5.18:3.9)*radiusScale,3.78*specialPower,q.ref);
-        burst(q.p.x,q.p.y,q.p.z,(charged?4.42:3.33)*radiusScale,0x76fdff);
+        blast(q.p,(charged?5.18:3.9)*radiusScale,3.78*splashPower,q.ref);
+        if(!reduced&&depth<=fxQuality57()+1)burst(point.x,point.y,point.z,(charged?4.42:3.33)*radiusScale,0x76fdff);
       }
       if(style==='bolt'){
         let prev=q;
         for(let n=0;n<4;n++){
-          const next=list.filter(k=>alive(k)&&!seen.has(k)&&k.p.distanceTo(prev.p)<15.84).sort((a,b)=>a.p.distanceTo(prev.p)-b.p.distanceTo(prev.p))[0];
+          let next=null,best=15.84*15.84;
+          for(const k of list)if(alive(k)&&!seen.has(k)){
+            const d=k.p.distanceToSquared(prev.p);
+            if(d<best){best=d;next=k}
+          }
           if(!next)break;
           tracer(project(prev.p),project(next.p),'bolt');seen.add(next);damage(next,1.82*specialPower,'chain');prev=next;
         }
       }
     }
-    if(!victims.length&&ray.ray.direction.y<-.052){
-      const p=ray.ray.at(Math.max(.1,-ray.ray.origin.y/ray.ray.direction.y),new V());
+    if(!victims.length&&frame.dir.y<-.052){
+      const p=aim.copy(frame.from).addScaledVector(frame.dir,Math.max(.1,-frame.from.y/frame.dir.y));
       if(p.z<-.67&&abs(p.x)<7){
+        project(p,b);
         splash(p,heavy);
-        if(heavy){burst(p.x,.15,p.z,4.21*radiusScale,0x6ffbff);blast(p,4.28*radiusScale,3*specialPower)}
+        if(heavy){burst(p.x,.15,p.z,4.21*radiusScale,0x6ffbff);blast(p,4.28*radiusScale,3*splashPower)}
       }
     }
-    tracer(a,b,G.overdrive?'gold':charged?'ocean':style,charged?2.4:heavy?1.6:1,copyFrom?null:shot);
+    if(!depth)tracer(a,b,color,size,copyFrom?null:shot);
   }
   if(endless&&!copyFrom){
-    if(level>=6)firePower54(shot,origin,list,firstImpact);
+    if(level>=6)firePower54(shot,origin,list,firstImpact,frame);
     legendKit56.volley();
   }
   return firstImpact;
 }
 function weaponTick(dt,dz){
+  barrelTrim58.update();
   attachments[G.chase?0:1]();
   fireStep55(dt);
   if(G.state!=='race')return;
@@ -458,21 +610,35 @@ function weaponTick(dt,dz){
     G.petWait-=dt*G.cadence;
     if(G.petWait<=0){
       G.petWait=.79;
-      const q=endless?lockList()[0]:shootables().filter(q=>q.p.z< -1.35).sort((a,b)=>b.p.z-a.p.z)[0];
-      if(q){tracer(project(duck.position.clone().add(new V(0,1.068,0))),project(q.p),'gold',.69);damage(q,.91,'duck')}
+      let q=endless?lockList()[0]:null;
+      if(!endless)for(const o of shootables())if(alive(o)&&o.p.z< -1.35&&(!q||o.p.z>q.p.z))q=o;
+      if(q){
+        petOrigin58.copy(duck.position);petOrigin58.y+=1.068;
+        tracer(project(petOrigin58),project(q.p),'gold',.69);damage(q,.91,'duck');
+      }
     }
   }
   for(const m of missiles){
     m.age+=dt;
-    const q=shootables().find(q=>q.type===m.kind&&q.ref===m.ref&&q.part===m.part&&q.ref?.generation===m.generation);
-    if(!q||m.age>1.8){m.live=false;continue}
+    let q=null;
+    if(m.age<=1.8)for(const o of shootables()){
+      if(o.type===m.kind&&o.ref===m.ref&&o.part===m.part&&o.ref?.generation===m.generation&&alive(o)){
+        q=o;break;
+      }
+    }
+    if(!q){m.live=false;continue}
     m.o.position.z+=dz;
-    const v=q.p.clone().sub(m.o.position);const d=v.length();
+    const v=missileDelta58.subVectors(q.p,m.o.position),d=v.length();
     m.o.position.addScaledVector(v,Math.min(1,54*dt/Math.max(.001,d)));
     m.o.rotation.y=Math.atan2(-v.x,-v.z);
     if(d<54*dt+m.radius){
-      if(damage(q,m.power,m.source)&&m.source==='gun')primaryConnected(q);
-      m.live=false;burst(q.p.x,q.p.y,q.p.z,2.66,0xffd447);
+      m.live=false;
+      const contact=m.o.position,shot=m.shot58;
+      if(damage(q,m.power,m.source,shot,contact)&&m.source==='gun'){
+        primaryConnected(q);
+        if(shot?.anchor58)pressureKit58.release(shot,gunScreen58());
+      }
+      burst(contact.x,contact.y,contact.z,2.66,0xffd447);
     }
   }
   sweep(missiles);

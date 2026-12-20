@@ -63,7 +63,7 @@ const sourceNames54={
   duck:'小鸭',relic:'遗物',powder:'炸药桶',pulse54:'深海脉冲',storm54:'雷霆连锁',
   aurora54:'极光穿甲',rail54:'轨道束',tide54:'潮汐爆破',dash54:'疾风反击',twins54:'双炮齐射',
   crown54:'海神怒潮',sky54:'天空空袭',awaken54:'觉醒',
-  spec56:'雷霆弹幕',storm56:'闪避雷暴',resonance56:'遗物共鸣'
+  spec56:'雷霆弹幕',storm56:'闪避雷暴',resonance56:'遗物共鸣',pressure58:'潮压齐射'
 };
 // 控制面板已有独立主炮数值行。其他使用方可传 true 一并生成这段数值。
 function powerSummary54(includeStats=false){
@@ -110,7 +110,7 @@ function recordDamage54(q,lost,source,critical,weak,element,u,v,armor=false){
   const kind=armor?'armor':critical?'crit':weak?'weak':
     element==='ice'||source==='pulse54'||q.ref?.ice>0?'ice':
     element==='bolt'||['chain','storm54','twins54','storm56','spec56'].includes(source)?'bolt':
-    source==='tide54'||source==='crown54'?'tide':'normal';
+    source==='tide54'||source==='crown54'||source==='pressure58'?'tide':'normal';
   const tags=p.labels,who=q.ref||q.part||B;
   for(let i=tags.length-1;i>=0;i--){
     const tag=tags[i];
@@ -170,7 +170,7 @@ function picked54(list,cap){
 }
 function autoAim54(range,cap){
   const start=pilot();
-  const choices=shootables().filter(q=>q.type!=='target'&&q.p.z<-.16&&q.p.distanceTo(start)<=range+q.r);
+  const choices=shootables().filter(q=>q.type!=='target'&&q.p.z<-.16&&q.p.distanceToSquared(start)<=(range+q.r)**2);
   choices.sort((a,b)=>Number(legendKit56.marked(b))-Number(legendKit56.marked(a))||enemyOrder(a)-enemyOrder(b)||b.p.z-a.p.z);
   return picked54(choices,cap);
 }
@@ -233,22 +233,27 @@ function powerTick54(dt){
 }
 
 // 高阶武器保留已解锁的招式。每轮主射击只检查一次，分身、溅射和连锁不回调这里。
-function firePower54(shot,origin,choices,main){
+function firePower54(shot,origin,choices,main,frame){
   if(!endless||shot.level<6||G.state!=='race')return;
   const {x,y,level,charged}=shot;
   const rules=arsenal54.weapons;
   let anchor=main;
   function beam(lv,source,style){
     if(level<lv||!powerReady54(lv))return;
-    const w=rules[lv-1],line=picked54(cast(x,y,choices,w.width),w.targets);
+    const w=rules[lv-1],line=picked54(cast(x,y,choices,w.width,frame),w.targets);
     if(!line.length)return;
     armPower54(lv,w.cooldown);
     anchor??=line[0];
-    tracer(origin,[x/W,y/H],style,lv===9?3.96:2.54);
+    const {a,b}=frame;
+    a[0]=origin[0];a[1]=origin[1];
+    let depth=0;
     for(const q of line){
       if(!alive(q))continue;
-      damage(q,w.power,source);
-      if(!lowGraphics)burst(q.p.x,q.p.y,q.p.z,lv===9?2.44:1.34,lv===9?0xffb14e:0x5bf7ff);
+      const at=contactPoint58(frame,q,frame.depths[frame.line.indexOf(q)]);
+      project(at,b);tracer(a,b,style,lv===9?3.96:2.54,null,depth++,true);
+      a[0]=b[0];a[1]=b[1];
+      damage(q,w.power,source,null,at,b);
+      if(!lowGraphics&&!reduced&&depth<=2)burst(at.x,at.y,at.z,lv===9?2.44:1.34,lv===9?0xffb14e:0x5bf7ff);
     }
   }
   beam(6,'pulse54','ice');
@@ -273,7 +278,7 @@ function firePower54(shot,origin,choices,main){
   }
   if(level>=8&&powerReady54(8)){
     const q=anchor&&alive(anchor)&&armoured54(anchor)?anchor:
-      cast(x,y,choices,.75).find(o=>alive(o)&&armoured54(o));
+      cast(x,y,choices,.75,frame).find(o=>alive(o)&&armoured54(o));
     if(q){
       const w=rules[7];armPower54(8,w.cooldown);
       tracer(origin,project(q.p),'laser',2.26);sparkMark(q.p,0xc28dff,1.26);
@@ -286,15 +291,15 @@ function firePower54(shot,origin,choices,main){
     let center=anchor?.p;
     if(!center){
       ndc.set(x*2/W-1,1-y*2/H);ray.setFromCamera(ndc,view);
-      center=ray.ray.at(22,new V());
+      center=ray.ray.at(22,frame.aim);
     }
-    const radius=w.radius*legendKit56.radius();
-    const area=picked54(choices.filter(q=>q.p.distanceTo(center)<=radius+q.r*.45),w.targets);
+    const radius=w.radius*legendKit56.radius()*mainRadius58(),power=w.power*chargeFactor58();
+    const area=picked54(choices.filter(q=>q.p.distanceToSquared(center)<=(radius+q.r*.45)**2),w.targets);
     armPower54(10,w.cooldown);
     burst(center.x,center.y,center.z,radius,0x4efff9);
     sparkMark(center,0xffea93,3.4);
     for(const q of area){
-      chainBeam(center,q.p,'ice',1.23);damage(q,w.power,'tide54');
+      chainBeam(center,q.p,'ice',1.23);damage(q,power,'tide54');
     }
   }
 }

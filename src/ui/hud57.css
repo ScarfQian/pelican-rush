@@ -91,3 +91,43 @@ body.calm57 #hud *,body.calm57 #tools *{transition:none!important;animation:none
  #hud #status{top:var(--roof);max-width:22vw}
  #hud #place.bay-contract,#hud #bossPanel.storm54{width:48vw}
 }
+/* 潮压跟随武器，准星只在充满或触发时改变颜色。 */
+#hud #surgeMeter58{
+  --foam58:#7ef5f5;
+  display:grid;justify-items:start;gap:.26em;
+  width:min(100%,13.5em);min-width:0;box-sizing:border-box;
+  padding:.42em .65em;color:var(--foam58);background:var(--glass);
+  font-size:var(--ui);font-weight:850;line-height:1.18;
+  border-radius:.78em;box-shadow:var(--outline);pointer-events:none
+}
+#hud #surgeMeter58>span{display:block;width:100%;height:4px;overflow:hidden;background:#ffffff36;border-radius:5px}
+#hud #pressureFill58{display:block;width:100%;height:100%;background:var(--foam58);transform-origin:left;transition:transform .08s linear}
+#hud #surgeMeter58.armed58{--foam58:#ffea79;box-shadow:var(--outline),inset 3px 0 #ffce49}
+#hud #surgeMeter58.firing58{--foam58:#fff;background:#086475;box-shadow:inset 0 0 0 2px #6afaff}
+#hud #waveRead58{color:#ffe386;font-size:.96em;overflow-wrap:normal}
+#hud #finger.cool58 :is(#slideL,#slideR){background:#102941e0;border-color:#7fb5c8;color:#bce7fa;font-variant-numeric:tabular-nums}
+#hud #finger.cool58 :is(#slideL,#slideR) svg{opacity:.6}
+#hud #wound55{font-variant-numeric:tabular-nums}
+@media(orientation:portrait){
+ #hud #health #hearts{display:flex;order:-1;flex:0 0 auto;max-width:none}
+ #hud #health #hearts svg{font-size:1.17em}
+ #hud #health #hearts svg~svg{display:none}
+ #hud #health #wound55{padding:.15em .28em;font-size:.94em}
+ #hud #status{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:820px),(max-height:550px){
+ #hud #surgeMeter58{font-size:11px;gap:3px;padding:.33em .44em}
+ #hud #waveRead58{font-size:11px}
+}
+@media(max-height:450px){
+ #hud #status{max-width:25vw}
+ #hud #surgeMeter58{grid-template-columns:1fr auto;align-items:center;width:100%}
+ #hud #surgeMeter58>span{grid-column:1/-1;grid-row:2}
+ #hud #waveRead58{line-height:1.05;text-align:right}
+}
+@media(max-width:370px){
+ #hud #surgeMeter58{padding:.3em .35em}
+ #hud #health{padding:.36em .34em;gap:.22em}
+ #hud #health #wound55{font-size:.88em}
+ #hud #impactNote{max-width:22vw;overflow-wrap:anywhere}
+}

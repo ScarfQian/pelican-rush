@@ -6,7 +6,7 @@ let raceTicket=null;
 league.localRun56=()=>G.state!=='home'&&(practice56||solo56);
 function rankLink(){
   const r=league.room;
-  $('rankEntry').title=league.player?league.player.name+' #'+league.player.id+(r?' · '+r.name:''):'V5.7 在线排行榜与好友赛';
+  $('rankEntry').title=league.player?league.player.name+' #'+league.player.id+(r?' · '+r.name:''):'V5.8 在线排行榜与好友赛';
   $('rankEntry').classList.toggle('connected',!!league.player);
 }
 function startOnline(){
@@ -91,7 +91,7 @@ function trioReceipt56(numbers,buttons,s,res){
   if(personal&&personal.run!==res.run)resultText(numbers,'本周最快 '+league.sprintTime57(personal.sprintMs57));
   const url=new URL(league.playURL);
   url.search=new URLSearchParams({mode:'weekly',group:'fair',metric:'score',period:'week',player:s.id});
-  resultButton(buttons,'分享三岛战绩',()=>league.share('我在《鹈鹕飞骑 V5.7》通关了每周三岛！'+score+' 分，用时 '+time+'，击败 '+bayNum(res.elites)+' 只精英。来挑战本周航线！',url.href));
+  resultButton(buttons,'分享三岛战绩',()=>league.share('我在《鹈鹕飞骑 V5.8》通关了每周三岛！'+score+' 分，用时 '+time+'，击败 '+bayNum(res.elites)+' 只精英。来挑战本周航线！',url.href));
 }
 function onlineReceipt(copy){
   const s=raceTicket;if(!s||practice56||solo56)return;
@@ -105,7 +105,7 @@ function onlineReceipt(copy){
   if(points?.parentNode===copy)points.after(card);else copy.prepend(card);
   const opts={group:s.group,mode:s.mode,player:s.id,...(weekly?{period:'week',metric:'score'}:{})};
   if(!league.configured){
-    resultText(numbers,localClock57+'V5.7 排行榜尚未开放，本局不参与排名。');
+    resultText(numbers,localClock57+'V5.8 排行榜尚未开放，本局不参与排名。');
     return;
   }
   resultButton(buttons,league.offline?'前往官网':weekly?'三岛得分榜':'查看榜单',()=>window.PRBoard.open(opts));
@@ -120,7 +120,7 @@ function onlineReceipt(copy){
   if(!s.receipt){
     const data=s.data56={
       rules:league.rules,mode:s.mode,group:s.group,score:G.score,seconds:Math.floor(G.elapsed),hits:G.hits,combo:G.longest,dodges:G.perfect,
-      elites:G.elites,...(tourMode&&s.group==='fair'?{week53:s.week53}:{}),
+      elites:G.elites,volleys58:G.surges58,mods58:JSON.stringify(R.mods58||[]),...(tourMode&&s.group==='fair'?{week53:s.week53}:{}),
       ...(weekly?{sprintMs57:Math.round(G.sprintMs57)}:{}),
       meters:Math.round(G.distance),bosses:tourMode?G.bossCount:Number(champion),
       ...(tourMode?{
@@ -167,7 +167,7 @@ function onlineReceipt(copy){
     const tour=res.expedition&&{...s.data56,...res.expedition};
     const extra=tour?`抵达第 ${tour.cycle} 周目，完成 ${tour.voyages} 圈，击败 ${tour.bosses} 只首领、${tour.elites} 只精英。总有效伤害 ${bayNum(tour.totalDamage)} 点，峰值 ${bayNum(tour.peakDamage)} 点/秒。`+
       (tour.tide?'最高潮位 '+tour.tide+' 级，高阶契约 '+tour.pacts+' 份。':'')+(tour.counters?'高阶反制 '+tour.counters+' 次。':''):'';
-    resultButton(buttons,'分享战绩',()=>league.share(`我在《鹈鹕飞骑 V5.7》${s.group==='fair'?'公平':'成长'}组拿到 ${bayNum(res.score)} 分，骑行 ${timeLabel(res.seconds)}。${extra}来挑战我！`,league.playURL+'?player='+s.id));
+    resultButton(buttons,'分享战绩',()=>league.share(`我在《鹈鹕飞骑 V5.8》${s.group==='fair'?'公平':'成长'}组拿到 ${bayNum(res.score)} 分，骑行 ${timeLabel(res.seconds)}。${extra}来挑战我！`,league.playURL+'?player='+s.id));
   }).catch(e=>{
     numbers.textContent=localClock57+(league.player?.id===s.id&&league.pending(s.run)?
       '成绩已留在本机，联网后会尝试补交。开局 24 小时后截止。':e.message);
@@ -182,12 +182,13 @@ function launchOnline(){
   function begin({mode,group}){
     if(!['home','end'].includes(G.state))return;
     if(mode==='weekly')return startWeekly56();
-    weekly56=practice56=solo56=false;
+    rushMode58=null;drillKit58=null;rapidStart58=false;weekly56=practice56=solo56=false;
     switchRules(group==='fair');
     modeSelect(['adventure','quick'].includes(mode)?mode:'endless');
     start();
   }
   window.addEventListener('pr-play',e=>{e.preventDefault();begin(e.detail)});
+  if(new URLSearchParams(location.search).get('mode')==='rush')return openHarbor56();
   if(league.offline)return;
   const query=new URLSearchParams(location.search),code=(query.get('room')||'').toUpperCase();
   const launch=query.get('go')==='1';

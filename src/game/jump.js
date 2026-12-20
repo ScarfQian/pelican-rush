@@ -199,5 +199,37 @@ function airborneStep(dt){
   if(G.air<=0)touchDown();
 }
 function landingCompression(){
-  return G.land>0?sin(PI*(1-G.land/jumpRules.landingSeconds))*G.landForce:0;
+  if(!(G.land>0))return 0;
+  // 一次压缩、一次小幅回弹，结束时回到零。起跳缓冲和触地判定仍用原来的计时。
+  const t=clamp(1-G.land/jumpRules.landingSeconds,0,1);
+  return (t<.66?sin(PI*t/.66):-.24*sin(PI*(t-.66)/.34))*G.landForce;
+}
+// 一次采样供车架、骑手和两个镜头共用。所有量均是视觉偏移，无碰撞或射击写回。
+const rideFeel58={bend:0,steer:0,load:0,brake:0,land:0,shock:0,side:0,kick:0,burst:0};
+function spring58(at,duration){
+  if(!(at>=0))return 0;
+  const t=(sim-at)/duration;
+  return t<0||t>=1?0:cos(PI*1.42*t)*(1-t)*(1-t);
+}
+function sampleRide58(menu){
+  const r=rideFeel58;
+  if(menu||reduced||G.state!=='race'){
+    r.bend=r.steer=r.load=r.brake=r.land=r.shock=r.side=r.kick=r.burst=0;
+    return r;
+  }
+  const ground=!G.flying&&!G.super&&!G.saved&&G.grounded&&G.air<=0;
+  const lean=clamp((G.lean||0)/8,-1,1),turn=ground?clamp((yawAt(0)-yawAt(7))*4,-1,1):0;
+  r.bend=clamp(.25*lean+.153*turn,-.36,.36);
+  r.steer=lean*.117+turn*.062;
+  const stop=clamp(1-G.brake/.67,0,1);
+  r.brake=ground&&G.brake>0?ease(stop/.19)*ease((1-stop)/.38):0;
+  r.land=ground?landingCompression():0;
+  const wound=G.wound55;
+  r.shock=spring58(wound?.at,.31)*(wound?.heavy?1:.64);
+  r.side=r.shock*(wound?.side||0);
+  r.burst=spring58(G.volleyAt58,.28);
+  const shot=spring58(G.fireAt58,.16),heavy=spring58(G.heavyAt58,.245);
+  r.kick=clamp(shot*.42+heavy*.53+G.recoil*.45+r.burst*.54,-.19,1.19);
+  r.load=ground?clamp(.092*r.brake+.113*r.land+.063*r.shock-.026*r.kick,-.039,.158):0;
+  return r;
 }

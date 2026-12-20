@@ -297,3 +297,31 @@
   #bay #lookRibbon{top:max(2%,env(safe-area-inset-top));font-size:12px}
   #bay #viewTools{bottom:3%;font-size:12px}
 }
+
+/* 出发偏好和岛屿天气共用原生选择器，手机上由系统提供选项。 */
+.preferences58{
+  background:linear-gradient(145deg,#113a5e,#0e5963);border:2px solid #102e4b;border-radius:18px;
+  margin:1em 0;color:white;line-height:1.45;padding:.82em 1em;font-weight:800;
+}
+.preferences58 .bayFlex{flex-wrap:wrap;gap:.4em}
+.preferences58 .honorLink56{color:#ffeb96;min-height:2.5em;padding:.25em}
+#portBody .preferences58 p{margin:.12em 0 .52em;color:#bcf6f2;font-size:.9em}
+.preferenceRow58,.islandRewards58 label{display:flex;align-items:center;justify-content:space-between;gap:.55em;flex-wrap:wrap}
+.preferenceRow58{border-top:1px solid #9ce3ea52;padding:.77em 0}
+.preferenceRow58:last-child{padding-bottom:.2em}
+.preferenceRow58 span{flex:1 1 11em;overflow-wrap:anywhere}
+#portBody .preferenceRow58 small{display:block;font-size:.87em;color:#d8f7fb;margin-top:.17em}
+#portBody [data-pref58],#portBody [data-buy58]{
+  min-width:0;max-width:100%;padding:.55em .77em;min-height:42px;border-radius:12px;
+  color:var(--ink);font:inherit;line-height:1.35;background:#efffff;border:2px solid #82cccb;
+  touch-action:manipulation;cursor:pointer;
+}
+#portBody [data-buy58]{gap:.31em;border-color:#ffbd35;background:#ffe477;font-size:.94em;white-space:normal}
+#portBody :is([data-buy58],[data-pref58]):disabled{opacity:1;color:#486173;background:#dce9ed;border-color:#b8d5dd;cursor:default}
+#portBody :is([data-buy58],[data-pref58],.practiceLink58):focus-visible{outline:3px solid #f69a04;outline-offset:2px}
+@media(max-width:800px),(max-height:540px){
+  .preferences58{padding:.63em .75em}
+  #portBody [data-pref58]{font-size:16px}
+  .preferenceRow58 span{flex-basis:100%}
+  .preferenceRow58 [data-pref58],.preferenceRow58 [data-buy58]{flex:1 1 auto}
+}

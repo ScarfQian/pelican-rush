@@ -2,13 +2,14 @@
 
 2026-12-20　创建人：**ScarfQian**
 
-[公开榜单](https://scarfqian.github.io/pelican-rush/leaderboard/)与[游戏](https://scarfqian.github.io/pelican-rush/play/)共用 [leaderboard.json](../config/leaderboard.json)。V5.7 浪涌回响沿用 V5.3 的 [Sites 站点](https://pelican-rush-expedition.qwj-1120.chatgpt.site/)和 D1 数据库 `DB`，API 前缀为 `https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.7`。站点根路径跳转至官网独立榜单。
+[公开榜单](https://scarfqian.github.io/pelican-rush/leaderboard/)与[游戏](https://scarfqian.github.io/pelican-rush/play/)共用 [leaderboard.json](../config/leaderboard.json)。V5.8 怒涛觉醒沿用 V5.3 的 [Sites 站点](https://pelican-rush-expedition.qwj-1120.chatgpt.site/)和 D1 数据库 `DB`，API 前缀为 `https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.8`。站点根路径跳转至官网独立榜单。
 
 ## 版本与骑手证
 
 | 客户端 | 站点及路径 | 骑手证与历史数据 |
 | --- | --- | --- |
-| V5.7 | 远征站 `/api/5.7` | 九级潮汐、精英战报及 0.1 秒三岛竞速，独立计分、好友房和月度奖牌 |
+| V5.8 | 远征站 `/api/5.8` | 新版独立战报、计分、房间和月度奖牌，保留三岛 0.1 秒竞速 |
+| [V5.7](https://scarfqian.github.io/pelican-rush/v5.7/) | 远征站 `/api/5.7` | 九级潮汐、精英战报及 0.1 秒三岛竞速，独立计分、好友房和月度奖牌 |
 | [V5.6](https://scarfqian.github.io/pelican-rush/v5.6/) | 远征站 `/api/5.6` | [深潮契约榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.6/)保留六级潮汐、三岛整秒排序和本版好友赛 |
 | [V5.5](https://scarfqian.github.io/pelican-rush/v5.5/) | 远征站 `/api/5.5` | [极限猎手榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.5/)保留远征战报和独立奖牌 |
 | [V5.4](https://scarfqian.github.io/pelican-rush/v5.4/) | 远征站 `/api/5.4` | 保留[深海狂潮榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.4/)、好友房和原有计分条件 |
@@ -18,13 +19,13 @@
 
 旧站地址为 `https://pelican-rush-scarfqian.team-af85f1c-9302.chatgpt.site`。V5.1 和 V5.2 继续访问旧站，恢复码仅适用于旧站。所有版本由固定 URL 前缀选择规则，提交的 `rules` 如与前缀冲突，服务端拒绝请求。
 
-V5.3 至 V5.7 共用 `PR53-` 恢复码和 `pelican.rush.online.5.3.<远征站主机名>.` 下的 `account` 和 `skip`。找回骑手证会同时更换这些版本使用的设备凭据和恢复码。房间和待提交成绩按版本及骑手编号分别保存。局外养成存档由游戏单独管理。
+V5.3 至 V5.8 共用 `PR53-` 恢复码和 `pelican.rush.online.5.3.<远征站主机名>.` 下的 `account` 和 `skip`。找回骑手证会同时更换这些版本使用的设备凭据和恢复码。房间和待提交成绩按版本及骑手编号分别保存。局外养成存档由游戏单独管理。
 
-V5.7 的 `/start` 返回 `run`、`started`、`rules`、公开骑手编号 `player`、`group`、`mode` 和 `room`。无房间时 `room` 为 `null`，公平组远征另带 `week53`。客户端在开局成功后锁定这些字段。提交与补交都必须使用原版本、原骑手及原赛程。服务端从 `runs` 按对局、骑手和规则查找凭据，复核组别、赛程、开局房间以及公平组远征的开局周次。房间在提交时已封榜或骑手已经退出，只计入相应世界榜。已入库的同一对局再次提交时返回原结果。前端收到与原版本、对局编号相符的回执后移除队列项，结构错误、对局不存在或超过期限的记录也会移除。网络中断时保留队列。遇到版本或凭据冲突（HTTP 409）时保留该局，继续处理其余对局。旧局请从原版打开后补交。
+V5.8 的 `/start` 返回 `run`、`started`、`rules`、公开骑手编号 `player`、`group`、`mode` 和 `room`。无房间时 `room` 为 `null`，公平组远征另带 `week53`。客户端在开局成功后锁定这些字段。提交与补交都必须使用原版本、原骑手及原赛程。服务端从 `runs` 按对局、骑手和规则查找凭据，复核组别、赛程、开局房间以及公平组远征的开局周次。房间在提交时已封榜或骑手已经退出，只计入相应世界榜。已入库的同一对局再次提交时返回原结果。前端收到与原版本、对局编号相符的回执后移除队列项，结构错误、对局不存在或超过期限的记录也会移除。网络中断时保留队列。遇到版本或凭据冲突（HTTP 409）时保留该局，继续处理其余对局。旧局请从原版打开后补交。
 
 ## 无限模式的榜单
 
-成长组 `growth` 与公平组 `fair` 分开排名。冒险 `adventure` 和快速挑战 `quick` 只排得分。V5.6 与 V5.7 的无限模式 `endless` 每组有 12 类、22 张分榜。V5.4 和 V5.5 保留前九类，V5.3 保留前六类。每名骑手在同一张榜上只展示最佳一局。V5.7 所有赛程都展示击败精英的数量，这个数字不参与排序。
+成长组 `growth` 与公平组 `fair` 分开排名。冒险 `adventure` 和快速挑战 `quick` 只排得分。V5.6 至 V5.8 的无限模式 `endless` 每组有 12 类、22 张分榜。V5.4 和 V5.5 保留前九类，V5.3 保留前六类。每名骑手在同一张榜上只展示最佳一局。V5.7 所有赛程都展示击败精英的数量，这个数字不参与排序。
 
 | 项目 | `metric` | 取值与顺序 |
 | --- | --- | --- |
@@ -49,21 +50,25 @@ V5.7 的 `/start` 返回 `run`、`started`、`rules`、公开骑手编号 `playe
 
 ## 每周三岛
 
-`/start` 传 `rules="5.7"`、`mode="weekly"`、`group="fair"` 和当周的数字 `week53`，不传房间。北京时间每周一零时换线。三岛编号依次为 `week53 % 8`、`(week53+3) % 8`、`(week53+6) % 8`。本赛程允许从凤凰岛出发，没有隐藏航线。开局武器 5 级，基础技能最多 4 项、进化最多 2 对。
+`/start` 传 `rules="5.8"`、`mode="weekly"`、`group="fair"` 和当周的数字 `week53`，不传房间。北京时间每周一零时换线。三岛编号依次为 `week53 % 8`、`(week53+3) % 8`、`(week53+6) % 8`。本赛程允许从凤凰岛出发，没有隐藏航线。开局武器 5 级，基础技能最多 4 项、进化最多 2 对。
 
 只有 `end="win"`、`voyages=bosses=3` 且三位指定首领用时齐全的有效成绩才参赛。`times` 是编号到毫秒的映射，服务端可核对已完成的首领集合，实际击杀顺序由游戏控制。每岛赛道为 120 秒。未完赛时，首领编号须对应已完成的路线前缀。合规的失败或退赛仅保留本人战报，返回 `status="unranked"`。
 
 两项世界榜均使用 `/board?mode=weekly&group=fair&period=week`，追加 `metric=score` 按得分降序，或 `metric=sprint` 按竞速用时升序。两项各取一次个人最佳。结算回执的 `week`、`sprint` 分别包含 `me` 和 `above`，跨周补交返回 `previousWeek=true` 和空名次。个人档案只展示当周三岛记录。三岛不设历史周查询、总榜、好友房或赛季奖牌。公平无限周榜继续使用 `mode=endless`。
 
-V5.7 保留 `seconds = Math.floor(G.elapsed)`。三岛另交 `sprintMs57 = Math.round(G.sprintMs57)`，原始毫秒写入 `impact_reports.sprint_ms`。个人最佳、榜单、差距、结算、分享和档案统一使用 `floor((sprint_ms + 50) / 100)` 个十分之一秒。同档先比得分，再按入库时间及对局编号升序。回执 `expedition.ranks.sprint.value` 以秒表示，保留到十分之一秒。V5.6 继续按原整秒排序，两版均保留每位首领的毫秒记录。
+V5.8 保留 `seconds = Math.floor(G.elapsed)`。三岛另交 `sprintMs57 = Math.round(G.sprintMs57)`，原始毫秒写入 `surge_reports.sprint_ms`。个人最佳、榜单、差距、结算、分享和档案统一使用 `floor((sprint_ms + 50) / 100)` 个十分之一秒。同档先比得分，再按入库时间及对局编号升序。回执 `expedition.ranks.sprint.value` 以秒表示，保留到十分之一秒。V5.6 继续按原整秒排序，两版均保留每位首领的毫秒记录。
 
 主循环在赛道累加有效时长，首领战累加实际战斗步长。极限闪避时的慢动作只影响后者。服务端对照在线时长、整秒数、每岛 120 秒、首领战总时长、击杀用时及闪避次数校验。按 0.55 秒慢动作、0.38 倍速和最多 75 毫秒单步误差估计可缩短的时间。三岛通关至少需要 360000 毫秒，越界的对局进入复核。
 
+## V5.8 对局字段
+
+在 `/api/5.8` 下开局和结算，除原战报外，提交非负整数 `volleys58` 和数组字符串 `mods58`。前者统计实际齐射次数，后者限两项不重复的双刃技能，非无限模式传空数组字符串。可选标识为 `boost`、`berserk`、`glass`、`cold`、`storm`、`frame`。狂暴机芯的命中频率上限随射速提高。详情按版本读取附表，旧版仍读 `impact_reports`。四条速战、复练和普通非排位均不创建在线对局。
+
 ## 发布与维护
 
-1. 保留远征站项目、`DB` 绑定和现有迁移历史。已应用 0000 至 [0005](drizzle/0005_pact.sql) 的库只需应用一次 [0006_impact.sql](drizzle/0006_impact.sql)。迁移仅创建 `impact_reports`，保留 `pact_reports` 的六级约束和所有旧局。空库依次应用 0000 至 0006。保留已有 `--> statement-breakpoint` 分隔符。
+1. 保留远征站项目、`DB` 绑定和既有迁移。已应用 0000 至 [0006](drizzle/0006_impact.sql) 的库只需应用一次 [0007_surge.sql](drizzle/0007_surge.sql)，新增 `surge_reports`，无需清空历史数据。
 2. 将 [Worker 入口](src/index.js) 同步到原站点的 `worker/index.js`，迁移目录同步到站点根目录的 `drizzle/`。沿用站点构建配置，分别输出到 `dist/server/index.js` 和 `dist/drizzle/`。先应用迁移，再启用新版 Worker。旧站无需变更。
-3. GitHub Pages 仅托管前端。保留历代游戏、榜单脚本、样式、版本路径和原 API 前缀，V5.6 的入口为 `/v5.6/` 与 `/leaderboard-v5.6/`。V5.7 由 [leaderboard.json](../config/leaderboard.json) 和 `src/online/` 共同生成游戏与官网榜单资源。新版客户端仅向配置的远征站 HTTPS 地址及 `/api/5.7` 前缀发送设备凭据。练习和非排位续玩不请求在线开局或结算。
+3. GitHub Pages 仅托管前端。保留历代游戏、榜单脚本、样式、版本路径和原 API 前缀，V5.7 的入口为 `/v5.7/` 与 `/leaderboard-v5.7/`。V5.8 由 [leaderboard.json](../config/leaderboard.json) 和 `src/online/` 共同生成游戏与官网榜单资源。新版客户端仅向配置的远征站 HTTPS 地址及 `/api/5.8` 前缀发送设备凭据。练习和非排位续玩不请求在线开局或结算。
 
 ## 请求与数据范围
 

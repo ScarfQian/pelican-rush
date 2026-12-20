@@ -1,5 +1,5 @@
 const tide54=CONFIG.progression.tide;
-const lap54=()=>endless?Math.max(1,1+(G.voyages||0)-(G.secret?1:0)):1;
+const lap54=()=>endless?Math.max(G.rapid58?3:1,1+(G.voyages||0)-(G.secret?1:0)):1;
 const band54=()=>Math.min(8,lap54());
 const world54=()=>endless?Math.max(1,G.cycle||1):1;
 // 各岛与变体只移动两个精英窗口。休整、试飞和 120 秒首领门保持不变。

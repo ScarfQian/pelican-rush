@@ -23,6 +23,14 @@
     {"name":"风暴主宰","bosses":40,"desc":"极限闪避召唤雷暴，打击至多 5 个目标。","power":12,"targets":5,"radius":42,"cooldown":3},
     {"name":"永恒海神","bosses":48,"desc":"装备两种独立成长的专精，按 B 切换，冷却 3 秒。","cooldown":3}
   ],
+  "mods58":{
+    "boost":{"name":"极限增压","icon":"lightning","gain":"蓄力伤害 ×1.80","cost":"蓄力时间 +25%"},
+    "berserk":{"name":"狂暴机芯","icon":"fast-forward","gain":"射速 +35%","cost":"主弹伤害 ×0.85"},
+    "glass":{"name":"玻璃大炮","icon":"diamond","gain":"主弹伤害 ×1.60","cost":"最大生命 −1 心"},
+    "cold":{"name":"极寒弹仓","icon":"snowflake","gain":"冰冻时间 +50%","cost":"主炮爆炸半径 −20%","duration":1.5},
+    "storm":{"name":"风暴骑手","icon":"lightning","gain":"极限闪避追加落雷","cost":"横闪冷却 +12%","cd":1.6,"radius":38,"power":5.6,"targets":2},
+    "frame":{"name":"重型车架","icon":"shield","gain":"减轻重击造成的失速","cost":"加速度 −15%"}
+  },
   "legend":{
     "costs":[6,9,12,15],"period":8,"slots":3,"refitFrom57":24,"procLimit57":8,
     "finals57":{
@@ -52,7 +60,13 @@
       "tempest":{"name":"风暴之心","icon":"lightning","value":0.75,"desc":"雷霆连锁、雷霆弹幕副射与闪避雷暴的冷却缩短 25%。"},
       "chorus":{"name":"远海回响","icon":"diamond","value":0.8,"desc":"已装备的第四级共鸣冷却缩短 20%。"},
       "sky57":{"name":"掠浪俯冲","icon":"feather","value":1.24,"desc":"跳跃离地、滑翔或飞行时，主弹直击伤害提高 24%。"},
-      "lock57":{"name":"追猎信标","icon":"crosshair","value":1.3,"desc":"深渊标记持续期间，主弹、极光和轨道束命中被标记目标时再提高 30% 伤害。"}
+      "lock57":{"name":"追猎信标","icon":"crosshair","value":1.3,"desc":"深渊标记持续期间，主弹、极光和轨道束命中被标记目标时再提高 30% 伤害。"},
+      "reflect58":{"name":"潮汐反射","icon":"shield","cd":3.6,"radius":10,"power":6,"desc":"拦下 10 米内一枚来袭敌弹，向发射者或附近敌人反射 600% 伤害。冷却 3.6 秒。"},
+      "dual58":{"name":"双核爆发","icon":"fire","cd":4,"radius":32,"targets":5,"base":2.5,"power":5,"freeze":1,"desc":"切换专精时冻结 32 米内至多 5 个敌人并造成 250% 伤害。冰冻、受寒或燃烧目标引爆至 500%。冷却 4 秒。"},
+      "execute58":{"name":"深海处决","icon":"crosshair","cd":2.2,"range":68,"width":1.25,"targets":5,"power":7,"desc":"主弹破甲后沿命中方向发射贯穿束，最多击中 5 个目标，每个受到 700% 伤害。冷却 2.2 秒。"},
+      "circuit58":{"name":"风暴回路","icon":"lightning","cd":1.4,"window":1.8,"radius":16,"targets":3,"power":3.6,"desc":"1.8 秒内用主弹先后命中两个不同敌人，从第二个敌人向附近至多 3 个目标放电，每个受到 360% 伤害。冷却 1.4 秒。"},
+      "air58":{"name":"空中霸主","icon":"feather","cd":0.35,"seconds":0.32,"limit":0.96,"desc":"滑翔击杀使本次滑翔延长 0.32 秒，每次滑翔最多延长 0.96 秒。冷却 0.35 秒。"},
+      "will58":{"name":"不灭意志","icon":"heart","cd":24,"heal":1,"desc":"仅余 1 心时，主弹命中弱点或完成极限闪避可恢复 1 心。冷却 24 秒。"}
     },
     "resonances":{
       "chip":{"name":"弹幕增幅","cd":1.2,"targets":3,"power":2.4,"desc":"开火时向最多 3 个敌人各追加 240% 追踪弹。"},

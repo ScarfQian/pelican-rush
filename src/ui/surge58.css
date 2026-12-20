@@ -1,0 +1,38 @@
+/* 速战和武器演示只在弹窗中排版，比赛时不占用画面。 */
+#rushPanel58{background:linear-gradient(120deg,#073358,#07516d 85%);border:1px solid #78eafb77;color:#edfaff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:inset 0 1px 0 #b5f8ff3b}
+#rushPanel58[hidden],#shelf58[hidden]{display:none!important}
+#rushPanel58 .rushTop58,#arsenal58 header,#shelf58>div,.shelfNav58{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#rushPanel58 .rushTop58 small,#arsenal58 header small{font:800 10px/1.2 system-ui;letter-spacing:.16em;color:#70f6ee}
+#rushPanel58 h3,#arsenal58 h2{font-size:22px;margin:2px 0 5px;color:#f8fffe}
+#rushPanel58 label,#rushPanel58 p,#arsenal58 #previewInfo58{font:650 14px/1.55 system-ui;color:#c7f0ff;margin:9px 0}
+#rushPanel58 select{padding:7px 13px;font-size:14px;border-radius:10px;border:1px solid #c7f1ff;background:#f6fdff;color:#063653;max-width:100%}
+#rushList58{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+#harbor56 #rushList58 button{display:grid;justify-items:start;text-align:left;gap:4px;background:linear-gradient(105deg,#efffff,#beeef4);border:1px solid #fff;border-radius:13px;color:#063852;box-shadow:0 3px 0 #01273f;padding:13px;white-space:normal;min-width:0;min-height:94px;font:700 13px/1.35 system-ui}
+#harbor56 #rushList58 button:nth-child(3){background:linear-gradient(105deg,#fff8cb,#ffce79)}
+#harbor56 #rushList58 button:nth-child(4){background:linear-gradient(105deg,#f4f4ff,#c6d1ff)}
+#rushList58 button b{font-size:17px}#rushList58 button small{font-size:12px;color:#27526a}
+#harbor56 #rushPanel58 button:disabled{opacity:.58;cursor:default}
+#harbor56 .shelfNav58 button,#harbor56 #shelf58 button,#arsenal58 button{background:#082841;color:white;font:800 14px/1.3 system-ui;box-shadow:none;border:1px solid #85d7e780;border-radius:11px;min-height:42px;padding:7px 12px}
+#harbor56 #rushPanel58 button:not(:disabled):is(:hover,:focus-visible),#arsenal58 button:is(:hover,:focus-visible){outline:3px solid #ffe37c;outline-offset:1px}
+#shelf58>div{font:650 14px/1.45 system-ui;border-top:1px solid #c6faff30;padding-top:7px;margin-top:7px}
+#shelf58 span{flex:1;min-width:150px}#shelf58 button{flex:none}
+#arsenal58{width:min(94vw,650px);max-height:90dvh;overflow:auto;background:#073358;color:#fff;border:1px solid #a3ebff;border-radius:23px;padding:18px;margin:auto;box-shadow:0 20px 50px #00132c66}
+#arsenal58::backdrop{background:#001e37b3}
+#arsenal58 canvas{width:100%;height:auto;display:block;border-radius:14px;margin:13px 0}
+#arsenal58 #weaponClose58{font-size:21px}
+#levelStrip58{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+#arsenal58 #levelStrip58 button{padding:0}
+#arsenal58 button[aria-pressed=true],#arsenal58 #replayShot58{background:#ffdc58;color:#082847}
+#arsenal58 #previewInfo58{min-height:46px}
+#riderOpen57 #riderName57{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:min(42vw,18em)}
+#harbor56 .routes56[hidden]{display:none}
+.page57 .debrief58{margin:9px 0;padding:9px 12px;border-left:3px solid #00c9cd;background:#00b9ce16;border-radius:3px 9px 9px 3px;font-size:14px;line-height:1.5}
+@media(max-width:560px){
+ #rushPanel58{padding:12px}
+ #harbor56 #rushList58 button{padding:10px 8px;font-size:12px;gap:5px}
+ #rushList58 button b{font-size:15px}
+ #levelStrip58{grid-template-columns:repeat(5,1fr)}
+ #harbor56 .shelfNav58 button{font-size:12px;padding:6px 8px}
+ #riderOpen57 #riderName57{max-width:38vw}
+}
+@media(max-width:335px){#rushList58{grid-template-columns:1fr}}

@@ -103,6 +103,7 @@ function render(){
   if((game.state!=='home'&&!game.chase)||(bayOpen&&portFirst)){renderer.clearDepth();renderer.render(cockpit,firstCam)}
 }
 let lastNow=0,frameId=null,nextMenu57=0,stopped=false,contextLost=false;
+let nextRace58=0,lastRaf58=0,slowest58=0;
 function scheduleFrame(){
   if(frameId===null&&!stopped&&!contextLost&&!document.hidden)
     frameId=requestAnimationFrame(frame);
@@ -111,13 +112,14 @@ function scheduleFrame(){
 function resumeFrames(){
   if(frameId!==null)cancelAnimationFrame(frameId);
   frameId=null;lastNow=performance.now();nextMenu57=0;
+  nextRace58=slowest58=0;lastRaf58=lastNow;
   graphics57.reset(lastNow);
   scheduleFrame();
 }
 function interrupt(message){
   const link=$('recover');
   const url=new URL(location.href);
-  url.searchParams.delete('go');url.searchParams.set('v','5.7.0');url.searchParams.set('quality','lite');
+  url.searchParams.delete('go');url.searchParams.set('v','5.8.0');url.searchParams.set('quality','lite');
   link.href=url.href;
   if(lightStart)link.textContent='重新打开游戏';
   link.hidden=false;
@@ -125,7 +127,7 @@ function interrupt(message){
   $('boot').hidden=false;
 }
 function stopFrame(error){
-  console.error('Pelican Rush V5.7.0',error);
+  console.error('Pelican Rush V5.8.0',error);
   stopped=true;
   G.state='interrupted';release();
   interrupt('画面更新中断，本局已停止。重新打开会返回主菜单，已保存的进度会保留。');
@@ -135,11 +137,17 @@ function frame(now){
   if(document.hidden||stopped||contextLost)return;
   if(now<=lastNow){scheduleFrame();return}
   if(game.state==='home'){
-    // 保留跨帧余量，避免 60 Hz 屏上的 24 帧上限实际只画 20 帧。
+    // 菜单和比赛各自保留跨帧余量。
     const cap=bayOpen?30:reduced?12:lowGraphics?20:30;
     const step=1000/cap;
     if(now+.5<nextMenu57){scheduleFrame();return}
     nextMenu57=(nextMenu57>now-step?nextMenu57:now)+step;
+  }else if(game.state==='race'){
+    // 统计原生 RAF 的最长间隔，主动跳过的帧不算卡顿。lastNow 留给原有比赛时间步。
+    const step=graphics57.frameMS();
+    slowest58=Math.max(slowest58,now-lastRaf58);lastRaf58=now;
+    if(now+.6<nextRace58){scheduleFrame();return}
+    nextRace58=(nextRace58>now-step?nextRace58:now)+step;
   }
   const interval=(now-lastNow)/1000,dt=Math.min(.075,interval);
   lastNow=now;
@@ -153,11 +161,13 @@ function frame(now){
     }else if(G.state==='victory'){
       celebration(dt);render();
     }else if(game.state==='race'){
-      graphics57.sample(interval*1000,now);
+      graphics57.sample(slowest58,now);slowest58=0;
+      const started58=performance.now();
       // 卡顿期间至多补两小步。生存、升级和路程共用有效时间，不让事件跳到车前。
       const elapsed=Math.min(interval,.15),steps=elapsed>.075?2:1;
       for(let i=0;i<steps&&G.state==='race';i++)drive(elapsed/steps,i===steps-1?elapsed:0);
       render();
+      if(G.state==='race')slowest58=performance.now()-started58;
     }
   }catch(error){
     if(!renderer.getContext().isContextLost())stopFrame(error);
@@ -170,7 +180,7 @@ world.addEventListener('webglcontextlost',e=>{
   interrupt('3D 画面暂时中断，正在等待浏览器恢复…');
 });
 world.addEventListener('webglcontextrestored',()=>{
-  contextLost=false;bufferScale57=0;
+  contextLost=false;bufferScale57=0;resetDeckWarm58();
   if(stopped)return;
   try{graphics57.recover();resize();$('boot').hidden=true;resumeFrames()}catch(error){stopFrame(error)}
 });
@@ -178,16 +188,23 @@ window.addEventListener('resize',()=>{if(!stopped&&!contextLost)resize()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeFrames()});
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeFrames()});
 // 菜单首帧之后分批准备车把着色器和第一段常用模型。只填充现有对象池，不创建比赛实体。
-function warmHarbor57(){
+function warmHarbor57(direct){
   const jobs=['item:core','crab','squid','bolt53:water','cone','ghost'];
-  let index=-1;
+  const mode=renderQuery57.get('mode');
+  const first=mode==='weekly'?weeklyRoute56(weekNumber53())[0]:0;
+  let index=-2;
+  function firstRoad(){
+    if(mode==='quick'||mode==='adventure')warmDeck58(decks[0]);
+    else warmIsland58(first);
+  }
   function enqueue(){
     if('requestIdleCallback' in window)window.requestIdleCallback(warm,{timeout:480});
     else setTimeout(warm,64);
   }
   function warm(){
     if(G.state!=='home'||document.hidden||stopped||contextLost)return;
-    if(index<0)renderer.compile(cockpit,firstCam);
+    if(index===-2)firstRoad();
+    else if(index===-1)renderer.compile(cockpit,firstCam);
     else if(index<jobs.length){
       const kind=jobs[index];
       if(!bins.get(kind)?.length)retire({o:grab(kind)});
@@ -196,6 +213,12 @@ function warmHarbor57(){
       return;
     }
     index++;enqueue();
+  }
+  // 直连可能立刻生成赛道，先准备首岛与第一人称，不等首页的空闲回调。
+  if(direct){
+    try{firstRoad();renderer.compile(cockpit,firstCam)}
+    catch(error){console.warn('首段预热未完成，将在开局时加载',error)}
+    index=0;
   }
   enqueue();
 }
@@ -245,5 +268,5 @@ function previewLoop57(){
 }
 modeSelect('endless');updateSound();home();pedal(0,4.52,0,0);updateSun();resize();coast(0,0,true);
 $('boot').hidden=true;
+warmHarbor57(renderQuery57.get('go')==='1');
 launchOnline();
-if(G.state==='home')warmHarbor57();

@@ -1,22 +1,26 @@
 // 只挂起已完成战利品选择、尚未进入新岛的非排位对局。候选及随机序列一同封存。
-const checkpointKey56='pelican.rush.suspended.v5.7';
-const checkpointFields56=`elapsed time v level hp maxHp energy nitro maxNitro superDuration shield cores rank strength cadence pressure
+const checkpointKey56='pelican.rush.suspended.v5.8';
+const checkpointFields56=`rapid58 pressureShot58 surges58 elapsed time v level hp maxHp energy nitro maxNitro superDuration shield cores rank strength cadence pressure
   combo longest hits shots comboLife score distance fish usedFish kills perfect flips ultCount caught defeated spoils elites damage
   contractsDone targetHits lastHitTime lastHealTime wounds breaks55 lastWound healed blocks lastFire wait pet petWait fxMode chase
   voyages cycle variant map week53 tourSeed streams remaining routeHistory bossCount flawless times tourLog routeBonus questChain
   runRelics revived53 relicShots relicFish droneWait shellDue armDue tourBase54 cosmetic54 totalDamage54 peakDamage54 sources54
   tide56 preferTide56 topTide56 pacts56 pactTotal56 pactCoins56 counters56 attempts56 counterTypes56 exposedTime56 bossTime56
   cloakNext56 guards56 taken56 recovery56 laps56`.split(/\s+/).concat(timerKeys);
-const checkpointBuild56=`order levels pairs evolved masteries rolls random shieldTime elapsed hits shots fish next duckClock
+const checkpointBuild56=`mods58 order levels pairs evolved masteries rolls random shieldTime elapsed hits shots fish next duckClock
   splitShots shoalHits sparkHits eddyHits auto55 autoCount55 defer56`.split(/\s+/);
 const checkpointWake56=['switched','next','last','shieldAt','frostCount','gunStamp'];
 const pickSafe56=(obj,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(obj,k)).map(k=>[k,obj[k]]));
 function readCheckpoint56(){
   try{
     const s=JSON.parse(localStorage.getItem(checkpointKey56));
-    if(!s||s.rules!=='5.7'||s.mode!=='solo'||typeof s.fair!=='boolean'||!(s.expires>Date.now())||s.expires>Date.now()+86400000)return null;
+    if(!s||s.rules!=='5.8'||s.mode!=='solo'||typeof s.fair!=='boolean'||!(s.expires>Date.now())||s.expires>Date.now()+86400000)return null;
     const g=s.game,r=s.build;
     const tide=n=>Number.isInteger(n)&&n>=0&&n<=CONFIG.pacts.tideLaps57.length;
+    if(!Array.isArray(r?.mods58)||r.mods58.length>2||new Set(r.mods58).size!==r.mods58.length||
+       r.mods58.some(k=>!['boost','berserk','glass','cold','storm','frame'].includes(k))||
+       !Number.isFinite(g?.pressureShot58)||g.pressureShot58<0||g.pressureShot58>100||
+       !Number.isSafeInteger(g.surges58)||g.surges58<0)return null;
     if(!Number.isFinite(s.sim)||s.sim<0||!Number.isFinite(g.elapsed)||g.elapsed<0||!tide(g.tide56)||!tide(g.topTide56)||
        (g.preferTide56!==null&&!tide(g.preferTide56))||!Array.isArray(g.laps56)||
        g.laps56.some(row=>!tide(row.tide))||s.honor?.version!==2||!Array.isArray(s.legend?.procs57)||
@@ -31,14 +35,14 @@ function readCheckpoint56(){
   }catch{return null}
 }
 function offerSuspend56(cards){
-  if(!endless||practice56||weekly56||!(solo56||league.offline)||raceTicket?.ready)return;
+  if(!endless||practice56||weekly56||isRush58()||!(solo56||league.offline)||raceTicket?.ready)return;
   const btn=document.createElement('button');
   btn.id='saveRun56';btn.textContent='保存并回港 · 可在 24 小时内续玩';
   $('journeyDock').after(btn);
   const save=()=>{
-    if(G.state!=='expedition'||!btn.isConnected||raceTicket?.ready)return;
+    if(isRush58()||G.state!=='expedition'||!btn.isConnected||raceTicket?.ready)return;
     try{
-      const data={rules:'5.7',mode:'solo',expires:Date.now()+86400000,cards,fair:fairRide,
+      const data={rules:'5.8',mode:'solo',expires:Date.now()+86400000,cards,fair:fairRide,
         game:pickSafe56(G,checkpointFields56),build:pickSafe56(R,checkpointBuild56),sim,travel,seed,
         gear:rideLoadout,look:G.startLook56,wake:pickSafe56(R.awake54,checkpointWake56),
         active:Object.fromEntries(Object.entries(R.awake54.active).map(([id,card])=>[id,card.side54])),
@@ -58,6 +62,7 @@ function resumeCheckpoint56(){
   const s=readCheckpoint56();
   if(!s||G.state!=='home')return;
   $('harbor56').close();
+  rushMode58=drillKit58=null;rapidStart58=!!s.game.rapid58&&!s.fair;
   weekly56=practice56=false;solo56=true;fairRide=!!s.fair;
   modeSelect('endless');hideDialog();clearInput();eventOff();initRun();raceTicket=null;
   try{

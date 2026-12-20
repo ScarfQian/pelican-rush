@@ -3,14 +3,28 @@ layout: bay
 key: roadmap
 title: 更新计划
 en: ROADMAP
-description: 浪涌回响的实战反馈与排期。日期用于整理反馈与复核，补丁发布日期另行公布。
+description: 怒涛觉醒的实战反馈与排期。日期用于整理反馈与复核，补丁发布日期另行公布。
 ---
+
+## 2026-12-20 · V5.8.0 怒涛觉醒
+
+[查看本次改动](./changes.html) · [打法和数值](./design.html) · [公开里程碑](https://github.com/ScarfQian/pelican-rush/milestone/13)
+
+计划在 **2027-02-05** 汇总这轮反馈。以下为复核顺序，补丁日期将结合实际问题安排。
+
+| 公开议题 | 优先收集的情况 | 下一步判断 |
+| --- | --- | --- |
+| [#21 八岛画面和触屏操作](https://github.com/ScarfQian/pelican-rush/issues/21) | 设备、浏览器、画质、天气与交战密度 | 优先处理换岛卡顿、瞄准偏移和警告遮挡 |
+| [#22 速战和首领难度](https://github.com/ScarfQian/pelican-rush/issues/22) | 四条路线的实际用时、退场位置，水幕及连续反制的应对时间 | 判断是否调整补给、起始配置和预警时长 |
+| [#23 构筑和成长路线](https://github.com/ScarfQian/pelican-rush/issues/23) | 复练装备差异、双刃取舍、骑手挑战进度和战报阅读 | 优先解决存档与结算差异，再调整选择成本 |
+
+欢迎在对应议题附上圈数、设备与战报截图。请隐去骑手恢复码。
 
 ## 2026-12-20 · V5.7.0 浪涌回响
 
-本版重做战斗反馈、八岛动态、自动画质、选卡和战报，新增六种终极分支、九级潮位与独立竞速榜。[查看完整更新](./changes.html) · [查看数值与打法](./design.html)
+本版重做战斗反馈、八岛动态、自动画质、选卡和战报，新增六种终极分支、九级潮位与独立竞速榜。[查看完整更新](./changes.html) · [查看数值与打法](./design-v5.7.html)
 
-[浪涌回响里程碑](https://github.com/ScarfQian/pelican-rush/milestone/12)计划于 **2027-01-29** 汇总以下三类反馈。补丁日期根据问题影响另定。
+[浪涌回响里程碑](https://github.com/ScarfQian/pelican-rush/milestone/12)计划于 **2027-01-28** 汇总以下三类反馈。补丁日期根据问题影响另定。
 
 | 公开议题 | 需要复核的体验 |
 | --- | --- |

@@ -8,11 +8,12 @@ const sky=mesh(scene,new T.SphereGeometry(293,52,48),new T.MeshBasicMaterial({ma
 sky.renderOrder=-3;
 const seaMaterial=new T.ShaderMaterial({
   uniforms:{clock:{value:0},progress:{value:0},bed:{value:0},spark:{value:new V(.96,1,1)},
+    waterLight58:{value:new T.Vector4(0,0,0,0)},
     reef:{value:new V(.035,.89,.845)},deep:{value:new V(.015,.54,.841)},horizon:{value:new V(.68,.91,1)}},
   vertexShader:'varying vec3 surfacePos;void main(){vec4 p=modelMatrix*vec4(position,1.);surfacePos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
   fragmentShader:[
     'varying vec3 surfacePos;uniform float clock;uniform float progress;',
-    'uniform vec3 reef,deep,horizon,spark;uniform float bed;',
+    'uniform vec3 reef,deep,horizon,spark;uniform float bed;uniform vec4 waterLight58;',
     'float hash(vec2 p){return fract(sin(dot(p,vec2(18.17,83.13)))*4731.24);}',
     'void main(){',
     'vec3 line=surfacePos-cameraPosition;float dist=length(line);vec2 p=surfacePos.xz;',
@@ -25,13 +26,34 @@ const seaMaterial=new T.ShaderMaterial({
     '  vec2 h=fract(q)-.5;float seed=hash(floor(q));float ray=1.-smoothstep(.04,.22,abs(h.y)+h.x*h.x*1.35);',
     '  float shine=ray*smoothstep(.67,.79,seed)*(.57+.43*sin(t*2.+seed*73.));',
     '  col=mix(col,spark,(1.-smoothstep(35.,90.,dist))*shine);',
+    // 按太阳和月亮的方位投下断续反光。细碎泡沫只在更高档位计算。
+    '  if(waterLight58.x==1. || waterLight58.x==7.){',
+    '    float sunSlope=waterLight58.x==7.?-.143:(waterLight58.z<.5?-.196:(waterLight58.z<1.5?-.08:.143));',
+    '    float spread=abs(line.x+sunSlope*line.z+.72*f)/(.8+dist*.075);',
+    '    float glint=(1.-smoothstep(.01,1.25,spread))*smoothstep(.18,.91,seed+.21*f);',
+    '    col=mix(col,spark,.62*glint);',
+    '    if(waterLight58.y>1.5){',
+    '      float wave=sin(.91*p.x+.31*p.y+t*1.36+.97*f);',
+    '      float foam=smoothstep(.89,1.,wave)*smoothstep(.3,.81,seed)*(1.-smoothstep(42.,91.,dist));',
+    '      col=mix(col,vec3(.93,1.,.96),foam*(.43+waterLight58.w*.22));',
+    '    }',
+    '  }else if(waterLight58.x==3.){',
+    '    float mirror=cos(7.*line.x/dist+.15*p.y+.09*f+t*.18);',
+    '    col=mix(col,mix(horizon,vec3(.4,1.,.9),.5+.5*mirror),.29+.11*mirror);',
+    '    if(waterLight58.y>1.5){',
+    '      vec2 cut=abs(fract(p*.126+vec2(.08*f,.04*f))-.5);',
+    '      col+=.3*smoothstep(.478,.498,max(cut.x,cut.y))*vec3(.5,.87,1.);',
+    '    }',
+    '  }',
     '}else if(bed<1.5){',
     '  float fissure=abs(sin(p.x*.42+.73*f)+cos(p.y*.48-t*.6));',
     '  col=mix(deep,reef,smoothstep(.1,.35,fissure));',
     '  col=mix(spark,col,smoothstep(.025,.13,fissure));',
+    '  if(waterLight58.y>1.5)col+=vec3(.21,.067,.006)*(1.-smoothstep(.13,.39,fissure))*(.62+.38*sin(.48*p.y+2.*t+f));',
     '}else if(bed<2.5){',
     '  float dune=sin(p.x*.42+sin(p.y*.31)*1.8+p.y*.39);',
-    '  col=mix(reef,deep,.48+.34*dune+.075*sin(23.*dune));',
+    '  col=mix(reef,deep,.48+.34*dune+.075*sin(23.*dune-t*.48));',
+    '  if(waterLight58.y>1.5)col+=.102*smoothstep(.69,.98,dune)*(.67+.33*f)*vec3(1.,.83,.5);',
     '}else if(bed<3.5){',
     '  vec2 cityGrid=abs(fract(p*.087)-.5);',
     '  col=mix(deep,reef,hash(floor(p*.087)));',
@@ -40,6 +62,10 @@ const seaMaterial=new T.ShaderMaterial({
     '  float c=sin(p.x*.096+sin(p.y*.047)+t*.1)+cos(p.y*.078+.22*f);',
     '  col=mix(deep,reef,smoothstep(-1.45,1.1,c));',
     '  col=mix(col,spark,smoothstep(1.12,1.89,c)*.57);',
+    '  if(waterLight58.y>1.5){',
+    '    float layer=cos(p.x*.219+t*.26+f*.32)+sin(p.y*.118-t*.19);',
+    '    col=mix(col,horizon,.38*smoothstep(.21,1.97,layer));',
+    '  }',
     '}else{',
     '  float arc=abs(fract(length(p*vec2(.3,.09))-.4*t)-.5);',
     '  col=mix(deep,reef,.24+.12*f)+spark*.48*(1.-smoothstep(.0,.025,arc));',
@@ -52,6 +78,7 @@ const water=mesh(scene,new T.PlaneGeometry(510,510),seaMaterial,0,-.75,0);water.
 function setSea53(bed,reef,deep,horizon,spark){
   const u=seaMaterial.uniforms;
   if(bed===undefined){
+    u.waterLight58.value.set(0,0,0,0);
     u.bed.value=0;
     u.reef.value.set(.035,.89,.845);u.deep.value.set(.015,.54,.841);
     u.horizon.value.set(.68,.91,1);u.spark.value.set(.96,1,1);return;
@@ -60,20 +87,25 @@ function setSea53(bed,reef,deep,horizon,spark){
   u.bed.value=bed;
   rgb(u.reef,reef);rgb(u.deep,deep);rgb(u.horizon,horizon);rgb(u.spark,spark);
 }
+function seaLight58(clock,look,q){
+  const u=seaMaterial.uniforms;
+  u.clock.value=clock;
+  u.waterLight58.value.set(G.secret?0:G.map+1,reduced?0:q,look.hour,look.cover*.5);
+}
 const clouds=group(scene);
 const cloudWhite=new T.MeshBasicMaterial({color:0xfffefa,fog:false}),cloudSoft=new T.MeshBasicMaterial({color:0xddf6ff,fog:false});
 function cloud(x,y,z,s,turn){
   const g=group(clouds,x,y,z);g.rotation.y=turn;g.scale.setScalar(s);
   egg(g,cloudSoft,0,0,0,9,1.08,3,16);
   for(let j=-3;j<=3;j++){
-    const h=(3.35-.66*abs(j))*range(.68,1.33);
-    egg(g,cloudWhite,j*2.12,h*.5,0,range(2.1,3.25),h,2.56,16);
+    const h=(3.35-.66*abs(j))*fxRange58(.68,1.33);
+    egg(g,cloudWhite,j*2.12,h*.5,0,fxRange58(2.1,3.25),h,2.56,16);
   }
   egg(g,cloudWhite,10.6,-.4,0,2.4,.33,.89,16);
 }
 for(let j=0;j<26;j++){
-  const a=j*TAU/26,d=range(86,139);
-  cloud(sin(a)*d,range(3.2,14),cos(a)*d,range(.57,1.42),a);
+  const a=j*TAU/26,d=fxRange58(86,139);
+  cloud(sin(a)*d,fxRange58(3.2,14),cos(a)*d,fxRange58(.57,1.42),a);
 }
 cloud(-86,21,18,1.22,-1.35);cloud(-64,19,85,1.36,-.6);
 batch(clouds);
@@ -85,14 +117,14 @@ function island(p,x,z,r,h){
   rock(g,0xffdc95,0,0,0,r,.83,r*.84,1);
   rock(g,0x66ba67,0,.26,0,r*.85,h*.35,r*.72,1);
   for(let j=0;j<5;j++){
-    const xx=(j-2)*r*.254,yy=h*range(.38,.88)*(1-.19*abs(j-2));
-    rock(g,pick([0x438e90,0x4e9d86,0x3e8d8d]),xx,.26,0,r*.31,yy,r*.38,1);
+    const xx=(j-2)*r*.254,yy=h*fxRange58(.38,.88)*(1-.19*abs(j-2));
+    rock(g,fxPick58([0x438e90,0x4e9d86,0x3e8d8d]),xx,.26,0,r*.31,yy,r*.38,1);
     rock(g,0x6dc958,xx,yy*.68+.15,0,r*.289,yy*.46,r*.35,1);
   }
 }
 for(let j=0;j<11;j++){
   const a=j*TAU/11+.22;
-  island(islands,94*cos(a),103*sin(a),range(10,24),range(5,14));
+  island(islands,94*cos(a),103*sin(a),fxRange58(10,24),fxRange58(5,14));
 }
 island(islands,-53,51,11,4.85);island(islands,-48,-41,9,5.3);
 batch(islands);
@@ -101,8 +133,8 @@ function lighthouse(p){
   rock(g,0xf9da8e,0,-.64,0,5.4,1.16,4.34,1);
   rock(g,0x7ccc50,0,-.13,0,4.44,1.35,3.57,1);
   for(let j=0;j<15;j++){
-    const a=j*TAU/15,r=range(.38,.83);
-    rock(g,pick([0x498886,0x507686,0x507d79]),4.45*cos(a),-.27,3.23*sin(a),r,r*1.08,r,0);
+    const a=j*TAU/15,r=fxRange58(.38,.83);
+    rock(g,fxPick58([0x498886,0x507686,0x507d79]),4.45*cos(a),-.27,3.23*sin(a),r,r*1.08,r,0);
   }
   for(let j=0;j<5;j++){
     cyl(g,j%2?tomato:0xfff7de,0,1.15+j*1.02,0,1.07-j*.095,1.03,.975-j*.095,20);
@@ -130,7 +162,7 @@ const beacon=lighthouse(menuCoast),seaBeacon=lighthouse(bayBackdrop);
 seaBeacon.position.set(-25,0,-45);seaBeacon.scale.setScalar(1.5);
 const sailcloth=new Map();
 function sailBoat(p,x,z,s,c){
-  const g=group(p,x,-.702,z);g.scale.setScalar(s);g.rotation.y=range(-1.25,1.25);
+  const g=group(p,x,-.702,z);g.scale.setScalar(s);g.rotation.y=fxRange58(-1.25,1.25);
   egg(g,0xfef2c4,0,.047,0,1.51,.302,.496,14);
   egg(g,0xbc4136,0,-.05,0,1.419,.212,.498,14);
   cyl(g,0x3c5064,0,1.61,0,.035,3.23,.029,8);
@@ -145,4 +177,4 @@ yacht.rotation.y=-1.24;
 sailBoat(menuCoast,-38,46,1.12,0xffb51a).rotation.y=-1;
 sailBoat(menuCoast,-39,-4,.89,0x0bbfce).rotation.y=-1;
 const boats=[];
-for(let j=0;j<6;j++)boats.push(sailBoat(bayBackdrop,-range(14,42),-j*28,range(.7,1.42),pick([tomato,gold,sea])));
+for(let j=0;j<6;j++)boats.push(sailBoat(bayBackdrop,-fxRange58(14,42),-j*28,fxRange58(.7,1.42),fxPick58([tomato,gold,sea])));

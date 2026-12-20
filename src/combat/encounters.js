@@ -19,6 +19,7 @@ const raidDepth56=()=>endless&&!G.secret&&G.stage<3?pactDepth56(G.tide56):0;
 const foeRoles56=new Map(Object.entries(raidTactics56.roles).flatMap(([role,ids])=>ids.map(id=>[id,role])));
 const foeTips56={'先锋':'横闪','狙击':'拦弹','重装':'破甲','支援':'优先打','控制':'先躲','自爆':'离圈','召唤':'打断','猎杀':'变向'};
 function roleFor56(kind,elite,extra,depth){
+  if(extra.support56&&extra.pair55?.dual58)return '支援';
   if(!depth||(!elite&&depth<2)||extra.opener||extra.roadRisk||extra.minion54)return '';
   if(extra.pair55)return extra.support56?'支援':extra.slot54===0?'狙击':'先锋';
   const role=foeRoles56.get(kind);
@@ -334,7 +335,8 @@ function planPair55(s,phase,left){
       G.trick||G.dodge||G.notice||riderBound55())return null;
   const pair=r.pairs[G.map];
   if(!pair||!monsterMoves53[pair[0]].shot||!monsterMoves53[pair[1]].action)return null;
-  const triple=storm||depth>=6||depth===5&&s.squads56===1;
+  const veteran58=endless&&!weekly56&&!G.secret&&lap54()>=33;
+  const triple=storm||depth>=6||depth===5&&s.squads56===1||veteran58&&phase===4&&!s.squads56;
   const ids=depth>=5&&s.squads56===1?raidTactics56.secondLine[G.map]:
     triple?[...pair,raidTactics56.support[G.map]]:pair;
   const lane=r.laneWidth,side=G.x<0?-1:G.x>0?1:s.serial%2?1:-1;
@@ -343,10 +345,11 @@ function planPair55(s,phase,left){
   const safe=center?side*lane:0;
   if(pairRoadBusy55(safe,span+.45)||raidRoadBusy(r.pairWind+r.pairFlight)||raidRoadBusy(span))return null;
   const escape=safe<0?'左道':safe>0?'右道':'中道';
-  const echo57=depth>=7&&left>=span+.8+r.pairFlight+r.pairBuffer;
-  const hint=echo57?'支援会回射 · 优先击破 · 走'+escape:
+  const dual58=veteran58&&triple;
+  const echo57=(depth>=7||dual58)&&left>=span+.8+r.pairFlight+r.pairBuffer;
+  const hint=dual58?'标记或击破支援 · 走'+escape:echo57?'支援会回射 · 优先击破 · 走'+escape:
     triple?(storm?'灾后夹击':'三怪夹击')+' · 先打支援 · 走'+escape:'① 红圈远射 · ② 橙圈近冲 · 走'+escape;
-  return {ids,span,safe,escape,hint,echo57,echoAt57:0,
+  return {ids,span,safe,escape,hint,echo57,echoAt57:0,dual58,
     shotX:center?0:side*lane,rushX:-side*lane,family:'pair:'+lap54()+':'+s.serial,
     cutoff:phaseEnds55()[phase]-.5,gun:null,blade:null,bolt:null};
 }
@@ -354,6 +357,7 @@ function armPair55(p,h){
   h.introduced54=true;
   if(h.support56){
     p.support=h;h.visibleUntil=p.span+5;
+    if(p.dual58)p.probe58={type:'object',ref:h};
     if(p.echo57)p.echoMove57={shot:monsterMoves53[p.ids[0]].shot,lanes:[0],track:0,flight:raidTactics55.pairFlight};
   }else if(h.move.shot){
     p.gun=h;
@@ -390,6 +394,11 @@ function supportShot57(p,t){
 function pairActive55(s,t){
   const p=s.pair55;
   if(!p)return false;
+  // 标记只拆掉本次支援的守护和未发射的回射。飞弹一旦离膛，仍须按原标记拦截或闪避。
+  if(p.dual58&&p.support?.live&&!p.support.passed&&!p.disarmed58&&legendKit56.marked(p.probe58)){
+    p.disarmed58=true;p.echo57=false;p.echoAt57=0;
+    pop('标记生效 · 守护与回射解除','#98ffdb',.42);
+  }
   const bolt=p.bolt?.live&&!p.bolt.passed;
   const shooter=p.gun.live&&!p.gun.fired,blade=p.blade.live&&!p.blade.passed;
   const left=blade?p.blade.left55:bolt?p.bolt.duration-p.bolt.age:
@@ -1038,11 +1047,15 @@ function markEscape55(p){
   const x=clamp((point.x+1)*W*.5,42,W-42),y=clamp((1-point.y)*H*.5+9,72,H-43);
   const text=(abs(p.safe-G.x)<.85?'保持':'走')+p.escape;
   ctx.save();
+  ctx.lineJoin='round';
+  ctx.translate(x,y);ctx.scale(touch?1.1:1,touch?1.1:1);
+  ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(14,0);ctx.lineTo(5,0);ctx.lineTo(5,8);
+  ctx.lineTo(-5,8);ctx.lineTo(-5,0);ctx.lineTo(-14,0);ctx.closePath();
+  ctx.lineWidth=4;ctx.strokeStyle='#053c33';ctx.stroke();ctx.fillStyle='#47ff9c';ctx.fill();
+  ctx.restore();ctx.save();
   ctx.lineJoin='round';ctx.textAlign='center';ctx.font='900 '+clamp(Math.min(W,H)*.024,14,20)+'px sans-serif';
-  ctx.beginPath();ctx.moveTo(x-12,y+2);ctx.lineTo(x,y-6);ctx.lineTo(x+12,y+2);
-  ctx.lineWidth=7;ctx.strokeStyle='#073849';ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#6effed';ctx.stroke();
   ctx.lineWidth=5;ctx.strokeStyle='#073849';ctx.strokeText(text,x,y+24);
-  ctx.fillStyle='#86fff1';ctx.fillText(text,x,y+24);ctx.restore();
+  ctx.fillStyle='#8affb8';ctx.fillText(text,x,y+24);ctx.restore();
 }
 function raidWarning53(h){
   if(h.passed||h.lead||h.d<(endless?.95:1.46))return;
@@ -1083,6 +1096,8 @@ function raidWarning53(h){
 }
 function raidLabel53(h){
   if(h.drill56)return h.bolt53==='rocket'?'备选 · 击落导弹':h.bolt53==='sting'?'训练 · 射断毒箭':'训练 · 击碎陨石';
+  if(h.support56&&h.pair55.dual58&&!h.passed)return h.pair55.disarmed58?'支援已瓦解':
+    h.pair55.echo57?'守护＋回射 · 可标记':'守护 · 可标记';
   if(h.support56&&!h.passed)return h.pair55.echo57?'支援 · 击破阻止回射':'支援 · 先击破守护者';
   if(h.pair55&&!h.fired&&!h.passed){
     if(h.bolt53)return (h.echo57?'③ 回射 · ':'① ')+boltTypes53[h.bolt53].name+' · 射碎';
@@ -1194,7 +1209,7 @@ function runReinforcement54(s,t){
 function shieldMate54(h){
   if(!endless||h.wave54===undefined)return null;
   return hazards.find(v=>v!==h&&v.live&&!v.passed&&!v.fired&&v.hp>0&&v.wave54===h.wave54&&
-    hasTrait54(v,'守护')&&abs(v.d-h.d)<=tideRules54.guardRadius);
+    !(v.support56&&v.pair55?.disarmed58)&&hasTrait54(v,'守护')&&abs(v.d-h.d)<=tideRules54.guardRadius);
 }
 function foeTraits54(h,t){
   if(!endless||h.passed||h.fired||!h.traits54.length)return;

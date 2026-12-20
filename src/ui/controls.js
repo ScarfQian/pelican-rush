@@ -39,9 +39,11 @@ function setScreen(inGame){
   bike.visible=groundShadow.visible=!inGame||game.chase;
   renderer.shadowMap.enabled=bike.visible&&!lowGraphics;
 }
-let stickPointer=null,aimPointer=null;
+let stickPointer=null,aimPointer=null,chargePointer58=null;
+let slideAim58=true;
+try{slideAim58=localStorage.getItem('pelican.rush.chargeAim58')!=='off'}catch{}
 function clearInput(){
-  keys.clear();releaseFire55();game.touchBoost=false;game.charge=0;game.charging=false;game.fire=false;game.throttle=game.steer=0;stickPointer=aimPointer=null;
+  keys.clear();releaseFire55();game.touchBoost=false;game.charge=0;game.charging=false;game.fire=false;game.throttle=game.steer=0;stickPointer=aimPointer=chargePointer58=null;
   $('stick').style.transform='translate(0,0)';
 }
 function release(){
@@ -94,7 +96,8 @@ function guideTab(tab){
     '<p>带数字的圆形金币可拾取 1、10 或 30 枚，结束时一起结算。成长组可使用永久升级和骑手被动，公平组只保留外观。两组的金币和经验进入同一存档，纪录分开保存。</p>'+
     '<p>收集小鱼、连击、特技和极限闪避都能充能。变身基础时长 '+impactRules.transformSeconds+' 秒，可悬浮、吸附道具和撞碎障碍，火力至少达到 5 级，积分翻倍。</p>',
     '<p>瞄准红靶得 100 分，金靶得 250 分。起跳射击有双倍基础分，3.2 秒内连续命中可延续连击。</p>'+
-    (endless?'<p><b>远征厅</b>　展开周赛航线查看首领弱点。每周三岛固定 5 级炮起步，通关后比较用时和得分。练习已遇见的首领，或开非排位，在选岛页保存并回港，24 小时内续玩。</p><p><b>深潮契约</b>　第 3 圈起，选岛后可以签约，随时可选常规航线。潮位 1 至 '+CONFIG.pacts.tideLaps57.length+' 分别从第 '+CONFIG.pacts.tideLaps57.join('、')+' 圈开放。第 '+CONFIG.pacts.alternateAt+' 秒会出现备用目标。达标再过关，每级潮位额外获得 10% 的基础航段收入。潮位 7 要留意支援回射，8 要留意岛屿回响，9 要警惕首领末击换道。第三周目或潮位 4 起，首领会用组合技。在红区即将命中的最后 0.22 秒横闪，可以打出极限反击。</p>':'')+
+    '<p><b>潮压齐射</b>　射中弱点、破甲、打断、击破精英或极限闪避可充能。满 100 后，下一次主炮命中敌人可追加三束齐射。周赛关闭齐射。</p>'+
+    (endless?'<p><b>深海速战</b>　在远征厅选专精，直接挑战三岛、16 圈、49 圈或已遇见的首领。速战只记本机成绩。战报的构筑页可以收藏配装，在远征厅带入试炼。</p><p><b>后期反制</b>　第 17 圈起优先破左侧部件可削弱重击，右侧可延长打断时间。遇到逆潮水幕，直击弱点可缩短持续时间，打断即可破幕。战后可选最多两项双刃技能，请留意代价。</p><p><b>远征厅</b>　展开周赛航线查看首领弱点。每周三岛固定 5 级炮起步，通关后比较用时和得分。练习已遇见的首领，或开非排位，在选岛页保存并回港，24 小时内续玩。</p><p><b>深潮契约</b>　第 3 圈起，选岛后可以签约，随时可选常规航线。潮位 1 至 '+CONFIG.pacts.tideLaps57.length+' 分别从第 '+CONFIG.pacts.tideLaps57.join('、')+' 圈开放。第 '+CONFIG.pacts.alternateAt+' 秒会出现备用目标。达标再过关，每级潮位额外获得 10% 的基础航段收入。潮位 7 要留意支援回射，8 要留意岛屿回响，9 要警惕首领末击换道。第三周目或潮位 4 起，首领会用组合技。在红区即将命中的最后 0.22 秒横闪，可以打出极限反击。</p>':'')+
     '<p><b>赛段委托</b>　完成上方目标，向左骑回 1 心，满血时获得护盾。居中或向右骑获得 5 秒双倍伤害。金色精英携带武器核心。海湾的机械章鱼破甲后瞄准双眼，打断蓄力可获得 2.4 秒易伤机会。看首领提示集火指定弱点，或利用炸药桶、灯带等机关。来不及就驶进安全区。</p>'+
     row('5 / 10 / 20 / 40 连击','×2 / ×3 / ×5 / ×8')+
     '<p><b>受伤与恢复</b>　路锥、香蕉皮、护栏、普通怪物和敌弹命中扣 1 心。货车、断桥落水、鲨鱼、触手重击、自爆怪、炸药桶和精英本体撞击扣 2 心。红心回 1 心，普通护盾抵挡一次。生命归零且没有保命遗物时结束本局。</p>'+
@@ -130,7 +133,7 @@ function showDialog(kind){
       viewButton.onclick=()=>inspectBuild('help');copy.appendChild(viewButton);
     }
   }else{
-    const mode=practice56?'首领试炼':weekly56?'每周三岛':solo56?'非排位远征':fairRide?'公平挑战':'成长';
+    const mode=isRush58()?rushMode58.label:isDrill58()?'构筑复练':practice56?'首领试炼':weekly56?'每周三岛':solo56?'非排位远征':fairRide?'公平挑战':'成长';
     $('heading').textContent=paused?'暂停 · '+mode:reason+' · '+mode;
     reportPages57(copy,kind,keep);
     if(paused)primary('play',R.cards.length?'返回选卡':'继续游戏');
@@ -146,16 +149,19 @@ function start(){
   musicNext=0;G.bossDrop=138;
   $('tools').hidden=false;$('draft').hidden=true;
   if(practice56){beginDrill56();return}
+  if(isRush58()&&startRush58())return;
+  if(G.rapid58){G.cores=3;checkCores();updateBar()}
   roadStream53('road',()=>{firstWave();
   for(const d of [32,50])spawnTarget(d);
   spawn('cone',-2.78,18);spawn('crate',2.81,26);spawn('rail',-2.62,39);
   loot('coin',0,15.5);loot('coin',0,18.1);loot('core',0,11.8);loot('fish',0,6);loot('fish',0,8.3);loot('shield',-2.84,27);
   });
   setScreen(true);
-  if(!endless||!offerRules.start){captureMouse();sound('go')}
+  const opening58=endless&&offerRules.start&&!(isRush58()&&R.order.length);
+  if(!opening58){captureMouse();sound('go')}
   say(endless?(regionName53()+' · '+region53().advice):(touch?'摇杆控制骑行 · 点按射击 · 起跳后再按展翼':'左键射击 · 空格跳跃 · Q / E 闪避 · R 变身'),4.22);
   cameraRace(0);actorStep(0,0);coast(0,0,false);roadFrame();drawHud();
-  if(endless){queueReward('start',offerRules.start);render();startChoices()}
+  if(opening58){queueReward('start',offerRules.start);render();startChoices()}
   if(G.state==='race')resumeFrames();
 }
 function pause(){
@@ -168,6 +174,7 @@ function resume(){
   hideDialog();G.state='race';resumeFrames();clearInput();captureMouse();audioOn();sound('tap');
 }
 function home(){
+  rushMode58=null;drillKit58=null;rapidStart58=false;
   weekly56=practice56=solo56=false;
   $('draft').hidden=true;cleanBattle();clearBuild();updateBar();
   release();eventOff();G.state='home';G.chase=false;G.x=0;G.dx=0;G.lean=0;G.v=8;
@@ -183,6 +190,7 @@ function home(){
 function endGame(result){
   if(G.state==='end')return;
   R.pending.length=0;
+  if(isRush58())recordRush58();
   G.state='end';G.fire=false;reason=result;
   // 先让当前命中结算返回，避免遍历机关时提前释放整座岛。
   if(endless)queueMicrotask(()=>{if(G.state==='end')resetHazards53()});
@@ -219,7 +227,7 @@ document.addEventListener('pointerlockerror',()=>{
   if(game.state==='race'&&!locked())say('移动鼠标瞄准，按住左键连射',2);
 });
 window.addEventListener('keydown',e=>{
-  if(window.PRBoard?.isOpen()||$('bayAsk').open||$('harbor56').open||$('settingsPort57').open)return;
+  if(window.PRBoard?.isOpen()||$('bayAsk').open||$('harbor56').open||$('arsenal58').open||$('settingsPort57').open)return;
   if(bayOpen){if(e.code==='Escape'){e.preventDefault();closePort()}return}
   if(journeyKey53(e)||choiceKey(e))return;
   if(e.repeat&&['Space','Enter','KeyJ','KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)&&!keys.has(e.code)){e.preventDefault();return}
@@ -318,4 +326,23 @@ function bindPad(id,down,up){
 }
 bindPad('slideL',()=>dodge(-1));bindPad('slideR',()=>dodge(1));
 bindPad('jump',()=>jump());bindPad('boost',()=>G.touchBoost=true,()=>G.touchBoost=false);
-bindPad('charge',chargeStart,chargeEnd);bindPad('ult',transform);
+// 拇指按住蓄力键即可相对拖瞄，避免用第三根手指控制准星。
+$('charge').addEventListener('pointerdown',e=>{
+  if(G.state!=='race'||chargePointer58)return;
+  e.preventDefault();e.stopPropagation();
+  chargePointer58={id:e.pointerId,x:e.clientX,y:e.clientY,ax:G.aimX,ay:G.aimY};
+  $('charge').setPointerCapture(e.pointerId);chargeStart();
+});
+$('charge').addEventListener('pointermove',e=>{
+  const p=chargePointer58;
+  if(!p||p.id!==e.pointerId||!slideAim58||G.state!=='race')return;
+  G.aimX=clamp(p.ax+(e.clientX-p.x)*3.6/W,-.985,.985);
+  G.aimY=clamp(p.ay+(e.clientY-p.y)*3.6/H,-.985,.985);
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('charge').addEventListener(type,e=>{
+  if(chargePointer58?.id!==e.pointerId)return;
+  chargePointer58=null;
+  if(type==='pointerup'&&G.state==='race')chargeEnd();
+  else{G.charge=0;G.charging=false}
+});
+bindPad('ult',transform);

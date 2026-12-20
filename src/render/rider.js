@@ -44,6 +44,9 @@ for(const z of [-.98,.98]){
   }
 }
 const hub=[0,axleY,axleZ], seat=[0,1.129,.338], headTube=[0,1.18,-.771];
+// 前叉依前轴压缩，车把依立管转动。各自合批后再接上活动部件。
+const forkPivot58=group(bike,0,.55,-.98),forkParts58=group(forkPivot58,0,-.55,.98);
+const stemPivot58=group(bike,0,1.457,-.694),barParts58=group(stemPivot58,0,-1.457,.694);
 rod(chassis,cyclePaint.frame,hub,seat,.055,.057);
 rod(chassis,cyclePaint.frame,hub,[0,.965,-.824],.073,.062);
 rod(chassis,cyclePaint.frame,seat,headTube,.056);
@@ -58,11 +61,12 @@ rod(chassis,cyclePaint.cap,[0,.686,-.274],[0,.703,-.307],.074);
 for(const s of [-1,1]){
   curve(chassis,cyclePaint.frame,[[0,1.08,.32],[s*.103,.946,.49],[s*.105,.55,.98]],.033);
   rod(chassis,cyclePaint.frame,[s*.10,.55,.98],[s*.082,axleY,axleZ],.034);
-  curve(chassis,cyclePaint.fork,[[s*.044,.94,-.819],[s*.099,.823,-.857],[s*.103,.637,-.906],[s*.10,.55,-.98]],.038);
-  curve(chassis,cyclePaint.bar,[[0,1.457,-.694],[s*.088,1.458,-.72],[s*.31,1.65,-.84],[s*.513,1.645,-.818]],.028);
-  rod(chassis,ink,[s*.316,1.647,-.839],[s*.535,1.645,-.811],.047);
-  rod(chassis,cyclePaint.cap,[s*.503,1.645,-.816],[s*.545,1.645,-.81],.048);
-  curve(chassis,tyre,[[s*.291,1.642,-.848],[s*.305,1.50,-1.038],[s*.13,1.256,-1.084],[s*.058,.94,-.834]],.009);
+  curve(forkParts58,cyclePaint.fork,[[s*.044,.94,-.819],[s*.099,.823,-.857],[s*.103,.637,-.906],[s*.10,.55,-.98]],.038);
+  rod(forkParts58,alloy,[s*.099,.636,-.907],[s*.099,.756,-.876],.042);
+  curve(barParts58,cyclePaint.bar,[[0,1.457,-.694],[s*.088,1.458,-.72],[s*.31,1.65,-.84],[s*.513,1.645,-.818]],.028);
+  rod(barParts58,ink,[s*.316,1.647,-.839],[s*.535,1.645,-.811],.047);
+  rod(barParts58,cyclePaint.cap,[s*.503,1.645,-.816],[s*.545,1.645,-.81],.048);
+  curve(barParts58,tyre,[[s*.291,1.642,-.848],[s*.305,1.50,-1.038],[s*.13,1.256,-1.084],[s*.058,.94,-.834]],.009);
   const crank=group(bike,s*.184,axleY,axleZ);
   rod(crank,alloy,[0,0,0],[0,crankLen,0],.031,.024);
   rod(crank,alloy,[0,crankLen,0],[s*.16,crankLen,0],.022);
@@ -120,7 +124,7 @@ function waterGun(p){
 }
 const gun=waterGun(bike);
 gun.position.set(.25,1.532,-.955);gun.scale.setScalar(.81);
-rod(chassis,ink,[.245,1.596,-.797],[.245,1.531,-1.05],.039);
+rod(barParts58,ink,[.245,1.596,-.797],[.245,1.531,-1.05],.039);
 
 
 // 两个视角都在羽翼末端留出腕饰的挂点，避开静态部件的合批。
@@ -255,6 +259,23 @@ function helmetStripe(left,right,c){
 helmetStripe(-.086,.086,0xfff9de);helmetStripe(-.145,-.115,0xffc339);helmetStripe(.115,.145,0xffc339);
 bike.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
 batch(body);batch(chassis);batch(helmet);batch(bill);batch(gun);wheelsets.forEach(batch);
+batch(forkParts58);batch(barParts58);
+barParts58.add(gun);
+chassis.add(stemPivot58,bird,...cranks);
+for(const leg of legs)chassis.add(leg.thigh,leg.shin,leg.knee,leg.foot);
+wheelsets[0].rotation.order='YXZ';
+// 此文件也用于独立领奖台，运动接口只读调用者传入的量。
+function flexBike58(load,steer,kick,shock){
+  const a=load/1.80,c=cos(a),s=sin(a);
+  chassis.rotation.x=-a;
+  chassis.position.set(0,.55*(1-c)-.98*s,.98*(1-c)+.55*s);
+  forkPivot58.scale.set(1,c-1.799*s/.39,1+(.39*s+1.799*(1-c))/.161);
+  forkPivot58.rotation.y=-steer*.65;
+  wheelsets[0].rotation.y=-steer;
+  stemPivot58.rotation.set(-.026*shock,-steer,-.075*steer);
+  gun.position.set(.25,1.532+.016*kick,-.955+.113*kick);
+  gun.rotation.x=.101*kick;
+}
 
 // 每位骑手的腕章也用于近景。轮廓依次为火焰、冰晶、闪电、螺母、手里剑、锚、王冠。
 function riderEmblem(id){
@@ -366,8 +387,10 @@ function makeRiderKit(id){
 }
 
 let wheelPhase=0,pedalPhase=.68;
+// 两条腿依次解算，跨帧复用中间向量。每份领奖台模型各有自己的缓存。
+const joints58={hip:new V(),ankle:new V(),delta:new V(),normal:new V(),segment:new V()};
 function reposition(o,a,b){
-  const d=b.clone().sub(a);
+  const d=joints58.segment.copy(b).sub(a);
   o.position.copy(a).addScaledVector(d,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(up,d.normalize());
 }
 function pedal(dt,v,t,lean){
@@ -385,13 +408,14 @@ function pedal(dt,v,t,lean){
     crank.rotation.x=-a;
     foot.position.set(s*.307,axleY+crankLen*cos(a),axleZ-crankLen*sin(a));
     foot.rotation.x=.114*sin(a-.44);
-    const hip=new V(s*.31,1.564+bob,.25);
-    const ankle=foot.position.clone().add(new V(0,.094,.059));
-    const delta=ankle.clone().sub(hip),d=delta.length();
+    const hip=joints58.hip.set(s*.31,1.564+bob,.25);
+    const ankle=joints58.ankle.set(foot.position.x,foot.position.y+.094,foot.position.z+.059);
+    const delta=joints58.delta.copy(ankle).sub(hip),d=delta.length();
     const along=(.627**2-.665**2+d*d)/(2*d);
     const out=Math.sqrt(Math.max(.003,.627**2-along*along));
-    const mid=hip.clone().addScaledVector(delta,along/d).addScaledVector(new V(0,-delta.z,delta.y),out/d);
-    knee.position.copy(mid);reposition(thigh,hip,mid);reposition(shin,mid,ankle);
+    const normal=joints58.normal.set(0,-delta.z,delta.y);
+    const mid=knee.position.copy(hip).addScaledVector(delta,along/d).addScaledVector(normal,out/d);
+    reposition(thigh,hip,mid);reposition(shin,mid,ankle);
   }
   ribbons.forEach((o,i)=>{
     const pos=o.geometry.attributes.position;

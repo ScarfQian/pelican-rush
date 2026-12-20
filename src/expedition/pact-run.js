@@ -9,7 +9,7 @@ function riskNote57(tide,mapIndex){
   return effects.join(' · ')+'。<br>';
 }
 function resetPactRun56(){
-  Object.assign(G,{startLook56:{...profile.equipped},tide56:practice56?drill56.tide:0,topTide56:0,pacts56:0,pactTotal56:0,pactCoins56:0,provision56:false,
+  Object.assign(G,{startLook56:{...profile.equipped},tide56:practice56?drill56.tide:G.rapid58?maxTide56(3):0,topTide56:0,pacts56:0,pactTotal56:0,pactCoins56:0,provision56:false,
     counters56:0,attempts56:0,counterTypes56:[0,0,0],exposedTime56:0,bossTime56:0,
     cloakNext56:0,guards56:{},taken56:{},recovery56:{},laps56:[],targetHits:0,contractsDone:0,preferTide56:null});
   if(weekly56)G.level=5;
@@ -48,7 +48,7 @@ function settlePact56(base){
   G.laps56.push({map:G.map,hp:G.hp,tide,won,ms:G.lastWin.ms,clean:G.lastWin.clean});
 }
 function tideChoice56(i,candidates){
-  const max=maxTide56(G.voyages+1);
+  const max=maxTide56(Math.max(G.rapid58?3:1,G.voyages+1));
   const launch=t=>{G.tide56=t;enterRegion53(i)};
   if(!max){launch(0);return}
   let level=Math.min(max,G.preferTide56||max);

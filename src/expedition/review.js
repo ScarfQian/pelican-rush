@@ -76,9 +76,9 @@ function reportPages57(copy,kind,keep){
   const title=(node,text)=>add(node,'<h3>'+text+'</h3>');
   const higher=G.score>best,survived=Math.floor(G.elapsed)>longestRun;
   const payout=!paused&&regular?bayReceipt():'';
-  const mode=practice56?CONFIG.bosses[drill56.boss].name:weekly56?'每周三岛':endless?regionName53():quick?'限时挑战':'海湾冒险';
+  const mode=isRush58()?rushMode58.label:practice56?CONFIG.bosses[drill56.boss].name:weekly56?'每周三岛':endless?regionName53():quick?'限时挑战':'海湾冒险';
   const lap=practice56?drill56.lap:G.voyages+Number(!G.secret&&!G.bossWon);
-  const progress=endless?(weekly56?'已通过 '+G.voyages+' / 3 岛':'第 '+Math.max(1,lap)+' 圈'):(paused?'剩余 '+Math.ceil(G.time)+' 秒':stages[G.stage]||mode);
+  const progress=isRush58()?'通过 '+G.rushCleared58+' / '+rushMode58.laps.length+' 站':endless?(weekly56?'已通过 '+G.voyages+' / 3 岛':'第 '+Math.max(1,lap)+' 圈'):(paused?'剩余 '+Math.ceil(G.time)+' 秒':stages[G.stage]||mode);
   add(overview,'<div class="reportLead57">'+mode+' · '+progress+'</div><div id="points">'+bayNum(G.score)+'</div>');
   if(paused){
     const options=document.createElement('div');options.id='pauseOptions';overview.appendChild(options);
@@ -94,7 +94,7 @@ function reportPages57(copy,kind,keep){
   add(overview,stats([[weekly56?'三岛竞速':'本局用时',weekly56?league.sprintTime57(Math.round(G.sprintMs57)):timeLabel(G.elapsed)],['骑行距离',number(G.distance)+' m'],
     ['击败怪物',G.defeated],['剩余生命',G.hp+' / '+G.maxHp]]));
   if(endless){
-    if(!practice56)add(overview,line('通关圈数 / 击败首领 / 无伤',G.voyages+' / '+G.bossCount+' / '+G.flawless));
+    if(!practice56)add(overview,line('通关圈数 / 击败首领 / 无伤',(isRush58()?G.rushCleared58:G.voyages)+' / '+G.bossCount+' / '+G.flawless));
     add(overview,line('周目 / 阶级',G.cycle+' / '+(G.rank+1))+
       line('武器 / 核心','Lv.'+G.level+' · '+coreMeter())+runReport56('overview'));
     if(paused&&R.pending.length)add(overview,line(R.cards.length?'本次剩余选卡':'休整时选卡',R.pending.length+' 次'));
@@ -107,10 +107,10 @@ function reportPages57(copy,kind,keep){
       add(overview,payout);
     }
     if(solo56)add(overview,'<p>非排位远征只记录本机成绩和养成。</p>');
-  }else add(overview,'<p>'+(practice56?'首领试炼不计入排名和养成。':'每周三岛通关后参与周榜，不计入基地成长。')+'</p>');
+  }else add(overview,'<p>'+(isRush58()?(G.rushWrite58===false?'本机存储不可用，成绩未保存。':'速战单独记录本机成绩，不计入排名和养成。'):practice56?'首领试炼不计入排名和养成。':'每周三岛通关后参与周榜，不计入基地成长。')+'</p>');
   if(!paused)onlineReceipt(overview);
   else{
-    const exit=practice56?'结束试炼 · 无奖励':weekly56?'退出三岛 · 本局不上榜':
+    const exit=isRush58()?'退出速战 · 本次不记成绩':practice56?'结束试炼 · 无奖励':weekly56?'退出三岛 · 本局不上榜':
       G.elapsed>=BAY.earn.minimumExit?'结束并结算 · +'+bayNum(bayRewards().coins)+' 金币起':'结束骑行 · 未满 '+BAY.earn.minimumExit+' 秒无奖励';
     button(overview,exit,()=>quitMode56(false),'reportBtn57 stop57');
   }
@@ -172,6 +172,7 @@ function reportPages57(copy,kind,keep){
     }
     add(build,'<details class="powerPanel54"><summary>全部武器招式与形态能力</summary>'+powerSummary54()+'</details>');
   }
+  reportExtras58(overview,damage,defense,build,paused,button);
   select(Object.hasOwn(names,keep)?keep:'overview',false);
 }
 

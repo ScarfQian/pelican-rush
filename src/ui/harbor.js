@@ -2,8 +2,11 @@ let drill56=null;
 function launchMode56(mode){
   if(!['home','end'].includes(G.state)||window.PRBoard?.isOpen())return;
   if($('harbor56').open)$('harbor56').close();
-  weekly56=mode==='weekly';practice56=mode==='practice';solo56=mode==='solo';
-  fairRide=weekly56||practice56||profile.fair;
+  rapidStart58=mode==='rapid'&&!profile.fair&&profile.maxVoyages54>=8;
+  if(mode!=='rush')rushMode58=null;
+  if(mode!=='replay')drillKit58=null;
+  weekly56=mode==='weekly';practice56=mode==='practice'||mode==='replay';solo56=mode==='solo'||mode==='rush'||rapidStart58;
+  fairRide=weekly56||practice56||mode==='rush'||profile.fair;
   modeSelect('endless');start();
 }
 function startWeekly56(){launchMode56('weekly')}
@@ -30,6 +33,12 @@ function routePreview57(){
 }
 function checkpointNote57(){
   const slot=readCheckpoint56(),note=$('resumeNote57');
+  $('rapid58').hidden=profile.fair||profile.maxVoyages54<8;
+  $('oldSlot58').hidden=true;
+  try{
+    const old=JSON.parse(localStorage.getItem('pelican.rush.suspended.v5.7'));
+    $('oldSlot58').hidden=!(old?.rules==='5.7'&&old.expires>Date.now());
+  }catch{}
   note.hidden=!slot;$('resume56').hidden=!slot;
   if(!slot){
     $('dockNote56').textContent=(profile.fair?'公平':'成长')+'装备规则 · 当前没有续玩点';
@@ -48,6 +57,8 @@ function openHarbor56(review=false){
   const panel=$('harbor56');
   panel.classList.toggle('drillOnly57',drillOnly);
   panel.querySelector('.routes56').hidden=drillOnly;
+  $('rushPanel58').hidden=drillOnly;
+  if(!drillOnly)refreshRush58();
   $('routes56').textContent=drillOnly?'首领试炼':'远征厅';
   if(!drillOnly){checkpointNote57();routePreview57()}
   function select(id,items){
@@ -93,6 +104,7 @@ $('voyages56').onclick=$('weekTicket57').onclick=()=>openHarbor56();
 $('back56').onclick=()=>$('harbor56').close();
 $('weekly56').onclick=startWeekly56;
 $('solo56').onclick=()=>launchMode56('solo');
+$('rapid58').onclick=()=>launchMode56('rapid');
 $('resume56').onclick=resumeCheckpoint56;
 $('practice56').onclick=()=>{
   const boss=+$('enemy56').value;
@@ -126,6 +138,7 @@ function beginDrill56(){
     const route=recipeMap.get(build);
     for(const id of route.requires)for(let l=0;l<buildRules.maxLevel;l++)applyCard(spec(id));
   }
+  if(isDrill58())restoreKit58(drillKit58);
   resetPower54();updateBar();setExpeditionScenery();firstWave(false);nextStage(3);setScreen(true);
   cameraRace(0);actorStep(0,0);coast(0,0,false);roadFrame();
   say('练习 · '+CONFIG.bosses[boss].name+' · 第 '+lap+' 圈',3.5);
@@ -142,8 +155,8 @@ function runReport56(page='all'){
     const row=document.createElement('p');row.textContent=label+'　'+content;report.appendChild(row);
   };
   const overview=page==='all'||page==='overview';
-  if(overview&&!practice56&&!weekly56&&G.tide56&&!G.secret)add(pactName56(G.map),'潮位 '+G.tide56+' · '+(G.pactReady56?'公路已达标':pactGoal56(G.map,G.tide56)));
-  if(overview&&!practice56&&!weekly56)add('契约',G.pactTotal56+' 份 · 最高 '+G.topTide56+' 级 · 高阶 '+G.pacts56+' 份 · 奖金 '+G.pactCoins56);
+  if(overview&&!practice56&&!weekly56&&!(isRush58()&&rushMode58.bosses)&&G.tide56&&!G.secret)add(pactName56(G.map),'潮位 '+G.tide56+' · '+(G.pactReady56?'公路已达标':pactGoal56(G.map,G.tide56)));
+  if(overview&&!practice56&&!weekly56&&!isRush58())add('契约',G.pactTotal56+' 份 · 最高 '+G.topTide56+' 级 · 高阶 '+G.pacts56+' 份 · 奖金 '+G.pactCoins56);
   if(overview&&name)add('当前专精',name);
   if((page==='all'||page==='damage')&&boss){
     add('首领战',boss.toFixed(1)+' 秒 · 可攻击 '+G.exposedTime56.toFixed(1)+' 秒（'+Math.round(G.exposedTime56/boss*100)+'%）');

@@ -1,7 +1,7 @@
 // 八岛的运动远景与沿途细节。三组实例跨路段复用，独立于怪物、碰撞、掉落和赛道随机流。
 const islandMotion57=(()=>{
   let root,facet,stroke,glow,dummy,route,origin,part=0,variant=0,boss=false;
-  let t=0,s=0,q=0,wind=0;
+  let t=0,s=0,q=0,wind=0,cover58=0;
   const fract=a=>a-Math.floor(a);
   const noise=i=>fract(sin(73.41*i+51.95)*9139.6);
   const sides=[-1,1];
@@ -49,13 +49,18 @@ const islandMotion57=(()=>{
     const surface=water.position.y,foam=variant===2?0xffe3b2:0xeaffff;
     for(let i=0;i<4+q*2;i++){
       const side=i%2&&part===2?1:-1,d=fract(i*.38197-s/81)*81-3;
-      const phase=fract(t*.29+i*.42),h=(.49+wind*.45)*sin(phase*PI);
+      const phase=fract(t*.29+i*.42),h=(.49+wind*.45+(variant===1?.31:0))*sin(phase*PI);
       const x=deltaX(d)+side*(8.2+noise(i)*7.4+(1-phase)*3);
       for(let j=-2;j<=2;j++){
         const h1=h*(1-.11*j*j),z=-d+1.12*j;
         put(facet,variant===2?0xff9868:0x37d9e5,x+side*j*j*.21,surface+h1*.34,z,.72,.16+h1,1.23,side*j*.26);
         if(j===0||q>0&&abs(j)===1)
           put(facet,foam,x+side*(.21*j*j-.12),surface+h1*1.28+.12,z,.45,.086+h1*.15,1.08,side*j*.26);
+        if(q>0&&phase>.23&&phase<.88){
+          const spray=sin((phase-.23)*PI/.65);
+          put(stroke,foam,x+side*(j*j*.21-.84*phase),surface+.12+h1*(1+.71*spray),z,
+            .064,.073,.83*spray,side*j*.26,.35*sin(j),.29*cos(t*3+j));
+        }
       }
     }
     for(let j=0;j<3+q*3;j++){
@@ -65,6 +70,16 @@ const islandMotion57=(()=>{
   }
   // 雨林的树叶在冠层与桥边之间翻转。斜光落在路肩外，暴雨时收窄。
   function jungle(){
+    // 树冠向内垂下的复叶只占上方两角。叶尖的小光点随枝条一起摆动。
+    for(let i=0;i<3+q;i++){
+      const side=i%2?1:-1,d=fract(.17+i*.38-s/58)*58+2,a=t*.83+i;
+      const x=deltaX(d)+side*(7.6+.35*cos(a)),y=levelY(d)+8.64+sin(i*2.31);
+      for(let j=0;j<=q+1;j++){
+        const b=j*.39,x1=x-side*b*1.4,y1=y-b*b*.77+.18*sin(1.6*a+b);
+        put(facet,j%2?0x29763b:0x5ba73a,x1,y1,-d+.4*j,.94,.21,.48,side*b,side*(.23+b*.32));
+        if(q>1)put(facet,variant===2?0xffdc6c:0xc4e76d,x1,y1-.14,-d+.4*j+.16,.38,.044,.11,side*b,side*(.23+b*.32));
+      }
+    }
     for(let i=0;i<4+q*4;i++){
       const side=i%2?-1:1,d=fract(noise(i+3)-s/43)*43-2,a=t*1.63+i*2.81;
       const x=deltaX(d)+side*(6.72+2.27*noise(i+18))+.65*sin(a);
@@ -107,6 +122,10 @@ const islandMotion57=(()=>{
   function ice(){
     tyre();
     const drift=G.skid>0||G.brake>0||G.driftPower54>0;
+    if(drift&&q&&G.grounded&&G.chase)for(let i=0;i<4*q;i++){
+      const f=fract(t*2.47+i*.37),side=i%2?1:-1;
+      put(facet,i%3?0xf4ffff:0x95fcff,G.x+side*f*.93,.11+2.5*f*(1-f),.93+f*1.22,.054,.088,.12,t*1.7+i,side*3*f);
+    }
     for(let i=0;i<8+q*5;i++){
       const side=i%2?1:-1,d=fract(noise(i+91)-s/39)*39;
       const x=deltaX(d)+side*(5.93+noise(i)*1.43),y=levelY(d);
@@ -127,6 +146,17 @@ const islandMotion57=(()=>{
   // 近处冒泡，远处的火山按弹道喷射熔岩。热度只改变亮度、喷发高度和色彩。
   function lava(){
     const heat=boss?.55:clamp(routeHazards53.heat()/100,0,1);
+    // 地热形成的折光带只放在路旁喷口上方，避开瞄准线。
+    for(let j=0;j<q*2;j++){
+      const side=j%2?-1:1,d=fract(.23+j*.381-s/48)*48+3;
+      const x=deltaX(d)+side*7.76,y=levelY(d);
+      for(let k=0;k<3;k++){
+        const u=fract(t*.61+k*.31+j*.17);
+        put(facet,k?0xffb354:0xff7441,x+.45*sin(t*4+k*1.7),y+.35+u*(1.92+heat),-d,
+          .87*(1-u)+.11,.035,.22,.23*k,.16*sin(t*2.8+k));
+      }
+      mist(0xff8a40,x,y+1.17,-d,1.45,3.7+heat,.17*sin(t*3+j));
+    }
     for(let i=0;i<6+q*4;i++){
       const d=fract(i*.271-s/57)*57,side=i%2?1:-1;
       const x=deltaX(d)+side*(6.88+noise(i+5)*1.36),y=levelY(d)-.56;
@@ -137,10 +167,15 @@ const islandMotion57=(()=>{
       if(i%3===0)mist(0xff7b14,x,y+1.02,-d,3.1,3.67+heat);
     }
     const x=origin.x+(part===2?5:-18),y=origin.y+(part===2?21:15),z=origin.z-3;
-    mist(0xff7938,x,y+1,z+3,18,10+heat*8);
+    const eruption=Math.pow(Math.max(0,sin(t*.93+.3)),4);
+    mist(0xff7938,x,y+1,z+3,18,10+heat*8+eruption*5);
+    for(let j=0;j<q*2;j++){
+      const f=fract(.18*t+j*.37);
+      mist(variant===2?0x9996ad:0x72394a,x+f*9+sin(j*2),y+3+f*11,z+2,4+f*8,3+f*4);
+    }
     for(let j=0;j<6+q*4;j++){
       const a=fract(t*.46+noise(68+j)),r=.12+.4*(1-a);
-      put(facet,j%3?0xffaf30:0xff5828,x+sin(j*3.51)*a*12,y+4*a*(1-a)*(6+heat*5),z+a*6,
+      put(facet,j%3?0xffaf30:0xff5828,x+sin(j*3.51)*a*12,y+4*a*(1-a)*(6+heat*5+eruption*5),z+a*6,
         r,r*1.92,r,j,-.66*sin(j));
     }
   }
@@ -154,6 +189,11 @@ const islandMotion57=(()=>{
       const f=fract(t*(.51+.14*wind)+i*.381);
       put(facet,variant===2?0xffc58b:0xffedb6,x-side*(1.1-f*.92),y+.67*r+.42*sin(PI*f),-d+f,
         .64+f*.71,.051,.19,.36,.19*side);
+      for(let k=0;k<q;k++){
+        const u=fract(f*.77+k*.29);
+        put(facet,variant===2?0xef9e94:0xffdb84,x-side*(.87+u),y+.68*r+.27*k+.26*sin(u*PI),-d+u*2,
+          1.52-u,.044,.2,.47-.13*k,.18*side);
+      }
     }
     for(let j=0;j<1+(q>1?1:0);j++){
       const x=origin.x+(j?-19:14)+sin(t*.41+j)*3,z=origin.z+30-j*11;
@@ -169,9 +209,10 @@ const islandMotion57=(()=>{
     const emp=boss?0:clamp(routeHazards53.emp(),0,1);
     const hue=emp>.01?0xe6ffff:variant===1?0xffb52e:0x58fcff;
     for(let i=0;i<5+q*3;i++){
-      const d=fract(i/(5+q*3)-(s+t*3.1)/58)*58,angle=yawAt(d);
+      const d=fract(i/(5+q*3)-(s+t*(variant===2?6.4:3.1))/58)*58,angle=yawAt(d);
       const x=deltaX(d),y=levelY(d),w=widthAt(d);
       for(const side of sides){
+        if(variant===1&&!emp&&(i+side)%3)continue;
         const color=side===1||emp>0?hue:0xff59cd;
         put(stroke,color,x+side*(w+.12),y+.68,-d,.146,.111,1.57+emp*1.41,angle);
         put(stroke,color,x+side*(w+.75),y+.91,-d,.15,.19,1.11,angle);
@@ -192,10 +233,28 @@ const islandMotion57=(()=>{
   }
   function ghost(){
     const lit=G.lit>0,lamp=lit?0xffedac:variant===1?0xff8387:0x7affe8;
+    // 灯船在水面上独立摇荡，灯塔点亮后船灯转暖，船舷的低雾随之退散。
+    const boatX=origin.x-17+3.65*sin(t*.23),boatY=water.position.y+.93+.32*sin(t*1.32);
+    const boatZ=origin.z+32+3.2*cos(t*.31),tilt=.055*cos(t*1.32);
+    put(facet,0x342841,boatX,boatY,boatZ,6.7,1.52,1.91,0,tilt);
+    put(stroke,0x654859,boatX,boatY+1,boatZ,10.84,.41,2.06,0,tilt);
+    for(const side of sides){
+      const x=boatX+side*2.11,y=boatY+1+side*2.11*tilt,h=side>0?9.4:7.31;
+      put(stroke,0x493649,x,y+h*.5,boatZ,.24,h,.28,0,tilt);
+      put(stroke,0x745564,x,y+h-.58,boatZ,4.6,.18,.22,0,tilt);
+      for(let k=-1;k<=1;k++){
+        const len=h*(.48+.071*cos(k*4+side));
+        put(stroke,side>0?0x426574:0x345065,x+1.22*k,y+h-.71-len*.5,boatZ+.4+.31*cos(k+t),
+          1.24,len,.14,.24*sin(k+t*.74),tilt);
+      }
+      put(facet,lamp,x,y+h+.35,boatZ,.28,.48,.28);
+      mist(lamp,x,y+h+.35,boatZ+.27,2.73,2.4);
+    }
+    for(let j=-3;j<=3;j++)put(stroke,lamp,boatX+1.18*j,boatY+.31+j*tilt,boatZ+1.65,.48,.41,.32);
     for(let i=0;i<5+q*2;i++){
       const side=i%2?1:-1,d=fract(noise(i+22)-s*.009)*70+3;
       const x=deltaX(d)+side*(9.6+1.52*sin(.67*t+i)),y=levelY(d)+.3+sin(i+t*.32);
-      if(!lit||i%3===0)mist(variant===1?0x995c7b:0x96bbc9,x,y,-d,9,1.66+wind+i%3);
+      if(!lit||i%3===0)mist(variant===1?0x995c7b:0x96bbc9,x,y,-d,9,1.66+wind+i%3+(variant===2?1.41:0));
       const a=t*1.22+i,h=y+1.72+.37*cos(1.3*a);
       put(facet,lamp,x+.32*sin(a),h,-d,.119,.36,.163,0,.23*cos(a));
       if(q>0&&i%2)mist(lamp,x,h,-d+.15,1.35,1.79);
@@ -211,6 +270,12 @@ const islandMotion57=(()=>{
   const boltX=[0,-1.72,.48,-1.42,.68,-1.94],boltY=[0,-5.91,-5.22,-10.9,-10.15,-16];
   function skyWind(){
     const flying=G.flying,cloud=variant===2?0xffd9cc:0xd7fbff;
+    for(let i=0;i<3+q*2;i++){
+      const side=i%2?1:-1,d=fract(.41*i-(s*.57+t*1.9)/81)*81+1;
+      const x=deltaX(d)+side*(12.5+3*sin(i+t*.37)),y=-5.96+2.1*sin(i*2.31+t*.4);
+      put(facet,variant===1?0x7c8eba:0xb8c8eb,x,y,-d,7.4,2.48,5.5);
+      for(let j=-1;j<=1;j++)put(facet,cloud,x+j*2.63,y+1+.93*cos(j*2.8),-d+.4*j,3.6,1.95,4.8);
+    }
     for(let i=0;i<4+q*2;i++){
       const side=i%2?1:-1,d=fract(noise(i+27)-(s+t*4)/57)*57;
       const a=t*.91+i*3.5;
@@ -232,11 +297,16 @@ const islandMotion57=(()=>{
       mist(0xd7ffff,x,y,z+4,14*flash,9*flash);
       if(thunder)for(let j=1;j<boltX.length;j++)
         line(0xebffff,x+side*boltX[j-1],y+boltY[j-1],z+3,x+side*boltX[j],y+boltY[j],.22*flash);
+      if(thunder&&q>1){
+        line(0xacdcff,x+side*boltX[2],y+boltY[2],z+3,x+side*4,y-8,.12*flash);
+        line(0xacdcff,x+side*4,y-8,z+3,x+side*3.1,y-10.7,.084*flash);
+      }
     }
   }
   const routes={bay,jungle,ice,lava,sand,neon,ghost,sky:skyWind};
-  function reset(key='',anchor=null,leg=0,weather=0,battle=false){
+  function reset(key='',anchor=null,leg=0,weather=0,battle=false,cover=0){
     route=routes[key];origin=anchor;part=leg;variant=weather;boss=battle;
+    cover58=cover;
     last=-1;used=head=0;
     if(route)prepare();
     if(root)root.visible=!!route;
@@ -244,7 +314,7 @@ const islandMotion57=(()=>{
   function update(clock,scroll){
     if(!route)return;
     q=reduced?0:fxQuality57();t=clock;s=scroll;
-    wind=clamp(G.stormPulse||0,0,1);
+    wind=clamp((G.stormPulse||0)+cover58*.104,0,1);
     facet.count=stroke.count=glow.count=0;
     route();
     for(const o of root.children){

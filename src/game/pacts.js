@@ -19,7 +19,7 @@ function resetPact56(){
   G.pact56=null;
   // 换岛时立即清掉上一岛的进度条，保留赛段委托及其补给。
   clearPactPanel56($('place'));
-  if(!endless||G.secret||weekly56||practice56||!pactDepth56(G.tide56))return;
+  if(!endless||G.secret||weekly56||practice56||isRush58()&&rushMode58.bosses||!pactDepth56(G.tide56))return;
   const map=G.map,tide=pactDepth56(G.tide56),row=pactRules56.islands[map];
   if(!row)return;
   // 配置行依次是事件键、仪表短名、选岛描述、以潮位为下标的需求值。
