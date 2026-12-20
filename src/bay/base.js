@@ -283,19 +283,19 @@ function medalView(){
 function saveView(){
   return `<div class="baySub">骑行档案 · Lv.${bayLevel(profile.xp)}</div>
     <p class="portTip">累计 ${bayNum(profile.stats.meters)} 米 · ${bayNum(profile.stats.bosses)} 只首领 · 收入 ${bayNum(profile.stats.earned)} 枚</p>
-    <table><thead><tr><th>V5.8 纪录</th><th>成长</th><th>公平</th></tr></thead>
+    <table><thead><tr><th>V5.9 纪录</th><th>成长</th><th>公平</th></tr></thead>
     <tbody>${bayModes.map((k,i)=>`<tr><th>${['无限','冒险','挑战','生存'][i]}</th>`+['growth','fair'].map(key=>{
       const n=profile.records[key][k];return `<td>${k==='seconds'?timeLabel(n):bayNum(n)}</td>`;
     }).join('')+'</tr>').join('')}</tbody></table>
-    <p class="portTip">首次打开优先继承同一浏览器、同一站点 V5.7 的金币、等级、强化、图鉴、熟练度和收藏。新旧版本独立保存，旧成绩、首领用时、赛季记录与续玩点保留在原版。</p>
-    <p class="portTip">可导入 V5 至 V5.8 的基地备份。V5.8 另含出发偏好、骑手挑战、主题天气和武器装扮。深海速战战绩单独保存。换设备前请先导出。</p>
+    <p class="portTip">首次打开优先继承同一浏览器、同一站点 V5.8 的金币、等级、强化、图鉴、熟练度和收藏。新旧版本独立保存，旧成绩、首领用时、赛季记录与续玩点保留在原版。</p>
+    <p class="portTip">可导入 V5 至 V5.9 的基地备份。V5.9 另含灯塔与职业精通。V5.8 起保留出发偏好、骑手挑战、主题天气和武器装扮。深海速战战绩单独保存。换设备前请先导出。</p>
     <p class="portTip">官网骑手证沿用原账号，恢复码和未提交成绩不在成长备份中。导入不会改动云端成绩或旧版。${honorCabinet56.link('season','我的赛季荣誉')}</p>
     <p class="portTip">${bayHall.summary(profile.expedition)}</p>
     <div class="bayPair">${portBtn('export',icon('arrow-up')+'导出存档','sunBtn')}${portBtn('import','导入存档')}</div>
     <div class="bayRow optionRow"><span>自动精通</span>${portBtn('autoMastery',profile.autoMastery55?'已开启':'已关闭')}</div>
     <p class="portTip">基础技能满级且没有觉醒可选时，自动使用三选一中的第一张精通卡。关闭后每次都由你选择。</p>
     <div class="bayRow optionRow"><span>比赛界面与动态效果</span>${portBtn('settings57','设置')}</div>
-    <div class="bayRow optionRow"><span>重置 V5.8 基地</span>${portBtn('reset','重置','redBtn')}</div>`;
+    <div class="bayRow optionRow"><span>重置 V5.9 基地</span>${portBtn('reset','重置','redBtn')}</div>`;
 }
 function showPortLook(){
   const entry=portTab==='hall'?bayHall.exhibit():null;
@@ -332,7 +332,7 @@ function renderPort(){
   const fromNav=$('portNav').contains(active),fromContent=body.contains(active);
   $('portMoney').innerHTML=bayCoins(profile.coins);
   $('portMoney').setAttribute('aria-label',`余额 ${bayNum(profile.coins)} 枚金币，查看基地概览`);
-  $('portTitle').previousElementSibling.textContent='怒涛觉醒 · V5.8';
+  $('portTitle').previousElementSibling.textContent='逆潮反击 · V5.9';
   $('portTitle').textContent=portTab==='hall'?'远征大厅':portTab==='awards'?'远征荣誉':'海湾基地';
   $('portNav').innerHTML=portTabs.map(([key,label,sym])=>tabButton(key,label,sym,key===portTab,'page')).join('');
   const view={port:portSummary,hall:bayHall.view,tune:facilityView,shop:shopView,awards:honorCabinet56.view,save:saveView};
@@ -398,7 +398,7 @@ function equipBay(){
 function exportBay(){
   const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
   const link=document.createElement('a');link.href=URL.createObjectURL(file);
-  link.download='Tidal-Impact-V5.8-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
+  link.download='Tidal-Counter-V5.9-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
@@ -420,12 +420,12 @@ $('bayFile').onchange=async e=>{
       '骑手挑战 '+next.club58.quests.filter((n,i)=>n===BAY.mastery58.pilots[i].target).length+'/'+next.club58.quests.length+
       ' · 出发偏好已解锁 '+(Number(next.club58.biasOpen)+Number(next.club58.islandOpen))+'/2\n':
       '从 V'+(data.rules||'5')+' 导入。继承基础养成'+
-      (['5.3','5.4','5.5','5.6','5.7'].includes(data.rules)?'、图鉴、限定皮肤和随机起点':'')+
-      (['5.4','5.5','5.6','5.7'].includes(data.rules)?'、形态收藏':'')+(['5.5','5.6','5.7'].includes(data.rules)?'、自动精通':'')+
-      (['5.6','5.7'].includes(data.rules)?'、熟练度和荣誉装扮':'')+(data.rules==='5.7'?'、个人挑战和终极分支记录':'')+
-      '。组别纪录、首领用时与赛季记录从 V5.8 重新计算。\n';
+      (['5.3','5.4','5.5','5.6','5.7','5.8'].includes(data.rules)?'、图鉴、限定皮肤和随机起点':'')+
+      (['5.4','5.5','5.6','5.7','5.8'].includes(data.rules)?'、形态收藏':'')+(['5.5','5.6','5.7','5.8'].includes(data.rules)?'、自动精通':'')+
+      (['5.6','5.7','5.8'].includes(data.rules)?'、熟练度和荣誉装扮':'')+(['5.7','5.8'].includes(data.rules)?'、个人挑战和终极分支记录':'')+
+      (data.rules==='5.8'?'、骑手挑战、主题天气与武器装扮':'')+'。组别纪录、首领用时与赛季记录从 V5.9 重新计算。\n';
     if(!bayOpen)return;
-    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.8 基地的 ${bayNum(profile.coins)} 枚金币及全部基地进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
+    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.9 基地的 ${bayNum(profile.coins)} 枚金币及全部基地进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
   }catch{showPortNote('无法导入，请选择有效的 V5 游戏存档。当前进度未改动。')}
 };
 const bayActions={
@@ -433,7 +433,7 @@ const bayActions={
   growth:()=>switchRules(false),fair:()=>switchRules(true),
   autoMastery:()=>commitPort({...profile,autoMastery55:!profile.autoMastery55},profile.autoMastery55?'精通改为手选':'已开启自动精通'),
   settings57:()=>openSettings57('hud'),
-  reset:()=>askBay('清空 V5.8 基地进度？','金币、等级、强化、收藏、图鉴、练习资格、出发偏好、挑战、熟练度、荣誉装扮、赛季和常规纪录都会清空。旧版存档、独立速战战绩和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
+  reset:()=>askBay('清空 V5.9 基地进度？','金币、等级、强化、收藏、图鉴、练习资格、出发偏好、挑战、熟练度、荣誉装扮、赛季和常规纪录都会清空。旧版存档、独立速战战绩和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
     const next=cleanBay();next.records.legacy={...profile.records.legacy};replaceBay(next);
   })
 };

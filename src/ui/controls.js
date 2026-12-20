@@ -43,7 +43,7 @@ let stickPointer=null,aimPointer=null,chargePointer58=null;
 let slideAim58=true;
 try{slideAim58=localStorage.getItem('pelican.rush.chargeAim58')!=='off'}catch{}
 function clearInput(){
-  keys.clear();releaseFire55();game.touchBoost=false;game.charge=0;game.charging=false;game.fire=false;game.throttle=game.steer=0;stickPointer=aimPointer=chargePointer58=null;
+  keys.clear();releaseFire55();cancelShot59();game.touchBoost=false;game.charge=0;game.charging=false;game.fire=false;game.throttle=game.steer=0;stickPointer=aimPointer=chargePointer58=null;
   $('stick').style.transform='translate(0,0)';
 }
 function release(){
@@ -89,7 +89,7 @@ function guideTab(tab){
   ];
   const pages=[
     (endless?'<p><b>无限远征</b>　每圈一座岛，骑完三个赛段后迎战当地首领。成长组可自选航线，公平组每周按同一路线出发。开局、升阶和击败首领各得一次三选一。升阶立刻加战力，卡片存到补给区、首领前或战后再选。触屏点一下预选，再点同一张确认。暂停后在「构筑」页调整本局自动精通和共鸣，长期偏好在基地存档页设置。重复选卡升到 '+buildRules.maxLevel+' 级。两项搭档各到 '+buildRules.levelForEachIngredient+' 级自动进化。双双满级并通关 4 圈后，升级时可从两条觉醒路线中选择。第 16 圈后每对可改选一次。最多携带 '+slots56()+' 项技能、'+pairs56()+' 对进化。</p>':'<p>自行车自动前进。冒险模式要在倒计时结束前击败机械章鱼。挑战模式中，尽量在 60 秒内拿到高分。</p>')+controls.map(r=>row(...r)).join(''),
-    (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒升阶。第 '+baseRules.damageBreaks.join('、')+' 次升级后增幅逐段放缓，五段每阶伤害分别增加 '+baseRules.damageSteps.join('、')+' 个百分点，射速增加 '+baseRules.fireRateSteps.join('、')+' 个百分点，最高 +'+rateLimit+'%。每过一圈再增加 '+baseRules.bossRewardPct+'% 基础伤害。</p><p>每 '+baseRules.autoWeaponSeconds+' 秒自动升级，达到 Lv.'+baseRules.autoWeaponCap+' 后改为补 '+baseRules.energyAtAutoCap+' 点能量。Lv.6 起需要通关和核心，提前收集的核心会保留。高级炮保留前级能力，独立冷却。10 级可选毁灭重炮、极光穿甲或雷霆弹幕。专精升满可二选一获得终极分支。可在暂停时查看每条路线的实际效果。后续核心可升级专精，也可保持超载，每 '+arsenal54.overdrive.cores+' 枚核心触发 '+arsenal54.overdrive.seconds+' 秒双倍伤害。</p>':'<p>满级后每 '+baseRules.coresPerOverdrive+' 枚核心触发 '+baseRules.coreBoostSeconds+' 秒双倍伤害。</p>')+'<p>蓄力超过半圈后松开，发射高压水弹。</p>'+
+    (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒升阶。第 '+baseRules.damageBreaks.join('、')+' 次升级后增幅逐段放缓，五段每阶伤害分别增加 '+baseRules.damageSteps.join('、')+' 个百分点，射速增加 '+baseRules.fireRateSteps.join('、')+' 个百分点，最高 +'+rateLimit+'%。每过一圈再增加 '+baseRules.bossRewardPct+'% 基础伤害。</p><p>每 '+baseRules.autoWeaponSeconds+' 秒自动升级，达到 Lv.'+baseRules.autoWeaponCap+' 后改为补 '+baseRules.energyAtAutoCap+' 点能量。Lv.6 起需要通关和核心，提前收集的核心会保留。高级炮保留前级能力，独立冷却。10 级可选毁灭重炮、极光穿甲或雷霆弹幕。专精升满可二选一获得终极分支。可在暂停时查看每条路线的实际效果。后续核心可升级专精，也可保持超载，每 '+arsenal54.overdrive.cores+' 枚核心触发 '+arsenal54.overdrive.seconds+' 秒双倍伤害。</p>':'<p>满级后每 '+baseRules.coresPerOverdrive+' 枚核心触发 '+baseRules.coreBoostSeconds+' 秒双倍伤害。</p>')+'<p>按住右键或触屏蓄力，越过白色刻度（57%）松开发射重炮。全环亮起后 160 毫秒内松手，完美重炮强化破甲。金色准星表示弱点，蓝盾表示防御，侧边短线表示擦边。</p>'+
     arsenal54.weapons.slice(0,endless?arsenal54.weapons.length:baseRules.weaponCap).map(w=>row('Lv.'+w.level+' '+w.name,(w.cores?w.cores+' 核心':'')+(w.bosses?' ＋ '+w.bosses+' 圈':'')+'　'+w.desc)).join('')+
     mods.map((v,i)=>row(v,['冰冻弹 8 秒','连锁电击 8 秒','自动追踪 10 秒','持续穿透 6 秒','聚拢飞靶 8 秒'][i])).join(''),
     Object.keys(lootInfo).slice(0,12).map((k,i)=>row(icon(lootInfo[k][2])+(endless&&k==='clock'?'超载时钟':lootInfo[k][0]),['加能量、氮气与积分','积攒升级，满级后可锻造或超载','抵挡一次碰撞','吸附道具 12 秒','立即补满氮气','恢复 1 点生命',endless?'双倍伤害 '+baseRules.clockDoubleDamageSeconds+' 秒':'延长本局时间','无敌 '+impactRules.starSeconds+' 秒','随机高级补给','获得 1,000 分','立即触发超级变身','自动跟随射击'][i])).join('')+
@@ -97,7 +97,7 @@ function guideTab(tab){
     '<p>收集小鱼、连击、特技和极限闪避都能充能。变身基础时长 '+impactRules.transformSeconds+' 秒，可悬浮、吸附道具和撞碎障碍，火力至少达到 5 级，积分翻倍。</p>',
     '<p>瞄准红靶得 100 分，金靶得 250 分。起跳射击有双倍基础分，3.2 秒内连续命中可延续连击。</p>'+
     '<p><b>潮压齐射</b>　射中弱点、破甲、打断、击破精英或极限闪避可充能。满 100 后，下一次主炮命中敌人可追加三束齐射。周赛关闭齐射。</p>'+
-    (endless?'<p><b>深海速战</b>　在远征厅选专精，直接挑战三岛、16 圈、49 圈或已遇见的首领。速战只记本机成绩。战报的构筑页可以收藏配装，在远征厅带入试炼。</p><p><b>后期反制</b>　第 17 圈起优先破左侧部件可削弱重击，右侧可延长打断时间。遇到逆潮水幕，直击弱点可缩短持续时间，打断即可破幕。战后可选最多两项双刃技能，请留意代价。</p><p><b>远征厅</b>　展开周赛航线查看首领弱点。每周三岛固定 5 级炮起步，通关后比较用时和得分。练习已遇见的首领，或开非排位，在选岛页保存并回港，24 小时内续玩。</p><p><b>深潮契约</b>　第 3 圈起，选岛后可以签约，随时可选常规航线。潮位 1 至 '+CONFIG.pacts.tideLaps57.length+' 分别从第 '+CONFIG.pacts.tideLaps57.join('、')+' 圈开放。第 '+CONFIG.pacts.alternateAt+' 秒会出现备用目标。达标再过关，每级潮位额外获得 10% 的基础航段收入。潮位 7 要留意支援回射，8 要留意岛屿回响，9 要警惕首领末击换道。第三周目或潮位 4 起，首领会用组合技。在红区即将命中的最后 0.22 秒横闪，可以打出极限反击。</p>':'')+
+    (endless?'<p><b>逆潮反击</b>　起手选一种流派，再选第一张卡锁定。查看进化图鉴了解六项协同。首领战按左侧夺招提示破解攻击，获胜后选取招式带入公路。已有招式可以保留，换招会放弃原招式。查看基地「灯塔与职业」追踪 40 项挑战。</p><p><b>深海速战</b>　在远征厅选专精，直接挑战三岛、16 圈、49 圈或已遇见的首领。速战只记本机成绩。战报的构筑页可以收藏配装，在远征厅带入试炼。</p><p><b>后期反制</b>　第 17 圈起优先破左侧部件可削弱重击，右侧可延长打断时间。遇到逆潮水幕，直击弱点可缩短持续时间，打断即可破幕。战后可选最多两项双刃技能，请留意代价。</p><p><b>远征厅</b>　展开周赛航线查看首领弱点。每周三岛固定 5 级炮起步，通关后比较用时和得分。练习已遇见的首领，或开非排位，在选岛页保存并回港，24 小时内续玩。</p><p><b>深潮契约</b>　第 3 圈起，选岛后可以签约，随时可选常规航线。潮位 1 至 '+CONFIG.pacts.tideLaps57.length+' 分别从第 '+CONFIG.pacts.tideLaps57.join('、')+' 圈开放。第 '+CONFIG.pacts.alternateAt+' 秒会出现备用目标。达标再过关，每级潮位额外获得 10% 的基础航段收入。潮位 7 要留意支援回射，8 要留意岛屿回响，9 要警惕首领末击换道。第三周目或潮位 4 起，首领会用组合技。在红区即将命中的最后 0.22 秒横闪，可以打出极限反击。</p>':'')+
     '<p><b>赛段委托</b>　完成上方目标，向左骑回 1 心，满血时获得护盾。居中或向右骑获得 5 秒双倍伤害。金色精英携带武器核心。海湾的机械章鱼破甲后瞄准双眼，打断蓄力可获得 2.4 秒易伤机会。看首领提示集火指定弱点，或利用炸药桶、灯带等机关。来不及就驶进安全区。</p>'+
     row('5 / 10 / 20 / 40 连击','×2 / ×3 / ×5 / ×8')+
     '<p><b>受伤与恢复</b>　路锥、香蕉皮、护栏、普通怪物和敌弹命中扣 1 心。货车、断桥落水、鲨鱼、触手重击、自爆怪、炸药桶和精英本体撞击扣 2 心。红心回 1 心，普通护盾抵挡一次。生命归零且没有保命遗物时结束本局。</p>'+
@@ -299,7 +299,7 @@ world.addEventListener('pointerdown',e=>{
     aimPointer=e.pointerId;pointAt(e);
   }else if(!locked())pointAt(e);
   game.fire=true;
-  if(game.wait<=0)spray();
+  spray();
 });
 world.addEventListener('pointermove',e=>{
   if(game.state!=='race')return;
@@ -343,6 +343,6 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])$('charge')
   if(chargePointer58?.id!==e.pointerId)return;
   chargePointer58=null;
   if(type==='pointerup'&&G.state==='race')chargeEnd();
-  else{G.charge=0;G.charging=false}
+  else cancelShot59();
 });
 bindPad('ult',transform);

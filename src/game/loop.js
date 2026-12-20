@@ -12,6 +12,7 @@ function drive(frameDt,visualDt=frameDt){
   }else{
     G.elapsed+=frameDt*rate;G.time=Math.max(0,G.time-frameDt*rate);
   }
+  if(endless&&G.voyages>=8)G.deepSeconds59+=frameDt;
   grow(frameDt);
   if(!endless&&!G.time){
     drawHud();endGame(quick?'挑战结束':'决战超时');return;
@@ -64,6 +65,7 @@ function drive(frameDt,visualDt=frameDt){
   if(G.state!=='race')return;
   if(endless&&G.stage===3&&B.dead){completeBoss53();return}
   if(!G.secret)contractStep(dt,dz);
+  sampleReplay59();
   if(G.state!=='race')return;
   const draft=draftWindow55();
   updateSplash(dt,dz,draw||draft);music();
@@ -119,7 +121,7 @@ function resumeFrames(){
 function interrupt(message){
   const link=$('recover');
   const url=new URL(location.href);
-  url.searchParams.delete('go');url.searchParams.set('v','5.8.0');url.searchParams.set('quality','lite');
+  url.searchParams.delete('go');url.searchParams.set('v','5.9.0');url.searchParams.set('quality','lite');
   link.href=url.href;
   if(lightStart)link.textContent='重新打开游戏';
   link.hidden=false;
@@ -127,7 +129,8 @@ function interrupt(message){
   $('boot').hidden=false;
 }
 function stopFrame(error){
-  console.error('Pelican Rush V5.8.0',error);
+  console.error('Pelican Rush V5.9.0',error);
+  cancelWarm59();
   stopped=true;
   G.state='interrupted';release();
   interrupt('画面更新中断，本局已停止。重新打开会返回主菜单，已保存的进度会保留。');
@@ -136,6 +139,7 @@ function frame(now){
   frameId=null;
   if(document.hidden||stopped||contextLost)return;
   if(now<=lastNow){scheduleFrame();return}
+  graphics57.cadence(now);
   if(game.state==='home'){
     // 菜单和比赛各自保留跨帧余量。
     const cap=bayOpen?30:reduced?12:lowGraphics?20:30;
@@ -176,7 +180,7 @@ function frame(now){
   if(G.state==='race'||G.state==='home'||G.state==='victory')scheduleFrame();
 }
 world.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();contextLost=true;pause();
+  e.preventDefault();contextLost=true;cancelWarm59();pause();
   interrupt('3D 画面暂时中断，正在等待浏览器恢复…');
 });
 world.addEventListener('webglcontextrestored',()=>{
@@ -185,42 +189,82 @@ world.addEventListener('webglcontextrestored',()=>{
   try{graphics57.recover();resize();$('boot').hidden=true;resumeFrames()}catch(error){stopFrame(error)}
 });
 window.addEventListener('resize',()=>{if(!stopped&&!contextLost)resize()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeFrames()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelWarm59();else resumeFrames()});
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeFrames()});
-// 菜单首帧之后分批准备车把着色器和第一段常用模型。只填充现有对象池，不创建比赛实体。
-function warmHarbor57(direct){
-  const jobs=['item:core','crab','squid','bolt53:water','cone','ghost'];
-  const mode=renderQuery57.get('mode');
-  const first=mode==='weekly'?weeklyRoute56(weekNumber53())[0]:0;
-  let index=-2;
-  function firstRoad(){
-    if(mode==='quick'||mode==='adventure')warmDeck58(decks[0]);
-    else warmIsland58(first);
+// 预热不占用比赛帧。两个候选岛轮流执行，每帧最多准备一个资源，面板先获得一次绘制机会。
+let warmTask59=null;
+function cancelWarm59(){
+  const task=warmTask59;
+  if(!task)return;
+  warmTask59=null;
+  if(task.frame!=null)cancelAnimationFrame(task.frame);
+  if(task.idle!=null)window.cancelIdleCallback?.(task.idle);
+  if(task.timer!=null)clearTimeout(task.timer);
+  task.plans.length=0;
+}
+function queueWarm59(state,plans){
+  cancelWarm59();
+  if(!plans.length||harborPreview57||stopped||document.hidden||contextLost)return;
+  const task=warmTask59={plans,frame:null,idle:null,timer:null};
+  function active(){
+    if(task!==warmTask59)return false;
+    if(G.state===state&&!stopped&&!document.hidden&&!contextLost)return true;
+    cancelWarm59();return false;
+  }
+  function run(deadline){
+    task.idle=task.timer=null;
+    if(!active())return;
+    if(!deadline||deadline.didTimeout||deadline.timeRemaining()>2){
+      const plan=plans.shift();
+      try{if(!plan.next().done)plans.push(plan)}
+      catch(error){console.warn('预热中止，该资源将在使用时加载',error)}
+    }
+    if(plans.length)task.frame=requestAnimationFrame(enqueue);
+    else warmTask59=null;
   }
   function enqueue(){
-    if('requestIdleCallback' in window)window.requestIdleCallback(warm,{timeout:480});
-    else setTimeout(warm,64);
+    task.frame=null;
+    if(!active())return;
+    if(window.requestIdleCallback)task.idle=window.requestIdleCallback(run,{timeout:80});
+    else task.timer=setTimeout(run,0);
   }
-  function warm(){
-    if(G.state!=='home'||document.hidden||stopped||contextLost)return;
-    if(index===-2)firstRoad();
-    else if(index===-1)renderer.compile(cockpit,firstCam);
-    else if(index<jobs.length){
-      const kind=jobs[index];
-      if(!bins.get(kind)?.length)retire({o:grab(kind)});
-    }else{
-      renderer.compile(actors,view,scene);
-      return;
+  task.frame=requestAnimationFrame(()=>{
+    if(active())task.frame=requestAnimationFrame(enqueue);
+  });
+}
+function primeModel59(kind,count=1){
+  const free=bins.get(kind);
+  if(!free?.length){retire({o:grab(kind)});return}
+  if(free.length>=count)return;
+  const extra=build(kind);extra.userData.pool=kind;
+  retire({o:extra});
+}
+// 模型的基础几何和材质与其他实体共用。只回收空闲弹体独有的实例缓冲，不限制场上的弹幕。
+function trimProjectiles59(){
+  const low=touch||lowGraphics;
+  for(const [kind,free] of bins){
+    if(kind!=='torpedo'&&kind!=='ball'&&!kind.startsWith('bolt53:'))continue;
+    const keep=kind==='torpedo'?(low?4:8):(low?1:3);
+    while(free.length>keep){
+      const o=free.pop();
+      o.removeFromParent();
+      o.traverse(part=>{if(part.isInstancedMesh)part.dispose()});
     }
-    index++;enqueue();
   }
-  // 直连可能立刻生成赛道，先准备首岛与第一人称，不等首页的空闲回调。
-  if(direct){
-    try{firstRoad();renderer.compile(cockpit,firstCam)}
-    catch(error){console.warn('首段预热未完成，将在开局时加载',error)}
-    index=0;
+}
+function warmHarbor57(){
+  const mode=renderQuery57.get('mode');
+  const first=mode==='weekly'?weeklyRoute56(weekNumber53())[0]:0;
+  function* models(){
+    renderer.compile(cockpit,firstCam);
+    for(const kind of ['item:core','crab','squid','cone','ghost','ball','torpedo']){
+      yield;primeModel59(kind);
+    }
+    for(let i=2;i<=(lowGraphics?2:4);i++){yield;primeModel59('torpedo',i)}
+    yield;renderer.compile(actors,view,scene);
   }
-  enqueue();
+  const road=mode==='quick'||mode==='adventure'?warmDeck58(decks[0]):archipelago53.warm(first);
+  queueWarm59('home',[road,models()]);
 }
 // 由 cockpit.js 在创建游戏状态之前进入，只引用 scene、rider、coast 和 track 已建立的对象。
 // 使用独立时钟和尺寸，不能读取后面才初始化的 G、存档、音频、控件或比赛帧状态。
@@ -268,5 +312,5 @@ function previewLoop57(){
 }
 modeSelect('endless');updateSound();home();pedal(0,4.52,0,0);updateSun();resize();coast(0,0,true);
 $('boot').hidden=true;
-warmHarbor57(renderQuery57.get('go')==='1');
+warmHarbor57();
 launchOnline();

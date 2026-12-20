@@ -19,7 +19,12 @@ function relicList53(){
       return `<p><b>${r.name} Lv.${legendRelicLevel56(id)}</b>　${legendResonance56(id)} ${r.desc}</p>`;
     }).join(''):'<p>击败首领后可选择一件遗物。</p>');
 }
-function equipRelic53(r,replace){
+function finishRelics59(){
+  legendBeforeGate56(()=>trialBeforeGate59(offerGate53));
+}
+function equipRelic53(r,replace,next=finishRelics59){
+  if(G.lastWin.relicTaken59)return;
+  G.lastWin.relicTaken59=true;
   const old=relicPower53('heart');
   if(replace)delete G.runRelics[replace];
   const tier=G.runRelics[r.id]=(G.runRelics[r.id]||0)+1;
@@ -35,7 +40,7 @@ function equipRelic53(r,replace){
   if(replace==='drones')hideRelicDrones53();
   legendKit56.sync();
   G.relicMessage=r.name+' Lv.'+tier+(legendResonance56(r.id)?' · '+legendResonance56(r.id):'');
-  sound('gold');legendBeforeGate56(offerGate53);
+  sound('gold');next();
 }
 function relicCard53(r,action,next){
   const [shade,tint]=relicPaint53[r.rarity];
@@ -53,8 +58,11 @@ function offerRelics53(){
   };
   const {n,ms,clean,secret}=G.lastWin;
   const rare=secret==='dragon'||tourRandom53('relic')<(region53().risk>=4?.46:.17)+(G.lastWin.pact||0)*.045;
-  const picks=[draw(r=>rare?r.rarity==='传说':r.map===G.map),
-    draw(r=>held.length>=tourRules.relicSlots?!!G.runRelics[r.id]:r.map===G.map),
+  // 第一件保留当地掉落与契约概率。第二件从成长阶段和现有配装中找搭档，
+  // 第三件继续提供新装备。每件只从独立遗物序列取一次随机数。
+  const first=draw(r=>rare?r.rarity==='传说':r.map===G.map);
+  const matched=!secret&&!weekly56?tierRelics59(pool,G.voyages):[];
+  const picks=[first,draw(r=>matched.length?matched.includes(r):held.length>=tourRules.relicSlots?!!G.runRelics[r.id]:r.map===G.map),
     draw(r=>!G.runRelics[r.id])];
   const show=()=>{
     const cards=picks.map(r=>{
@@ -67,9 +75,11 @@ function offerRelics53(){
       });
     });
     cards.push({name:'保留装备',tag:'可跳过',icon:'arrow-fat-right',desc:'放弃本次遗物。补 1 次刷新，满额时改为恢复 1 心。',action:'跳过遗物',next:()=>{
+      if(G.lastWin.relicTaken59)return;
+      G.lastWin.relicTaken59=true;
       if(R.rolls<offerRules.rerollCap)R.rolls++;
       else healRider(1,'放弃遗物');
-      legendBeforeGate56(offerGate53);
+      finishRelics59();
     }});
     expeditionPanel53('首领遗物 · 任选一件',CONFIG.bosses[n].name+' · '+(ms/1000).toFixed(3)+' 秒'+(clean?' · 无伤击破':'')+(G.lastWin.pact?' · 潮位 '+G.lastWin.pact+' 契约达成':'')+' · 跨圈保留',cards,true);
   };

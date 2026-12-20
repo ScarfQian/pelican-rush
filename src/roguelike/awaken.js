@@ -22,14 +22,18 @@ const awakeKit54=(()=>{
     const cards=candidates(pair);
     if(!cards.length)return null;
     a.focus=pair;a.last=pair;
-    return cards.concat(a.base.slice(0,offerRules.choices-cards.length));
+    const offers=cards.concat(a.base.slice(0,offerRules.choices-cards.length));
+    styles59.draft(offers);
+    return offers;
   }
   function offer(base,previous){
     const a=R.awake54;
     const reserved58=base.some(s=>s.edge58);
     a.groups=R.evolved.filter(k=>candidates(k).length&&!(reserved58&&R.auto55&&R.defer56&&active(k)));
     if(!a.groups.length){
-      a.focus='';a.base=[];return base;
+      a.focus='';a.base=[];
+      styles59.draft(base);
+      return base;
     }
     // 刷新只更换同组的普通选项。主动跳过时，下一张奖励轮到别的达标配方。
     a.base=base.filter(s=>!previous.includes(s)).concat(base.filter(s=>previous.includes(s)));
@@ -385,9 +389,9 @@ const awakeKit54=(()=>{
 })();
 
 function awakenHit54(q,power,source){awakeKit54.onHit(q,power,source)}
-function awakeSummary54(){return awakeKit54.summary()}
+function awakeSummary54(){return styles59.summary()+awakeKit54.summary()}
 function awakened54(){return awakeKit54.names()}
-function awakeTick54(dt){awakeKit54.tick(dt)}
+function awakeTick54(dt){styles59.flush();awakeKit54.tick(dt)}
 function awakeGuard54(kind){
   if(kind==='shield')legendKit56.shield();
   awakeKit54.guard(kind);

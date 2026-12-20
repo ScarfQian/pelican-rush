@@ -1,0 +1,41 @@
+/* 准星和路面预警保留在中间，携带的招式与剩余次数留在武器区。 */
+#hud #move59{background:linear-gradient(105deg,#103052f7,#12395af7);box-shadow:var(--outline),inset 3px 0 #ffd464;
+ color:#fff1af;max-width:min(100%,15em);padding:.48em .7em .48em .82em;
+ border-radius:.68em;font-size:var(--ui);font-weight:800;line-height:1.32;text-wrap:pretty;pointer-events:none}
+#hud #move59[hidden]{display:none}
+#hud #bossPanel.storm54{background:linear-gradient(120deg,#051f39f5,#08344ef2);border:1px solid #c4f7ff59}
+#hud #alert.danger{background:#a5142b;color:white;border:2px solid #fff4bf;box-shadow:0 0 0 2px #250b19e0,0 4px 12px #14163366}
+#hud.threat59 :is(#combo,#rankFlash,#buffs,#tidePanel54,#tip){opacity:.34!important}
+#hud #model,#hud #rankBox,#hud #surgeMeter58,#hud #move59{width:100%;box-sizing:border-box}
+#hud #status{width:min(23vw,14.5em);align-items:start}
+#hud #surgeMeter58{grid-template-columns:1fr auto;align-items:center}
+#hud #surgeMeter58>span{grid-column:1/-1;grid-row:2}
+#hud #waveRead58{font-size:.91em}
+#hud #health.critical{outline:1px solid #ffe4cc}
+#hud #impactNote:not([hidden]){font-weight:900}
+#hud #combo{letter-spacing:.04em}
+#hud #pressureRead58{font-variant-numeric:tabular-nums}
+.lightGrid59{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.72rem;margin:12px 0 20px}
+.isle59>div{display:flex;align-items:center;gap:.55rem}
+.isle59>div>svg{width:3.65rem;min-width:2.45rem;max-width:25%;background:linear-gradient(#062540,#124267);border-radius:16% 16% 32% 32%}
+.isle59 ul{padding:0;margin:.45em 0;list-style:none;font-weight:680;line-height:1.65;font-size:.875rem}
+.isle59 li.lit59{color:#046055;font-weight:900}
+.isle59.honorCard56{border-top:4px solid var(--sea)}
+.lightGrid59 .honorCard56>p{font-size:.9rem;line-height:1.55}
+@media(max-width:830px),(max-height:540px){
+  #hud #status{width:25vw}
+  #hud #move59{font-size:11px;padding:.32em .5em .32em .62em}
+  #hud #waveRead58{font-size:10px}
+}
+@media(max-height:440px){
+  #hud #move59:not([hidden])~#rankBox #tempo{display:none}
+  #hud #status{gap:2px}
+  #hud #surgeMeter58{padding-block:.26em}
+  #hud #move59{line-height:1.16}
+}
+@media(orientation:portrait){
+  #hud #move59{font-size:clamp(11px,2.9vw,14px);overflow-wrap:anywhere}
+  #hud #surgeMeter58{grid-template-columns:minmax(0,1fr)}
+  #hud #waveRead58{grid-row:3}
+  #hud #status{width:25vw}
+}

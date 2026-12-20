@@ -1,0 +1,57 @@
+{
+  "default": "barrage",
+  "skillLevel": 2,
+  "styles": {
+    "breaker": {
+      "name": "重炮破甲流", "icon": "crosshair", "recommend": ["frost", "fuse"],
+      "move": "穿甲钉", "cd": 0.85, "power": 140, "bonus": 260,
+      "effect": "蓄力炮命中后追加 {power}% 穿甲伤害。完美重炮、打中弱点或装甲时提高到 {bonus}%。"
+    },
+    "barrage": {
+      "name": "水弹风暴流", "icon": "wind", "recommend": ["bank", "split"],
+      "move": "浪涌散射", "cd": 0.6, "every": 4, "gap": 1.5, "radius": 8, "targets": 3, "power": 85,
+      "effect": "连续命中 {every} 发主炮，向落点周围 {radius} 米内最多 {targets} 个敌人各补射 {power}%。命中间隔超过 {gap} 秒重新计数。"
+    },
+    "dodge": {
+      "name": "极限闪避流", "icon": "fast-forward", "recommend": ["dash", "spark"],
+      "move": "残影追击", "cd": 1.2, "window": 2, "radius": 9, "targets": 1, "power": 235,
+      "effect": "极限闪避后 {window} 秒内，下一发命中的主炮引出残影，追加 {power}% 伤害。原目标被击败时转向附近敌人。"
+    },
+    "control": {
+      "name": "元素控制流", "icon": "snowflake", "recommend": ["frost", "eddy"],
+      "move": "寒流", "cd": 2.4, "every": 3, "radius": 4, "targets": 4, "power": 65, "freeze": 0.65,
+      "effect": "每命中 {every} 发主炮，在落点 {radius} 米内对最多 {targets} 个敌人造成 {power}% 伤害并冻结 {freeze} 秒。精英减半，首领只受伤。"
+    },
+    "survival": {
+      "name": "狂暴生存流", "icon": "heart", "recommend": ["shell", "dash"],
+      "move": "绝地反攻", "cd": 22, "every": 3, "heal": 1,
+      "effect": "低血时用主炮击杀、破甲或命中弱点，累计 {every} 发回复 {heal} 心。每发只计一次，脱离低血后清空进度。"
+    }
+  },
+  "links": {
+    "shatter": {
+      "name": "碎冰巨炮", "skill": "frost", "cd": 1.8, "radius": 4, "targets": 4, "power": 160,
+      "effect": "蓄力炮命中已受寒或冰冻的敌人，碎冰波对 {radius} 米内最多 {targets} 个敌人造成 {power}% 伤害。"
+    },
+    "thunder": {
+      "name": "雷霆反击", "skill": "spark", "cd": 2.1, "radius": 24, "jump": 9, "targets": 3, "power": 115,
+      "effect": "极限闪避向 {radius} 米内的敌人放电，再向 {jump} 米内跳跃。最多命中 {targets} 个敌人，每个 {power}%。"
+    },
+    "chain": {
+      "name": "连环爆破", "skill": "fuse", "cd": 1.7, "radius": 3, "targets": 4, "power": 105,
+      "effect": "一发主炮穿透两个不同敌人，在两处落点各引爆一次。每次对 {radius} 米内最多 {targets} 个敌人造成 {power}% 伤害。"
+    },
+    "bloom": {
+      "name": "暴雨梨花", "skill": "bank", "cd": 1.3, "radius": 10, "targets": 2, "power": 95,
+      "effect": "主炮暴击、命中弱点或完美重炮命中时，向 {radius} 米内其他敌人分裂最多 {targets} 枚 {power}% 水弹。仅剩原目标时折返一枚。"
+    },
+    "bulwark": {
+      "name": "海神壁垒", "skill": "shell", "cd": 3.5, "reach": 3, "radius": 6, "targets": 3, "power": 250,
+      "effect": "带盾在地面用氮气冲向 {reach} 米内的普通怪物，向前 {radius} 米冲击最多 {targets} 只普通怪物，各造成 {power}% 伤害。若仍撞上，照常消耗护盾。"
+    },
+    "hunt": {
+      "name": "绝境猎手", "cd": 1.5, "power": 210,
+      "effect": "低血时主炮命中装甲或首领弱点，向该部位追加 {power}% 穿甲伤害。"
+    }
+  }
+}

@@ -37,6 +37,11 @@ const seaMaterial=new T.ShaderMaterial({
     '      float foam=smoothstep(.89,1.,wave)*smoothstep(.3,.81,seed)*(1.-smoothstep(42.,91.,dist));',
     '      col=mix(col,vec3(.93,1.,.96),foam*(.43+waterLight58.w*.22));',
     '    }',
+    '  }else if(waterLight58.x==2. && waterLight58.y>1.5 && waterLight58.w>.03){',
+    // 雨林河面按世界坐标展开水圈，沿用同一张海面，桥下和远处逐渐淡出。
+    '    vec2 cell=p*.72;float phase=fract(hash(floor(cell))+t*.92);',
+    '    float rim=abs(length(fract(cell)-.5)-.43*phase);',
+    '    col=mix(col,spark,(1.-smoothstep(.012,.055,rim))*(1.-phase)*waterLight58.w*(1.-smoothstep(12.,36.,dist)));',
     '  }else if(waterLight58.x==3.){',
     '    float mirror=cos(7.*line.x/dist+.15*p.y+.09*f+t*.18);',
     '    col=mix(col,mix(horizon,vec3(.4,1.,.9),.5+.5*mirror),.29+.11*mirror);',
@@ -58,6 +63,12 @@ const seaMaterial=new T.ShaderMaterial({
     '  vec2 cityGrid=abs(fract(p*.087)-.5);',
     '  col=mix(deep,reef,hash(floor(p*.087)));',
     '  col=mix(col,spark,(1.-smoothstep(.003,.025,min(cityGrid.x,cityGrid.y)))*.54);',
+    // 高架下的积水拉长窗灯倒影。直接复用地面网格和波纹，无需额外反射相机。
+    '  if(waterLight58.y>1.5){',
+    '    float strip=abs(cityGrid.x-.21+.046*f);',
+    '    vec3 pane=mix(vec3(.96,.26,.74),vec3(.19,.84,.97),step(0.,line.x));',
+    '    col=mix(col,pane,(1.-smoothstep(.0,.12,strip))*(.29+.09*f)*smoothstep(.04,.4,cityGrid.y));',
+    '  }',
     '}else if(bed<4.5){',
     '  float c=sin(p.x*.096+sin(p.y*.047)+t*.1)+cos(p.y*.078+.22*f);',
     '  col=mix(deep,reef,smoothstep(-1.45,1.1,c));',
@@ -90,7 +101,9 @@ function setSea53(bed,reef,deep,horizon,spark){
 function seaLight58(clock,look,q){
   const u=seaMaterial.uniforms;
   u.clock.value=clock;
-  u.waterLight58.value.set(G.secret?0:G.map+1,reduced?0:q,look.hour,look.cover*.5);
+  const quality=reduced?0:q;
+  const moisture=look.style==='jungle'?Math.max(look.rain,G.weather||0):look.cover*.5;
+  u.waterLight58.value.set(G.secret?0:G.map+1,quality,look.hour,moisture);
 }
 const clouds=group(scene);
 const cloudWhite=new T.MeshBasicMaterial({color:0xfffefa,fog:false}),cloudSoft=new T.MeshBasicMaterial({color:0xddf6ff,fog:false});
@@ -163,12 +176,14 @@ seaBeacon.position.set(-25,0,-45);seaBeacon.scale.setScalar(1.5);
 const sailcloth=new Map();
 function sailBoat(p,x,z,s,c){
   const g=group(p,x,-.702,z);g.scale.setScalar(s);g.rotation.y=fxRange58(-1.25,1.25);
+  const boom=group(g);
+  g.userData.sail59=boom;g.userData.mooring59=x;g.userData.heading59=g.rotation.y;
   egg(g,0xfef2c4,0,.047,0,1.51,.302,.496,14);
   egg(g,0xbc4136,0,-.05,0,1.419,.212,.498,14);
   cyl(g,0x3c5064,0,1.61,0,.035,3.23,.029,8);
   for(const [side,cc] of [[-1,snow],[1,c]]){
     if(!sailcloth.has(cc))sailcloth.set(cc,new T.MeshBasicMaterial({color:cc,side:T.DoubleSide}));
-    surface(g,sailcloth.get(cc),[side*.07,.47,0,side*1.29,.47,0,side*.08,side<0?3.15:2.68,0],[0,1,2]);
+    surface(boom,sailcloth.get(cc),[side*.07,.47,0,side*1.29,.47,0,side*.08,side<0?3.15:2.68,0],[0,1,2]);
   }
   return g;
 }

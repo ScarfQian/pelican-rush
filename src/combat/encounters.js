@@ -507,7 +507,7 @@ function enemyWaves54(){
 }
 // 锁定后的攻击共享落点。只有导弹在飞行前段能修正方向。
 function aimVolley53(h){
-  const x=h.role56==='猎杀'?landingAim56():G.x,side=abs(x)<.45?-h.side:-Math.sign(x);
+  const x=lureTarget59(h,h.role56==='猎杀'?landingAim56():G.x),side=abs(x)<.45?-h.side:-Math.sign(x);
   h.marks=(h.move.lanes||[0]).map((n,i)=>{
     const aim=abs(n)===2?Math.sign(n)*2.92:n===0?x:raidLane53(x+side*2.67);
     return outsideLane56(h,aim,shotZone54(h,i)?h.move.zone:boltTypes53[h.move.shot].w);
@@ -647,7 +647,7 @@ function shooter53(h,t){
 // 加速接近或突然刹车都不会把最终碰撞盒留在预警圈外。
 function stalk53(h,t,step){
   const action=h.move.action,s=h.side;
-  let target=G.x,follow=2.65;
+  let target=lureTarget59(h,G.x),follow=2.65;
   switch(action){
     case 'snap':
       target=h.x0;follow=3;break;
@@ -692,7 +692,7 @@ function stalk53(h,t,step){
 function commitRaid53(h){
   const action=h.move.action;
   h.locked=true;h.startX=h.x;h.startD=h.d;h.startY=h.y;h.bank=h.o.rotation.z;
-  h.toX=G.x;
+  h.toX=lureTarget59(h,G.x);
   if(action==='follow'||action==='pounce'||action==='slalom')h.toX=h.x;
   if(action==='flank'){
     const mark=h.marks[0];

@@ -3,12 +3,26 @@ layout: bay
 key: roadmap
 title: 更新计划
 en: ROADMAP
-description: 怒涛觉醒的实战反馈与排期。日期用于整理反馈与复核，补丁发布日期另行公布。
+description: 逆潮反击的实战反馈与排期。日期用于整理反馈与复核，补丁发布日期另行公布。
 ---
+
+## 2026-12-20 · V5.9.0 逆潮反击
+
+[玩法与数值](./design.html) · [本次改动](./changes.html) · [GitHub 里程碑](https://github.com/ScarfQian/pelican-rush/milestone/14)
+
+以下日期为复核目标。补丁发布日期依据实际反馈确定。
+
+| 目标日期 | 公开议题 | 优先核对 |
+| --- | --- | --- |
+| 2026-12-27 | [#24 完美重炮、触屏瞄准与八岛帧时间](https://github.com/ScarfQian/pelican-rush/issues/24) | 松手漏射、卡顿发生的画质和岛屿、攻击预警是否清楚 |
+| 2027-01-17 | [#25 夺招、五种流派与巅峰挑战](https://github.com/ScarfQian/pelican-rush/issues/25) | 破甲和流派强度，传奇试用，五站奖励和反制时间 |
+| 2027-02-11 | [#26 灯塔收藏、专项复练与新旧榜单](https://github.com/ScarfQian/pelican-rush/issues/26) | 存档继承、收藏资格、练习还原和历史房间归属，汇总本轮反馈 |
+
+遇到游戏无法继续或成绩异常时，请优先提供版本、设备、模式与当时的操作。截图前请遮住骑手恢复码。
 
 ## 2026-12-20 · V5.8.0 怒涛觉醒
 
-[查看本次改动](./changes.html) · [打法和数值](./design.html) · [公开里程碑](https://github.com/ScarfQian/pelican-rush/milestone/13)
+[查看本次改动](./changes.html) · [打法和数值](./design-v5.8.html) · [公开里程碑](https://github.com/ScarfQian/pelican-rush/milestone/13)
 
 计划在 **2027-02-05** 汇总这轮反馈。以下为复核顺序，补丁日期将结合实际问题安排。
 

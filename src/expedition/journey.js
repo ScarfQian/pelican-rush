@@ -1,7 +1,7 @@
 const tourRules=CONFIG.expedition,regions=CONFIG.maps;
 const region53=()=>regions[G.map||0];
 const regionName53=()=>G.variant?region53().variants[G.variant-1]:region53().name;
-const cycleTitle53=()=>tourRules.cycleNames[Math.min(tourRules.cycleNames.length-1,G.cycle-1)];
+const cycleTitle53=()=>tierLabel59(G.voyages+1);
 const bossNumber53=()=>G.secret?CONFIG.bosses.findIndex(b=>b.id===G.secret):G.map;
 const worldDeck53=()=>regions.slice(0,-1).map(m=>m.id);
 const weekNumber53=()=>Math.floor((Date.now()+28800000+259200000)/604800000);
@@ -32,7 +32,7 @@ function resetJourney53(){
   if(fairRide&&endless)R.random=stream53(G.week53,4);
   Object.assign(G,{cycle:1,variant:0,map:0,secret:'',flying:false,remaining:worldDeck53(),bossCount:0,flawless:0,
     times:{},tourLog:emptyLog53(),routeBonus:0,questChain:0,goldReady:false,
-    routeWait:false,secretQueue:[],relicReady:false,runRelics:{},routeHistory:[],lastWin:null,lastPrize:undefined,relicMessage:''});
+    routeWait:false,secretQueue:[],relicReady:false,runRelics:{},routeHistory:[],bossPaid59:false,peak59:null,lastWin:null,lastPrize:undefined,relicMessage:''});
   resetRelics53();
   const start=weekly56?weeklyRoute56(G.week53)[0]:practice56?Math.min(7,drill56.boss):endless&&!fairRide&&profile.randomStart&&profile.expedition.cycle>=2?tourShuffle53(G.remaining)[0]:0;
   const preferred58=endless&&solo56&&!fairRide&&!isRush58()?startIsland58():-1;
@@ -119,17 +119,23 @@ function clearRoad53(){
   G.x=G.dx=G.narrow=G.flightLift=0;G.ifr=2.5;G.toast=0;
 }
 function recordBossStart53(){
+  G.bossPaid59=false;
   honorMeet56(bossNumber53());
   G.lastBoss58=bossNumber53();
   G.titanStart=G.elapsed;G.titanHurt=G.wounds;
 }
 function completeBoss53(){
+  if(G.bossPaid59)return;
+  G.bossPaid59=true;
   const n=bossNumber53(),main=!G.secret,clean=G.wounds===G.titanHurt;
   const ms=Math.max(1,Math.round((G.elapsed-G.titanStart)*1000));
+  const steal59=main&&!weekly56&&!practice56&&!(isRush58()&&rushMode58.bosses);
+  G.lastWin={n,clean,ms,secret:G.secret,steal59};
+  // 夺招登记读取当前岛和当前圈。此时胜场与速战站次都尚未推进。
+  if(steal59)clearedIsland59();
   G.bossCount++;G.tourLog.bosses[n]++;
   G.times[n]=Math.min(G.times[n]||Infinity,ms);G.tourLog.fastest[n]=G.times[n];
   if(clean){G.flawless++;G.tourLog.perfect[n]++}
-  G.lastWin={n,clean,ms,secret:G.secret};
   honorWin56(n,clean);
   if(isRush58()){finishRushBoss58();return}
   if(practice56){champion=true;sound('finish');endGame('试炼成功');return}
@@ -162,6 +168,16 @@ function completeBoss53(){
 }
 function afterDraft53(){
   if(!G.routeWait)return false;
+  const win=G.lastWin;
+  if(win?.steal59){
+    win.steal59=false;
+    let advanced=false;
+    offerSteal59(()=>{
+      if(advanced||G.lastWin!==win||!G.routeWait)return;
+      advanced=true;afterDraft53();
+    });
+    return true;
+  }
   if(isRush58()){nextRush58();return true}
   if(G.reviewReady54){G.reviewReady54=false;showReview54();return true}
   if(G.provision56){G.provision56=false;provision56();return true}
@@ -207,7 +223,7 @@ function enterRegion53(index){
     for(const d of [27,48])spawnTarget(d);
     loot('gem',0,10);loot('core',0,16);loot('box',0,22);
   });
-  say(regionName53()+' · '+region53().advice,4.6);musicNext=0;
+  say(regionName53()+' · '+tierHint59(),4.6);musicNext=0;
   returnRoad53();
 }
 function returnRoad53(){

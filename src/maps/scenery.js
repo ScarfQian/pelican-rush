@@ -1,10 +1,11 @@
 // 群岛远征。布景仅读取比赛状态，不参与碰撞，也不消耗关卡、掉落和选卡的随机序列。
 function setExpeditionScenery(){archipelago53.reset()}
 function sceneryStep(dt,dz,draw){archipelago53.step(dt,dz,draw)}
-function warmIsland58(index){
-  if(harborPreview57||!Number.isInteger(index)||index<0||index>7||document.hidden||renderer.getContext().isContextLost())return false;
-  try{archipelago53.warm(index);return true}
-  catch(error){console.warn('候选岛预热未完成，将在入岛时加载',error);return false}
+// 速战在生成补给面板前调用单岛入口。任务只在面板绘制完毕、仍等待选择时执行。
+function warmIsland58(index){warmIslands59([index])}
+function warmIslands59(indices){
+  const plans=indices.filter(i=>Number.isInteger(i)&&i>=0&&i<regions.length).map(i=>archipelago53.warm(i));
+  queueWarm59('expedition',plans);
 }
 
 const archipelago53=(()=>{
@@ -169,16 +170,28 @@ const archipelago53=(()=>{
     sun.color.setHex(look.key);
   }
   // 为候选岛只准备独立的纹理和程序。不能切换当前天空、道路、岛屿实例或任务状态。
-  function warm(index){
+  function* warm(index){
     // 速战候选卡出现时，上一站还在展示。只读取下一站圈数，不提前执行 prepareRush58。
     const next=G.rushCleared58,route=G.state!=='home'&&isRush58()&&rushMode58.maps[next]===index?rushMode58:null;
     const n=route?Math.ceil(route.laps[next]/8):G.state==='home'?1:G.cycle||1;
     const titan=route?.bosses?.[next],secret=titan>=8?CONFIG.bosses[titan].id:'';
     const leg=titan!==undefined&&!secret?2:0,rule=variantFor53(index,n);
     const a=climate58(index,n,leg,titan!==undefined,rule,secret);
-    const m=a.style==='bay'&&!a.phase?decks[0]:islandDeck58(a.style,leg,a.path,a.rail,a.trim);
     const dome=skyTexture58(a);
-    renderer.initTexture(dome);warmDeck58(m);
+    yield;
+    const m=a.style==='bay'&&!a.phase?decks[0]:islandDeck58(a.style,leg,a.path,a.rail,a.trim);
+    yield;
+    renderer.initTexture(dome);
+    yield;
+    yield* warmDeck58(m);
+    // 各岛实际使用的弹型提前放回模型池。不会生成怪物、占用战斗对象或消耗航路随机数。
+    const kinds=new Set();
+    for(const entry of CONFIG.monsters){
+      if(entry.map!==index)continue;
+      const shot=monsterMoves53[entry.id]?.shot;
+      if(shot)kinds.add('bolt53:'+shot);
+    }
+    for(const kind of kinds){yield;primeModel59(kind)}
   }
 
   // 用封装的基本体搭模型；只有同一几何的实例和每段中心位置会留到下一帧。
@@ -209,40 +222,63 @@ const archipelago53=(()=>{
       const count=pieces.length;
       const model=new T.InstancedMesh(geo,lit?paint(0xffffff):flat(0xffffff),count);
       model.instanceMatrix.setUsage(T.DynamicDrawUsage);model.frustumCulled=false;
-      const offsets=new Float32Array(count*3),frames=[];
-      pieces.forEach(({o,node},i)=>{
+      pieces.forEach(({o},i)=>{
         model.setMatrixAt(i,o.matrixWorld);model.setColorAt(i,o.material.color);
-        const m=o.matrixWorld.elements;
-        offsets[3*i]=m[12];offsets[3*i+1]=m[13];offsets[3*i+2]=m[14];
-        frames.push(node.position);
       });
-      root.add(model);draws.push({model,offsets,frames});
+      // 同一段的地标直接跟随父节点，不重复上传所有实例矩阵。
+      if(pieces[0].node===pieces[count-1].node){
+        pieces[0].node.add(model);continue;
+      }
+      // 跨段合批保存连续片段。仅当路段进出视距时重排矩阵和颜色。
+      const runs=[];
+      for(let start=0;start<count;){
+        const node=pieces[start].node;
+        let end=start+1;
+        while(end<count&&pieces[end].node===node)end++;
+        runs.push({node,base:model.instanceMatrix.array.slice(start*16,end*16),
+          colors:model.instanceColor.array.slice(start*3,end*3)});
+        start=end;
+      }
+      root.add(model);draws.push({model,runs});
     }
   }
-  function place(){
-    const floor=hill(travel)+rainbowH(0);
+  function place(refreshDecor=true){
+    const floor=hill(travel)+rainbowH(0),bendX=bend(travel),reach=decorReach59[fxQuality57()];
     updateDeck58(clock);
-    seaLight58(clock,look,fxQuality57());
+    seaLight58(clock,look,graphics57.sceneryQuality());
     water.position.y=look.depth-floor;
+    let remap=false;
     for(const lane of strips){
       const {d,pace,span,node}=lane;
       if(!span){
-        node.position.set(-pace*bend(travel),-pace*floor,-d);
+        node.position.set(-pace*bendX,-pace*floor,-d);
       }else{
         const dist=frac((d+20-scroll*pace)/span)*span-20;
-        node.position.set(pace===1?deltaX(dist):-pace*bend(travel),pace===1?hill(travel+dist)-floor:-floor,-dist);
+        if(node.visible!==(dist<reach)){node.visible=dist<reach;remap=true}
+        if(node.visible)node.position.set(pace===1?bend(travel+dist)-bendX:-pace*bendX,pace===1?hill(travel+dist)-floor:-floor,-dist);
       }
     }
-    for(const {model,offsets,frames} of draws){
+    for(const {model,runs} of draws){
       const a=model.instanceMatrix.array;
-      for(let i=0,k=12,j=0;i<frames.length;i++,k+=16,j+=3){
-        const v=frames[i];
-        a[k]=v.x+offsets[j];a[k+1]=v.y+offsets[j+1];a[k+2]=v.z+offsets[j+2];
+      let pos=0;
+      for(const {node,base,colors} of runs){
+        if(!node.visible)continue;
+        if(remap){a.set(base,pos);model.instanceColor.array.set(colors,pos/16*3)}
+        const v=node.position;
+        for(let j=12;j<base.length;j+=16){
+          a[pos+j]=v.x+base[j];a[pos+j+1]=v.y+base[j+1];a[pos+j+2]=v.z+base[j+2];
+        }
+        pos+=base.length;
       }
-      model.instanceMatrix.needsUpdate=true;
+      model.count=pos/16;model.visible=pos>0;
+      if(pos)model.instanceMatrix.needsUpdate=true;
+      if(remap)model.instanceColor.needsUpdate=true;
     }
-    for(const {o,fn} of motions)fn(o,clock);
-    islandMotion57.update(clock,scroll);
+    if(refreshDecor){
+      for(const {o,fn} of motions)if(o.parent.visible)fn(o,clock);
+      islandMotion57.update(clock,scroll);
+      drift();
+    }
   }
   function release(){
     islandMotion57.reset();
@@ -1159,7 +1195,8 @@ const archipelago53=(()=>{
   }
 
   // 近景风雪、火星、尘砂、气泡与飞行气流共用一个实例池。保留准星附近的清晰视野。
-  const grain=new T.Object3D(),grainBudget57=[0,26,64,112],rowBudget57=[5,6,8,9];
+  const grainBudget57=[0,26,64,112],rowBudget57=[5,6,8,9],particleLimit59=[24,72,136,224];
+  let decorTime59=0,decorLevel59=-1;
   const grainSeeds57=Array.from({length:grainBudget57[3]},(_,i)=>[noise(9+i*7),noise(4+i*11),noise(18+i*23),noise(i+34)]);
   function makeDust(){
     const colors={bay:variant===2?0xffaf91:0xd9fbff,jungle:variant===2?0xffde53:variant===1?0xb7f3ea:0xb0fe73,ice:0xe9fbff,
@@ -1171,7 +1208,9 @@ const archipelago53=(()=>{
     root.add(m);airDust={m,points:grainSeeds57};
   }
   function drift(){
-    const limit=reduced?0:grainBudget57[fxQuality57()];
+    const q=graphics57.sceneryQuality();
+    // 水花和炮线享有优先权。环境粒子只用剩余额度，战斗信息不参与裁剪。
+    const limit=reduced?0:Math.min(grainBudget57[q],Math.max(0,particleLimit59[q]-particles.length-rays.length));
     if(!limit){if(airDust)airDust.m.visible=false;return}
     if(!airDust)makeDust();
     const {m,points}=airDust;
@@ -1185,20 +1224,22 @@ const archipelago53=(()=>{
     const dense=flight||snowing||spark||shower||(sandstorm&&variant===1);
     const density=dense?1:(style==='bay'&&!variant ? .11 : .45);
     m.count=Math.floor(limit*Math.min(1,density+wind*.72));
+    const aMatrix=m.instanceMatrix.array;
     for(let i=0;i<m.count;i++){
       const [u,v,w,a]=points[i],side=i%2?1:-1;
       const d=frac(w-scroll*(trail?.023:.014))*63-6;
       const y=frac(v+clock*(shower?-.84:rise?.164:-.119)*(.44+a))*(flight?19:15)-2;
       const x=side*(6.6+u*16)+sin(clock*(1+wind)+a*19)*(1.5+wind*2.6);
       const r=.034+a*(snowing?.078:.089);
-      grain.position.set(x,y,-d);
-      grain.rotation.set(0,0,trail?0:clock+TAU*a);
-      if(shower){grain.rotation.z=.17;grain.scale.set(.019,.32+a*.39,.019)}
-      else if(ash)grain.scale.set(r*1.36,r*.5,r);
-      else if(trail)grain.scale.set(r*.53,r*.49,.47+a*(flight?2.7:1.53));
-      else if(sandstorm){grain.rotation.z=-.22;grain.scale.set(.36+a*.31,r*.46,r)}
-      else grain.scale.set(r,r*(spark?2.6:1.21),r);
-      grain.updateMatrix();m.setMatrixAt(i,grain.matrix);
+      let angle=trail?0:clock+TAU*a,sx=r,sy=r*(spark?2.6:1.21),sz=r;
+      if(shower){angle=.17;sx=sz=.019;sy=.32+a*.39}
+      else if(ash){sx=r*1.36;sy=r*.5}
+      else if(trail){sx=r*.53;sy=r*.49;sz=.47+a*(flight?2.7:1.53)}
+      else if(sandstorm){angle=-.22;sx=.36+a*.31;sy=r*.46}
+      // 粒子只有 Z 轴旋转，直接改写实例池中非零的矩阵项。
+      const k=i*16,c=cos(angle),s=sin(angle);
+      aMatrix[k]=c*sx;aMatrix[k+1]=s*sx;aMatrix[k+4]=-s*sy;aMatrix[k+5]=c*sy;
+      aMatrix[k+10]=sz;aMatrix[k+12]=x;aMatrix[k+13]=y;aMatrix[k+14]=-d;aMatrix[k+15]=1;
     }
     m.instanceMatrix.needsUpdate=true;
   }
@@ -1213,15 +1254,17 @@ const archipelago53=(()=>{
     for(const gull of gulls)gull.visible=bay;
   }
   function reset(){
+    cancelWarm59();
     release();
+    trimProjectiles59();
     active=endless&&G.state!=='home';
-    root.visible=active;clock=scroll=0;
+    root.visible=active;clock=scroll=decorTime59=0;decorLevel59=-1;
     racingRoad.visible=!(active&&G.flying);
     if(!active){
       style='';look=null;backdrop(true);
       trackFinish53();setSea53();
       water.position.y=-.75;islands.position.y=0;
-      sky.material=originalSky;domeMat.map=null;clouds.visible=true;
+      sky.material=originalSky;domeMat.map=null;cachedSky58.trim(1);clouds.visible=true;
       cloudWhite.color.setHex(0xfffefa);cloudSoft.color.setHex(0xddf6ff);
       sun.color.setHex(0xfff0d6);sun.intensity=2.18;
       scene.fog.color.copy(sunColor);scene.fog.density=.0092;
@@ -1229,9 +1272,7 @@ const archipelago53=(()=>{
     }
     style=G.secret||region53().slug;rule58=G.secret?0:G.variant;
     part=G.secret?0:Math.min(G.stage,2);boss=G.stage===3;
-    // 随机起岛等正式抽取结果确定后再补预热，不能预抽或回退航路随机流。
-    if(renderQuery57.get('go')==='1'&&!weekly56&&!practice56&&G.elapsed===0&&G.stage===0&&G.map!==0&&!G.secret)
-      warmIsland58(G.map);
+    // 直接入岛或快速确认时，复用已完成的部分，余下贴图由正常绘制按需上传。
     look=climate58(G.map,G.cycle||1,part,boss,rule58,G.secret);variant=look.phase;
     backdrop(style==='bay');skyPaint();
     // 晴天海湾仍用原来的柏油、码头和木桥，不改变冒险和快速挑战。
@@ -1245,7 +1286,7 @@ const archipelago53=(()=>{
       row(p,i);variantRow(p,i);
     }
     islandMotion57.reset(style,far.parent.position,part,variant,boss,look.cover);
-    pack();place();drift();
+    pack();place();
     if(style==='sky'&&part===1&&!boss)flightGuide54();
     G.weather=look.rain;
     applyWeather(0);
@@ -1304,7 +1345,14 @@ const archipelago53=(()=>{
     }
     scroll+=dz;
     if(!reduced)clock+=dt;
-    if(draw){place();drift()}
+    decorTime59+=dt;
+    if(draw){
+      // 风沙等装饰在低档最多约 30 Hz，赛道、落点和攻击预警仍逐帧更新。
+      const level=reduced?-1:graphics57.sceneryQuality();
+      const refresh=level!==decorLevel59||level>=2||decorTime59>=1/30-.0005;
+      if(refresh){decorTime59=0;decorLevel59=level}
+      place(refresh);
+    }
   }
   // 路段中每隔 18 m 放一对主塔。赛道切片据此悬挂缆索，弯道两端都落在塔顶。
   function spanAt(d){return frac((d+scroll-6)/18)}

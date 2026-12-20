@@ -1,5 +1,5 @@
 // 一次购买或结算只写一份完整存档。局内技能、临时状态和未完成的对局不入档。
-const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5.8', oldBayKey='pelican.rush.bay.v5.7', bayParts=Object.keys(BAY.shop);
+const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5.9', oldBayKey='pelican.rush.bay.v5.8', bayParts=Object.keys(BAY.shop);
 const bayItems=BAY.facilities.flatMap(f=>f.items);
 const bayStatKeys=['runs','hits','dodges','fish','combo','supers','bosses','wins','pairs','survival','meters','earned'];
 const bayModes=['endless','adventure','quick','seconds'];
@@ -62,7 +62,7 @@ function readClub58(data,p,requireField,number){
   });
 }
 function cleanBay(){
-  return {game:'pelican-rush',version:BAY.version,rules:'5.8',honors56:emptyHonors56(),club58:emptyClub58(),autoMastery55:false,maxVoyages54:0,cosmetic54:0,expedition:emptyLog53(),randomStart:false,coins:0,xp:0,revision:0,
+  return {game:'pelican-rush',version:BAY.version,rules:'5.9',beacons59:{towers:Array(8).fill(0),careers:Array(5).fill(0)},honors56:emptyHonors56(),club58:emptyClub58(),autoMastery55:false,maxVoyages54:0,cosmetic54:0,expedition:emptyLog53(),randomStart:false,coins:0,xp:0,revision:0,
     equipped:zeroes(bayParts),owned:Object.fromEntries(bayParts.map(k=>[k,[0]])),
     upgrades:zeroes(bayItems.map(u=>u.id)),stats:zeroes(bayStatKeys),badges:[],
     records:{growth:zeroes(bayModes),fair:zeroes(bayModes),legacy:zeroes(bayModes)},
@@ -82,8 +82,8 @@ function readBay(data){
   const p=cleanBay();
   const requireField=ok=>{if(!ok)throw new Error('存档格式、版本或数值无效')};
   const number=(n,max=1e12)=>{requireField(Number.isSafeInteger(n)&&n>=0&&n<=max);return n};
-  requireField(data?.game===p.game&&data.version===p.version&&[undefined,'5.1','5.2','5.3','5.4','5.5','5.6','5.7',p.rules].includes(data.rules));
-  const hasHonors=[p.rules,'5.7','5.6'].includes(data.rules);
+  requireField(data?.game===p.game&&data.version===p.version&&[undefined,'5.1','5.2','5.3','5.4','5.5','5.6','5.7','5.8',p.rules].includes(data.rules));
+  const hasHonors=[p.rules,'5.8','5.7','5.6'].includes(data.rules);
   if(hasHonors||data.rules==='5.5'){
     requireField(typeof data.autoMastery55==='boolean');
     p.autoMastery55=data.autoMastery55;
@@ -128,9 +128,15 @@ function readBay(data){
   for(const id of data.badges){
     requireField(BAY.achievements.some(a=>a.id===id));p.badges.push(id);
   }
+  if(data.rules===p.rules){
+    const saved=data.beacons59;
+    requireField(saved&&Array.isArray(saved.towers)&&saved.towers.length===8&&Array.isArray(saved.careers)&&saved.careers.length===5);
+    p.beacons59.towers=saved.towers.map(n=>number(n,31));
+    p.beacons59.careers=saved.careers.map((n,i)=>number(n,CONFIG.counter59.careers[i].target));
+  }
   if(hasHonors){
     // 装扮资格依赖骑手挑战，天气权限依赖岛屿精通。
-    if(data.rules===p.rules)readClub58(data.club58,p,requireField,number);
+    if(data.rules===p.rules||data.rules==='5.8')readClub58(data.club58,p,requireField,number);
     readHonors56(data.honors56,p,requireField,number,data.rules);
     requireField(!(p.club58.biasOpen||p.club58.islandOpen)||hasMastery58(p));
     requireField(p.club58.weather.every((v,i)=>v<p.honors56.islands[i]));
@@ -152,11 +158,11 @@ function loadBay(){
       catch{bayStorage='存档异常，原数据已保留。请导入备份或重置，当前进度仅本次有效。';return fresh}
     }
     // 只在第一次打开新版时读取旧存档，之后两个版本各自保存。
-    const prior=localStorage.getItem(oldBayKey)??localStorage.getItem('pelican.rush.bay.v5.6')??localStorage.getItem('pelican.rush.bay.v5.5')??localStorage.getItem('pelican.rush.bay.v5.4')??localStorage.getItem('pelican.rush.bay.v5.3')??localStorage.getItem('pelican.rush.bay.v5.2')??localStorage.getItem('pelican.rush.bay.v5');
+    const prior=localStorage.getItem(oldBayKey)??localStorage.getItem('pelican.rush.bay.v5.7')??localStorage.getItem('pelican.rush.bay.v5.6')??localStorage.getItem('pelican.rush.bay.v5.5')??localStorage.getItem('pelican.rush.bay.v5.4')??localStorage.getItem('pelican.rush.bay.v5.3')??localStorage.getItem('pelican.rush.bay.v5.2')??localStorage.getItem('pelican.rush.bay.v5');
     if(prior!==null){
       try{
         const source=JSON.parse(prior),inherited=readBay(source);
-        bayMigration56='已继承 V'+(source.rules||'5')+' 养成和收藏。V5.8 独立保存，旧成绩、赛季纪录与续玩点留在原版。';
+        bayMigration56='已继承 V'+(source.rules||'5')+' 养成和收藏。V5.9 独立保存，旧成绩、赛季纪录与续玩点留在原版。';
         return inherited;
       }
       catch{bayStorage='旧存档无法继承，原数据已保留。请导入备份或重置新版进度。';return fresh}
@@ -282,6 +288,7 @@ function settleBay(){
     }
   }
   settleHonors56(next,t);
+  settleBeacons59(next,t);
   if(!hasMastery58(profile)&&hasMastery58(next))t.honors56.push('骑手与专精已满级 · 可在基地解锁出发偏好');
   t.total=t.coins+t.bonus;next.coins+=t.total;s.earned+=t.total;
   const r=next.records[bayRules()],mode=bayRunMode();

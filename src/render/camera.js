@@ -81,23 +81,34 @@ function restoreGarageCamera(){
   if(G.state==='home')previewCamera();
   else view.clearViewOffset();
 }
+// 由实测车速变化决定骑手前倾量。暂停和重绘不再积分，重开时直接对齐初始车速。
+let lastSpeed59=8,accel59=0;
+function plunger59(f){
+  if(f<=0||f>=1)return 0;
+  const k=sin(PI*f);return k*k;
+}
 function cameraRace(dt){
   view.clearViewOffset();
   const ride=rideFeel58;
-  const moving=game.v/8, sway=reduced?0:1;
-  const boost=clamp((game.v-8)*.55,-1,1);
+  const moving=game.v/8,motion=reduced?0:1,sway=reduced?0:shakeFactor59();
+  const fast=ease((game.v-9)/9),boost=clamp((game.v-8)*.46,-1,1);
+  if(sim<=dt||reduced||dt===0&&G.state==='race'){lastSpeed59=G.v;accel59=0}
+  else if(dt>0){
+    const drive=clamp((G.v-lastSpeed59)/(dt*22),-1,1);
+    accel59=approach(accel59,drive,12,dt);lastSpeed59=G.v;
+  }
   const yawGoal=locked()?-game.aimX*.58:0, pitchGoal=locked()?-game.aimY*.35:0;
   game.yaw=approach(game.yaw,yawGoal,21,dt);game.pitch=approach(game.pitch,pitchGoal,21,dt);
   let F=aspect<1?76:65;
   if(game.chase){
     // 给头盔和展翼留出下半屏，侧倾时镜头不横跨准星。
     const h=aspect<1?6.42:6.09, distance=aspect<1?6.55:5.82;
-    view.position.set(game.x-.86*ride.bend,h,distance);
+    view.position.set(game.x-.86*ride.bend*sway,h,distance);
     view.rotation.set(-.265+game.pitch*.75,game.yaw*.76,0,'YXZ');
     F+=3;
   }else{
     const bob=sway*(.018*sin(2*pedalPhase)+.008*cos(pedalPhase));
-    view.position.set(game.x+.28*ride.bend,2.92+bob,-.544);
+    view.position.set(game.x+.28*ride.bend*sway,2.92+bob,-.544);
     view.rotation.set(-.062+game.pitch,game.yaw,0,'YXZ');
   }
   // 飞行时保持地平线稳定，升高相机不会把准星压向已经消失的路面。
@@ -110,40 +121,62 @@ function cameraRace(dt){
   const landing=ride.land;
   const lift=!flight&&!reduced&&G.air>0?clamp(G.vy/11,-1,1):0;
   const brake57=ride.brake,kick57=ride.kick;
-  view.position.y+=G.air*(flight?1:.96)-ride.load*(G.chase?.37:.56)-(G.saved>.93?.57:0);
-  view.position.z+=kick57*(G.chase?.046:.021);
+  view.position.y+=G.air*(flight?1:.96)-sway*ride.load*(G.chase?.37:.56)-(G.saved>.93?.57:0);
+  view.position.z+=sway*kick57*(G.chase?.046:.021);
   view.rotation.x+=flight?(G.chase?.118:.025):G.chase?-.023-.008*G.air:-.031-.029*G.air;
   if(!flight)view.rotation.y+=yawAt(1)*.51;
   // 赛道朝向与玩家瞄准是基准姿态。额外转角按三轴合向量限幅，避免着陆、受击和连射叠加。
-  if(!reduced){
+  if(sway>0){
     const degree=PI/180;
     const steady=G.fire||G.charging||locked()||sim-G.fireAt58<.16;
     const pitch57=kick57*.0034+ride.shock*.006+lift*.005-landing*.006-brake57*.003;
     const yaw57=-ride.steer*.016+ride.side*.003;
     const roll57=-.034*ride.bend+(G.chase?0:.0016*sin(pedalPhase))+(G.dodge?-.009*G.dodgeDir:G.slip?.011*sin(sim*8):0);
     const norm=Math.hypot(pitch57,yaw57,roll57),cap=(steady?.34:.87)*degree;
-    const factor=norm>cap?cap/norm:1;
+    const factor=sway*(norm>cap?cap/norm:1);
     view.rotation.x+=pitch57*factor;view.rotation.y+=yaw57*factor;view.rotation.z+=roll57*factor;
     const age=sim-(G.eliteStart57??-100);
-    if(!steady&&age>=0&&age<.2)F+=.85*ease(age<.04?age/.04:(.2-age)/.16);
+    if(!steady&&age>=0&&age<.2)F+=sway*.85*ease(age<.04?age/.04:(.2-age)/.16);
   }
-  view.fov=F+sway*(boost*1.47+(G.boosting?3.2:0)+(G.super?2:0));view.aspect=aspect;view.updateProjectionMatrix();view.updateMatrixWorld(true);
+  // 视野随实际车速打开，点按氮气不会让视角瞬间跳变。低血呼吸与后坐的第二拍只作用于模型。
+  view.fov=F+sway*(boost*1.47+3.2*fast);view.aspect=aspect;view.updateProjectionMatrix();view.updateMatrixWorld(true);
+  const low=G.hp>0&&G.hp<=Math.max(1,Math.floor(G.maxHp*.3));
+  const breath=low&&!reduced?.51+.39*sin(sim*5.48)+.10*sin(sim*10.96-.55):0;
+  const thrust=motion*(.64*fast+.56*accel59);
+  const splashAt=Math.max(G.heavyAt58,G.volleyAt58);
+  const perfect=!!muzzle57?.perfect&&muzzle57.at===splashAt;
+  const returnStroke=motion*((perfect?.29:.23)*plunger59((sim-splashAt-.063)/.166)+.14*plunger59((sim-G.volleyAt58-.167)/.127));
+  const kick=clamp(kick57-returnStroke,-.31,1.19);
+  if(game.chase){
+    followRider59(breath,thrust,ride.side,kick);
+    return;
+  }
   firstCam.aspect=aspect;firstCam.fov=aspect<1?76:64;firstCam.updateProjectionMatrix();
   const k=clamp(aspect/.995,.448,1);
-  // 踩踏左右交替承重，制动时前压，腾空上提，着地时车把先压低再回弹。只改前景，不改变射线。
+  // 前轮随起跳抬起，越过顶点后俯下。落地的压缩量和回弹读自真实触地速度。
+  const nose=lift*(G.gliding?.32:1);
+  const brace=.15*thrust+.18*landing+.14*brake57-.13*nose-.09*ride.shock;
+  const hold=reduced||!G.charging?0:ease(G.charge);
   const stroke57=flight?0:sway*sin(pedalPhase)*clamp(moving,.3,1.42);
   const handleBob=flight?.006*sin(sim*7.5):.008*sin(pedalPhase*2)+.003*sin(pedalPhase*4+.32);
-  hands.position.set((-.43*ride.bend+game.yaw*.32+.011*stroke57+.019*ride.side)*k,
-    -.025+handleBob*sway-game.pitch*.15+lift*.024-.4*ride.load+.009*kick57,
-    .023*kick57+.019*lift-.017*landing-.018*brake57);
+  gripPose59(brace,ride.bend,breath,kick,ride.side);
+  hands.position.set((-.39*ride.bend+game.yaw*.32+.011*stroke57+.021*ride.side)*k,
+    -.031+handleBob*sway-game.pitch*.15+nose*.021-.42*ride.load+.006*kick-.011*thrust-.009*breath,
+    .019*kick+.023*nose-.017*landing-.018*brake57-.023*thrust);
   hands.scale.set(k,1,1);
-  hands.rotation.set(.019*lift-.041*brake57-.034*landing+.022*ride.shock,-ride.steer*.64-.007*stroke57,
-    .56*ride.bend+.014*stroke57-.034*ride.side);
-  fpBill.scale.x=clamp(aspect,.63,1);fpBill.position.set(.012*stroke57,-.043+kick57*.006-.11*ride.load,0);
-  fpBill.rotation.x=-.021+sway*(-.011*moving+.004*sin(sim*6.32));
-  fpGun.position.z=-.805+.111*kick57;
-  fpGun.rotation.x=.112+kick57*.09+(locked()?0:-game.aimY*.213);
-  fpGun.rotation.y=.205+(locked()?0:-game.aimX*.42);
+  hands.rotation.set(.033*nose-.041*brake57-.036*landing+.022*ride.shock,-ride.steer*.64-.007*stroke57,
+    .48*ride.bend+.014*stroke57-.034*ride.side);
+  fpBill.scale.x=clamp(aspect,.63,1);
+  fpBill.position.set(.012*stroke57-.021*ride.side,-.043+kick*.006-.11*ride.load-.016*breath-.011*ride.shock,-.009*thrust);
+  fpBill.rotation.set(-.021+sway*(-.011*moving+.004*sin(sim*6.32))-.019*breath-.013*landing,
+    -.075*ride.bend,.039*ride.side);
+  // 枪身后退，握把随后卸力。压弯与后坐重合时把水炮留在屏幕右下，给弱点与红区让位。
+  const tilt=Math.max(0,hands.rotation.z);
+  fpGun.position.set(.315+.01*kick,-.303-.32*tilt-.025*Math.max(nose,0)-.006*hold,
+    -.805+.114*kick-.028*hold);
+  fpGun.rotation.set(.112+kick*.075+(locked()?0:-game.aimY*.213),
+    .205+(locked()?0:-game.aimX*.42),.038-.024*kick);
+  barrelDrops59(sim-splashAt,reduced||G.damage>0?0:graphics57.sceneryQuality(),perfect?1:splashAt===G.volleyAt58?2:0);
   cockpit.updateMatrixWorld(true);
 }
 function coastalSky57(tick,meters){
@@ -166,7 +199,13 @@ function coast(dz,dt,preview){
     seaBeacon.position.z=34-((94-.495*travel)%157+157)%157;
     for(let j=0;j<boats.length;j++){
       const b=boats[j];b.position.z=22-((27+j*28-travel*.736)%168+168)%168;
-      b.position.y=-.709+.057*sin(tick*1.804+j);b.rotation.x=.074*sin(tick+j);
+      const rig=b.userData,wind=reduced?0:sin(tick*.57+1.73*j);
+      b.position.x=rig.mooring59+wind*(.82+.49*G.weather);
+      b.position.y=-.709+.057*sin(tick*1.804+j);
+      b.rotation.x=reduced?0:.074*sin(tick+j);
+      b.rotation.y=rig.heading59+.13*wind;
+      b.rotation.z=.045*wind;
+      rig.sail59.rotation.y=.31*wind;
     }
   }
   for(let j=0;j<gulls.length;j++){

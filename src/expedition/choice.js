@@ -53,14 +53,13 @@ function regionChoice53(restored=null){
   }
   const pool=restored||(G.remaining.length?tourShuffle53(G.remaining):[7]);
   const candidates=pool.slice(0,fairRide?1:2),nextLap=G.voyages+1;
-  if(typeof warmIsland58==='function')for(const i of candidates)warmIsland58(i);
   const cards=candidates.map(i=>{
     const m=regions[i],v=variantFor53(i,G.cycle),elite55=eliteWindows55(m,v);
     return {tag:'第 '+nextLap+' 圈 '+('★'.repeat([1,2,2,3,3,4,5,5][Math.min(8,nextLap)-1]))+' · '+(v?'变体 '+v:'常规'),icon:m.icon,shade:m.shade,tint:m.tint,
       name:v?m.variants[v-1]:m.name,
       desc:`${maxTide56(nextLap)?pactName56(i)+" · ":""}${m.hunt55.name} · 精英 ${elite55.join(" / ")} 秒<br>${m.advice}<br>首领 · ${CONFIG.bosses[i].name}`+(v?'<br>'+tourRules.variantRules[v]:''),
       action:`金币 +${m.coins}%`+(m.heal?' · 回 1 心':m.risk>=4?' · 传说机会提升':' · 启程'),
-      next:()=>tideChoice56(i,candidates)};
+      next:()=>{warmIsland58(i);tideChoice56(i,candidates)}};
   });
   const prize=G.lastPrize===undefined?'':`宝藏岛 +${G.lastPrize} 金币 · `;
   delete G.lastPrize;
@@ -71,6 +70,7 @@ function regionChoice53(restored=null){
   dock.hidden=false;
   dock.innerHTML=icon('anchor')+' 结束远征并结算 · '+bayRewards().coins+' 金币起';
   dock.onclick=()=>{if(performance.now()>=optionLock53&&G.state==='expedition')leaveBayRide(false)};
+  warmIslands59(candidates);
 }
 function offerGate53(){
   if(!G.secretQueue.length){regionChoice53();return}

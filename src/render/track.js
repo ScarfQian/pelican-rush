@@ -113,7 +113,7 @@ const shoreBatches=(()=>{
       if(!o.isMesh)return;
       const key=o.geometry.id+'/'+o.material.id;
       if(!batches.has(key))batches.set(key,{geometry:o.geometry,material:o.material,parts:[]});
-      batches.get(key).parts.push({matrix:o.matrixWorld,offset:village.position});
+      batches.get(key).parts.push({matrix:o.matrixWorld,village});
     });
     village.clear();
   }
@@ -126,18 +126,26 @@ const shoreBatches=(()=>{
     return {model,parts};
   });
 })();
-function moveShore(){
+const decorReach59=[66,88,121,156];
+function moveShore(reach){
+  let remap=false;
   for(let j=0;j<chunks.length;j++){
-    const d=((j*12-travel+19)%168+168)%168-19;
-    chunks[j].position.set(deltaX(d)+1,levelY(d)-shore.position.y,-d);
+    const d=((j*12-travel+19)%168+168)%168-19,chunk=chunks[j];
+    if(chunk.visible!==(d<reach)){chunk.visible=d<reach;remap=true}
+    if(chunk.visible)chunk.position.set(deltaX(d)+1,levelY(d)-shore.position.y,-d);
   }
   for(const {model,parts} of shoreBatches){
     const a=model.instanceMatrix.array;
-    for(let i=0,k=12;i<parts.length;i++,k+=16){
-      const {matrix,offset}=parts[i],m=matrix.elements;
+    let count=0;
+    for(let i=0;i<parts.length;i++){
+      const {matrix,village}=parts[i];
+      if(!village.visible)continue;
+      if(remap)model.setMatrixAt(count,matrix);
+      const offset=village.position,m=matrix.elements,k=count++*16+12;
       a[k]=m[12]+offset.x;a[k+1]=m[13]+offset.y;a[k+2]=m[14]+offset.z;
     }
-    model.instanceMatrix.needsUpdate=true;
+    model.count=count;model.visible=count>0;
+    if(count)model.instanceMatrix.needsUpdate=true;
   }
 }
 const arch=group(bayBackdrop);
@@ -257,9 +265,11 @@ function islandDeck58(style,stage,base,trim,light){
 }
 let primedDeck58=new WeakSet();
 function resetDeckWarm58(){primedDeck58=new WeakSet()}
-function warmDeck58(material){
+// 纹理上传与着色器准备分两帧执行，取消时不会留下临时路块。
+function* warmDeck58(material){
   if(primedDeck58.has(material))return;
   renderer.initTexture(material.map);
+  yield;
   const tile=new T.InstancedMesh(deckBox58,material,1);
   tile.receiveShadow=true;
   try{renderer.compile(tile,view,scene);primedDeck58.add(material)}
@@ -330,7 +340,7 @@ function makeDeck58(style,stage,base,trim,light){
         g.fillStyle='#58331f25';g.fillRect(x,0,13,h);g.fillRect(x+60,0,13,h);
       }
     }
-    // 固定倒影和林间光斑烘进共用底图，省电和轻量档不需要逐像素计算动态光。
+    // 固定倒影和林间光斑烘进共用底图，省电和流畅档不需要逐像素计算动态光。
     if(style==='jungle'){
       for(let k=0;k<22;k++){
         const x=47+(k*47)%168;
@@ -366,7 +376,7 @@ function makeDeck58(style,stage,base,trim,light){
 }
 function updateDeck58(clock){
   const v=deckClock58.value;
-  v.x=clock;v.y=travel;v.z=!reduced&&fxQuality57()>=2?1:0;
+  v.x=clock;v.y=travel;v.z=!reduced&&graphics57.sceneryQuality()>=2?1:0;
 }
 function trackFinish53(style,stage,base,trim,light){
   if(!style){
@@ -374,7 +384,7 @@ function trackFinish53(style,stage,base,trim,light){
       for(let i=0;i<3;i++)roadPool[i].material=decks[i];
       postPool.forEach((p,i)=>p.material=coastPosts53[i]);
     }
-    routeDeck53=null;return;
+    routeDeck53=null;cachedDeck58.trim(1);return;
   }
   routeDeck53=islandDeck58(style,stage,base,trim,light);
   deckClock58.value.w=style==='jungle'?1:style==='ice'?2:3;
@@ -440,13 +450,20 @@ function roadFrame(){
   for(const p of railAndDeck58)p.count=0;
   const gaps=roadGaps58;gaps.length=0;
   for(const h of hazards)if(h.kind==='gap'&&h.live)gaps.push(h);
+  // 相邻路块共用边界。视距只限制路边装饰，地形、缺口和车道保持原来的 2 米切片。
+  const reach=decorReach59[fxQuality57()],shift=travel%2,originX=bend(travel),originY=hill(travel),rise=rainbowH(0);
+  let previousX=bend(travel-13-shift),previousY=levelY(-13-shift);
+  tiles:
   for(let j=-6;j<67;j++){
-    const d=j*2-(travel%2),s=split(d),x=deltaX(d),y=levelY(d),z=-d,w=widthAt(d);
-    const a=yawAt(d),pitch=Math.atan((levelY(d+1)-levelY(d-1))*.5);
-    const section=rainbowH(d)>.001?3:bridge?2:game.stage===1?1:0;
+    const d=j*2-shift,s=split(d),x=bend(travel+d)-originX,h=rainbowH(d),z=-d,w=widthAt(d);
+    const y=hill(travel+d)-originY+h-rise;
+    const nextX=bend(travel+d+1),nextY=hill(travel+d+1)-originY+rainbowH(d+1)-rise;
+    const a=-Math.atan((nextX-previousX)*.5),pitch=Math.atan((nextY-previousY)*.5);
+    previousX=nextX;previousY=nextY;
+    const section=h>.001?3:bridge?2:game.stage===1?1:0;
     const len=2.046/(cos(a)*cos(pitch));
-    if(spans)roadside53(d,x,w,a);
-    if(section!==3&&gaps.length&&gaps.some(h=>abs(h.d-d)<1.98))continue;
+    if(spans&&d<reach)roadside53(d,x,w,a);
+    if(section!==3)for(let i=0;i<gaps.length;i++)if(abs(gaps[i].d-d)<1.98)continue tiles;
     // 平路截面保持横向水平，相邻切片随坡度拼接。
     if(s>0){
       for(const side of [-1,1]){
@@ -458,20 +475,21 @@ function roadFrame(){
       const u=x+side*(w+.11);
       placeTile(postPool[bridge?2:1],u,y+.493,z,.118,.109,len,a,pitch);
       placeTile(postPool[section===3?3:0],u,y+.586,z,.162,.085,len,a,pitch);
-      if(j%2===0)placeTile(postPool[bridge?2:0],u,y+.197,z,.186,.996,.206,0);
-      if(bridge&&j%3===0)placeTile(postPool[2],u,y-2.32,z,.425,4.83,.408,0);
+      if(d<reach&&j%2===0)placeTile(postPool[bridge?2:0],u,y+.197,z,.186,.996,.206,0);
+      if(d<reach&&bridge&&j%3===0)placeTile(postPool[2],u,y-2.32,z,.425,4.83,.408,0);
     }
   }
   for(const p of railAndDeck58)if(p.count)p.instanceMatrix.needsUpdate=true;
   if(!bayBackdrop.visible)return;
-  water.position.y=-2.21-hill(travel)-rainbowH(0);
+  water.position.y=-2.21-originY-rise;
   shore.visible=endless?game.stage===0:!bridge&&game.stage!==3;
   harbor.visible=game.stage===1;
-  shore.position.y=-1.56-hill(travel)-rainbowH(0);
-  if(shore.visible)moveShore();
-  harbor.children.forEach((o,j)=>{
+  shore.position.y=-1.56-originY-rise;
+  if(shore.visible)moveShore(reach);
+  if(harbor.visible)harbor.children.forEach((o,j)=>{
     const d=((35*j-travel+23)%175+175)%175-23;
-    o.position.set(deltaX(d)+9.15,levelY(d),-d);
+    o.visible=d<reach;
+    if(o.visible)o.position.set(deltaX(d)+9.15,levelY(d),-d);
   });
   const d=-arch.position.z;
   arch.position.x=deltaX(d);arch.position.y=levelY(d);arch.rotation.y=yawAt(d);

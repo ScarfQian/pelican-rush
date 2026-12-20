@@ -1,9 +1,10 @@
 // 八岛的运动远景与沿途细节。三组实例跨路段复用，独立于怪物、碰撞、掉落和赛道随机流。
 const islandMotion57=(()=>{
   let root,facet,stroke,glow,dummy,route,origin,part=0,variant=0,boss=false;
-  let t=0,s=0,q=0,wind=0,cover58=0;
+  let t=0,s=0,q=0,wind=0,cover58=0,detail59=0,rain59=0;
   const fract=a=>a-Math.floor(a);
-  const noise=i=>fract(sin(73.41*i+51.95)*9139.6);
+  const samples59=Array.from({length:128},(_,i)=>fract(sin(73.41*i+51.95)*9139.6));
+  const noise=i=>samples59[i];
   const sides=[-1,1];
   const tracks=Array.from({length:20},()=>({x:0,d:0}));
   let used=0,head=0,last=-1;
@@ -13,6 +14,7 @@ const islandMotion57=(()=>{
     o.frustumCulled=false;
     o.instanceMatrix.setUsage(T.DynamicDrawUsage);
     o.setColorAt(0,material.color);o.instanceColor.setUsage(T.DynamicDrawUsage);o.count=0;
+    o.userData.tints59=new Int32Array(count).fill(-1);
     root.add(o);return o;
   }
   function prepare(){
@@ -34,8 +36,11 @@ const islandMotion57=(()=>{
     if(i>=o.instanceMatrix.count)return;
     dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(pitch,turn,bank,'YXZ');
     dummy.updateMatrix();o.setMatrixAt(i,dummy.matrix);
-    if(!colors.has(c))colors.set(c,new T.Color(c));
-    o.setColorAt(i,colors.get(c));o.count++;
+    if(o.userData.tints59[i]!==c){
+      if(!colors.has(c))colors.set(c,new T.Color(c));
+      o.setColorAt(i,colors.get(c));o.userData.tints59[i]=c;o.userData.repaint59=true;
+    }
+    o.count++;
   }
   function mist(c,x,y,z,w,h,angle=0){
     put(glow,c,x,y,z,w,h,1,0,angle);
@@ -43,6 +48,19 @@ const islandMotion57=(()=>{
   function line(c,x,y,z,ex,ey,r){
     const dx=ex-x,dy=ey-y;
     put(stroke,c,x+dx*.5,y+dy*.5,z,Math.hypot(dx,dy)+r,r,r,0,Math.atan2(dy,dx));
+  }
+  // 只在高速时拉长路肩外的气流，沿着弯道跑，避免在断桥、分叉与红区上画出假车道。
+  function slipstream59(){
+    if(!detail59||G.v<=11||G.flying||G.saved||G.lockedLane)return;
+    const speed=ease((G.v-11)/7);
+    const tint=route===lava||route===sand?0xffe6b8:route===neon?0x91c8fb:0xd9faff;
+    for(let i=0;i<detail59*2;i++){
+      const u=fract(.17+.38197*i-(s+4*t)/26),d=u*26+1,side=i%2?1:-1;
+      const len=sin(PI*u)*speed*(2+noise(i+12)*2.2);
+      if(len<.18)continue;
+      const x=deltaX(d)+side*(widthAt(d)+1.05+noise(i+63));
+      put(stroke,tint,x,levelY(d)+.43+noise(i+28)*1.14,-d,.029,.028,len,yawAt(d));
+    }
   }
   // 海风把多段波峰推向桥脚，海面高度跟随原有坡度与水位，远处留下更细的白浪。
   function bay(){
@@ -66,6 +84,19 @@ const islandMotion57=(()=>{
     for(let j=0;j<3+q*3;j++){
       const z=-48-29*noise(j+38);
       put(facet,foam,origin.x-23+8*sin(j*2.57),surface+.12,z,1.38+.49*sin(t*1.2+j),.14,.54);
+    }
+    // V 形尾流跟随当前船尾，按船的实际朝向展开，风浪越大泡沫越长。
+    if(detail59)for(let i=0;i<boats.length;i++){
+      const b=boats[i],z=b.position.z;
+      if(z>2||z< -71)continue;
+      const a=b.rotation.y,scale=b.scale.x,dir=b.userData.heading59<0?-1:1;
+      const dx=cos(a),dz=sin(a);
+      for(const side of sides)for(let j=0;j<=detail59;j++){
+        const f=fract(t*.72+i*.29+j/(detail59+1)),l=-(1.03+f*4)*scale*dir;
+        const w=side*(.17+f*1.69)*scale;
+        put(stroke,foam,b.position.x+l*dx+w*dz,surface+.064,z-l*dz+w*dx,
+          (.88+.62*wind)*scale,.048,.21*(1-.83*f),a+dir*side*.39);
+      }
     }
   }
   // 雨林的树叶在冠层与桥边之间翻转。斜光落在路肩外，暴雨时收窄。
@@ -96,6 +127,22 @@ const islandMotion57=(()=>{
     }
     for(const side of sides){
       mist(variant===2?0xf8c865:0xbfff9e,origin.x+side*13,origin.y+12,origin.z+18,15,23,-side*.6);
+    }
+    // 从树冠落下的水珠先加速，落到路旁的阔叶后分成两股。潮湿时滴落更频繁。
+    for(let i=0;i<q*2;i++){
+      const side=i%2?-1:1,d=fract(noise(51+i)-s/39)*39+1;
+      const x=deltaX(d)+side*(6.9+noise(i+41)*1.4),y=levelY(d)+1.14+noise(i)*1.2;
+      const f=fract(rain59+noise(38+i)),tip=.15*sin(t*2+i);
+      put(facet,0x32a364,x+tip,y,-d,.68,.085,.47,side*.35,side*.18);
+      if(!detail59)continue;
+      if(f<.76){
+        const a=f/.76;
+        put(stroke,0xcbfbff,x+tip,y+.11+5*(1-a*a),-d,.052,.102+a*.39,.052);
+      }else{
+        const a=(f-.76)/.24;
+        for(const sign of sides)put(stroke,0xb4faff,x+tip+sign*.48*a,y+.09+1.62*a*(1-a),-d,
+          .052,.12*(1-a),.056,0,-sign*.75);
+      }
     }
   }
   function tyre(){
@@ -130,7 +177,17 @@ const islandMotion57=(()=>{
       const side=i%2?1:-1,d=fract(noise(i+91)-s/39)*39;
       const x=deltaX(d)+side*(5.93+noise(i)*1.43),y=levelY(d);
       const a=fract(t*.74+i*.164);
-      put(facet,i%3?0xe1ffff:0x74cdea,x,y+.23,-d,.41,.17+.47*noise(i+76),.92,i);
+      const height=.17+.47*noise(i+76);
+      put(facet,i%3?0xe1ffff:0x74cdea,x,y+.23,-d,.41,height,.92,i);
+      if(detail59&&i%3===0){
+        const frost=sin(t*2.3+i);
+        const light=ease((frost-.23)/.77),tip=y+.23+height*.91;
+        if(light>.04){
+          put(stroke,0xffffff,x,tip,-d,.072,.71*light,.06,0,.18);
+          put(stroke,0xd2faff,x,tip,-d,.93*light,.054,.056,0,.18);
+        }
+        if(detail59>=2)mist(0xb7eafa,x+side*.79,y+.88+.47*frost,-d,4.1,.87+.52*wind,.11*side);
+      }
       if(i%3===0||drift)put(facet,0xffffff,x-side*.51*a,y+.58+a*(drift?1.74:.67),-d,
         .06,.097,.36+a*(drift?1.22:.26),.07*side,0,-.21);
     }
@@ -143,7 +200,12 @@ const islandMotion57=(()=>{
       }
     }
   }
-  // 近处冒泡，远处的火山按弹道喷射熔岩。热度只改变亮度、喷发高度和色彩。
+  // 沿火山模型的三段岩槽插值，亮斑贴着山坡流下。
+  const lavaRuns59=Array.from({length:3},(_,i)=>{
+    const a=.22+(i+1)*.62,b=a+.29;
+    return [[.26*cos(a),1,.26*sin(a)],[.61*cos(b),.55,.61*sin(b)],
+      [.85*cos(a),.25,.85*sin(a)],[1.08*cos(b),0,1.08*sin(b)]];
+  });
   function lava(){
     const heat=boss?.55:clamp(routeHazards53.heat()/100,0,1);
     // 地热形成的折光带只放在路旁喷口上方，避开瞄准线。
@@ -164,11 +226,29 @@ const islandMotion57=(()=>{
       put(facet,0xfe4918,x,y,-d,.94,.63,1.84);
       put(facet,0xffd644,x-.16*side,y+.42,-d,.67,.26,1.75);
       put(facet,i%2?0xffb427:0xff6427,x+side*a*.78,y+.61+h,-d,.12,.16+.23*abs(1-2*a),.17,t+i);
+      if(detail59&&i%2===0){
+        const f=fract(a+.51),r=.077*(1-f);
+        put(stroke,0xffe58b,x+side*(.38+f*sin(t*2.2+i)*.44),y+.69+f*(2.7+heat*1.8),-d+f,
+          r,r*3.5,r,0,.49*sin(t*2.2+i));
+      }
       if(i%3===0)mist(0xff7b14,x,y+1.02,-d,3.1,3.67+heat);
     }
     const x=origin.x+(part===2?5:-18),y=origin.y+(part===2?21:15),z=origin.z-3;
     const eruption=Math.pow(Math.max(0,sin(t*.93+.3)),4);
     mist(0xff7938,x,y+1,z+3,18,10+heat*8+eruption*5);
+    const radius=part===2?26:22,height=part===2?25:19;
+    for(let i=0;i<detail59;i++){
+      const stream=lavaRuns59[i];
+      for(let j=0;j<4;j++){
+        const u=fract(t*.23+i*.31+j*.25)*3,index=Math.floor(u);
+        const a=stream[index],b=stream[index+1],f=u-index;
+        const xx=x+radius*mix(a[0],b[0],f),yy=y-height*(1-mix(a[1],b[1],f));
+        if(abs(xx)<9&&yy<8)continue;
+        const zz=origin.z-4+radius*mix(a[2],b[2],f)+radius*.055;
+        put(stroke,j%2?0xffce4b:0xff8d25,xx,yy,zz,.69,1.75,.46,0,
+          Math.atan2(radius*(b[0]-a[0]),height*(a[1]-b[1])));
+      }
+    }
     for(let j=0;j<q*2;j++){
       const f=fract(.18*t+j*.37);
       mist(variant===2?0x9996ad:0x72394a,x+f*9+sin(j*2),y+3+f*11,z+2,4+f*8,3+f*4);
@@ -194,6 +274,15 @@ const islandMotion57=(()=>{
         put(facet,variant===2?0xef9e94:0xffdb84,x-side*(.87+u),y+.68*r+.27*k+.26*sin(u*PI),-d+u*2,
           1.52-u,.044,.2,.47-.13*k,.18*side);
       }
+      // 热气从沙脊升起，横风将细沙沿丘顶卷走。折光留在路肩外，保持敌人轮廓稳定。
+      if(detail59&&i%3===0){
+        for(let k=0;k<=detail59;k++){
+          const p=fract(f*.93+k*.25),height=.83*r+1.03*p;
+          const dx=.34*sin(t*3.4+k+i)+p*(.64+wind*.47);
+          put(stroke,variant===2?0xe9aa98:0xffd992,x+dx,y+height,-d+p*.57,
+            .58+sin(PI*p)*1.24,.047*(1-p),.09,side*.24,.037*sin(p*TAU+i));
+        }
+      }
     }
     for(let j=0;j<1+(q>1?1:0);j++){
       const x=origin.x+(j?-19:14)+sin(t*.41+j)*3,z=origin.z+30-j*11;
@@ -204,6 +293,13 @@ const islandMotion57=(()=>{
       }
     }
   }
+  // 对齐地平线塔楼的种子，求出临街立面的位置。楼体没有额外的反射渲染。
+  const landmarkNoise59=n=>fract(sin(n*31.781+17.193)*17532.076);
+  const towers59=Array.from({length:6},(_,i)=>{
+    const j=(i%2?1:-1)*(2+Math.floor(i/2));
+    const width=7+landmarkNoise59(j+5)*3;
+    return {x:j*8.4,y:10+25*landmarkNoise59(j+3),z:-landmarkNoise59(j)*9+width*.42+.15,w:width*.78};
+  });
   // 充电灯沿护栏依次点亮，远端广播天线在 EMP 时向两侧送出脉冲。
   function neon(){
     const emp=boss?0:clamp(routeHazards53.emp(),0,1);
@@ -230,6 +326,15 @@ const islandMotion57=(()=>{
       const x=origin.x+7+sin(i*2.4)*10*f,y=origin.y+16-f*13;
       put(stroke,i%3?hue:0xff60ba,x,y,origin.z+4,.21,.58+1.52*f,.32);
     }
+    for(let i=0;i<detail59*2;i++){
+      const pane=towers59[i],f=fract(t*.34+i*.371);
+      const x=origin.x+pane.x,y=origin.y+pane.y*f,z=origin.z+pane.z;
+      const light=i%2||emp>0?hue:0xfc71ed,width=pane.w*sin(PI*f);
+      if(width<.05)continue;
+      put(stroke,light,x,y,z,width,.25+emp*.33,.09);
+      put(stroke,i%2?0x4885e4:0x9b52ae,x,y-.71,z,width*.77,.19,.09);
+      if(q>1)mist(light,x,y,z+.12,width*1.64,1.79);
+    }
   }
   function ghost(){
     const lit=G.lit>0,lamp=lit?0xffedac:variant===1?0xff8387:0x7affe8;
@@ -250,13 +355,27 @@ const islandMotion57=(()=>{
       put(facet,lamp,x,y+h+.35,boatZ,.28,.48,.28);
       mist(lamp,x,y+h+.35,boatZ+.27,2.73,2.4);
     }
-    for(let j=-3;j<=3;j++)put(stroke,lamp,boatX+1.18*j,boatY+.31+j*tilt,boatZ+1.65,.48,.41,.32);
+    for(let j=-3;j<=3;j++){
+      const x=boatX+1.18*j;
+      put(stroke,lamp,x,boatY+.31+j*tilt,boatZ+1.65,.48,.41,.32);
+      // 舷窗在雾下的水中投出断续倒影。点亮灯塔后，冷色灯影与鬼火一起转暖。
+      for(let k=0;k<detail59;k++){
+        const f=fract(t*.57+j*.26+k*.34);
+        put(stroke,lit?0xfec769:variant===1?0xce6579:0x3eaaad,
+          x+.25*sin(t*3+j+f*4),water.position.y+.053,boatZ+2.07+f*3.41,
+          .31+.44*f,.034,.42*(1-f),.17*sin(j+f*3));
+      }
+    }
     for(let i=0;i<5+q*2;i++){
       const side=i%2?1:-1,d=fract(noise(i+22)-s*.009)*70+3;
       const x=deltaX(d)+side*(9.6+1.52*sin(.67*t+i)),y=levelY(d)+.3+sin(i+t*.32);
       if(!lit||i%3===0)mist(variant===1?0x995c7b:0x96bbc9,x,y,-d,9,1.66+wind+i%3+(variant===2?1.41:0));
       const a=t*1.22+i,h=y+1.72+.37*cos(1.3*a);
       put(facet,lamp,x+.32*sin(a),h,-d,.119,.36,.163,0,.23*cos(a));
+      for(let k=1;k<=detail59;k++){
+        const tail=a-.46*k,size=.094-.018*k;
+        put(facet,lamp,x+.32*sin(tail),h+k*.29,-d+.11*k,size,2*size,size,0,.45*cos(tail));
+      }
       if(q>0&&i%2)mist(lamp,x,h,-d+.15,1.35,1.79);
     }
     const x=origin.x+17,y=origin.y+19.32,z=origin.z-1;
@@ -270,6 +389,23 @@ const islandMotion57=(()=>{
   const boltX=[0,-1.72,.48,-1.42,.68,-1.94],boltY=[0,-5.91,-5.22,-10.9,-10.15,-16];
   function skyWind(){
     const flying=G.flying,cloud=variant===2?0xffd9cc:0xd7fbff;
+    // 浮岛边缘的悬瀑加速坠入云层，远端云雾接住水丝。避开凤凰战的升降与弹道提示。
+    if(q){
+      const x=origin.x-17,y=origin.y+3+sin(-5)*10;
+      const radius=5+landmarkNoise59(3)*5;
+      const z=origin.z-6+radius*1.04;
+      for(let i=0;i<=q;i++){
+        const a=x+.57*i,b=a+sin(t*.61+i)*.31;
+        put(stroke,i%2?0x74caec:0x96e1ff,a,y-5.16,z,.61,10.49,.47);
+        if(!detail59)continue;
+        for(let j=0;j<3;j++){
+          const f=fract(t*.55+i*.19+j/3);
+          put(stroke,cloud,mix(a,b,f),y-f*f*12,z+.29,.21,.36+1.84*f,.09,0,.11*f);
+        }
+      }
+      mist(cloud,x+1,y-10.63,z+.74,7.2+sin(t*1.4),3.33);
+      mist(cloud,x+2.5,y-11.97,z+1.92,11.7,4.32);
+    }
     for(let i=0;i<3+q*2;i++){
       const side=i%2?1:-1,d=fract(.41*i-(s*.57+t*1.9)/81)*81+1;
       const x=deltaX(d)+side*(12.5+3*sin(i+t*.37)),y=-5.96+2.1*sin(i*2.31+t*.4);
@@ -290,7 +426,7 @@ const islandMotion57=(()=>{
     for(const side of sides){
       const x=origin.x+side*19,z=origin.z+18,y=origin.y+18.1+side*1.9;
       const cycle=fract(.5+.23*side+t*(variant===1?.23:.17));
-      const flash=reduced?0:Math.max(0,1-abs(cycle-.5)*7.5);
+      const flash=detail59?Math.max(0,1-abs(cycle-.5)*7.5):0;
       const thunder=part===1||variant===1||wind>.42||boss;
       for(let j=-1;j<=1;j++)put(facet,thunder?0x7782b7:cloud,x+j*3,y+1.54*(1-j*j),z,5,3.22,4);
       if(!flash)continue;
@@ -306,20 +442,27 @@ const islandMotion57=(()=>{
   const routes={bay,jungle,ice,lava,sand,neon,ghost,sky:skyWind};
   function reset(key='',anchor=null,leg=0,weather=0,battle=false,cover=0){
     route=routes[key];origin=anchor;part=leg;variant=weather;boss=battle;
-    cover58=cover;
+    cover58=cover;rain59=t=0;
     last=-1;used=head=0;
     if(route)prepare();
     if(root)root.visible=!!route;
   }
   function update(clock,scroll){
     if(!route)return;
-    q=reduced?0:fxQuality57();t=clock;s=scroll;
+    if(route===jungle)rain59+=(clock-t)*(.56+.48*G.weather);
+    q=reduced?0:graphics57.sceneryQuality();t=clock;s=scroll;
+    const focus=boss||G.notice>0||G.damage>0||G.slomo>0||G.inked>0||G.saved>0;
+    detail59=focus?0:q;
+    glow.material.opacity=focus?.32:.58;
     wind=clamp((G.stormPulse||0)+cover58*.104,0,1);
     facet.count=stroke.count=glow.count=0;
-    route();
-    for(const o of root.children){
+    route();slipstream59();
+    for(let i=0;i<root.children.length;i++){
+      const o=root.children[i];
       o.visible=o.count>0;
-      if(o.visible){o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}
+      if(!o.visible)continue;
+      o.instanceMatrix.needsUpdate=true;
+      if(o.userData.repaint59){o.instanceColor.needsUpdate=true;o.userData.repaint59=false}
     }
   }
   return {reset,update};

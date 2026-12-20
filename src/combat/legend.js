@@ -26,12 +26,14 @@ const legendKit56=(()=>{
   const nextRefit57=()=>Math.max(cfg.refitFrom57,cfg.period*(Math.floor(G.voyages/cfg.period)+1));
   // 一个附加技能释放只记一次，范围命中、后续跳伤和实际伤害统计均不走这个入口。
   // 使用与伤害窗口相同的实战秒数。暂停、换岛、换专精和读档都不能刷新额度。
+  // 预约只在主弹同步结算期间持有。飞行中的鱼雷、空枪和失效目标均不占用下一帧额度。
+  let reservedShot59=null;
   function canProc57(){
     if(!endless)return true;
     if(G.state!=='race'||G.hp<=0)return false;
     const times=s.procs57;
     while(times.length&&G.elapsed-times[0]>=1)times.shift();
-    return times.length<Math.min(8,cfg.procLimit57);
+    return times.length+Number(!!reservedShot59)<Math.min(8,cfg.procLimit57);
   }
   function claimProc57(){
     if(!endless)return true;
@@ -39,7 +41,17 @@ const legendKit56=(()=>{
     s.procs57.push(G.elapsed);
     return true;
   }
-  const hasBoon58=id=>enabled()&&s.boons.includes(id);
+  function reserveProc59(shot){
+    if(!shot||reservedShot59||!canProc57())return false;
+    reservedShot59=shot;
+    return true;
+  }
+  function settleProc59(shot,spent){
+    if(!shot||reservedShot59!==shot)return;
+    reservedShot59=null;
+    if(spent&&endless)s.procs57.push(G.elapsed);
+  }
+  const hasBoon58=id=>enabled()&&(s.boons.includes(id)||trialBoon59(id));
   const bonus=id=>hasBoon58(id)?(cfg.boons[id].value??1):1;
   const remaining=key=>Math.max(0,(s.until[key]||0)-sim);
   const arm=(key,time)=>{s.until[key]=sim+time};
@@ -47,6 +59,7 @@ const legendKit56=(()=>{
   const cooldownKeys=[...relicIds,'mark','swap','storm','volley','focus','pursuit','stormRider58',
     ...boonIds.filter(id=>cfg.boons[id].cd)];
   function clearCombat(){
+    reservedShot59=null;
     mark=null;burn=null;shieldPulse=false;probe=0;
     weakTarget58=circuitTarget58=breakTarget58=null;
     if(reticle)reticle.hidden=true;
@@ -643,7 +656,7 @@ const legendKit56=(()=>{
     }
     function render(){
       const slot=current(),free=s.slots.length<capacity();
-      let html='<h3>怒涛觉醒 · 武器工坊</h3>'+
+      let html='<h3>逆潮反击 · 武器工坊</h3>'+
         '<p>主弹触发的附加技能每秒共用 8 次释放机会。主弹照常射击，连锁和范围内的多次命中只占一次。削韧加成合计最高 1.6 倍。</p>';
       const edges=edgeCards58.filter(v=>mod58(v.id));
       if(edges.length)html+='<h4>本局双刃 · '+edges.length+' / 2</h4>'+edges.map(v=>
@@ -746,7 +759,7 @@ const legendKit56=(()=>{
     render();
   }
   return {reset,dump,restore,clearCombat,full,shortName,coreLabel,cost,bank,planned:()=>!!s.plan,specId:()=>current()?.id||'',
-    beforeGate,menu,breakScale,canProc57,claimProc57,branch57,bonus,output,interval,radius,targetScale,marked,piercing,counter,
+    beforeGate,menu,breakScale,canProc57,claimProc57,reserveProc59,settleProc59,branch57,bonus,output,interval,radius,targetScale,marked,piercing,counter,
     seed58,follow58,glide58,
     sync,resonant,resonanceText,collapse,onHit,shield,perfect,volley,tick};
 })();

@@ -1,14 +1,28 @@
 # 鹈鹕飞骑 · Pelican Rush
 
-[**立即开玩 V5.8.0**](https://scarfqian.github.io/pelican-rush/play/?v=5.8.0)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[V5.7 浪涌回响](https://scarfqian.github.io/pelican-rush/v5.7/)　·　[V5.7 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.7/)　·　[V5.6 深潮契约](https://scarfqian.github.io/pelican-rush/v5.6/)　·　[V5.6 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.6/)　·　[V5.5 极限猎手](https://scarfqian.github.io/pelican-rush/v5.5/)　·　[V5.5 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.5/)　·　[V5.4 深海狂潮](https://scarfqian.github.io/pelican-rush/v5.4/)　·　[V5.4 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.4/)　·　[V5.3 群岛远征](https://scarfqian.github.io/pelican-rush/v5.3/)　·　[V5.3 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.3/)　·　[V5.2 潮汐试炼](https://scarfqian.github.io/pelican-rush/v5.2/)　·　[V5.2 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.2/)　·　[V5.1 旧版](https://scarfqian.github.io/pelican-rush/v5.1/)　·　[V5.1 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
+[**立即开玩 V5.9.0**](https://scarfqian.github.io/pelican-rush/play/?v=5.9.0)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[V5.8 怒涛觉醒](https://scarfqian.github.io/pelican-rush/v5.8/)　·　[V5.8 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.8/)　·　[V5.7 浪涌回响](https://scarfqian.github.io/pelican-rush/v5.7/)　·　[V5.7 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.7/)　·　[V5.6 深潮契约](https://scarfqian.github.io/pelican-rush/v5.6/)　·　[V5.6 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.6/)　·　[V5.5 极限猎手](https://scarfqian.github.io/pelican-rush/v5.5/)　·　[V5.5 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.5/)　·　[V5.4 深海狂潮](https://scarfqian.github.io/pelican-rush/v5.4/)　·　[V5.4 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.4/)　·　[V5.3 群岛远征](https://scarfqian.github.io/pelican-rush/v5.3/)　·　[V5.3 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.3/)　·　[V5.2 潮汐试炼](https://scarfqian.github.io/pelican-rush/v5.2/)　·　[V5.2 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.2/)　·　[V5.1 旧版](https://scarfqian.github.io/pelican-rush/v5.1/)　·　[V5.1 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
 
 一只戴头盔的鹈鹕，一辆自行车，一门水炮。从阳光海湾出发，穿过雨林峡谷和霓虹立交，躲开冰墙、追踪弹与落雷，最后在云层上迎战雷霆凤凰。可以贴着车把瞄准，也可以切到车后看路。
 
-[![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/?v=5.8.0)
+[![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/?v=5.9.0)
+
+## V5.9.0 逆潮反击
+
+[**立即开玩**](https://scarfqian.github.io/pelican-rush/play/?v=5.9.0) · [省电模式](https://scarfqian.github.io/pelican-rush/play/?v=5.9.0&lite=1) · [深海速战](https://scarfqian.github.io/pelican-rush/play/?v=5.9.0&mode=rush) · [V5.9 排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/) · [下载独立 HTML](https://github.com/ScarfQian/pelican-rush/releases/download/v5.9.0/Pelican-Rush-v5.9.0.html)
+
+起手选一种流派，再选第一张技能卡。瞄准金环，蓄满后 160 毫秒内松开右键，打出完美重炮。打赢首领可以把刚刚破解的招式带到下一岛。想直达后期，打开远征厅的巅峰挑战，从第 49 圈出发争夺「逆潮之冠」。
+
+- 八岛各有夺招目标。五种流派和六项协同与原来的升级、进化一起生效。
+- 第 33 圈起分段试用传奇。回港点亮八座灯塔，收集 40 项挑战与五种职业奖励。
+- 复盘页显示最后 6 秒的关键事件。能识别致命招式时，点专项训练即可重练。
+- 设置可选自动、省电、流畅、高清、高刷新率，并可独立调节镜头震动。
+- 老骑手可沿用 V5.3 起的骑手证。网页参加线上排名，下载版只保存本机成绩。
+
+[打法手册](https://scarfqian.github.io/pelican-rush/design.html) · [开发日志](https://scarfqian.github.io/pelican-rush/devlog.html) · [版本说明](https://scarfqian.github.io/pelican-rush/changes.html) · [更新排期](https://scarfqian.github.io/pelican-rush/roadmap.html) · [云端维护](server/README.md)
 
 ## V5.8.0 怒涛觉醒
 
-[深海速战](https://scarfqian.github.io/pelican-rush/play/?v=5.8.0&mode=rush) · [省电开玩](https://scarfqian.github.io/pelican-rush/play/?v=5.8.0&lite=1) · [每周三岛](https://scarfqian.github.io/pelican-rush/play/?v=5.8.0&mode=weekly&go=1) · [离线单文件](https://github.com/ScarfQian/pelican-rush/releases/download/v5.8.0/Pelican-Rush-v5.8.0.html) · [玩法手册](https://scarfqian.github.io/pelican-rush/design.html) · [V5.8 排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)
+[深海速战](https://scarfqian.github.io/pelican-rush/v5.8/?v=5.8.0&mode=rush) · [省电开玩](https://scarfqian.github.io/pelican-rush/v5.8/?v=5.8.0&lite=1) · [每周三岛](https://scarfqian.github.io/pelican-rush/v5.8/?v=5.8.0&mode=weekly&go=1) · [离线单文件](https://github.com/ScarfQian/pelican-rush/releases/download/v5.8.0/Pelican-Rush-v5.8.0.html) · [玩法手册](https://scarfqian.github.io/pelican-rush/design-v5.8.html) · [V5.8 排行榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.8/)
 
 - **打准这一炮。** 迎着重甲怪压弯，极限闪避攒满潮压，等弱点露出再开火。三束齐射可以集中打同一名敌人，也能分给附近的怪物。水弹落点、受击动作、车架后坐和命中声各有反馈。
 - **十几分钟挑战后期。** 远征厅增加四条速战路线，可以跳到第 16 圈、第 49 圈，或直接连战已遇见的首领。普通非排位可触发破浪冲程。排位与周赛维持原公路时长。
@@ -113,7 +127,7 @@
 - **3 条强化线**　训练场、车库、水炮工坊各有 8 项强化，每项最高 5 级。
 - **收藏**　8 位骑手、19 款骑手皮肤（含 9 套远征限定）、8 款自行车涂装、6 款水炮外观，均含默认款。
 - **骑手档案**　100 级经验与 12 枚成就勋章。有效对局自动结算，主动返航需骑满 10 秒。刷新或关闭页面会放弃未完成的对局。
-- **本地存档**　V5.8 首次打开优先复制同站同浏览器的 V5.7 养成、熟练度、图鉴、形态、限定皮肤、自动精通和随机起点设置，也兼容 V5.6 及更早的 V5 存档。新版两组成绩与首领用时独立。此后各版分别存档，导入只替换当前版的本机数据。换设备前请在基地导出 JSON，在线骑手证只恢复身份。
+- **本地存档**　V5.9 首次打开优先复制同站同浏览器的 V5.8 养成、熟练度、图鉴、形态、限定皮肤、自动精通和随机起点设置，也兼容 V5.6 及更早的 V5 存档。新版两组成绩与首领用时独立。此后各版分别存档，导入只替换当前版的本机数据。换设备前请在基地导出 JSON，在线骑手证只恢复身份。
 
 [全部玩法与数值](https://scarfqian.github.io/pelican-rush/design.html)　·　[下载 V5.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.0.0)　·　[下载 V4.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v4.0.0)
 
@@ -147,7 +161,7 @@
 | [更新计划](docs/roadmap.md) | 目标日期、阶段任务与验收条件 | [阅读](https://scarfqian.github.io/pelican-rush/roadmap.html) |
 | [游戏设计](docs/design.md) | 怪物攻击、排名、养成与技能进化 | [阅读](https://scarfqian.github.io/pelican-rush/design.html) |
 
-[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。当前跟进 [V5.8 速战、画面和构筑](https://github.com/ScarfQian/pelican-rush/milestone/13)，此前的 [V5.7 战斗反馈、画质和后期挑战](https://github.com/ScarfQian/pelican-rush/milestone/12)及 [V5.6 契约难度、续玩与分榜](https://github.com/ScarfQian/pelican-rush/milestone/11)仍保留。[V5.4 反馈里程碑](https://github.com/ScarfQian/pelican-rush/milestone/9)关注后半程战斗和新旧榜单。V5.3 按照[航线与首领](https://github.com/ScarfQian/pelican-rush/issues/9)和[远征记录与排行](https://github.com/ScarfQian/pelican-rush/issues/10)分别跟进。[V5.2 跟进事项](https://github.com/ScarfQian/pelican-rush/issues/8)记录委托、升级节奏与精英战的反馈计划。V5.3.1 针对开局卡顿做了访客模式排查，跨设备兼容性和数值平衡仍待反馈。
+[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。当前跟进 [V5.9 逆潮反击](https://github.com/ScarfQian/pelican-rush/milestone/14)，[V5.8 速战、画面和构筑](https://github.com/ScarfQian/pelican-rush/milestone/13)，此前的 [V5.7 战斗反馈、画质和后期挑战](https://github.com/ScarfQian/pelican-rush/milestone/12)及 [V5.6 契约难度、续玩与分榜](https://github.com/ScarfQian/pelican-rush/milestone/11)仍保留。[V5.4 反馈里程碑](https://github.com/ScarfQian/pelican-rush/milestone/9)关注后半程战斗和新旧榜单。V5.3 按照[航线与首领](https://github.com/ScarfQian/pelican-rush/issues/9)和[远征记录与排行](https://github.com/ScarfQian/pelican-rush/issues/10)分别跟进。[V5.2 跟进事项](https://github.com/ScarfQian/pelican-rush/issues/8)记录委托、升级节奏与精英战的反馈计划。V5.3.1 针对开局卡顿做了访客模式排查，跨设备兼容性和数值平衡仍待反馈。
 
 ## 维护游戏
 
@@ -174,7 +188,7 @@ python3 tools/build.py --check-config
 python3 tools/build.py --web
 ```
 
-第二条命令会核对配置，更新官网排行榜资源，并重新生成 [docs/play/index.html](docs/play/index.html)，这是在线游戏和单文件下载共用的产物。提交时将它和修改过的源码、配置一起提交。需要单独保留一个候选包时，执行 `python3 tools/build.py --name Pelican-Rush-preview.html`，输出到本机 `releases/V5.8/`，同名文件不会覆盖。发行时可用 `python3 tools/build.py --publish-files --name Pelican-Rush-v5.8.0.html` 同时写出网站、航线手册数据和离线包。[V5.7](docs/v5.7/index.html)、[V5.7 榜](docs/leaderboard-v5.7/)、[V5.6](docs/v5.6/index.html)、[V5.6 榜](docs/leaderboard-v5.6/)、[V5.5](docs/v5.5/index.html)、[V5.5 榜](docs/leaderboard-v5.5/)、[V5.4](docs/v5.4/index.html)、[V5.4 榜](docs/leaderboard-v5.4/)、[V5.3](docs/v5.3/index.html)、[V5.3 榜](docs/leaderboard-v5.3/)、[V5.2](docs/v5.2/index.html)、[V5.2 榜](docs/leaderboard-v5.2/)、[V5.1](docs/v5.1/index.html)、[V5.1 榜](docs/leaderboard-v5.1/)、[V5](docs/v5/index.html) 和 [V4](docs/v4/index.html) 固定保留，不随新版打包更新。
+第二条命令会核对配置，更新官网排行榜资源，并重新生成 [docs/play/index.html](docs/play/index.html)，这是在线游戏和单文件下载共用的产物。提交时将它和修改过的源码、配置一起提交。需要单独保留一个候选包时，执行 `python3 tools/build.py --name Pelican-Rush-preview.html`，输出到本机 `releases/V5.9/`，同名文件不会覆盖。发行时可用 `python3 tools/build.py --publish-files --name Pelican-Rush-v5.9.0.html` 同时写出网站、航线手册数据和离线包。[V5.8](docs/v5.8/index.html)、[V5.8 榜](docs/leaderboard-v5.8/)、[V5.7](docs/v5.7/index.html)、[V5.7 榜](docs/leaderboard-v5.7/)、[V5.6](docs/v5.6/index.html)、[V5.6 榜](docs/leaderboard-v5.6/)、[V5.5](docs/v5.5/index.html)、[V5.5 榜](docs/leaderboard-v5.5/)、[V5.4](docs/v5.4/index.html)、[V5.4 榜](docs/leaderboard-v5.4/)、[V5.3](docs/v5.3/index.html)、[V5.3 榜](docs/leaderboard-v5.3/)、[V5.2](docs/v5.2/index.html)、[V5.2 榜](docs/leaderboard-v5.2/)、[V5.1](docs/v5.1/index.html)、[V5.1 榜](docs/leaderboard-v5.1/)、[V5](docs/v5/index.html) 和 [V4](docs/v4/index.html) 固定保留，不随新版打包更新。
 
 ## 维护网站与发行
 

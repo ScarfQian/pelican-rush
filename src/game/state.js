@@ -67,7 +67,7 @@ function grow(dt){
 }
 const timerKeys=['overdrive','rankFx','land','jumpQueue','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
 function initRun(){
-  cleanBattle();clearBuild();clearImpacts57();updateBar();
+  cleanBattle();clearBuild();cancelShot59();clearImpacts57();updateBar();
   Object.assign(G,{state:'race',rapid58:rapidStart58&&solo56&&!fairRide&&!isRush58(),rushRanks58:0,pressureShot58:0,surges58:0,volleyAt58:-100,heavyAt58:-100,fireAt58:-100,directUntil58:-1,
     startBias58:'',wave58:0,extraRoad58:0,waveWeak58:0,weakTime58:-100,cleanLeg58:true,cleanPaid58:false,lastBoss58:-1,sprintMs57:0,lastImpact57:null,eliteStart57:-100,lastSpray57:-100,v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
     rank:0,strength:1,cadence:1,pressure:0,roadSeconds:0,voyages:0,score:0,combo:0,longest:0,hits:0,shots:0,comboLife:0,
@@ -79,6 +79,7 @@ function initRun(){
     forkDue:152,rampDue:79,paths:0,bag:[],eventDue:quick?5:9,event:null,eventCount:0,thiefDue:quick?24:30,weather:0,sting:0,
     lockedLane:0,warning:'',comboLabel:'',lean:0,touchBoost:false,faceWin:false,bossWon:false,ultCount:0,flips:0,perfect:0,ring:0,hot:false});
   for(const k of timerKeys)G[k]=0;
+  resetCounter59();
   beginBayRide();
   R.auto55=profile.autoMastery55;
   sim=travel=0;champion=false;reason='';
@@ -87,7 +88,7 @@ function initRun(){
   for(const arr of [particles,streaks,floaters,rays,fireworks])arr.length=0;
   for(const t of targets){t.active=false;t.pivot.visible=false}
   for(const p of particlePools)p.count=0;
-  resetBoss();resetPactRun56();resetJourney53();resetPower54();legendReset56();honorReset56();resetSummary54();stageFx(0);G.alertTime=0;resetContracts();
+  resetBoss();resetPactRun56();resetJourney53();resetPower54();legendReset56();honorReset56();resetSummary54();stageFx(0);G.alertTime=0;resetContracts();resetReplay59();
 }
 function pop(msg,color='#fff1a3',y=.48){addText(msg,color,.5,y,.92)}
 function warn(msg,seconds=2,bad=false,symbol='seal-warning'){
@@ -184,7 +185,7 @@ function perfectReward56(){
     if(relicPower53('cloak')&&sim>=G.cloakNext56){
       G.cloakNext56=sim+3;G.ifr=Math.max(G.ifr,relicPower53('cloak'));
     }
-    G.slomo=.55;G.nitro=Math.min(G.maxNitro,G.nitro+36);gain(15);combo();G.perfect++;points(400,true);
+    G.slomo=.55;G.nitro=Math.min(G.maxNitro,G.nitro+36);gain(15);combo();G.perfect++;G.perfectDodges59=G.perfect;counterDodge59();points(400,true);
     G.overdrive=Math.max(G.overdrive,baseRules.dodgeBoostSeconds);
     if(endless){dashPower54();if(G.surge54===1)gain(16)}
     pop('极限闪避 · 双倍反击','#91ffff');sound('gold');
@@ -223,4 +224,5 @@ function moveRider(dt){
   else if(G.air>0||G.vy>0||!G.grounded)airborneStep(dt);
   if(endless&&!G.secret&&G.stage!==3)hazardRide53(dt);
   if(G.charging)G.charge=Math.min(1,G.charge+dt*G.cadence*(1+boostOf('chargeSpeed')/100)*(1+relicPower53('blast')/100)/(.94*(mod58('boost')?1.25:1)));
+
 }

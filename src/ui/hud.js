@@ -1,19 +1,20 @@
 // 信息密度独立于渲染档位。道路中央保留给目标、落点和弹道。
 const hudPrefs57=(()=>{
-  const key='pelican.rush.hud.v5.8',root=$('hud'),right=document.createElement('div');
+  const key='pelican.rush.hud.v5.9',root=$('hud'),right=document.createElement('div');
   right.id='readout57';right.append($('clock'),$('voyageMeter'),$('tidePanel54'),$('buffs'));
   root.append(right);$('health').after($('impactNote'));
   const pressure=document.createElement('div');
   pressure.id='surgeMeter58';pressure.hidden=true;
   pressure.innerHTML='<b id="pressureRead58"></b><span aria-hidden="true"><i id="pressureFill58"></i></span><strong id="waveRead58" hidden></strong>';
-  $('model').after(pressure);
+  const move=document.createElement('div');move.id='move59';move.hidden=true;
+  $('model').after(pressure,move);
   $('slideL').setAttribute('aria-label','向左闪避');
   $('slideR').setAttribute('aria-label','向右闪避');
   const map={compact:'精简',standard:'标准',pro:'专业'};
   let style='standard',motion='auto';
   const system=matchMedia('(prefers-reduced-motion: reduce)');
   try{
-    const prefs=JSON.parse(localStorage.getItem(key)??localStorage.getItem('pelican.rush.hud.v5.7'));
+    const prefs=JSON.parse(localStorage.getItem(key)??localStorage.getItem('pelican.rush.hud.v5.8'));
     if(Object.hasOwn(map,prefs?.style))style=prefs.style;
     if(['auto','calm','full'].includes(prefs?.motion))motion=prefs.motion;
   }catch{}
@@ -59,9 +60,9 @@ function surgeHud58(){
   if(!weekly56){
     const pressure=clamp(G.pressureShot58||0,0,100),full=pressure>=100;
     const age=sim-G.volleyAt58,firing=age>=0&&age<.54;
-    const ready=full&&powerReady54('volley58');
+    const ready=full&&pressureKit58.status59()==='ready';
     box.classList.toggle('armed58',ready);box.classList.toggle('firing58',firing);
-    hudText('pressureRead58',firing?'潮压齐射':ready?'命中齐射':'潮压 '+Math.floor(pressure)+'%');
+    hudText('pressureRead58',firing?'潮压齐射':ready?'命中齐射':full?'已蓄满 · 等待释放':'潮压 '+Math.floor(pressure)+'%');
     meter57('pressureFill58',pressure/100);
     const wave=$('waveRead58'),time=G.wave58||0;
     if(wave.hidden===(time>0))wave.hidden=time<=0;
@@ -109,6 +110,7 @@ function tideHud54(){
 function drawHud(){
   if(!liveHud57())return;
   surgeHud58();
+  counterHud59();
   const seconds=Math.max(0,Math.ceil(G.time));
   hudText('time',weekly56?league.sprintTime57(Math.round(G.sprintMs57)):timeLabel(endless?G.elapsed:seconds));
   $('clock').classList.toggle('danger',!endless&&seconds<=10);
@@ -357,17 +359,22 @@ function atmosphere(){
   roadEdge58();
 }
 
-// 准星只查询最近的可命中点，复用专用缓冲，不借用本轮枪弹或技能的命中列表。
-const sightQuery58=newShotFrame58();
 function sightStatus58(x,y,r){
   const loss=G.wound55,age=loss?sim-loss.at:Infinity;
   const struck=age>=0&&age<.79,burstAge=sim-G.volleyAt58,burst=!weekly56&&burstAge>=0&&burstAge<.42;
-  const ready=!weekly56&&G.pressureShot58>=100&&powerReady54('volley58');
+  const ready=!weekly56&&pressureKit58.status59()==='ready';
   if(!G.dodgeCD&&!struck&&!burst&&!ready&&!G.charging)return;
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
   if(G.charging){
-    ctx.beginPath();ctx.strokeStyle='#ffe935';ctx.lineWidth=3.5;
+    const cut=-PI/2+TAU*chargeThreshold59,window59=chargeRatio59();
+    ctx.strokeStyle='#072841';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,r+10,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.strokeStyle=window59?'#fff567':G.charge>=chargeThreshold59?'#ffbb38':'#81fbff';ctx.lineWidth=window59?5:3;
     ctx.arc(0,0,r+10,-PI/2,-PI/2+TAU*G.charge);ctx.stroke();
+    ctx.save();ctx.rotate(cut);ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.beginPath();
+    ctx.moveTo(r+6,0);ctx.lineTo(r+15,0);ctx.stroke();ctx.restore();
+    if(window59){
+      ctx.strokeStyle='#fffaac';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r+19,-PI/2,-PI/2+TAU*window59);ctx.stroke();
+    }
   }
   if(burst||ready){
     const f=burst?burstAge/.42:0;
@@ -442,16 +449,34 @@ function drawEffects(dt){
   const [x,y]=cross();
   atmosphere();drawSkillFX();drawRays(dt);drawMarks57();drawDamage54(x,y);
   for(const h of hazards)drawEnemy(h);
-  const hot=cast(x,y,shootables(),0,sightQuery58,true)[0];
+  if(G.echo59?.until>sim&&G.stage!==3){
+    const ghost=project(new V(G.echo59.x+deltaX(7),levelY(7)+1.25,-7));
+    ctx.save();ctx.globalAlpha=clamp(G.echo59.until-sim,0,.83);
+    ctx.translate(ghost[0]*W,ghost[1]*H);
+    ctx.strokeStyle='#fff1a2';ctx.lineWidth=3;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.ellipse(0,0,13,21,0,0,TAU);ctx.stroke();
+    ctx.fillStyle='#15334f';ctx.fillRect(-18,24,36,16);ctx.fillStyle='#fff1a2';
+    ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('诱饵',0,36);ctx.restore();
+  }
+  const aim59=aimTarget59(x,y),hot=aim59?.q,weak59=aim59?.weak,guard59=aim59?.blocked;
   ctx.save();ctx.translate(x,y);
   const r=clamp(min*.016,8,17)+(reduced&&G.hit>0?-1.8:game.recoil*1.55);
-  const color=hot?'#ffec38':'#ffffff';
+  const color=weak59?'#ffe14e':guard59?'#72dcff':hot?'#ff574e':'#ffffff';
+  if(guard59){
+    ctx.beginPath();ctx.moveTo(-6,-r-15);ctx.lineTo(6,-r-15);ctx.lineTo(5,-r-9);ctx.lineTo(0,-r-5);ctx.lineTo(-5,-r-9);ctx.closePath();
+    ctx.lineWidth=3;ctx.strokeStyle='#082644';ctx.stroke();ctx.fillStyle=color;ctx.fill();
+  }
   for(const [w,c] of [[5,'rgba(7,39,68,.91)'],[2.21,color]]){
     ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
     for(let j=0;j<4;j++){
       ctx.beginPath();ctx.moveTo(0,-r-4);ctx.lineTo(0,-r-9);ctx.stroke();ctx.rotate(PI/2);
     }
     ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,w*.695,0,TAU);ctx.fill();
+  }
+  if(aim59?.edge){
+    ctx.lineWidth=3;ctx.strokeStyle=color;ctx.beginPath();
+    for(const sign of [-1,1]){ctx.moveTo(sign*(r+13),-3);ctx.lineTo(sign*(r+13),3)}
+    ctx.stroke();
   }
   aimCue57(r);
   sightStatus58(x,y,r);
@@ -462,11 +487,11 @@ function drawEffects(dt){
     if(t.t>=t.life){floaters.splice(i,1);continue}
     const f=t.t/t.life;
     const numeric=t.msg.startsWith('+');
-    if(numeric&&++numbers58>(reduced||lowGraphics?2:4))continue;
+    if(numeric&&++numbers58>(G.notice&&$('alert').classList.contains('danger')?1:reduced||lowGraphics?2:4))continue;
     ctx.save();
     const px=clamp(t.x*W,62,W-62),py=t.y*H-(.036+(reduced?0:f*.093))*min;
-    const clear=abs(px-x)<(numeric?62:122)&&abs(py-y)<64;
-    ctx.translate(px,clear?clamp(y+(y>H*.39?-1:1)*(72+min*.025),16,H-16):py);
+    const clear=abs(px-x)<(numeric?86:132)&&abs(py-y)<79;
+    ctx.translate(px,clear?clamp(y+(y>H*.39?-1:1)*(82+min*.025),16,H-16):py);
     if(!reduced)ctx.rotate(-.065);
     ctx.globalAlpha=Math.min(1,(1-f)*2.93)*(numeric?.84:1);ctx.textAlign='center';
     const s=clamp(min*(numeric?.025:.042),15,42)*(reduced?1:1+sin(Math.min(f*4,1)*PI)*.13);

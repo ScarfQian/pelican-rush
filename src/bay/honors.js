@@ -75,9 +75,9 @@ function readHonors56(data,p,requireField,number,rules){
   requireField(data.paint&&typeof data.paint==='object');
   for(const k of Object.keys(h.paint)){
     if(from56&&(k==='trail'||k==='kill'))continue;
-    if(rules!==p.rules&&(k==='barrel'||k==='ray'))continue;
+    if(rules!==p.rules&&rules!=='5.8'&&(k==='barrel'||k==='ray'))continue;
     const id=data.paint[k],item=id&&honorGear56(p,id);
-    if(rules!==p.rules)requireField(typeof id==='string'&&!/^(pilot58|map58|kit58)-/.test(id));
+    if(rules!==p.rules&&rules!=='5.8')requireField(typeof id==='string'&&!/^(pilot58|map58|kit58)-/.test(id));
     if(from56)requireField(typeof id==='string'&&!id.startsWith('challenge-'));
     requireField(id===''||item?.part===k&&item.owned);
     h.paint[k]=id;
@@ -171,8 +171,20 @@ function challengeValue57(p,stat){
 }
 // 只保留稳定的本地编号，不接受从文件传入的颜色、文案和模型索引。
 function honorGear56(p,id){
-  if(typeof id!=='string'||!/^(rider|weapon|legend|perfect|extreme|breaks|brink|challenge|pilot58|map58|kit58)-(0|[1-9]\d?)$/.test(id))return null;
+  if(typeof id!=='string'||!/^(rider|weapon|legend|perfect|extreme|breaks|brink|challenge|pilot58|map58|kit58|job59|light59)-(0|[1-9]\d?)$/.test(id))return null;
   const [family,raw]=id.split('-'),n=Number(raw),h=p.honors56,c=BAY.honors56;
+  if(family==='job59'){
+    const row=CONFIG.counter59.careers[n];
+    if(!row)return null;
+    const value=p.beacons59.careers[n];
+    return {...row,id,value,owned:value>=row.target};
+  }
+  if(family==='light59'){
+    const m=CONFIG.maps[n];
+    if(!m)return null;
+    const value=litCount59(p.beacons59.towers[n]);
+    return {id,name:CONFIG.counter59.looks[n],part:'gun',color:m.tint,trim:m.shade,goal:m.name+'灯塔',value,target:5,owned:value===5};
+  }
   if(family==='pilot58'){
     const reward=BAY.mastery58.pilots[n];
     if(!reward)return null;
@@ -372,7 +384,7 @@ function paintHonors56(preview='',skip=''){
 
 // 沿用基地面板的导航、焦点和确认弹窗。试装选择仅在本次浏览有效。
 const honorCabinet56=(()=>{
-  const tabs={riders:'骑手挑战',arsenal58:'武器收藏',islands:'八岛精通',challenges:'个人挑战',bosses:'首领勋章',legend:'传奇皮肤',season:'赛季荣誉',classic:'海湾成就'};
+  const tabs={beacons59:'灯塔与职业',riders:'骑手挑战',arsenal58:'武器收藏',islands:'八岛精通',challenges:'个人挑战',bosses:'首领勋章',legend:'传奇皮肤',season:'赛季荣誉',classic:'海湾成就'};
   const tiers=['未通关','普通','专家','传奇'];
   const slotName={skin:'骑手涂装',bike:'车身',gun:'水炮',trail:'尾迹',kill:'击破效果',barrel:'炮管',ray:'弹道色'};
   let page='riders',trial='';
@@ -397,7 +409,8 @@ const honorCabinet56=(()=>{
     const h=profile.honors56,i=profile.equipped.hero;
     const title=honorTitle56(profile,i)||'远征荣誉';
     const goals=BAY.honors56.challenges57,done=goals.filter(row=>challengeValue57(profile,row.stat)>=row.target).length;
-    return `<button class="portAtlas honorDock56" data-h56="page" data-value="riders">${icon('trophy')}<span>${title}
+    return `<button class="portAtlas honorDock56" data-h56="page" data-value="beacons59">${icon('diamond')}<span>八岛灯塔 · ${towerCount59(profile)}/40<small>五项职业精通与海岛涂装</small></span>${icon('arrow-fat-right')}</button>
+      <button class="portAtlas honorDock56" data-h56="page" data-value="riders">${icon('trophy')}<span>${title}
       <small>熟练度 ${bayNum(h.riders[i])} · 骑手挑战 ${profile.club58.quests[i]}/${BAY.mastery58.pilots[i].target} · 八岛精通 ${h.islands.reduce((s,n)=>s+n,0)}/24</small></span>${icon('arrow-fat-right')}</button>
       <button class="portAtlas challengeDock57" data-h56="page" data-value="challenges">${icon('diamond')}<span>个人挑战 · ${done}/${goals.length}
       <small>收藏尾迹、击杀特效与骑手涂装</small></span>${icon('arrow-fat-right')}</button>`;
@@ -539,7 +552,7 @@ const honorCabinet56=(()=>{
       <button data-h56="cancel" aria-label="结束试装">×</button></div>`;
   }
   function view(){
-    const render={challenges,riders,arsenal58,islands,bosses,legend:legendary,season:seasons,classic:medalView};
+    const render={beacons59:()=>beaconPanel59(chip),challenges,riders,arsenal58,islands,bosses,legend:legendary,season:seasons,classic:medalView};
     return `<nav class="honorNav56" aria-label="深潮荣誉">${Object.entries(tabs).map(([key,title])=>`<button data-h56="page" data-value="${key}" aria-pressed="${page===key}">${title}</button>`).join('')}</nav>
       ${fitting()}${rack()}
       <p class="portTip">练习、周赛和深海速战不计入养成。点选收藏可试装，在上方装备栏点 × 卸下。荣誉装扮仅在本机显示，线上骑手证保留基础外观。</p>

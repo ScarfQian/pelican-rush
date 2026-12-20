@@ -3,6 +3,7 @@
     return bayClone({
       lap:lap54(),boss:G.lastBoss58,tide:G.tide56,weapon:G.level,rank:G.rank,hp:G.maxHp,
       gear:rideLoadout,look:G.startLook56,order:R.order,levels:R.levels,evolved:R.evolved,
+      style59:G.style59,mimic59:G.mimic59&&{id:G.mimic59.id,uses:G.mimic59.uses},
       masteries:R.masteries,mods:R.mods58,relics:G.runRelics,legend:legendDump56(),
       active:Object.fromEntries(Object.entries(R.awake54.active).map(([id,card])=>[id,card.side54]))
     });
@@ -15,6 +16,17 @@
   }
   const kitInt58=(n,hi,lo=0)=>Number.isFinite(n)?clamp(Math.floor(n),lo,hi):lo;
   function restoreKit58(k){
+    // 单招只来自刚结束的对局，和收藏架里的持久配装分开。隐藏战保留原来的岛屿与周目。
+    const move=drillMoment59();
+    if(move){
+      G.map=move.map;G.variant=move.variant;G.cycle=move.cycle;
+      startTide54();G.surge54=move.surge;
+    }
+    const copied=k.mimic59;
+    if(Number.isInteger(copied?.id)&&CONFIG.counter59.moves[copied.id]){
+      // 仅复原当时还能使用的招式。不补发夺招次数、契约进度或灯塔记录。
+      G.mimic59={id:copied.id,uses:kitInt58(copied.uses,CONFIG.counter59.moves[copied.id].uses),at:0};
+    }
     const perks=Object.fromEntries(bayItems.map(item=>[item.id,kitInt58(k.gear?.perks?.[item.id],profile.upgrades[item.id]||0)]));
     rideLoadout={perks,hero:kitInt58(k.gear?.hero,BAY.shop.hero.length-1,-1)};
     if(k.look&&bayParts.every(id=>profile.owned[id]?.includes(k.look[id]))){
@@ -46,9 +58,13 @@
     }
     legendRestore56(k.legend);
   }
-  function launchReplay58(k,boss,fromLoss=false){
-    if(!CONFIG.bosses[boss]||(!canPractice56(boss)&&!(fromLoss&&boss===G.lastBoss58&&G.stage===3)))return;
+  function launchReplay58(k,boss,fromLoss=false,move59=null){
+    if(!['home','end'].includes(G.state)||window.PRBoard?.isOpen()||$('bayAsk').open)return;
+    const met=G.state==='end'&&G.stage===3&&boss===(endless?G.lastBoss58:0);
+    if(move59&&(!met||move59.boss!==boss))return;
+    if(!CONFIG.bosses[boss]||(!canPractice56(boss)&&!(fromLoss&&met)))return;
     drill56={boss,lap:k.lap,tide:pactDepth56(k.tide),weapon:k.weapon,build:''};
+    if(move59)drill56.move59=move59;
     drillKit58=k;launchMode56('replay');
   }
   function drawShelf58(){
@@ -59,7 +75,8 @@
     list.appendChild(note);
     for(const k of kits){
       const row=document.createElement('div'),info=document.createElement('span'),btn=document.createElement('button');
-      info.textContent='第 '+k.lap+' 圈 · '+arsenal54.weapons[k.weapon-1].name+' · '+(k.evolved.map(id=>recipeMap.get(id)?.name).filter(Boolean).join(' / ')||k.order.length+' 项技能');
+      const style=styles59.name(k.style59||'');
+      info.textContent='第 '+k.lap+' 圈 · '+arsenal54.weapons[k.weapon-1].name+' · '+(style?style+' · ':'')+(k.evolved.map(id=>recipeMap.get(id)?.name).filter(Boolean).join(' / ')||k.order.length+' 项技能');
       btn.type='button';btn.textContent='带入试炼';btn.disabled=!CONFIG.bosses.some((_,i)=>canPractice56(i));
       btn.onclick=()=>launchReplay58(k,+$('enemy56').value);
       row.append(info,btn);list.appendChild(row);
@@ -75,14 +92,9 @@
     }
     if(!weekly56)note(damage,'潮压齐射 '+G.surges58+' 次 · 剩余潮压 '+Math.floor(G.pressureShot58)+'%');
     if(isRush58())note(overview,'第 '+lap54()+' 圈难度 · '+risk56[G.tide56]+' · '+legendSpec56());
-    if(!G.hp&&G.lastImpact57){
-      const h=G.lastImpact57,tip=h.dodgeCD>0?'横闪正在冷却，先向空车道移动，等预警收紧再闪避。':
-        G.stage===3?CONFIG.bosses[bossNumber53()]?.weakness:'横闪已就绪，留意路面箭头，低障碍可起跳。';
-      note(defense,'下次应对 · '+tip);
-      if(endless&&G.stage===3&&G.lastBoss58>=0&&!paused){
-        const k=kitSnapshot58();
-        button(overview,'用本局构筑复练 · '+CONFIG.bosses[k.boss].name,()=>launchReplay58(k,k.boss,true));
-      }
+    if(!paused&&endless&&G.stage===3&&G.lastBoss58>=0&&(!G.hp||drillMoment59())){
+      const k=kitSnapshot58();
+      button(overview,'用本局构筑练整场 · '+CONFIG.bosses[k.boss].name,()=>launchReplay58(k,k.boss,true));
     }
     if(!endless)return;
     for(const id of R.mods58){

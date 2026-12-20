@@ -78,9 +78,15 @@ function freshDefense58(previous){
   const pool=base.length<offerRules.choices?base.concat(masteryList):base;
   return pool.filter(s=>defensive58(s)&&!previous.includes(s));
 }
+// 速战的 voyages 是关卡难度，首领奖励按实际通过的站次发放。
+function peakEdge59(){
+  return isRush58()&&rushMode58.id==='peak'&&G.rushCleared58===1&&R.pending[0]==='boss';
+}
 function edgeWindow58(){
+  const clears=isRush58()?G.rushCleared58:G.voyages;
   if(!draftRules58()||R.pending[0]!=='boss'||!G.lastWin||G.lastWin.secret||
-     G.voyages<1||G.voyages%2!==1||R.mods58.length>=2)return false;
+     clears<1||clears%2!==1||R.mods58.length>=2)return false;
+  if(peakEdge59())return true;
   // 完整觉醒需要两条分支和一个可保留原构筑的选项。改选已暂缓时允许继续发双刃。
   return !R.evolved.some(pair=>awakeKit54.candidates(pair).length&&
     !(R.auto55&&R.defer56&&awakeKit54.active(pair)));
@@ -117,7 +123,7 @@ function routeHand58(remove){
   const alternate=different.filter(s=>!related.has(s.id));
   const safe=low&&!defensive58(lead);
   const edge=edgeWindow58();
-  if(safe&&edge)take(different.filter(defensive58))||take(other.filter(defensive58));
+  if(safe&&edge)take(different.filter(defensive58))||take(other.filter(defensive58))||take(all.filter(defensive58));
   if(picked.length===1)take(alternate)||take(different)||take(other);
   if(safe&&!picked.some(defensive58))take(all.filter(defensive58));
   if(picked.length<offerRules.choices&&edge){
@@ -129,7 +135,8 @@ function routeHand58(remove){
   if(remove.length&&picked.every(s=>remove.includes(s))){
     const fresh=all.filter(s=>!remove.includes(s));
     if(fresh.length){
-      const slot=low&&defensive58(picked[2])&&!picked.slice(0,2).some(defensive58)?1:2;
+      const slot=picked[2].edge58?(low&&defensive58(picked[1])?0:1):
+        low&&defensive58(picked[2])&&!picked.slice(0,2).some(defensive58)?1:2;
       picked[slot]=fresh[randomCardIndex(fresh.length)];
     }
   }
@@ -139,6 +146,13 @@ function chooseOffer(remove=[],automatic=false){
   const biased=R.pending[0]==='start'&&skillList.some(s=>s.category===G.startBias58);
   if(draftRules58()&&(biased||R.pending[0]!=='start')){
     const cards=routeHand58(remove);
+    // 第一站专属奖励保留两张常规牌和一张双刃。升级队列照常给觉醒，
+    // 不替玩家改选分支，也不让刷新或自动精通吞掉第三张。
+    if(peakEdge59()){
+      const a=R.awake54;
+      a.groups=[];a.focus='';a.base=[];
+      return cards;
+    }
     return automatic?cards:awakeKit54.offer(cards,remove);
   }
   const picked=[];
@@ -203,9 +217,11 @@ function applyCard(s){
       G.hp=clamp(G.hp,1,G.maxHp);
     }
     R.mods58.push(s.id);
+    if(peakEdge59())G.laps56[0].reward59=s.name;
     return null;
   }
   if(s.awakePair54)return awakeKit54.select(s);
+  if(peakEdge59())G.laps56[0].reward59=s.name;
   if(s.halfAt){R.masteries[s.id]=(R.masteries[s.id]||0)+1;return null}
   const id=s.id,combo=nextPair(id);
   if(!level(id)){

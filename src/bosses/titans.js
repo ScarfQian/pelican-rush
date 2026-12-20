@@ -836,6 +836,9 @@ const titans53=(()=>{
   };
   function create(spec){
     const id=spec.id,octo=id==='octopus',rule=bossStorm54.rules(spec);
+    // 专项只由结算页进入。普通试炼、收藏的构筑、正式赛都走原牌组。
+    const drill59=drillMoment59();
+    let started59=false,clearedAt59=0;
     const a=octo?octopusRig54():sculpt(id),{root,ports,parts}=a;
     const arena=group(actors),zones=[],queue=[],extras=[],pendingBalls56=[],m=stance();
     // 只读入场档位。先按预设输出确定本体耐久，独立部件、涅槃和终极形态单列。
@@ -856,9 +859,9 @@ const titans53=(()=>{
     let sampled56=G.elapsed,riposteUntil56=0,mirrorStep56=0;
     let attemptFamily56='',scoredFamily56='',lastStrike56=null,comboRest56=0;
     // 主岛每战只安排一次三段决战。首领自己的两段组合接原金环大招，隐藏战和涅槃不重复触发。
-    const finale57=!G.secret&&pactDepth56(G.tide56)>=4?
+    const finale57=!drill59&&!G.secret&&pactDepth56(G.tide56)>=4?
       {side:0,family:'',done:false,lethal:false,reverse:G.tide56>=9}:null;
-    const plan58=rule.plan58;
+    const plan58=drill59?.weekly?null:rule.plan58;
     let priority58=0,shoreStage58=0,relay58=0,linked58=false,escortUsed58=false;
     // 水幕只在入场时生成一次。用局内时钟计时，冰冻首领不会延长它，暂停和选卡不消耗它。
     let wallUntil58=plan58?.wall?sim+4:0,riposte58=0,directStamp58=G.directUntil58;
@@ -921,6 +924,26 @@ const titans53=(()=>{
     }
     if(!octo)boss.add(root);
     B.eyeMax54=B.eye=max;B.next=plan58?.shore ? .88 : 1.94;
+    if(drill59){
+      // 恢复出手前的必要条件。旧部件和危险区均不复用，重新走本场真实预警、弹道和碰撞。
+      const d=drill59;
+      stage=d.stage;B.attacks=d.turn-1;B.next=1.35;
+      G.bossDrop=Infinity;
+      G.x=G.prevX=clamp(d.x,-widthAt(0)+.69,widthAt(0)-.69);
+      B.eye=Math.max(1,max*(d.life??(stage===3?.3:1)));
+      if(d.parts)for(const p of parts){
+        p.life=p.max*(d.parts[p.key]??1);p.object.visible=p.life>0;
+      }
+      if(d.adventure&&d.key==='tide')for(const p of parts){p.life=0;p.object.visible=false}
+      if(stage>=3)endCoast58();
+      priority58=d.priority||0;relay58=d.relay||0;escortUsed58=!!d.escorted;
+      wallUntil58=d.wall?sim+B.next+d.wall:0;
+      previousLock=d.lock||0;lastStrike56=d.echo||null;mirrorStep56=d.mirror||0;
+      if(d.airborne){
+        revived=G.flying=G.gliding=true;
+        G.air=G.prevAir=d.height;G.vy=G.flightLift=0;
+      }
+    }
     if(id==='flagship'){
       apparition=ghostHull(arena);apparition.visible=false;
       G.lit=0;
@@ -1112,7 +1135,7 @@ const titans53=(()=>{
     }
     // 不传数组时沿用武器选靶条件来计时。幻影诱饵不能独自延长可攻击时间。
     function targets(arr=null){
-      if(ended||B.dead||!boss.visible||B.eye<=0||B.phase<rebornUntil)return false;
+      if(ended||B.dead||!boss.visible||B.eye<=0||B.phase<rebornUntil||drill59&&!started59)return false;
       for(const p of extras)if(livePart55(p)){
         if(!arr){if(p.key!=='decoy')return true;continue}
         arr.push({type:'boss',part:p,p:point55(p,new V()),r:p.r});
@@ -1288,6 +1311,12 @@ const titans53=(()=>{
     }
     function damageCore57(amount){
       const hp=Math.max(sealed()?max*.35:0,B.eye-amount);
+      // 单招以反制或避开伤害为目标。守住本阶段的血线，避免高阶配装抢先切相或触发涅槃。
+      if(drill59){
+        const floor=max*(rule.cuts[stage-1]||0)/100+.01;
+        B.eye=Math.min(B.eye,Math.max(hp,floor));
+        return;
+      }
       // 只暂存致命一击的最后 1 点。余下伤害照常扣除，打断或躲过整轮后兑现，不要求补射。
       if(!hp&&finale57&&!finale57.done){
         if(!finale57.lethal){
@@ -1305,7 +1334,7 @@ const titans53=(()=>{
       else defeatBoss53();
     }
     function hit(q,amount){
-      if(ended||B.phase<rebornUntil||!(amount>0))return;
+      if(ended||B.phase<rebornUntil||!(amount>0)||drill59&&!started59)return;
       const p=q.part,marked=counterTarget55(q)===true;
       if(p&&!p.iris&&(!p.life||!p.object.visible||!root.visible&&p.key.startsWith('flank58/')))return;
       if((!p||p.iris)&&(submerged||coreBlocked()))return;
@@ -1352,6 +1381,7 @@ const titans53=(()=>{
       if(B.eye===0&&id==='phoenix'&&!revived)revive();
     }
     function checkPhase(){
+      if(drill59)return;
       const next=rule.phase(B.eye/max,revived);
       if(next<=stage)return;
       // 连招已经起手时，越过两道血线也保留已给出的标记，不在玩家变向途中换招。
@@ -1493,7 +1523,8 @@ const titans53=(()=>{
       if(frost)skills.push('geyser');
       if(spark)skills.push('lightning');
       if(companion)skills.push('pet');
-      const mimic=skills.length?skills[copyIndex++%skills.length]:'gun';
+      const mimic=drill59?.mimic||(skills.length?skills[copyIndex++%skills.length]:'gun');
+      action.move59.mimic=mimic;
       if(mimic==='geyser'||mimic==='lightning'){
         zone(mimic,riderX(),1.53,action.wait);
         return mimic==='lightning'?'复制落雷 · 离开锁道':'复制冰冻 · 避开水柱';
@@ -1695,7 +1726,8 @@ const titans53=(()=>{
           second('breaker56',s*1.84,3.29,2,'海啸 · 留在'+safe+'侧');
           break;
         case 'shadow':{
-          const level=gun54(),style=gunStyle54(level);
+          const level=drill59?.shadowLevel||gun54(),style=drill59?.shadowStyle||gunStyle54(level);
+          action.move59.shadowLevel=level;action.move59.shadowStyle=style;
           const [kind,gun]=({ice:['geyser','冰枪'],bolt:['lightning','电枪'],laser:['orbital','激光'],
             fishgun:['torpedo56','鱼雷'],vortex:['eddy','涡流'],ocean:['wave','巨浪'],water:['spout','水枪']})[style];
           const r=1.11+.14*level;
@@ -1731,13 +1763,21 @@ const titans53=(()=>{
       say(finale57.reverse?'三段决战 · 末击换边或射金环':'三段决战 · 末击可射金环打断',2.32);
     }
     function begin(){
-      const key=chooseAttack(),now=B.phase,x=riderX();
+      const key=drill59?.key||chooseAttack(),now=B.phase,x=drill59?.x??riderX();
       const final=finale57&&!finale57.done&&stage===3;
       const third=final&&key!=='combo56'&&!!spec.counters55[key];
-      const reverse=third&&finale57.reverse;
-      const s=third?finale57.side*(reverse?-1:1):arenaSide();
+      const reverse=drill59?drill59.reverse:third&&finale57.reverse;
+      const s=drill59?.axis??(third?finale57.side*(reverse?-1:1):arenaSide());
       const side=B.attacks++%2?-1:1;
       action=rule.action(key,stage,B.attacks);
+      // 一招只存一次轻量快照，不保留模型、回调、区域或任何分数。回放时复用原招式的上下文。
+      const move59=action.move59=drill59?{...drill59}:{
+        boss:bossNumber53(),key,stage,cycle:G.cycle,map:G.map,variant:G.variant,surge:G.surge54,weekly:weekly56,
+        turn:B.attacks,axis:s,x,life:B.eye/max,airborne:revived,height:G.air,reverse:!!reverse,
+        parts:Object.fromEntries(parts.map(p=>[p.key,p.life/p.max])),
+        priority:priority58,relay:relay58,escorted:escortUsed58,wall:Math.max(0,wallUntil58-sim),
+        lock:previousLock,echo:lastStrike56,mirror:mirrorStep56
+      };
       if(key==='shore58'){
         // 回击与第一次反制分属两次真实出手；只在首次打断成功时安排，不消耗普通连招的队列。
         const second=!!relay58,sign=second?-relay58:s;
@@ -1759,7 +1799,9 @@ const titans53=(()=>{
         if(reverse)action.wait=Math.max(action.wait,2.52);
       }
       if(chain){action.family54=chain;chain=false}
+      if(drill59?.wait)action.wait=drill59.wait;
       const {wait}=action;
+      move59.wait=wait;
       Object.assign(action,{start:now,at:now+wait,x,side,name:danger[key]||rule.title});
       if(action.shore58)action.side=action.shoreSide58;
       B.family54=action.family54;B.stagger=0;B.charge=action.stagger?wait:0;
@@ -2073,6 +2115,11 @@ const titans53=(()=>{
         note(166,69,.34,.065,'triangle');
         note(111,63,.31,.056,'triangle',.34);
       }else action.label=label;
+      move59.name=action.shore58||key==='combo56'?action.name:
+        danger[key]||label?.split(' · ')[0]||action.name;
+      move59.tip=action.route58||action.route56||(action.counter55?
+        (action.counter55.tip||'集火金环打断')+'，也可'+action.label.split(' · ').at(-1):label);
+      replay59.attack(move59);
       warn((!spent57&&action.cost54===3?'危险 ':'')+label,Math.min(B.next-now,wait+.27),
         !spent57&&key!=='ghost',spent57?'crosshair':key==='ghost'?'anchor':'seal-warning');
     }
@@ -2235,7 +2282,12 @@ const titans53=(()=>{
           reveal(2.61,true);say('灯塔照明 · 幽火易伤',2.35);sound('gold');
           continue;
         }
-        const wounded=hurt(z.cost54,z.crew?seaNames[z.crew.kind]:z.source56||danger[z.kind],false,z.family54,z.x);
+        const hint59=z.tip56||(z.kind==='echo'?'回放会锁定先前的车道，避开紫电。':
+          z.kind==='wall'&&active('wall')?'从'+(z.x>0?'左':'右')+'侧缺口穿过，连续冰墙会换边。':
+          z.kind==='flame'&&active('inferno')?'向'+(z.x>0?'左':'右')+'侧躲开，留意回扫。':
+          z.kind==='feather'&&G.flying?flightDirection(z.lo===0):'');
+        const wounded=replay59.zone(action?.move59,hint59,()=>
+          hurt(z.cost54,z.crew?seaNames[z.crew.kind]:z.source56||danger[z.kind],false,z.family54,z.x));
         if(wounded){
           if(G.state!=='race')return;
           if(z.crew)afterContact54(z.crew);
@@ -2294,9 +2346,23 @@ const titans53=(()=>{
         if(chain===action.family54)chain=false;
       }
       if(held)deferForControl55(t,dt,held);
-      if(t>=B.next&&!held&&!raidRecovering()&&t>=rebornUntil&&!queue.length&&!pendingBalls56.length&&!zones.length){
+      if(drill59&&started59){
+        // 先等第二道攻击、追发水球和延迟回放全部结算，再给约半秒反馈。暂停不会推进倒计时。
+        const done=!G.poison54&&!queue.length&&!zones.length&&!pendingBalls56.length&&
+          !hazards.some(h=>h.live&&h.titanShot&&!h.passed);
+        if(done&&!clearedAt59)clearedAt59=t+.48;
+        if(done&&t>=clearedAt59){
+          const countered=G.counterTypes56.some(n=>n>0);
+          // 幻航只设诱饵，单纯等待不会受伤，须开火识破或进入灯带才算成功。
+          if(drill59.key==='ghost')endGame(revealUntil?'识破幻影':'未识破幻影');
+          else endGame(G.wounds?'本轮受伤':countered?'反制成功':G.blocks?'护盾挡下':'无伤化解');
+          return;
+        }
+      }
+      if((!drill59||!started59)&&t>=B.next&&!held&&!raidRecovering()&&t>=rebornUntil&&!queue.length&&!pendingBalls56.length&&!zones.length){
         const flyingShot=hazards.some(h=>h.live&&!h.passed&&h.titanShot);
         if(!flyingShot||action&&t-action.start>9){
+          if(drill59)started59=true;
           clearAction();begin();
         }
       }
@@ -2426,6 +2492,7 @@ const titans53=(()=>{
             priority58>0?'右侧先破 · 蓄力 +0.35s，金环 −20%':'先拆左侧减伤 · 右侧易打断';
         }
       }
+      if(drill59)field58='单招练习 · '+drill59.name+' · 打断或无伤避开';
       return {title:rule.title,cuts:rule.cuts,stage,life,reborn:revived,plate,armor,goal,cue:cue54(t),
         field58,mode58,
         lastStand57:!!finale57?.lethal,riposte56:t<riposteUntil56};
@@ -2444,7 +2511,8 @@ const titans53=(()=>{
     }
     positionBoss(0);
     const intro58=plan58?.parts?'先拆左侧减轻重击 · 右侧降低打断门槛':hints54[id];
-    warn(intro58,plan58?.shore?1.24:1.76,false,'crosshair');
+    if(drill59)warn(drill59.name+' · '+drill59.tip,1.35,false,'crosshair');
+    else warn(intro58,plan58?.shore?1.24:1.76,false,'crosshair');
     return {targets,status,exposed,step,hit,free,counterTarget55,dodge56};
   }
   return {model,create,launchBall};

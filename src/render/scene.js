@@ -22,113 +22,163 @@ function fxRandom58(){
 }
 const fxRange58=(a,b)=>a+(b-a)*fxRandom58();
 const fxPick58=items=>items[Math.floor(fxRandom58()*items.length)];
-// 已展示的一组资源加上两座候选岛。预热只更新缓存，不能释放当前正在采样的贴图。
+// 当前岛和两座候选岛共用缓存。切换场景时优先保留在用资源，离开远征后只留最近一份。
 function islandCache58(inUse,releaseItem){
   const slots=new Map();
-  return (key,make)=>{
+  function trim(limit){
+    if(slots.size<=limit)return;
+    for(const [id,item] of slots){
+      if(inUse(item))continue;
+      slots.delete(id);releaseItem(item);
+      if(slots.size<=limit)break;
+    }
+  }
+  function get(key,make){
     let item=slots.get(key);
     if(item)slots.delete(key);else item=make();
     slots.set(key,item);
-    const limit=touch||fxQuality57()<2?3:4;
-    if(slots.size>limit)for(const [id,entry] of slots){
-      if(entry===item||inUse(entry))continue;
-      slots.delete(id);releaseItem(entry);
-      if(slots.size<=limit)break;
-    }
+    trim(touch||fxQuality57()<2?3:4);
     return item;
-  };
+  }
+  get.trim=trim;
+  return get;
+}
+// 鱼雷模型随 grab / retire 循环。追踪记录与模型一一对应，回收时解除对旧目标和弹道的引用。
+const torpedoes59=new WeakMap();
+function launchMissile59(o,q,source,power,radius,shot){
+  let m=torpedoes59.get(o);
+  if(!m){
+    m={model:null,get o(){return this.model},set o(value){
+      this.model=value;
+      if(!value)this.ref=this.part=this.shot58=null;
+    }};
+    torpedoes59.set(o,m);
+  }
+  m.o=o;m.live=true;m.age=0;m.ref=q.ref;m.part=q.part;m.kind=q.type;m.generation=q.ref?.generation;
+  m.source=source;m.power=power;m.radius=radius;m.shot58=shot;
+  missiles.push(m);
 }
 const graphics57=(()=>{
-  const key='pelican.rush.graphics.v5.8',names=['省电','轻量','标准','高'];
-  const labels=['自动',...names];
+  const key='pelican.rush.graphics.v5.9';
+  const presets={
+    auto:['自动','按设备刷新率和比赛帧耗时调节画质，优先保留危险预警。'],
+    eco:['省电','最高 30 帧，减少像素和粒子，关闭动态阴影。'],
+    smooth:['流畅','最高 60 帧，优先保持操作流畅，简化远景和环境粒子。'],
+    hd:['高清','最高 60 帧，提高分辨率，保留动态阴影和精细远景。'],
+    high:['高刷新率','支持的设备最高 120 帧。根据屏幕和负载调节，耗电量较高。']
+  };
   const temporary=lightStart||harborPreview57;
-  let mode=lightStart?0:harborPreview57?1:-1,highHz=false;
+  let mode=lightStart?'eco':harborPreview57?'smooth':'auto';
   if(!temporary)try{
-    const saved=localStorage.getItem(key)??localStorage.getItem('pelican.rush.graphics.v5.7');
-    if(['0','1','2','3'].includes(saved))mode=Number(saved);
-    highHz=localStorage.getItem(key+'.highHz')==='1';
+    const saved=localStorage.getItem(key);
+    if(Object.hasOwn(presets,saved))mode=saved;
+    else{
+      const old='pelican.rush.graphics.v5.8';
+      const prev=localStorage.getItem(old)??localStorage.getItem('pelican.rush.graphics.v5.7');
+      if(localStorage.getItem(old+'.highHz')==='1')mode='high';
+      else if(['0','1','2','3'].includes(prev))mode=['eco','smooth','hd','hd'][Number(prev)];
+    }
   }catch{}
   const small=matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4;
-  let level=mode<0?(small?1:2):mode;
+  const initial=()=>({auto:small?1:2,eco:0,smooth:1,hd:3,high:small?1:2})[mode];
+  const windows={30:new Float32Array(60),60:new Float32Array(120),90:new Float32Array(180),120:new Float32Array(240)};
+  let level=initial(),fps=mode==='eco'?30:60,native=60;
   let used=0,slow=0,fast=0,after=0,p95=0,mayRaise=true,lastDrop=-Infinity;
-  const samples=new Float32Array(90);
+  let lastTick=0,ticks=0,above60=0,above90=0,crowdedUntil=0,decor=level;
   function reset(now=performance.now()){
-    used=slow=fast=0;mayRaise=true;after=now+1200;
+    used=slow=fast=0;mayRaise=true;after=now+650;
+    lastTick=ticks=above60=above90=crowdedUntil=0;decor=level;
   }
-  function apply(n,now){
-    reset(now);
-    if(n===level)return;
-    if(n<level)lastDrop=now;
-    level=n;lowGraphics=level<2;
-    sizeWorld();
-    after=now+4800;
+  function apply(n,rate,now){
+    const resize=n!==level;
+    if(n<level||rate<fps)lastDrop=now;
+    if(rate!==fps)p95=0;
+    level=n;fps=rate;reset(now);
+    if(resize){lowGraphics=level<2;sizeWorld()}
   }
-  // 补给和首领预警会临时清场。整组测量必须处在真实骑行负载下，才能用来升档。
+  // 读取每个原生回调，包含限帧主动略过的回调。避免将 60 Hz 屏误判为 120 Hz 下持续掉帧。
+  function cadence(now){
+    const interval=now-lastTick;lastTick=now;
+    if(interval<3||interval>48||mode!=='high'&&mode!=='auto')return;
+    if(interval<12.5)above60++;
+    if(interval<9.65)above90++;
+    if(++ticks<60)return;
+    native=above90>=39?120:above60>=39?90:60;
+    ticks=above60=above90=0;
+    if(native<fps)apply(level,native,now);
+    else if(mode==='high'&&native>fps&&now-lastDrop>12000)apply(level,native,now);
+  }
+  // 升档只采信持续骑行负载。高压战斗仍可降档，不能利用短暂清场升档。
   function ridingLoad(){
     if(G.stage===3||G.secret||G.routeWait||G.slomo||G.event||G.damage||G.flying||G.wave58>0)return false;
-    if(hazards.length+missiles.length>25||rays.length>18||particles.length>74)return false;
     if(!endless)return quick?G.time>8:G.elapsed<126;
     const ends=phaseEnds55(),t=G.roadSeconds;
     return (t>=4&&t<ends[1]-6)||(t>=ends[3]+3&&t<ends[4]-6);
   }
   function sample(ms,now){
-    if(mode!==-1||now<after||ms<=0)return;
-    if(!ridingLoad()){mayRaise=false;fast=0}
+    // 瞬时拥挤先收起风沙、远景和反光，不缩减命中判定或预警。
+    if(hazards.length+missiles.length>25||rays.length>18||particles.length>74)crowdedUntil=now+550;
+    decor=Math.max(0,level-Number(now<crowdedUntil)-Number(slow>0));
+    if(now<after||ms<=0)return;
+    if(mayRaise&&(now<crowdedUntil||!ridingLoad()))mayRaise=false;
+    const samples=windows[fps];
     samples[used++]=ms;
     if(used<samples.length)return;
     used=0;
     samples.sort();p95=samples[Math.ceil(.95*samples.length)-1];
-    slow=p95>20?slow+1:0;
-    fast=mayRaise&&p95<17.5&&now-lastDrop>12000?fast+1:0;
+    const budget=1000/fps;
+    slow=p95>budget*1.2?slow+1:0;
+    fast=mayRaise&&p95<budget*1.06&&now-lastDrop>12000?fast+1:0;
     mayRaise=true;
-    if(level>0&&(slow>=2||p95>45))apply(level-1,now);
-    else if(level<3&&fast>=4)apply(level+1,now);
+    if(mode==='eco'||mode==='hd')return;
+    if(slow>=2||p95>budget*2.6){
+      if(level>0)apply(level-1,fps,now);
+      else if(fps>60)apply(level,60,now);
+      else if(fps===60&&mode==='auto')apply(level,30,now);
+    }else if(fast>=3){
+      if(fps===30)apply(level,60,now);
+      else if(mode==='auto'&&level>=2&&native>fps)apply(level,native,now);
+      else if(level<(mode==='smooth'?1:mode==='high'?2:3))apply(level+1,fps,now);
+    }
+  }
+  function setMode(next){
+    if(!Object.hasOwn(presets,next))return false;
+    mode=next;
+    if(!temporary)try{localStorage.setItem(key,mode)}catch{}
+    p95=0;
+    apply(initial(),mode==='eco'?30:mode==='high'?native:60,performance.now());
+    if(G.state==='paused'){drawEffects(0);render()}
+    return true;
   }
   function settings(container){
     if(!container)return;
     const panel=document.createElement('div'),row=document.createElement('div');
     panel.className='graphics57 layoutConfig57';
     row.setAttribute('role','group');row.setAttribute('aria-label','3D 画质');
-    row.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+    row.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
     const title=document.createElement('strong'),status=document.createElement('p');
-    const rate=document.createElement('button'),detail=document.createElement('p');
-    rate.type='button';rate.setAttribute('aria-label','比赛高刷新率');
-    rate.onclick=()=>{
-      highHz=!highHz;reset();
-      if(!temporary)try{localStorage.setItem(key+'.highHz',highHz?'1':'0')}catch{}
-      refresh();
-    };
     title.textContent='3D 画质';status.setAttribute('aria-live','polite');
-    const buttons=labels.map((label,i)=>{
+    const buttons=Object.entries(presets).map(([id,[label]])=>{
       const el=document.createElement('button');
-      el.type='button';el.textContent=label;
-      if(i===0)el.style.gridColumn='1 / -1';
-      el.onclick=()=>{
-        mode=i-1;
-        if(!temporary)try{localStorage.setItem(key,String(mode))}catch{}
-        apply(mode<0?level:mode,performance.now());refresh();
-        if(G.state==='paused'){drawEffects(0);render()}
-      };
+      el.type='button';el.value=id;el.textContent=label;
+      if(id==='auto')el.style.gridColumn='1 / -1';
+      el.onclick=()=>{setMode(id);refresh()};
       row.append(el);return el;
     });
     function refresh(){
-      buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(mode===i-1)));
-      buttons[0].textContent=mode===-1?'自动 · 当前'+names[level]+'画质':'自动';
-      rate.setAttribute('aria-pressed',String(highHz));
-      rate.textContent=highHz?'高刷新率已开启 · 最高 120 帧':'高刷新率已关闭 · 最高 60 帧';
-      detail.textContent='仅影响比赛画面。高刷新率需要屏幕和设备支持，耗电量会增加。';
-      const speed=p95?'最近 90 帧的 P95 用时为 '+p95.toFixed(1)+' 毫秒。':'';
-      status.textContent=(temporary?'仅本次生效。':'')+(mode===-1?'根据比赛中的帧耗时调节分辨率和特效数量。'+speed:
-        ['减少像素和粒子，关闭动态阴影。','保留环境动态，关闭动态阴影。','开启动态阴影和更细致的沿途景物。','提高 3D 分辨率，显示最丰富的粒子和远景。'][level]);
+      for(const el of buttons)el.setAttribute('aria-pressed',String(mode===el.value));
+      const speed=p95?' 最近 '+windows[fps].length+' 帧中，95% 耗时不超过 '+p95.toFixed(1)+' 毫秒。':'';
+      status.textContent=(temporary?'仅本次生效。':'')+presets[mode][1]+' 当前目标 '+fps+' 帧/秒。'+speed;
     }
-    panel.append(title,row,status,rate,detail);refresh();
+    panel.append(title,row,status);refresh();
     const old=container.querySelector('.graphics57');
     if(old)old.replaceWith(panel);else container.append(panel);
     return panel;
   }
-  return {quality:()=>level,frameMS:()=>1000/(highHz?120:60),reset,sample,settings,recover(){
-    if(mode===-1)apply(Math.min(level,1),performance.now());
-  }};
+  return {mode:()=>mode,setMode,targetFPS:()=>fps,quality:()=>level,sceneryQuality:()=>decor,
+    frameMS:()=>1000/fps,reset,cadence,sample,settings,recover(){
+      if(mode==='auto'||mode==='high')apply(Math.min(level,1),60,performance.now());
+    }};
 })();
 function fxQuality57(){return graphics57.quality()}
 function graphicsSettings57(container){return graphics57.settings(container)}

@@ -2306,19 +2306,19 @@ var qrcode = function() {
 }));
 
 ;
-window.PRLeagueConfig={"rules":"5.8","endpoint":"https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.8","playURL":"https://scarfqian.github.io/pelican-rush/play/","islandNames56":["阳光海湾","翡翠雨林","极地冰原","熔岩火山","黄金沙漠","霓虹都市","幽灵海域","天空之城"],"pendingHours":24,"bossNames":["深海之王·机械章鱼","远古巨鳄","极寒暴君·冰川巨鲸","熔核巨龙","吞天沙虫","终极战车·RX-99","亡灵旗舰","天空之神·雷霆凤凰","远古海龙","暗影鹈鹕","时空吞噬者"],"catalog":{"hero":[{"name":"海湾新星","price":0,"color":"#008998","trim":"#ed3846","description":"无限模式开局多 1 次免费刷新。"},{"name":"赤焰骑士","price":500,"color":"#ed462d","trim":"#ffbd23","description":"连击窗口延长 1 秒，达到 5 连击后伤害提高 12%。"},{"name":"冰川旅者","price":800,"color":"#5acaff","trim":"#eef9ff","description":"主弹短暂冰冻移动目标，对首领主弹伤害提高 8%。"},{"name":"雷霆队长","price":1000,"color":"#2444a0","trim":"#ffdb22","description":"每 6 次主弹命中向附近至多两个目标放电。"},{"name":"钢铁胖胖","price":1200,"color":"#697e95","trim":"#26e0d7","description":"起始生命和最大生命各多 2 点。"},{"name":"幻影忍者","price":1500,"color":"#432879","trim":"#e67df9","description":"闪避留下分身，复制下一次射击。"},{"name":"海盗船长","price":2000,"color":"#202d44","trim":"#ffc756","description":"对局金币增加 15%，成就奖励单独结算。"},{"name":"黄金鹈鹕","price":3000,"color":"#ffbc18","trim":"#fff3a5","description":"变身能量获取提高 25%。"}],"skin":[{"name":"骑手原装","price":0,"color":"#008998","trim":"#ed3846"},{"name":"草莓汽水","price":150,"color":"#fa647c","trim":"#ffdfb9"},{"name":"薄荷海盐","price":180,"color":"#19c998","trim":"#fff5bd"},{"name":"落日橘","price":220,"color":"#fa7021","trim":"#722142"},{"name":"薰衣草","price":260,"color":"#ae83f2","trim":"#552daa"},{"name":"蓝莓奶盖","price":320,"color":"#435ec0","trim":"#e1fbff"},{"name":"礁石黑","price":400,"color":"#26354a","trim":"#e6edff"},{"name":"热带青柠","price":480,"color":"#9acb21","trim":"#154c45"},{"name":"珊瑚潜水员","price":560,"color":"#00717d","trim":"#ff7943"},{"name":"极光夜航","price":800,"color":"#4b2392","trim":"#4dffeb"},{"name":"深海骑士","unlock":"boss","boss":0,"color":"#134484","trim":"#4af5df","description":"深蓝潜航服缀着黄铜舷窗，一颗海珠藏在窗里。"},{"name":"丛林探险家","unlock":"boss","boss":1,"color":"#167553","trim":"#ffad36","description":"雨林绿与橘黄相间，羽翼上别着成对的新叶。"},{"name":"极地探险家","unlock":"boss","boss":2,"color":"#c9f6ff","trim":"#5753cb","description":"冰蓝羽衣配极光紫围巾，六角雪花在背后闪光。"},{"name":"熔岩战神","unlock":"boss","boss":3,"color":"#51243b","trim":"#ff6024","description":"黑曜石色的羽甲上，三簇熔火护着一粒金色火种。"},{"name":"黄金法老","unlock":"boss","boss":4,"color":"#d99128","trim":"#073f64","description":"琥珀金搭配青金石蓝，翼章中央嵌着沙漠之眼。"},{"name":"赛博鹈鹕","unlock":"boss","boss":5,"color":"#302568","trim":"#fa47ac","description":"深紫夜行衣配霓虹粉飘带，电路板亮起蓝色脉冲。"},{"name":"幽灵船长","unlock":"boss","boss":6,"color":"#273748","trim":"#89ffae","description":"夜雾色的羽衣上，幽绿船锚为归航的水手引路。"},{"name":"天空之神","unlock":"boss","boss":7,"color":"#509cf0","trim":"#fff1a5","description":"云蓝羽衣衬着金色风翼，双翼间升起一轮太阳。"},{"name":"黄金传说鹈鹕","unlock":"perfect","color":"#ffcc36","trim":"#a41d39","description":"八枚金色星芒环绕红宝石，每一枚都纪念一场无伤胜利。"}],"bike":[{"name":"海湾红","price":0,"color":"#ed3620","trim":"#fff6dd"},{"name":"青苹果","price":120,"color":"#84d01b","trim":"#eee840"},{"name":"晴空蓝","price":180,"color":"#168af5","trim":"#fcfbef"},{"name":"粉色泡泡","price":240,"color":"#ff72af","trim":"#8e3bb4"},{"name":"环岛黄","price":300,"color":"#ffc51a","trim":"#212330"},{"name":"松林绿","price":380,"color":"#107556","trim":"#fbba5d"},{"name":"暗夜紫","price":460,"color":"#42258b","trim":"#e89aff"},{"name":"熔岩橙","price":620,"color":"#ff5218","trim":"#111b34"}],"gun":[{"name":"潮汐原型","price":0,"color":"#03bbcb","trim":"#ff9e12"},{"name":"西瓜冰","price":150,"color":"#ff4853","trim":"#04a17c"},{"name":"白鲸","price":200,"color":"#e6f6ff","trim":"#3576aa"},{"name":"紫电","price":300,"color":"#7a31d5","trim":"#f8ed2a"},{"name":"深渊","price":420,"color":"#18223b","trim":"#00f2ea"},{"name":"日冕","price":650,"color":"#ffa30a","trim":"#ea3612"}]},"skills":{"split":"分流水弹","bank":"跳弹鳍片","spark":"雷云线圈","frost":"冰晶弹仓","eddy":"潮汐涡轮","fuse":"高压引信","stamp":"重锤踏板","sail":"滑翔羽翼","dash":"逐浪尾舵","duck":"鸭鸭僚机","shoal":"鱼群信标","shell":"贝壳护盾"},"evolutions":{"shoal_burst":"满潮弹幕","arc":"回旋电网","thunder":"极地雷暴","blizzard":"冰封风眼","depth":"深海奇点","quake":"破浪重炮","dive":"俯冲轰炸","wing":"双翼编队","fleet":"沙丁鱼舰队","pearl":"珍珠堡垒","mirror":"镜浪反击","phantom":"幻影骑手"}}
+window.PRLeagueConfig={"rules":"5.9","endpoint":"https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.9","playURL":"https://scarfqian.github.io/pelican-rush/play/","islandNames56":["阳光海湾","翡翠雨林","极地冰原","熔岩火山","黄金沙漠","霓虹都市","幽灵海域","天空之城"],"pendingHours":24,"bossNames":["深海之王·机械章鱼","远古巨鳄","极寒暴君·冰川巨鲸","熔核巨龙","吞天沙虫","终极战车·RX-99","亡灵旗舰","天空之神·雷霆凤凰","远古海龙","暗影鹈鹕","时空吞噬者"],"moves59":["巨钳冲击","荆棘缠绕","冰鲸寒息","熔岩爆裂","沙暴幻影","电磁脉冲","幽魂穿透","风暴羽翼"],"styles59":{"breaker":"重炮破甲流","barrage":"水弹风暴流","dodge":"极限闪避流","control":"元素控制流","survival":"狂暴生存流"},"catalog":{"hero":[{"name":"海湾新星","price":0,"color":"#008998","trim":"#ed3846","description":"无限模式开局多 1 次免费刷新。"},{"name":"赤焰骑士","price":500,"color":"#ed462d","trim":"#ffbd23","description":"连击窗口延长 1 秒，达到 5 连击后伤害提高 12%。"},{"name":"冰川旅者","price":800,"color":"#5acaff","trim":"#eef9ff","description":"主弹短暂冰冻移动目标，对首领主弹伤害提高 8%。"},{"name":"雷霆队长","price":1000,"color":"#2444a0","trim":"#ffdb22","description":"每 6 次主弹命中向附近至多两个目标放电。"},{"name":"钢铁胖胖","price":1200,"color":"#697e95","trim":"#26e0d7","description":"起始生命和最大生命各多 2 点。"},{"name":"幻影忍者","price":1500,"color":"#432879","trim":"#e67df9","description":"闪避留下分身，复制下一次射击。"},{"name":"海盗船长","price":2000,"color":"#202d44","trim":"#ffc756","description":"对局金币增加 15%，成就奖励单独结算。"},{"name":"黄金鹈鹕","price":3000,"color":"#ffbc18","trim":"#fff3a5","description":"变身能量获取提高 25%。"}],"skin":[{"name":"骑手原装","price":0,"color":"#008998","trim":"#ed3846"},{"name":"草莓汽水","price":150,"color":"#fa647c","trim":"#ffdfb9"},{"name":"薄荷海盐","price":180,"color":"#19c998","trim":"#fff5bd"},{"name":"落日橘","price":220,"color":"#fa7021","trim":"#722142"},{"name":"薰衣草","price":260,"color":"#ae83f2","trim":"#552daa"},{"name":"蓝莓奶盖","price":320,"color":"#435ec0","trim":"#e1fbff"},{"name":"礁石黑","price":400,"color":"#26354a","trim":"#e6edff"},{"name":"热带青柠","price":480,"color":"#9acb21","trim":"#154c45"},{"name":"珊瑚潜水员","price":560,"color":"#00717d","trim":"#ff7943"},{"name":"极光夜航","price":800,"color":"#4b2392","trim":"#4dffeb"},{"name":"深海骑士","unlock":"boss","boss":0,"color":"#134484","trim":"#4af5df","description":"深蓝潜航服缀着黄铜舷窗，一颗海珠藏在窗里。"},{"name":"丛林探险家","unlock":"boss","boss":1,"color":"#167553","trim":"#ffad36","description":"雨林绿与橘黄相间，羽翼上别着成对的新叶。"},{"name":"极地探险家","unlock":"boss","boss":2,"color":"#c9f6ff","trim":"#5753cb","description":"冰蓝羽衣配极光紫围巾，六角雪花在背后闪光。"},{"name":"熔岩战神","unlock":"boss","boss":3,"color":"#51243b","trim":"#ff6024","description":"黑曜石色的羽甲上，三簇熔火护着一粒金色火种。"},{"name":"黄金法老","unlock":"boss","boss":4,"color":"#d99128","trim":"#073f64","description":"琥珀金搭配青金石蓝，翼章中央嵌着沙漠之眼。"},{"name":"赛博鹈鹕","unlock":"boss","boss":5,"color":"#302568","trim":"#fa47ac","description":"深紫夜行衣配霓虹粉飘带，电路板亮起蓝色脉冲。"},{"name":"幽灵船长","unlock":"boss","boss":6,"color":"#273748","trim":"#89ffae","description":"夜雾色的羽衣上，幽绿船锚为归航的水手引路。"},{"name":"天空之神","unlock":"boss","boss":7,"color":"#509cf0","trim":"#fff1a5","description":"云蓝羽衣衬着金色风翼，双翼间升起一轮太阳。"},{"name":"黄金传说鹈鹕","unlock":"perfect","color":"#ffcc36","trim":"#a41d39","description":"八枚金色星芒环绕红宝石，每一枚都纪念一场无伤胜利。"}],"bike":[{"name":"海湾红","price":0,"color":"#ed3620","trim":"#fff6dd"},{"name":"青苹果","price":120,"color":"#84d01b","trim":"#eee840"},{"name":"晴空蓝","price":180,"color":"#168af5","trim":"#fcfbef"},{"name":"粉色泡泡","price":240,"color":"#ff72af","trim":"#8e3bb4"},{"name":"环岛黄","price":300,"color":"#ffc51a","trim":"#212330"},{"name":"松林绿","price":380,"color":"#107556","trim":"#fbba5d"},{"name":"暗夜紫","price":460,"color":"#42258b","trim":"#e89aff"},{"name":"熔岩橙","price":620,"color":"#ff5218","trim":"#111b34"}],"gun":[{"name":"潮汐原型","price":0,"color":"#03bbcb","trim":"#ff9e12"},{"name":"西瓜冰","price":150,"color":"#ff4853","trim":"#04a17c"},{"name":"白鲸","price":200,"color":"#e6f6ff","trim":"#3576aa"},{"name":"紫电","price":300,"color":"#7a31d5","trim":"#f8ed2a"},{"name":"深渊","price":420,"color":"#18223b","trim":"#00f2ea"},{"name":"日冕","price":650,"color":"#ffa30a","trim":"#ea3612"}]},"skills":{"split":"分流水弹","bank":"跳弹鳍片","spark":"雷云线圈","frost":"冰晶弹仓","eddy":"潮汐涡轮","fuse":"高压引信","stamp":"重锤踏板","sail":"滑翔羽翼","dash":"逐浪尾舵","duck":"鸭鸭僚机","shoal":"鱼群信标","shell":"贝壳护盾"},"evolutions":{"shoal_burst":"满潮弹幕","arc":"回旋电网","thunder":"极地雷暴","blizzard":"冰封风眼","depth":"深海奇点","quake":"破浪重炮","dive":"俯冲轰炸","wing":"双翼编队","fleet":"沙丁鱼舰队","pearl":"珍珠堡垒","mirror":"镜浪反击","phantom":"幻影骑手"}}
 ;
 ;(function(){
 'use strict';
 const config=window.PRLeagueConfig,inflight=new Map();
-// 只向 V5.3 原站的 V5.8 路径发送共享凭据。配置错误或误用旧脚本时仅保留本机成绩。
+// 只向 V5.3 原站的 V5.9 路径发送共享凭据。配置错误或误用旧脚本时仅保留本机成绩。
 function leagueEndpoint(){
-  if(config.rules!=='5.8'||!config.endpoint)return null;
+  if(config.rules!=='5.9'||!config.endpoint)return null;
   try{
     const url=new URL(config.endpoint);
     if(url.origin!=='https://pelican-rush-expedition.qwj-1120.chatgpt.site'||
-        url.username||url.password||url.search||url.hash||url.pathname.replace(/\/$/,'')!=='/api/5.8')return null;
-    url.pathname='/api/5.8';
+        url.username||url.password||url.search||url.hash||url.pathname.replace(/\/$/,'')!=='/api/5.9')return null;
+    url.pathname='/api/5.9';
     return url;
   }catch{return null}
 }
@@ -2372,10 +2372,10 @@ function remember(value){
 }
 function failure(s,status=0){return Object.assign(new Error(s),{status})}
 async function api(path,body){
-  if(!endpoint)throw failure('V5.8 排行榜服务尚未配置，当前仅保存本机成绩。');
+  if(!endpoint)throw failure('V5.9 排行榜服务尚未配置，当前仅保存本机成绩。');
   if(offline)throw failure('请在官网打开在线排行榜');
   if(body?.rules!==undefined&&body.rules!==config.rules)throw failure('请从开局版本提交成绩。',409);
-  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 V5.3 至 V5.8 通用的 PR53- 恢复码。');
+  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 V5.3 至 V5.9 通用的 PR53- 恢复码。');
   const identity=path==='/recover'?null:account,send=body!==undefined||!!identity?.key;
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),13000);
   let response,result;
@@ -2418,7 +2418,7 @@ function drop(id,run){
 }
 function sendOne(id,record){
   const {data}=record;
-  if(!validPending57(record,id)||account?.player.id!==id)throw failure('请使用开局时的骑手证在 V5.8 补交。',409);
+  if(!validPending57(record,id)||account?.player.id!==id)throw failure('请使用开局时的骑手证在 V5.9 补交。',409);
   if(inflight.has(data.run))return inflight.get(data.run);
   const order=api('/finish',data).then(result=>{
     if(result?.rules!==record.rules||result.run!==data.run)throw failure('回执与本局不匹配，已保留待补交成绩。',409);
@@ -2470,7 +2470,7 @@ async function retry(){
 }
 async function share(text,url){
   if(navigator.share){
-    try{await navigator.share({title:'鹈鹕飞骑 · 怒涛觉醒',text,url});return}
+    try{await navigator.share({title:'鹈鹕飞骑 · 逆潮反击',text,url});return}
     catch(e){if(e.name==='AbortError')return}
   }
   const s=text+'\n'+url;
@@ -2941,8 +2941,15 @@ function flexBike58(load,steer,kick,shock){
   forkPivot58.rotation.y=-steer*.65;
   wheelsets[0].rotation.y=-steer;
   stemPivot58.rotation.set(-.026*shock,-steer,-.075*steer);
-  gun.position.set(.25,1.532+.016*kick,-.955+.113*kick);
-  gun.rotation.x=.101*kick;
+  followRider59(0,0,0,kick);
+}
+// 胸口的起伏绕坐垫上方展开，保留换装时设定的体宽、头盔和腕章比例。
+function followRider59(breath,thrust,side,kick){
+  body.scale.y=1+.024*breath;
+  body.position.y=-1.48*.024*breath;
+  face.position.set(.045*side,2.997-.046*breath-.052*thrust,-.305-.065*thrust+.037*kick);
+  gun.position.set(.25,1.532+.016*kick,-.955+.116*kick);
+  gun.rotation.set(.101*kick,0,-.022*kick);
 }
 
 // 每位骑手的腕章也用于近景。轮廓依次为火焰、冰晶、闪电、螺母、手里剑、锚、王冠。
@@ -3591,7 +3598,7 @@ window.PRPodium=function PRPodium(el,row){
 })();
 
 ;
-// 鹈鹕飞骑 · 怒涛觉醒排行榜。游戏与独立页共用。
+// 鹈鹕飞骑 · 逆潮反击排行榜。游戏与独立页共用。
 ;(function () {
   'use strict';
 
@@ -3876,7 +3883,7 @@ window.PRPodium=function PRPodium(el,row){
     user.title = cloud.player ? '管理骑手证' : '注册或找回骑手证';
     if (view.tab === 'identity') user.setAttribute('aria-current', 'page');
     const brand = div('pb-brand', span('pb-emblem', icon('trophy')),
-      div('', span('', 'PELICAN RUSH  /  V5.8'), el('h1', '', '怒涛觉醒排行榜')));
+      div('', span('', 'PELICAN RUSH  /  V5.9'), el('h1', '', '逆潮反击排行榜')));
     ui.head.replaceChildren(brand, nav, user,
       round(webPage() ? 'back' : 'close', webPage() ? '返回官网' : '关闭排行榜', exitBoard));
   }
@@ -3910,7 +3917,7 @@ window.PRPodium=function PRPodium(el,row){
     focus(ui.main);
     if (cloud.offline) {
       if (!cloud.configured) {
-        ui.main.append(empty('V5.8 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
+        ui.main.append(empty('V5.9 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
           button(webPage() ? '返回官网' : '返回游戏', exitBoard)));
         return;
       }
@@ -4036,16 +4043,16 @@ window.PRPodium=function PRPodium(el,row){
       return;
     }
     const area = selectable(code, '我的恢复码');
-    sheet('V5.3 至 V5.8 骑手恢复码', el('p', 'pb-warning', '六版共用这张骑手证。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
+    sheet('V5.3 至 V5.9 骑手恢复码', el('p', 'pb-warning', '七版共用这张骑手证。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
       area, actions(copyButton(code, '复制恢复码', area), button('隐藏并关闭', hideSheet, 'pb-primary')));
   }
   function renderIdentity(host, view) {
     const me = cloud.player;
     const after = view.after || ui.world;
     const panel = div('pb-card pb-pass pb-stack',
-      span('pb-kicker', icon('lock'), '怒涛觉醒  /  V5.8 骑手证'),
+      span('pb-kicker', icon('lock'), '逆潮反击  /  V5.9 骑手证'),
       title(me ? me.name + ' · #' + me.id : '登记你的骑手'),
-      el('p', 'pb-edition', 'V5.3 至 V5.8 共用骑手证、昵称和恢复码。六版成绩、奖牌与好友房分开计算。V5.1 和 V5.2 的恢复码仅适用于旧站。'),
+      el('p', 'pb-edition', 'V5.3 至 V5.9 共用骑手证、昵称和恢复码。七版成绩、奖牌与好友房分开计算。V5.1 和 V5.2 的恢复码仅适用于旧站。'),
       note('参榜后会公开昵称、编号、成绩、精英击杀数和装扮。无限与每周三岛战报还显示专精、操作方式、反制统计及伤害来源。请避免填写真实姓名或联系方式。'));
     const name = input('骑手昵称', 'text', me?.name || '');
     const save = button(me ? '修改昵称' : '注册并继续', null, 'pb-primary');
@@ -4066,8 +4073,8 @@ window.PRPodium=function PRPodium(el,row){
     }, field('公开昵称', name), actions(save, me && button('查看我的恢复码', showRecovery, '', 'lock')));
     panel.append(nameForm);
     if (me?.renamedAt) panel.append(note('上次改名 ' + when(me.renamedAt)));
-    const recover = el('details', 'pb-details', el('summary', '', me ? '使用恢复码切换骑手' : '已有 V5.3 至 V5.8 骑手证？使用恢复码找回'));
-    const code = input('V5.3 至 V5.8 恢复码', 'password');
+    const recover = el('details', 'pb-details', el('summary', '', me ? '使用恢复码切换骑手' : '已有 V5.3 至 V5.9 骑手证？使用恢复码找回'));
+    const code = input('V5.3 至 V5.9 恢复码', 'password');
     code.placeholder = 'PR53-…';
     code.autocomplete = 'new-password';
     code.autocapitalize = 'none';
@@ -4079,12 +4086,12 @@ window.PRPodium=function PRPodium(el,row){
         code.value = '';
         ui.first = false;
         go(me && !mine(me) ? {tab:'profile'} : after);
-        sheet('已找回骑手证', el('p', 'pb-warning', '六版的旧恢复码都已失效。请妥善保存新恢复码，不要转发给他人。'),
+        sheet('已找回骑手证', el('p', 'pb-warning', '七版的旧恢复码都已失效。请妥善保存新恢复码，不要转发给他人。'),
           actions(button('查看新恢复码', showRecovery, 'pb-primary', 'lock'), button('稍后保存', hideSheet)));
       });
     }, note(me ? '切换前请保存当前骑手的恢复码。找回的骑手将获得新恢复码，旧码随即失效。' :
       '仅接受 PR53- 开头的完整恢复码。找回后请保存新码。'),
-    field('V5.3 至 V5.8 恢复码', code), actions(submit)));
+    field('V5.3 至 V5.9 恢复码', code), actions(submit)));
     recover.addEventListener('toggle', () => {
       nameForm.hidden = recover.open;
       if (!recover.open) code.value = '';
@@ -4123,7 +4130,7 @@ window.PRPodium=function PRPodium(el,row){
         ' · 高阶契约 ' + num(row.pacts) + ' 份 · 高阶反制 ' + num(row.counters) + ' 次' : '';
     const url = new URL(cloud.playURL);
     url.search = new URLSearchParams({player:row.id, group:event.group, mode:event.mode, metric:event.metric, period});
-    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.8》的战绩｜' + row.name + ' #' + row.id +
+    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.9》的战绩｜' + row.name + ' #' + row.id +
       '\n' + rules(event) + ' · ' + label + '\n' + result + rank + (extra ? '\n' + extra : '') +
       ' · 击败 ' + num(row.elites) + ' 只精英。来深海一起骑！', url.href);
   }
@@ -4271,6 +4278,9 @@ window.PRPodium=function PRPodium(el,row){
       isWeekly56(event) && note(monday(row.week53) + ' 起的每周三岛 · 已通关，排名仅统计当周。首领战触发慢动作时，竞速钟随战斗减速。'),
       div('pb-stats', stat('得分', num(row.score)), stat(isWeekly56(event) ? '三岛竞速' : event.mode === 'endless' ? '生存时间' : '用时', raceTime57(row)),
         isWeekly56(event) && stat('生存时间（整秒）', clock(row.seconds)),
+        event.mode==='endless'&&stat('最终流派', window.PRLeagueConfig.styles59[row.style59]||'未选择'),
+        event.mode==='endless'&&stat('夺招', num(row.stolen59)+' 次 · '+(window.PRLeagueConfig.moves59[row.move59]||'未取得')),
+        stat('完美重炮命中',num(row.perfect59)),stat('主炮弱点命中',num(row.weak59)+' / '+num(row.direct59)),
         stat('击败精英', num(row.elites)), stat('潮压齐射',num(row.volleys58)),
         stat('双刃技能',reportList56(row.mods58,2).map(k=>({boost:'极限增压',berserk:'狂暴机芯',glass:'玻璃大炮',cold:'极寒弹仓',storm:'风暴骑手',frame:'重型车架'})[k]).filter(Boolean).join('、')||'无'),
         stat('最长连击', num(row.combo)), stat('命中', num(row.hits)), stat('完美闪避', num(row.dodges)),
@@ -4608,10 +4618,10 @@ window.PRPodium=function PRPodium(el,row){
         return link;
       };
       const archives = el('details', 'pb-archives57', el('summary', '', '更早版本'),
-        div('pb-history57', ['5.6','5.5','5.4','5.3','5.2','5.1'].map(version =>
+        div('pb-history57', ['5.7','5.6','5.5','5.4','5.3','5.2','5.1'].map(version =>
           div('', archiveLink(version,true), archiveLink(version)))));
       host.append(controls.deck, div('pb-editions57', note('各版独立排名，旧局从原版补交'),
-        archiveLink('5.7',true), archiveLink('5.7'), archives));
+        archiveLink('5.8',true), archiveLink('5.8'), archives));
       time = controls.time;
     }
     host.append(area);
@@ -4684,7 +4694,7 @@ window.PRPodium=function PRPodium(el,row){
   }
   function inviteFriends(room) {
     const url = cloud.playURL + '?room=' + encodeURIComponent(room.code);
-    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.8》参加「' + room.name + '」\n' + rules(room) +
+    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.9》参加「' + room.name + '」\n' + rules(room) +
       '\n房间码 ' + room.code + ' · 截止 ' + when(room.endsAt), url, room.code);
   }
   function leaveRoom(room) {
@@ -4741,7 +4751,7 @@ window.PRPodium=function PRPodium(el,row){
       const panel = div('pb-card pb-pass pb-stack', span('pb-kicker', icon('lock'), '房间邀请 · ' + code), roomSummary(r));
       if (data.joined) panel.append(note('你已加入此房间。'),
         button('查看房间榜', () => go(roomView(r)), 'pb-primary', 'trophy'));
-      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 至 V5.8 骑手证，再查看参赛资格。'),
+      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 至 V5.9 骑手证，再查看参赛资格。'),
         button('注册 / 找回', () => identity(), 'pb-primary'));
       else if (ended(r)) panel.append(note('该房间已经结束。'));
       else if (r.count >= r.capacity) panel.append(note('该房间已满员。'));

@@ -273,8 +273,15 @@ function flexBike58(load,steer,kick,shock){
   forkPivot58.rotation.y=-steer*.65;
   wheelsets[0].rotation.y=-steer;
   stemPivot58.rotation.set(-.026*shock,-steer,-.075*steer);
-  gun.position.set(.25,1.532+.016*kick,-.955+.113*kick);
-  gun.rotation.x=.101*kick;
+  followRider59(0,0,0,kick);
+}
+// 胸口的起伏绕坐垫上方展开，保留换装时设定的体宽、头盔和腕章比例。
+function followRider59(breath,thrust,side,kick){
+  body.scale.y=1+.024*breath;
+  body.position.y=-1.48*.024*breath;
+  face.position.set(.045*side,2.997-.046*breath-.052*thrust,-.305-.065*thrust+.037*kick);
+  gun.position.set(.25,1.532+.016*kick,-.955+.116*kick);
+  gun.rotation.set(.101*kick,0,-.022*kick);
 }
 
 // 每位骑手的腕章也用于近景。轮廓依次为火焰、冰晶、闪电、螺母、手里剑、锚、王冠。

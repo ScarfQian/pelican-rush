@@ -119,6 +119,7 @@ function startBoss(){
   if(B.titan||boss.visible||B.dead)resetBoss();
   const spec=endless?(CONFIG.bosses.find(b=>b.id===G.secret)||CONFIG.bosses[G.map]):null;
   B.id=spec?.id||'octopus';
+  counterBoss59();
   B.cycle=endless?world54():1;
   B.band54=endless?band54():1;
   // tune54 已含圈次及周目系数。冒险的机械章鱼仍沿用其原有的赛程压力。

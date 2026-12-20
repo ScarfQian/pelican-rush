@@ -53,17 +53,23 @@ const bossStorm54=(()=>{
   }
   const heavy=new Set(['cross','tail','bite','breach','wall','breakIce','snowball','dive','inferno','meteor','sweep','ram','anchor','feather','echo','partner']);
   function rules(spec){
-    const lap=lap54(),goal=breakGoal55(lap);
+    const lap=lap54(),tier=tier59(lap),variant=G.secret?'':stormVariant59(lap);
+    // 主岛按八段改变前摇与破招门槛。周赛、隐藏航线保持原标尺。
+    const main=endless&&!weekly56&&!G.secret;
+    const guard=main?tier.guard+(variant==='坚甲' ? .06 : 0):1;
+    const windup=main?tier.windup-(variant==='疾风' ? .10 : 0):0;
+    const goal=Math.round(breakGoal55(lap)*guard);
     const plan58=tactics58(spec,lap);
     const combined56=()=>B.cycle>=3||G.tide56>=4;
     const ultimate=spec.id==='time'&&B.cycle>=5;
     const cuts=spec.id==='phoenix'?[65,30]:ultimate?[70,35,16]:[70,35];
-    const title=ultimate?'终极·时空吞噬者':spec.name.split('·').pop();
+    const title=ultimate?'终极·时空吞噬者':(variant?variant+' · ':'')+spec.name.split('·').pop();
     const salt=G.tourSeed+G.voyages*41+CONFIG.bosses.indexOf(spec)*7;
     function phase(ratio,revived){
       return revived?4:1+cuts.filter(limit=>ratio*100<=limit+1e-8).length;
     }
     // 第六周目起，只洗当前阶段已解锁的牌，不消耗出怪、遗物或子弹的随机流。
+    let lastMove='',lastStage=0;
     function deck(list,stage,round){
       if(B.cycle<6)return list;
       const next=list.slice();
@@ -73,22 +79,29 @@ const bossStorm54=(()=>{
         const j=n%(i+1);
         [next[i],next[j]]=[next[j],next[i]];
       }
+      // 接力阶段不连续用同一招收尾、起手。首发金环仍由首领脚本安排。
+      if(plan58?.relay&&lastStage===stage&&next[0]===lastMove){
+        const i=next.findIndex(k=>k!==lastMove);
+        if(i>0)[next[0],next[i]]=[next[i],next[0]];
+      }
       return next;
     }
     // 援军和环境各占一整个行动窗口，永不与主招同时下达指令。
     function support(turn){
-      if(B.cycle>=4&&turn%8===1)return 'partner';
-      if(B.cycle>=3&&turn%8===3&&!G.flying)return 'elite';
-      if(B.cycle>=3&&turn%8===5)return 'weather';
+      const slot=turn%(variant==='强援'?6:8);
+      if(B.cycle>=4&&slot===1)return 'partner';
+      if(B.cycle>=3&&slot===3&&!G.flying)return 'elite';
+      if(B.cycle>=3&&slot===5)return 'weather';
       return '';
     }
     function action(key,stage,turn){
+      lastStage=stage;lastMove=key;
       const coast=key==='shore58';
       const counter55=coast?Object.values(spec.counters55)[0]:spec.counters55[key];
       const critical=!!counter55;
       const cost54=coast?2:critical?(B.band54>=8?3:2):heavy.has(key)?2:1;
       const floor=tide54.warningSeconds[cost54]+.18;
-      const tempo=1.98-.18*G.pressure-.072*Math.min(4,B.cycle-1)-(G.variant===1?.07:0);
+      const tempo=1.98-.18*G.pressure-.072*Math.min(4,B.cycle-1)-(G.variant===1?.07:0)+windup;
       let wait=Math.max(floor,critical?tempo+.79+(lap===1?.6:0):key==='bite'||key==='dive'?tempo+.42:tempo);
       if(key==='combo56'){
         // 靠边向外骑行要先刹住横移。用最低骑速下的转向能力预留过中线的时间，不要求横闪已冷却。

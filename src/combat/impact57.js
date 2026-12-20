@@ -1,15 +1,16 @@
 // 接收真实命中结果。打断的充能先于任何画质、距离与可见性裁剪。
-const ink57={normal:'#73efff',armor:'#a4bfd5',ice:'#a4f9ff',weak:'#ffe361',crit:'#ff993b',
+const ink57={normal:'#73efff',block:'#56baff',armor:'#a4bfd5',ice:'#a4f9ff',weak:'#ffe361',crit:'#ff993b',
   break:'#d8ffff',elite:'#ffd858',interrupt:'#ffdc49',auto:'#c9dbe6',kill:'#6ef5ff'};
-const impactLife57={normal:.116,armor:.126,ice:.21,weak:.24,crit:.16,break:.76,elite:.62,interrupt:.53,auto:.09,kill:.25};
-const marks57=[],impactRank57=['auto','normal','armor','ice','kill','crit','weak','break','elite','interrupt'];
+const impactLife57={normal:.078,block:.168,armor:.105,ice:.18,weak:.18,crit:.145,break:.57,elite:.58,interrupt:.53,auto:.067,kill:.215};
+const marks57=[],impactRank57=['auto','block','normal','armor','ice','kill','crit','weak','break','elite','interrupt'];
 let muzzle57=null,aimMark57=null,hitTint57=null,legendPaint57='';
 function clearImpacts57(){
   marks57.length=0;aimMark57=muzzle57=hitTint57=null;legendPaint57='';
-  invalidateTargets57();barrelTrim58.reset();
+  invalidateTargets57();barrelTrim58.reset();strikeScene59.clear();
 }
 function shotPaint57(shot){
   if(shot.volley58)return '#55ffe7';
+  if(shot.perfect)return '#ffce31';
   const ray=barrelTrim58.paint()?.ray;
   if(ray)return ray;
   const id=endless?legendKit56.specId():'';
@@ -19,9 +20,9 @@ function shotPaint57(shot){
 }
 function fireCue57(shot,origin){
   const rate=G.cadence/Math.max(.01,G.wait);
-  const base=shot.charged?1.16:[0,.44,.48,.54,.48,.89,.8,.67,.69,.98,1][shot.level]||.8;
+  const base=shot.perfect?1.31:shot.charged?1.16:[0,.44,.48,.54,.48,.89,.8,.67,.69,.98,1][shot.level]||.8;
   G.recoil=reduced?0:base*Math.min(1,Math.sqrt(6/Math.max(rate,1)));
-  muzzle57={origin,at:sim,power:base,paint:shotPaint57(shot),level:shot.level};
+  muzzle57={origin,at:sim,power:base,paint:shotPaint57(shot),level:shot.level,charged:shot.charged,perfect:shot.perfect};
   fireAudio57(shot);
 }
 function defenseCue57(kind,src){
@@ -31,9 +32,9 @@ function defenseCue57(kind,src){
   hitAudio57(kind);
 }
 function impact57(kind,at,own=false,host=null,u,v){
-  const level=impactRank57.indexOf(kind),direct=own||level>=7;
+  const level=impactRank57.indexOf(kind),direct=own||level>=impactRank57.indexOf('break');
   if(own&&(!aimMark57||G.hit<=0||aimMark57.at!==sim||aimMark57.level<=level)){
-    G.hit=kind==='armor'?.09:kind==='normal'?.075:.12;
+    G.hit=kind==='armor'?.09:kind==='normal'?.075:kind==='block'?.145:.12;
     aimMark57={at:sim,level,kind};
   }
   if(kind==='elite')G.eliteStart57=sim;
@@ -76,6 +77,11 @@ function hitShape58(k,t){
       ctx.moveTo(0,-2);ctx.lineTo(2,-r);ctx.lineTo(-1,-l);
       ctx.moveTo(2,-r);ctx.lineTo(6,-r-2);ctx.rotate(TAU/6);
     }
+  }else if(k==='block'){
+    ctx.fillStyle='#103359';ctx.lineWidth=2.3;
+    ctx.moveTo(-10,-7);ctx.lineTo(0,-11);ctx.lineTo(10,-7);
+    ctx.quadraticCurveTo(11,5,0,11);ctx.quadraticCurveTo(-11,5,-10,-7);ctx.closePath();
+    ctx.fill();ctx.moveTo(-4,0);ctx.lineTo(4,0);
   }else if(k==='armor'){
     ctx.moveTo(-r,-6);ctx.lineTo(0,-9);ctx.lineTo(r,-6);ctx.lineTo(r*.83,3);
     ctx.lineTo(0,10);ctx.lineTo(-r*.83,3);ctx.closePath();ctx.moveTo(-4,0);ctx.lineTo(4,0);
@@ -95,13 +101,25 @@ function hitShape58(k,t){
   ctx.stroke();ctx.restore();
 }
 function drawNozzle58(m,scale){
-  const level=m.level,age=(sim-m.at)/.068,r=scale*m.power*(touch?19:24);
+  const level=m.level,age=(sim-m.at)/(m.perfect?.135:m.charged?.102:.068),r=scale*m.power*(touch?19:24);
   if(reduced||age<0||age>=1)return;
   ctx.save();ctx.translate(m.origin[0]*W,m.origin[1]*H);
   ctx.globalAlpha=.84*(1-age);ctx.fillStyle=ctx.strokeStyle=m.paint;
   ctx.lineWidth=Math.max(1.4,scale*2.8);ctx.scale(r,r);ctx.lineWidth/=r;
   ctx.beginPath();
-  if(level<=3){
+  if(m.charged){
+    // 完美炮的外环向内收、四角向外展开。用轮廓区分两档，避免仅靠颜色辨别。
+    ctx.arc(0,0,.4+.65*age,0,TAU);ctx.stroke();
+    if(m.perfect){
+      ctx.strokeStyle='#fff7c0';ctx.beginPath();ctx.arc(0,0,1.1-.56*age,0,TAU);ctx.stroke();
+      ctx.rotate(PI*.25);ctx.beginPath();
+      for(let i=0;i<4;i++){
+        ctx.moveTo(-.13,-.56);ctx.lineTo(0,-1.35-age*.45);
+        ctx.lineTo(.13,-.56);ctx.closePath();ctx.rotate(PI*.5);
+      }
+      ctx.fill();
+    }
+  }else if(level<=3){
     // 一、二、三股短水柱，与实体枪管和实际散射数一致。
     for(let i=0;i<level;i++){
       const x=(i-(level-1)/2)*.87;
@@ -140,14 +158,14 @@ function drawMarks57(){
     if(t>=1||t<0){marks57.splice(i,1);continue}
     const x=m.u*W,y=m.v*H,k=m.kind;
     const chip=k==='break',elite=k==='elite',gold=k==='interrupt',steel=k==='armor',crit=k==='crit';
-    const wave=chip?t*m.age/.30:elite?t*m.age/.32:t;
+    const wave=chip?t*m.age/.205:elite?t*m.age/.218:t;
     ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
     ctx.strokeStyle=ctx.fillStyle=m.color;
     if(k==='auto'){
       ctx.globalAlpha=(1-t)*.76;ctx.beginPath();ctx.arc(0,0,2.5,0,TAU);ctx.fill();ctx.restore();continue;
     }
     if(wave<1&&k!=='normal'&&!crit)hitShape58(k,wave);
-    if(wave<1&&(!reduced||k==='normal'||crit)){
+    if(k!=='block'&&wave<1&&(!reduced||k==='normal'||crit)){
       const w=reduced?.18:wave,rad=7+Math.sqrt(w)*(gold?48:elite?42:chip?31:steel?9:18);
       ctx.globalAlpha=(1-wave)*.93;ctx.lineWidth=gold||elite?4:2.7;
       if(!steel&&k!=='normal'&&k!=='ice'&&k!=='kill'){
@@ -190,7 +208,11 @@ function drawMarks57(){
 }
 function aimCue57(r){
   if(!aimMark57||G.hit<=0)return;
-  const k=aimMark57.kind,a=k==='armor',strong=aimMark57.level>=4;
+  const k=aimMark57.kind,a=k==='armor',strong=aimMark57.level>=impactRank57.indexOf('kill');
+  if(k==='block'){
+    ctx.save();ctx.translate(0,r+24);ctx.strokeStyle=ink57.block;
+    hitShape58(k,clamp(1-G.hit/.145,0,1));ctx.restore();return;
+  }
   ctx.save();ctx.rotate(PI/4);ctx.strokeStyle=ink57[k];ctx.lineWidth=a?2.4:strong?4:3;
   for(let i=0;i<4;i++){
     ctx.beginPath();ctx.moveTo(0,-r-3);ctx.lineTo(0,-r-(a?8:strong?16:11));ctx.stroke();

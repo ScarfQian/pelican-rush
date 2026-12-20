@@ -1,0 +1,41 @@
+/* 起手时在原有卡组上方选择流派。后续奖励只留一行摘要。 */
+#styles59{margin:.65em auto 0;max-width:100%;width:fit-content;font:650 clamp(12px,1.7vmin,15px)/1.5 system-ui,sans-serif;color:#dcfaff}
+#styles59[hidden]{display:none}
+#styles59 strong{color:#80ffec}
+#styles59>div{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+#styles59 button{display:inline-flex;align-items:center;justify-content:center;gap:.33em;padding:6px .83em;min-height:40px;font:800 1em/1.25 system-ui,sans-serif;color:white;background:#083551;border:1.5px solid #75b9d7;border-radius:22px}
+#styles59 button[aria-pressed=true]{background:#ffdf5e;color:#0a2e50;border-color:#fff4af;box-shadow:inset 0 -3px #ffb539}
+#styles59 button:is(:hover,:focus-visible){outline:2px solid white;outline-offset:2px}
+#styles59 button .ico,.buildStyle59 .ico{width:1.12em;height:1.12em;flex:none}
+#styles59 output{display:block;margin:auto;color:#f5fbff;max-width:57em;text-wrap:pretty}
+#choicePanel:has(#styles59 output) #cards{margin-top:clamp(9px,1.6vh,18px)}
+#harbor56 .drill56 label:has(>#practiceStyle59){grid-column:auto}
+.buildStyle59,.buildStyle59 .pair59{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 10px}
+.buildStyle59{background:#eaf7ff;border:1px solid #a5cfe3;color:#133a57;border-radius:14px;padding:11px 13px;margin:12px 0;text-align:left;font:650 14px/1.5 system-ui,sans-serif}
+.buildStyle59 strong{display:flex;gap:.4em;align-items:center;color:#07507a;font-weight:900}
+.buildStyle59 em{font-size:12px;font-weight:850;font-style:normal;color:#095583}
+.buildStyle59 :is(small,span,details){grid-column:1/-1}
+.buildStyle59 small{display:block;font-size:12px;color:#38596e}
+.buildStyle59 details{border-top:1px solid #adcede;margin-top:4px}
+.buildStyle59 summary{cursor:pointer;padding:8px 0 2px;color:#074e73;font-weight:850}
+.buildStyle59 .pair59{margin-top:7px;padding-top:7px;border-top:1px solid #c0dbe9;font-size:13px}
+.buildStyle59 .pair59 em{color:#516778}
+.buildStyle59 .active59 em,.buildStyle59 .active59 b{color:#006453}
+.buildStyle59 .active59 small::before{content:'已启用 · ';color:#006453;font-weight:850}
+@media(max-width:650px){
+  #styles59{margin-top:6px;line-height:1.4}
+  #styles59>div{gap:5px}
+  #styles59 button{padding:6px 8px;min-height:40px}
+  #styles59 output{text-align:left;padding-inline:5px}
+  .buildStyle59{padding:10px;font-size:13px}
+}
+@media(max-width:520px){
+  #styles59 button{min-width:30%;padding-inline:5px}
+  #styles59 button .ico{display:none}
+  #harbor56 .drill56 label:has(>#practiceStyle59){grid-column:1/-1}
+}
+@media(max-height:520px) and (min-width:651px){
+  #styles59{margin-top:4px;font-size:12px;line-height:1.34}
+  #styles59>div{margin-block:4px}
+  #styles59 button{min-height:34px;padding:5px 8px}
+}

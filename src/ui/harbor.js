@@ -36,8 +36,8 @@ function checkpointNote57(){
   $('rapid58').hidden=profile.fair||profile.maxVoyages54<8;
   $('oldSlot58').hidden=true;
   try{
-    const old=JSON.parse(localStorage.getItem('pelican.rush.suspended.v5.7'));
-    $('oldSlot58').hidden=!(old?.rules==='5.7'&&old.expires>Date.now());
+    const old=JSON.parse(localStorage.getItem('pelican.rush.suspended.v5.8'));
+    $('oldSlot58').hidden=!(old?.rules==='5.8'&&old.expires>Date.now());
   }catch{}
   note.hidden=!slot;$('resume56').hidden=!slot;
   if(!slot){

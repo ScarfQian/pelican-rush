@@ -1,14 +1,14 @@
 ;(function(){
 'use strict';
 const config=window.PRLeagueConfig,inflight=new Map();
-// 只向 V5.3 原站的 V5.8 路径发送共享凭据。配置错误或误用旧脚本时仅保留本机成绩。
+// 只向 V5.3 原站的 V5.9 路径发送共享凭据。配置错误或误用旧脚本时仅保留本机成绩。
 function leagueEndpoint(){
-  if(config.rules!=='5.8'||!config.endpoint)return null;
+  if(config.rules!=='5.9'||!config.endpoint)return null;
   try{
     const url=new URL(config.endpoint);
     if(url.origin!=='https://pelican-rush-expedition.qwj-1120.chatgpt.site'||
-        url.username||url.password||url.search||url.hash||url.pathname.replace(/\/$/,'')!=='/api/5.8')return null;
-    url.pathname='/api/5.8';
+        url.username||url.password||url.search||url.hash||url.pathname.replace(/\/$/,'')!=='/api/5.9')return null;
+    url.pathname='/api/5.9';
     return url;
   }catch{return null}
 }
@@ -62,10 +62,10 @@ function remember(value){
 }
 function failure(s,status=0){return Object.assign(new Error(s),{status})}
 async function api(path,body){
-  if(!endpoint)throw failure('V5.8 排行榜服务尚未配置，当前仅保存本机成绩。');
+  if(!endpoint)throw failure('V5.9 排行榜服务尚未配置，当前仅保存本机成绩。');
   if(offline)throw failure('请在官网打开在线排行榜');
   if(body?.rules!==undefined&&body.rules!==config.rules)throw failure('请从开局版本提交成绩。',409);
-  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 V5.3 至 V5.8 通用的 PR53- 恢复码。');
+  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 V5.3 至 V5.9 通用的 PR53- 恢复码。');
   const identity=path==='/recover'?null:account,send=body!==undefined||!!identity?.key;
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),13000);
   let response,result;
@@ -108,7 +108,7 @@ function drop(id,run){
 }
 function sendOne(id,record){
   const {data}=record;
-  if(!validPending57(record,id)||account?.player.id!==id)throw failure('请使用开局时的骑手证在 V5.8 补交。',409);
+  if(!validPending57(record,id)||account?.player.id!==id)throw failure('请使用开局时的骑手证在 V5.9 补交。',409);
   if(inflight.has(data.run))return inflight.get(data.run);
   const order=api('/finish',data).then(result=>{
     if(result?.rules!==record.rules||result.run!==data.run)throw failure('回执与本局不匹配，已保留待补交成绩。',409);
@@ -160,7 +160,7 @@ async function retry(){
 }
 async function share(text,url){
   if(navigator.share){
-    try{await navigator.share({title:'鹈鹕飞骑 · 怒涛觉醒',text,url});return}
+    try{await navigator.share({title:'鹈鹕飞骑 · 逆潮反击',text,url});return}
     catch(e){if(e.name==='AbortError')return}
   }
   const s=text+'\n'+url;

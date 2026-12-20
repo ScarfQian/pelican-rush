@@ -1,22 +1,22 @@
 ---
 layout: bay
 key: home
-title: V5.8.0 怒涛觉醒
-description: 骑上单车闯八岛，用水炮打断首领，蓄满潮压打出齐射。V5.8 怒涛觉醒开放四种本机速战、双刃技能和构筑复练，支持成长、公平和三岛竞速分榜。
+title: V5.9.0 逆潮反击
+description: 骑上单车，用水炮闯过八座岛。开局选流派，打断首领的金环攻击，把它的招式带到下一岛。支持成长、公平挑战、每周三岛与好友赛。
 ---
-<section class="hero" aria-label="鹈鹕飞骑 · 怒涛觉醒">
+<section class="hero" aria-label="鹈鹕飞骑 · 逆潮反击">
   <img class="coast" src="./media/hero.jpg" width="1440" height="810" fetchpriority="high" alt="戴头盔、系红围巾的鹈鹕骑着装有水炮的红色自行车，驶过海边的灯塔">
   <button type="button" id="seaView57" hidden aria-pressed="false">看海湾实景</button>
   <div class="bill">
     <h1>{% include logotype.svg %}</h1>
-    <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 压弯过浪，击碎护甲，蓄满潮压再来一轮。</p>
+    <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 破解首领的绝招，下一岛归你用。</p>
     <div class="actions">
-      <a class="button yellow" href="./play/?v=5.8.0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
+      <a class="button yellow" href="./play/?v=5.9.0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
 
     </div>
     <div class="heroTools">
-      <a class="download" href="./play/?v=5.8.0&amp;lite=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>省电开玩</a>
-      <a class="download" href="./play/index.html?v=5.8.0" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
+      <a class="download" href="./play/?v=5.9.0&amp;lite=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>省电开玩</a>
+      <a class="download" href="./play/index.html?v=5.9.0" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
       <button class="download" id="share" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12l10-6M8 12l10 6" stroke="currentColor" stroke-width="2.4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg><span aria-live="polite">分享游戏</span></button>
     </div>
     <input id="manual" aria-label="请手动复制游戏地址" readonly hidden>
@@ -27,24 +27,24 @@ description: 骑上单车闯八岛，用水炮打断首领，蓄满潮压打出�
     <span class="eyebrow">WEEKLY TRIO</span><h2>每周三岛</h2>
     <ol id="seaRoute57">{% for island in site.data.islands %}<li hidden data-stage="{{ island.id }}" style="--buoy:{{ island.tint }}"><b>{{ island.name }}</b><span>{{ island.boss.name }}</span></li>{% endfor %}</ol>
     <small id="turn57">每周一北京时间零点换线</small>
-    <a href="./play/?v=5.8.0&amp;mode=weekly&amp;go=1">挑战本周航线 →</a>
+    <a href="./play/?v=5.9.0&amp;mode=weekly&amp;go=1">挑战本周航线 →</a>
   </div>
   <div><span class="eyebrow">HIGH TIDE</span><h2>契约榜前三</h2>
     <p>成长组 · 本周最高潮位</p><ol id="tideTop57" aria-live="polite"></ol>
     <p id="tideLoad57" role="status">可在排行榜查看本周名次。</p>
     <a href="./leaderboard/?metric=tide&amp;group=growth&amp;period=week">进入契约榜 →</a>
   </div>
-  <div><span class="eyebrow">WHAT’S NEW</span><h2>怒涛觉醒</h2>
-    <p>命中弱点、击破精英或极限闪避都能蓄积潮压。攒满后瞄准下一只怪，主炮命中就会引出齐射。</p>
-    <p>想直接打后期首领？从第 49 圈出发，把一路练成的构筑收藏下来，随时复练。</p>
-    <a href="./play/?v=5.8.0&amp;mode=rush">选一条速战路线 →</a>
+  <div><span class="eyebrow">WHAT’S NEW</span><h2>逆潮反击</h2>
+    <p>满蓄力的金环亮起时松手，打出完美重炮。打断冰原首领的金环攻击，击败它后就能选择冰鲸寒息，在下一岛冻住追兵。</p>
+    <p>想直接打后期？选巅峰挑战，从第 49 圈起步，连续打过五站就能拿到「逆潮之冠」。</p>
+    <a href="./play/?v=5.9.0&amp;mode=rush">选一条速战路线 →</a>
   </div>
 </section>
 {% include islands.html %}
 {% include hangar57.html %}
 <section id="glory" aria-labelledby="glory-title"><div class="wrap">
   <div class="gloryHead">
-    <div><span class="eyebrow">SURGE RISING · {{ site.release }}</span><h2 id="glory-title">怒涛觉醒排行榜</h2></div>
+    <div><span class="eyebrow">TIDAL COUNTER · {{ site.release }}</span><h2 id="glory-title">逆潮反击排行榜</h2></div>
     <dl class="gloryStats">
       <div><dt>全组累计参赛人数</dt><dd id="glory-count">—</dd></div>
       <div><dt><span id="glory-season"></span>赛季倒计时</dt><dd id="glory-clock">—</dd></div>
@@ -87,7 +87,7 @@ description: 骑上单车闯八岛，用水炮打断首领，蓄满潮压打出�
     <a class="button yellow" id="glory-world" href="./leaderboard/?tab=world&amp;group=growth&amp;period=week">去排行榜 <span aria-hidden="true">→</span></a>
     <a class="button" id="glory-rooms" href="./leaderboard/?tab=rooms">发起好友赛</a>
   </div>
-  <p class="gloryPrivacy"><a href="./leaderboard/?mode=weekly&amp;metric=sprint">三岛竞速榜</a> · <a href="./leaderboard/?metric=tide">契约潮位榜</a> · <a href="./leaderboard-v5.7/">V5.7 浪涌榜</a> · <a href="./leaderboard-v5.6/">V5.6 契约榜</a> · <a href="./leaderboard-v5.5/">V5.5 猎手榜</a>。点开战报可查看专精、伤害来源和反制方式。V5.3 至 V5.8 共用骑手证，各版成绩、好友赛与奖牌分开。<a href="./leaderboard-v5.4/">查看 V5.4 排行榜</a> · <a href="./leaderboard-v5.3/">查看 V5.3 排行榜</a> · <a href="./leaderboard-v5.2/">查看 V5.2 排行榜</a> · <a href="./leaderboard-v5.1/">查看 V5.1 排行榜</a>。首次在线游玩时，可<a id="glory-identity" href="./leaderboard/?tab=identity">设置昵称</a>参加排名，也可跳过，先玩单机。<strong>上榜后，昵称和成绩将公开显示。</strong></p>
+  <p class="gloryPrivacy"><a href="./leaderboard/?mode=weekly&amp;metric=sprint">三岛竞速榜</a> · <a href="./leaderboard/?metric=tide">契约潮位榜</a> · <a href="./leaderboard-v5.8/">V5.8 怒涛榜</a> · <a href="./leaderboard-v5.7/">V5.7 浪涌榜</a> · <a href="./leaderboard-v5.6/">V5.6 契约榜</a> · <a href="./leaderboard-v5.5/">V5.5 猎手榜</a>。点开战报可查看专精、伤害来源和反制方式。V5.3 至 V5.9 共用骑手证，各版成绩、好友赛与奖牌分开。<a href="./leaderboard-v5.4/">查看 V5.4 排行榜</a> · <a href="./leaderboard-v5.3/">查看 V5.3 排行榜</a> · <a href="./leaderboard-v5.2/">查看 V5.2 排行榜</a> · <a href="./leaderboard-v5.1/">查看 V5.1 排行榜</a>。首次在线游玩时，可<a id="glory-identity" href="./leaderboard/?tab=identity">设置昵称</a>参加排名，也可跳过，先玩单机。<strong>上榜后，昵称和成绩将公开显示。</strong></p>
   <noscript>查看在线成绩需要启用 JavaScript。</noscript>
 </div></section>
 <section class="bayNews" id="guide"><div class="wrap">
@@ -95,17 +95,17 @@ description: 骑上单车闯八岛，用水炮打断首领，蓄满潮压打出�
   <p>每完成一份赛段委托得 8 枚金币，每击败一只精英得 5 枚。点结算页的船锚，花 40 枚金币做第一次强化，或攒 500 枚解锁赤焰骑士。</p>
   <p>成长组带着强化出发。想和朋友比成绩，选同一赛程的公平挑战，双方都用基础属性，照样可以穿喜欢的皮肤。在基地查看骑手熟练度、专精涂装和八岛精通。用金币和勋章解锁传奇皮肤。</p>
   <a class="link" href="./design.html">查看 8 位骑手与全部强化 →</a></div>
-  <div class="pass"><div class="passTop"><img src="./media/helmet.svg" alt="" width="58" height="48"> SURGE RISING <strong>{{ site.release }}</strong></div>
+  <div class="pass"><div class="passTop"><img src="./media/helmet.svg" alt="" width="58" height="48"> TIDAL COUNTER <strong>{{ site.release }}</strong></div>
     <dl><div><dt>永久强化</dt><dd>3 条路线 · 24 项</dd></div><div><dt>收藏</dt><dd>8 位骑手 · 24 款外观</dd></div><div><dt>骑手档案</dt><dd>100 级 · 12 枚勋章</dd></div></dl>
-    <p>首次在同一浏览器打开新版会继承旧版养成。之后各自保存，换设备前请在「存档」导出 JSON。</p>
+    <p>在基地的「灯塔与职业」查看八岛的 40 项挑战。每座灯塔全部点亮后可换上当地专属水炮涂装。同一浏览器首次打开新版会继承旧版养成。之后各自保存，换设备前请在「存档」导出 JSON。</p>
   </div></div></section>
 <section class="wrap intro">
   <div class="story">
     <span class="eyebrow">HOW TO PLAY</span>
     <h2>一只鹈鹕，两只车轮，<br>一门水炮。</h2>
     <p>自行车沿着海岸自动前进，刚出发就有追击蟹扑过来。远处的怪物还会发射水弹。被蟹撞上或被水弹打中都会扣血，看准时机按 <kbd>Q</kbd> 或 <kbd>E</kbd> 向两侧闪避。</p>
-    <p>照着屏幕上方的目标完成委托。看到岔道提示，缺血就往左骑，想抢分就往右骑，接下来 5 秒伤害翻倍。</p>
-    <p>金色精英会掉落核心。打赢第一位主线首领后，五级炮攒够 5 枚核心可打出穿透脉冲。第八圈后，十级潮汐炮能用蓄力弹轰击一整群怪物。按 <kbd>C</kbd> 切换视角。</p>
+    <p>无限远征开始时先挑一种战斗流派，再从三张技能卡里选一张。喜欢闪避反击可以选极限闪避流，瞄得准就试试重炮破甲流。照着屏幕上方的目标完成委托。看到岔道提示，缺血就往左骑，想抢分就往右骑，接下来 5 秒伤害翻倍。</p>
+    <p>金色精英会掉落核心。打赢第一位主线首领后，五级炮攒够 5 枚核心可打出穿透脉冲。水炮升到 10 级后可选择武器专精。按 <kbd>C</kbd> 切换视角。</p>
   </div>
   <figure id="gallery">
     <small class="shotOrigin">画面来自 V4 实机 · {{ site.release }} 延续骑行与选卡玩法</small>
@@ -122,13 +122,13 @@ description: 骑上单车闯八岛，用水炮打断首领，蓄满潮压打出�
 <div>
 <span class="eyebrow">CHOOSE A RIDE</span><h2>这次骑多远？</h2>
 <p>第一次玩可以先来一局 60 秒挑战。无限远征每局重新搭配技能。想分几次打完，在游戏的「远征厅」选非排位，选岛时保存，24 小时内继续。</p>
-<a class="button yellow" href="./play/?v=5.8.0">去选模式 <span aria-hidden="true">→</span></a>
+<a class="button yellow" href="./play/?v=5.9.0">去选模式 <span aria-hidden="true">→</span></a>
 </div>
 <div class="routes">
   <div><strong>∞</strong><div><h3>无限远征</h3><p>开局选一张牌，每 30 秒战力提升。补给时、首领前和战后集中选卡。每座岛的精英来袭时间不同。第 3 圈起选择是否签约。潮位越高，配合进攻的敌人越危险。</p></div></div>
-  <div><strong>3<small> 岛</small></strong><div><h3>每周三岛</h3><p>和朋友骑同一条路线，用 5 级水炮和 4 个技能槽比得分或竞速。<a href="./play/?v=5.8.0&amp;mode=weekly&amp;go=1">挑战本周路线 →</a></p></div></div>
-  <div><strong>4</strong><div><h3>深海速战</h3><p>三岛起步、深海突袭、巅峰挑战，或连战你遇见过的首领。四种赛程各记本机成绩，不上榜。<a href="./play/?v=5.8.0&amp;mode=rush">前往远征厅 →</a></p></div></div>
-  <div><strong>11</strong><div><h3>首领试炼</h3><p>在远征中遇见一位首领，就能从远征厅直接练习。可带入收藏的构筑。倒在首领战时，点结算页的复练就能再战，不必重跑公路。</p></div></div>
+  <div><strong>3<small> 岛</small></strong><div><h3>每周三岛</h3><p>和朋友骑同一条路线，用 5 级水炮和 4 个技能槽比得分或竞速。<a href="./play/?v=5.9.0&amp;mode=weekly&amp;go=1">挑战本周路线 →</a></p></div></div>
+  <div><strong>4</strong><div><h3>深海速战</h3><p>三岛起步、深海突袭、巅峰挑战，或连战你遇见过的首领。四种赛程各记本机成绩，不上榜。<a href="./play/?v=5.9.0&amp;mode=rush">前往远征厅 →</a></p></div></div>
+  <div><strong>11</strong><div><h3>首领试炼</h3><p>在远征中遇见一位首领，就能从远征厅直接练习。可带入收藏的构筑。落败后打开复盘，查看最后 6 秒的动作。记录到致命招式时可以单独练这一招。</p></div></div>
   <div><strong>180<small>s</small></strong><div><h3>海湾冒险</h3><p>穿过阳光海岸、混乱港口和风暴栈桥。倒计时结束前，先打掉机械章鱼的四处关节，再瞄准双眼打断怒潮，抓住 2.4 秒易伤机会。</p></div></div>
   <div><strong>60<small>s</small></strong><div><h3>限时挑战</h3><p>从 60 秒开始倒计时。抓紧时间连射得分，捡时钟还能多争取 5 秒。叫上朋友，看看谁能在倒计时结束前拿到更高分。</p></div></div>
 </div></div></section>
@@ -152,7 +152,8 @@ description: 骑上单车闯八岛，用水炮打断首领，蓄满潮压打出�
 </section>
 <section class="news"><div class="wrap">
   <div><span class="eyebrow">FROM THE BAY</span><h2>海湾开发手记</h2>
-  <p>{{ site.release }}「{{ site.version_name }}」让不同打法在后期遇上不同考验。是先卸掉重击，还是延长打断时间？首领的左右部件会给你不同答案。</p>
+  <p>{{ site.release }}「{{ site.version_name }}」把战斗选择延续到下一岛。要带着刚刚夺来的巨钳冲击出发，还是保留手里的风暴羽翼？每次只能带一种，剩余次数也要算进去。</p>
+  <a class="link" href="./v5.8/">玩 V5.8 怒涛觉醒</a>　<a class="link" href="./leaderboard-v5.8/">V5.8 排行榜</a>　<a class="link" href="./design-v5.8.html">V5.8 攻略</a><br>
   <a class="link" href="./v5.7/">玩 V5.7 浪涌回响</a>　<a class="link" href="./leaderboard-v5.7/">V5.7 排行榜</a>　<a class="link" href="./design-v5.7.html">V5.7 攻略</a><br>
   <a class="link" href="./v5.6/">玩 V5.6 深潮契约</a>　<a class="link" href="./leaderboard-v5.6/">V5.6 排行榜</a>　<a class="link" href="./design-v5.6.html">V5.6 攻略</a><br>
   <a class="link" href="./v5.5/">玩 V5.5 极限猎手</a>　<a class="link" href="./leaderboard-v5.5/">V5.5 排行榜</a>　<a class="link" href="./design-v5.5.html">V5.5 攻略</a><br>
@@ -162,10 +163,10 @@ description: 骑上单车闯八岛，用水炮打断首领，蓄满潮压打出�
   <a class="link" href="./v5.1/">玩 V5.1 海湾荣耀 →</a>　<a class="link" href="./leaderboard-v5.1/">V5.1 排行榜 →</a><br>
   <a class="link" href="./v5/">玩 V5 海湾传奇 →</a>　<a class="link" href="./v4/">玩原版 V4 →</a>　<a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a></div>
   <nav aria-label="开发文档">
-    <a href="./devlog.html"><b>开发日志</b>让打中弱点的那一枪更清楚 <span>↗</span></a>
-    <a href="./changes.html"><b>版本更新</b>V5.8.0 怒涛觉醒 <span>↗</span></a>
+    <a href="./devlog.html"><b>开发日志</b>从一发重炮到下一岛的反击 <span>↗</span></a>
+    <a href="./changes.html"><b>版本更新</b>V5.9.0 逆潮反击 <span>↗</span></a>
     <a href="./roadmap.html"><b>更新计划</b>目标日期与 GitHub 进度 <span>↗</span></a>
-    <a href="./design.html"><b>设计方案</b>九级潮位与六种专精绝招 <span>↗</span></a>
+    <a href="./design.html"><b>设计方案</b>八岛夺招与五条成长路线 <span>↗</span></a>
   </nav>
 </div></section>
 <div class="note wrap">游戏需要支持 WebGL 的浏览器。下载的 HTML 文件在本地打开时仅支持单机游玩。养成进度保存在当前浏览器，换设备或清理网站数据前，请在海湾基地导出存档。</div>

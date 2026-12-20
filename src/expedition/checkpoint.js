@@ -1,6 +1,6 @@
 // 只挂起已完成战利品选择、尚未进入新岛的非排位对局。候选及随机序列一同封存。
-const checkpointKey56='pelican.rush.suspended.v5.8';
-const checkpointFields56=`rapid58 pressureShot58 surges58 elapsed time v level hp maxHp energy nitro maxNitro superDuration shield cores rank strength cadence pressure
+const checkpointKey56='pelican.rush.suspended.v5.9';
+const checkpointFields56=`trueHits59 weakHits59 perfectDodges59 cannonHits59 stolen59 imprint59 lights59 mimic59 style59 steps59 deepSeconds59 rapid58 pressureShot58 surges58 elapsed time v level hp maxHp energy nitro maxNitro superDuration shield cores rank strength cadence pressure
   combo longest hits shots comboLife score distance fish usedFish kills perfect flips ultCount caught defeated spoils elites damage
   contractsDone targetHits lastHitTime lastHealTime wounds breaks55 lastWound healed blocks lastFire wait pet petWait fxMode chase
   voyages cycle variant map week53 tourSeed streams remaining routeHistory bossCount flawless times tourLog routeBonus questChain
@@ -14,8 +14,17 @@ const pickSafe56=(obj,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(obj
 function readCheckpoint56(){
   try{
     const s=JSON.parse(localStorage.getItem(checkpointKey56));
-    if(!s||s.rules!=='5.8'||s.mode!=='solo'||typeof s.fair!=='boolean'||!(s.expires>Date.now())||s.expires>Date.now()+86400000)return null;
+    if(!s||s.rules!=='5.9'||s.mode!=='solo'||typeof s.fair!=='boolean'||!(s.expires>Date.now())||s.expires>Date.now()+86400000)return null;
     const g=s.game,r=s.build;
+    if(!g||!Object.hasOwn(CONFIG.styles59.styles,g.style59))return null;
+    if(!Array.isArray(g.lights59)||g.lights59.length!==8||g.lights59.some(x=>!Number.isInteger(x)||x<0||x>31)||
+      ![g.trueHits59,g.weakHits59,g.perfectDodges59,g.cannonHits59,g.stolen59,g.steps59].every(n=>Number.isSafeInteger(n)&&n>=0)||
+      g.weakHits59>g.trueHits59||g.cannonHits59>g.trueHits59||g.stolen59>g.voyages||
+      !Number.isFinite(g.deepSeconds59)||g.deepSeconds59<0||g.deepSeconds59>g.elapsed+1||
+      !Number.isInteger(g.imprint59)||g.imprint59< -1||g.imprint59>7||
+      (g.imprint59>=0)!==(g.stolen59>0)||
+      (g.mimic59!==null&&(!Number.isInteger(g.mimic59?.id)||!CONFIG.counter59.moves[g.mimic59.id]||
+       !Number.isInteger(g.mimic59.uses)||g.mimic59.uses<0||g.mimic59.uses>CONFIG.counter59.moves[g.mimic59.id].uses||!Number.isFinite(g.mimic59.at))))return null;
     const tide=n=>Number.isInteger(n)&&n>=0&&n<=CONFIG.pacts.tideLaps57.length;
     if(!Array.isArray(r?.mods58)||r.mods58.length>2||new Set(r.mods58).size!==r.mods58.length||
        r.mods58.some(k=>!['boost','berserk','glass','cold','storm','frame'].includes(k))||
@@ -42,7 +51,7 @@ function offerSuspend56(cards){
   const save=()=>{
     if(isRush58()||G.state!=='expedition'||!btn.isConnected||raceTicket?.ready)return;
     try{
-      const data={rules:'5.8',mode:'solo',expires:Date.now()+86400000,cards,fair:fairRide,
+      const data={rules:'5.9',mode:'solo',expires:Date.now()+86400000,cards,fair:fairRide,
         game:pickSafe56(G,checkpointFields56),build:pickSafe56(R,checkpointBuild56),sim,travel,seed,
         gear:rideLoadout,look:G.startLook56,wake:pickSafe56(R.awake54,checkpointWake56),
         active:Object.fromEntries(Object.entries(R.awake54.active).map(([id,card])=>[id,card.side54])),

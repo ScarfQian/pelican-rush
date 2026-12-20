@@ -52,7 +52,7 @@ function bindShare(buttonId, inputId, getUrl) {
     }
   };
 }
-bindShare('share', 'manual', () => new URL('./play/?v=5.8.0', location.href).href);
+bindShare('share', 'manual', () => new URL('./play/?v=5.9.0', location.href).href);
 
 const gallery = document.querySelector('#gallery');
 if (gallery) {
@@ -143,9 +143,9 @@ if (view57) {
     if (preview) return closeSea57();
     preview = document.createElement('iframe');
     preview.className = 'harbor57';
-    preview.title = 'V5.8 海湾 3D 远景';
+    preview.title = 'V5.9 海湾 3D 远景';
     preview.tabIndex = -1;
-    preview.src = './play/?v=5.8.0&preview=1';
+    preview.src = './play/?v=5.9.0&preview=1';
     view57.before(preview);
     view57.textContent = '返回骑手封面';
     view57.setAttribute('aria-pressed','true');

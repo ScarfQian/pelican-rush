@@ -1,3 +1,6 @@
+let shake59=1;
+try{const pref=localStorage.getItem('pelican.rush.shake59');if(['0','0.45','1'].includes(pref))shake59=Number(pref)}catch{}
+function shakeFactor59(){return reduced?0:shake59}
 // 海港展示仍由 previewCamera 和现有骑手模型驱动。主页只读当前存档和开放中的周赛航线。
 function refreshPort57(){
   const hero=profile.equipped.hero,name=BAY.shop.hero[hero].name;
@@ -48,6 +51,16 @@ function openSettings57(initial='graphics'){
       if(!section.childElementCount){
         pages[id](section);
         if(id==='hud'){
+          const motion=document.createElement('div');motion.className='layoutConfig57';
+          motion.innerHTML='<strong>镜头震动</strong><div></div>';
+          for(const [value,label] of [[0,'关闭'],[.45,'轻微'],[1,'标准']]){
+            const b=document.createElement('button');b.type='button';b.textContent=label;b.value=value;
+            b.setAttribute('aria-pressed',String(shake59===value));
+            b.onclick=()=>{shake59=value;for(const c of motion.lastChild.children)c.setAttribute('aria-pressed',String(c===b));
+              try{localStorage.setItem('pelican.rush.shake59',String(value))}catch{}};
+            motion.lastChild.append(b);
+          }
+          section.append(motion);
           const opt=document.createElement('label'),input=document.createElement('input');
           input.type='checkbox';input.checked=slideAim58;
           input.onchange=()=>{slideAim58=input.checked;try{localStorage.setItem('pelican.rush.chargeAim58',slideAim58?'on':'off')}catch{}};

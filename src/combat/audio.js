@@ -5,10 +5,11 @@ const rushMixer57=(()=>{
     ['weapon','武器',78],['hit','命中',88],['enemy','敌人',94],
     ['environment','环境',64],['music','音乐',62],['ui','界面',80]
   ];
-  const storageKey='pelican.rush.audio.v5.8';
+  const storageKey='pelican.rush.audio.v5.9';
   const levels=Object.fromEntries(channels.map(([key,,level])=>[key,level]));
   try{
-    const saved=JSON.parse(localStorage.getItem(storageKey)??localStorage.getItem('pelican.rush.audio.v5.7'));
+    const saved=JSON.parse(localStorage.getItem(storageKey)??localStorage.getItem('pelican.rush.audio.v5.8')??
+      localStorage.getItem('pelican.rush.audio.v5.7'));
     for(const [key] of channels){
       const n=saved?.[key];
       if(Number.isFinite(n))levels[key]=Math.max(0,Math.min(100,Math.round(n)));
@@ -222,6 +223,15 @@ const rushMixer57=(()=>{
     ice:['sine',2184,1980,.18,.052,.013],bolt:['sawtooth',1906,260,.089,.034],
     vortex:['triangle',728,149,.254,.073,.018]
   };
+  // 音型由实际蓄力跨档触发。攻速变动、减速、提前松手不会留下固定时长的上升长音。
+  const pressureNotes59={
+    wind59:[0,['triangle',162,318,.103,.038],null,['noise',363,836,.077,.029]],
+    heavy59:[1,['sine',339,507,.074,.059],['triangle',678,712,.045,.034,.013]],
+    full59:[2,['sine',754,997,.087,.084],['triangle',1131,1496,.082,.048,.03]],
+    ready58:[1,['sine',660,739,.136,.049],['triangle',988,1108,.18,.052,.087]],
+    volley58:[3,['triangle',239,57,.204,.147],['sine',440,1320,.175,.082,.042],['noise',880,4310,.11,.129,.084]]
+  };
+  const perfectReport59=[['triangle',213,39,.252,.174],['sine',1175,1760,.177,.074,.018],['noise',4580,270,.181,.165]];
   function fire(shot={}){
     if(!ready()||!levels.weapon)return;
     const now=audio.currentTime,delta=now-graph.lastShot;
@@ -233,6 +243,10 @@ const rushMixer57=(()=>{
     if(!charged&&delta<.058)return;
     graph.lastShot=now;
     if(delta>.24)graph.run=0;
+    if(shot.perfect){
+      pooled('weapon',4,...perfectReport59);
+      return;
+    }
     const offbeat=++graph.run%2===0;
     const scale=charged?1.24:rapid?(offbeat?.69:.84):1;
     const length=charged?1.32:rapid?Math.min(.86,.126/body[3]):1;
@@ -243,6 +257,7 @@ const rushMixer57=(()=>{
   // 优先级、同类最短间隔、冲击、辨识音、材质。受伤和打断能抢占普通命中尾音。
   const impacts={
     normal:[1,.052,['sine',497,293,.064,.081],null,['noise',2460,1020,.044,.073]],
+    block:[2,.104,['triangle',232,122,.082,.059],['sine',812,702,.091,.039],['noise',1340,523,.058,.052]],
     ice:[2,.086,['sine',1720,1480,.112,.062],['sine',2490,2080,.161,.037,.032],['noise',6010,2300,.071,.081]],
     kill:[3,.083,['triangle',321,117,.121,.084],['sine',742,1113,.136,.063,.026],['noise',2650,810,.094,.062]],
     armor:[2,.077,['triangle',292,156,.099,.069],['sine',1536,1481,.134,.072],['noise',3700,1860,.053,.103]],
@@ -257,10 +272,9 @@ const rushMixer57=(()=>{
   function impact(kind='normal',multiplier=1){
     if(!ready())return;
     // 满槽提示与齐射归武器声部。沿用三个枪声位，蓄力炮和受击提示各自保留优先级。
-    if(kind==='ready58'||kind==='volley58'){
-      if(!levels.weapon||!accept(kind,.25))return;
-      if(kind==='ready58')pooled('weapon',1,['sine',660,739,.136,.049],['triangle',988,1108,.18,.052,.087]);
-      else pooled('weapon',2,['triangle',239,57,.248,.153],['sine',440,1320,.224,.074,.043],['noise',880,4310,.146,.13]);
+    const cue59=pressureNotes59[kind];
+    if(cue59){
+      if(levels.weapon&&accept(kind,kind==='wind59'?.115:.18))pooled('weapon',...cue59);
       return;
     }
     if(kind==='hurt')danger();

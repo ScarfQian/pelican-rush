@@ -21,7 +21,7 @@ function showReview54(){
   }).join('');
   expeditionPanel53(`第 ${G.cycle} 周目 · 八岛通关`,form54()+' · '+gunName54(),[{
     tag:'周目奖励',name:'继续远征',icon:'flag-checkered',action:'领取遗物',
-    desc:'保留本局武器、技能和遗物。下一周目进入'+tourRules.cycleNames[Math.min(G.cycle,tourRules.cycleNames.length-1)]+'。',
+    desc:'保留本局武器、技能和遗物。下一周目进入'+tierLabel59(G.voyages+1)+'。',
     shade:'#083a69',tint:'#ffdc65',next:afterDraft53
   }],true);
   const card=document.createElement('section');card.id='review54';
@@ -34,10 +34,12 @@ function showReview54(){
   sound('gold');
 }
 
-// 暂停和结算共用四页。每次打开只创建一次结算与联网回执，翻页保留正在更新的节点。
+// 暂停和结算共用战报。每次打开只创建一次结算与联网回执，翻页保留正在更新的节点。
 function reportPages57(copy,kind,keep){
+  // hurt 可能在当前模拟步尚未结束时同步打开结算，必须在生成战报前补记最后一击。
+  sampleReplay59();
   const paused=kind==='paused',regular=!bayExcluded56();
-  const names={overview:'总览',damage:'伤害',defense:'防守',build:'构筑'};
+  const names={overview:'总览',replay:'复盘',damage:'伤害',defense:'防守',build:'构筑'};
   const page={},tabs={},bar=document.createElement('nav');
   bar.className='reportTabs57';bar.setAttribute('role','tablist');bar.setAttribute('aria-label','本局战报');
   copy.replaceChildren(bar);
@@ -64,7 +66,7 @@ function reportPages57(copy,kind,keep){
   }
   bar.onkeydown=e=>{
     const keys=Object.keys(names),i=keys.indexOf(e.target.dataset.report57);
-    const at={ArrowLeft:(i+3)%4,ArrowRight:(i+1)%4,Home:0,End:3}[e.key];
+    const n=keys.length,at={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
     if(i<0||at===undefined)return;
     e.preventDefault();e.stopPropagation();select(keys[at],true);
   };
@@ -76,7 +78,8 @@ function reportPages57(copy,kind,keep){
   const title=(node,text)=>add(node,'<h3>'+text+'</h3>');
   const higher=G.score>best,survived=Math.floor(G.elapsed)>longestRun;
   const payout=!paused&&regular?bayReceipt():'';
-  const mode=isRush58()?rushMode58.label:practice56?CONFIG.bosses[drill56.boss].name:weekly56?'每周三岛':endless?regionName53():quick?'限时挑战':'海湾冒险';
+  const focus59=drillMoment59();
+  const mode=focus59?'专项 · '+focus59.name:isRush58()?rushMode58.label:practice56?CONFIG.bosses[drill56.boss].name:weekly56?'每周三岛':endless?regionName53():quick?'限时挑战':'海湾冒险';
   const lap=practice56?drill56.lap:G.voyages+Number(!G.secret&&!G.bossWon);
   const progress=isRush58()?'通过 '+G.rushCleared58+' / '+rushMode58.laps.length+' 站':endless?(weekly56?'已通过 '+G.voyages+' / 3 岛':'第 '+Math.max(1,lap)+' 圈'):(paused?'剩余 '+Math.ceil(G.time)+' 秒':stages[G.stage]||mode);
   add(overview,'<div class="reportLead57">'+mode+' · '+progress+'</div><div id="points">'+bayNum(G.score)+'</div>');
@@ -91,6 +94,14 @@ function reportPages57(copy,kind,keep){
     button(options,'游戏设置',openSettings57).setAttribute('aria-haspopup','dialog');
   }
   if(!G.hp&&G.wounds>0)addLastImpact57(overview,true);
+  if(endless&&!weekly56&&G.style59){
+    const move=G.mimic59,m=move&&CONFIG.counter59.moves[move.id];
+    add(overview,line('战斗流派',styles59.name()));
+    if(m)add(overview,line('已装备 · '+m.name,'还可使用 '+move.uses+' 次'));
+    if(G.stolen59)add(overview,line('本局夺招',G.stolen59+' 次 · 最近获得 '+CONFIG.counter59.moves[G.imprint59].name));
+    if(isRush58()&&G.peak59)add(overview,line('逆潮之冠 · '+G.peak59.grade+' 级','无伤 '+G.peak59.clean+' 站 · 契约 '+G.peak59.pacts+' 站'));
+  }
+  replay59.report(overview,page.replay,paused,button,stats,()=>select('replay',true));
   add(overview,stats([[weekly56?'三岛竞速':'本局用时',weekly56?league.sprintTime57(Math.round(G.sprintMs57)):timeLabel(G.elapsed)],['骑行距离',number(G.distance)+' m'],
     ['击败怪物',G.defeated],['剩余生命',G.hp+' / '+G.maxHp]]));
   if(endless){
@@ -108,8 +119,8 @@ function reportPages57(copy,kind,keep){
     }
     if(solo56)add(overview,'<p>非排位远征只记录本机成绩和养成。</p>');
   }else add(overview,'<p>'+(isRush58()?(G.rushWrite58===false?'本机存储不可用，成绩未保存。':'速战单独记录本机成绩，不计入排名和养成。'):practice56?'首领试炼不计入排名和养成。':'每周三岛通关后参与周榜，不计入基地成长。')+'</p>');
-  if(!paused)onlineReceipt(overview);
-  else{
+  if(!paused&&!practice56)onlineReceipt(overview);
+  else if(paused){
     const exit=isRush58()?'退出速战 · 本次不记成绩':practice56?'结束试炼 · 无奖励':weekly56?'退出三岛 · 本局不上榜':
       G.elapsed>=BAY.earn.minimumExit?'结束并结算 · +'+bayNum(bayRewards().coins)+' 金币起':'结束骑行 · 未满 '+BAY.earn.minimumExit+' 秒无奖励';
     button(overview,exit,()=>quitMode56(false),'reportBtn57 stop57');
@@ -129,7 +140,7 @@ function reportPages57(copy,kind,keep){
     line('命中次数 / 射击次数',G.hits+' / '+G.shots)+line('最长连击 / 变身次数',G.longest+' / '+G.ultCount));
   if(endless)add(damage,line('升阶伤害 / 射速','+'+rankDamage(G.rank)+'% / +'+rate54(G.rank)+'%')+runReport56('damage'));
   addLastImpact57(defense,!G.hp);
-  add(defense,stats([['损失生命',G.wounds+' ♥'],['恢复生命',G.healed+' ♥'],['护盾格挡',G.blocks],['极限闪避',G.perfect]]));
+  add(defense,stats([['损失生命',G.wounds+' ♥'],['恢复生命',G.healed+' ♥'],['护盾格挡',G.blocks],['完美闪避',G.perfectDodges59??G.perfect]]));
   add(defense,line('剩余生命 / 护盾',G.hp+' / '+(G.shield?'可用':'无'))+line('空翻次数',G.flips)+runReport56('defense'));
   const boss=practice56?drill56.boss:endless?bossNumber53():0;
   const focus=canPractice56(boss)?boss:canPractice56(G.lastWin?.n)?G.lastWin.n:-1;

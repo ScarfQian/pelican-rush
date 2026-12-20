@@ -216,7 +216,7 @@ function startDash(perfect){
   if(isRider(5))leavePhantom(true);
   if(!endless)return;
   R.perfect=perfect;R.lastDodge=G.dodge;
-  if(perfect){mirrorVolley();awakeKit54.guard('perfect')}
+  if(perfect){styles59.dodge();mirrorVolley();awakeKit54.guard('perfect')}
   if(triggerReady('phantom')){
     leavePhantom(false);
     awakeKit54.event('phantom');
@@ -299,6 +299,9 @@ function abilityFrame(dt,dz){
     c.o.scale.setScalar(.8*Math.min(1,(c.until-sim)*4));
   }
   if(!endless)return;
+  // 让主炮和已蓄满的齐射结算完毕，再处理流派、冲撞和技能协同。
+  styles59.tick();
+  if(G.state!=='race')return;
   if(G.saved||G.super){R.wingActive=false;R.air=R.airUntil=0}
   if(R.wingActive)R.air+=dt;
   if(R.lastDodge>0&&!G.dodge&&ability('dash')){
@@ -330,6 +333,7 @@ function abilityFrame(dt,dz){
   glideKill58();
 }
 function cleanBattle(){
+  styles59.clearScene();
   awakeKit54.clearScene();
   for(const v of R.phantoms)retire(v);
   R.phantoms=[];R.seekers=[];R.vortices=[];R.frames=[];R.damageLog=new WeakMap();

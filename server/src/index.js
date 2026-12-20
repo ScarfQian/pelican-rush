@@ -46,19 +46,21 @@ function roomCode(code){
 }
 // 同一 Worker 只按固定路径选规则。V5.3 起共享骑手证，榜单按规则分开。
 function makeLeague(RULES,prefix){
-const surge58=RULES==='5.8',impact57=surge58||RULES==='5.7',pact56=impact57||RULES==='5.6',hunt55=pact56||RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
+const counter59=RULES==='5.9',surge58=counter59||RULES==='5.8',impact57=surge58||RULES==='5.7',pact56=impact57||RULES==='5.6',hunt55=pact56||RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
 // 只根据固定 API 路径选择表名，旧版的表、潮位及整秒排序保持原样。
-const reportTable56=surge58?'surge_reports':impact57?'impact_reports':'pact_reports';
+const reportTable56=counter59?'counter_reports':surge58?'surge_reports':impact57?'impact_reports':'pact_reports';
 const gates=impact57?tideGates57:tideGates56;
 const modes56=pact56?[...MODES,'weekly']:MODES;
 const weekly56=mode=>pact56&&mode==='weekly';
 const explore56=mode=>expedition&&(mode==='endless'||weekly56(mode));
 const pactMetrics56=['tide','pacts','counters'];
 const pactKeys56=[...pactMetrics56,'contracts56','attempts56','vulnerableMs','bossMs','device56','spec56','sources56','counterTypes56'];
-const impactDetails57=row=>impact57?{elites:row.elites,...(surge58?{volleys58:row.volleys58,mods58:row.mods58}:{}),...(weekly56(row.mode)?{sprintMs57:row.sprintMs57}:{})}:{};
+const counterKeys59=['style59','direct59','weak59','perfect59','stolen59','move59'];
+const impactDetails57=row=>impact57?{elites:row.elites,...(counter59?Object.fromEntries(counterKeys59.map(k=>[k,row[k]])):{}),...(surge58?{volleys58:row.volleys58,mods58:row.mods58}:{}),...(weekly56(row.mode)?{sprintMs57:row.sprintMs57}:{})}:{};
 const pactDetails56=row=>({...Object.fromEntries(pactKeys56.map(k=>[k,row[k]])),...impactDetails57(row)});
 // 仅相应版本读取附表，列名和 /finish 顶层字段一致。两个 JSON 字段保留字符串。
 const reportFields=(hunt55?'h.interrupts,h.wounds,h.healed,h.blocks,':'')+
+  (counter59?'w.style AS style59,w.direct AS direct59,w.weak AS weak59,w.perfect_cannons AS perfect59,w.captures AS stolen59,w.last_move AS move59,':'')+
   (surge58?'w.volleys AS volleys58,w.mods AS mods58,':'')+
   (impact57?'w.elites,w.sprint_ms AS sprintMs57,':'')+
   (pact56?`w.tide,w.pacts,w.counters,w.contracts56,w.attempts56,w.vulnerable_ms AS vulnerableMs,
@@ -399,6 +401,14 @@ async function finish(db,v,p,now){
     const score=int(v.score,0,explore?Number.MAX_SAFE_INTEGER:1e9),seconds=int(v.seconds,0,86400);
     const bosses=int(v.bosses,0,explore?4000:1000);
     const elites=impact57?int(v.elites):null;
+    if(counter59){
+      const direct=int(v.direct59);
+      int(v.weak59,0,direct);int(v.perfect59,0,direct);
+      int(v.stolen59,0,mode==='endless'?bosses:0);
+      int(v.move59,-1,7);
+      need((v.move59>=0)===(v.stolen59>0),'夺招记录与实际通关数不符');
+      choice(v.style59,mode==='endless'?['none','breaker','barrage','dodge','control','survival']:['none']);
+    }
     const volleys=surge58?int(v.volleys58):0;
     const mods=surge58?array56(v.mods58,2):[];
     if(surge58){
@@ -463,6 +473,10 @@ async function finish(db,v,p,now){
     if(pact||impact57){
       const fields=impact57?['elites','sprint_ms']:[];
       const values=impact57?[elites,sprintMs57]:[];
+      if(counter59){
+        fields.push('style','direct','weak','perfect_cannons','captures','last_move');
+        values.push(...counterKeys59.map(k=>v[k]));
+      }
       if(surge58){fields.push('volleys','mods');values.push(volleys,JSON.stringify(mods))}
       if(pact){
         fields.push('tide','pacts','counters','contracts56','attempts56','vulnerable_ms','boss_ms',
@@ -590,7 +604,7 @@ async function serve(req,db,ctx,url){
         label(v.name),a,b,JSON.stringify(lookOf(v.look)),now);
     }else{
       const raw=String(v.code||'').toLowerCase().replace(/\s/g,'');
-      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 至 V5.8 通用的 PR53- 恢复码');
+      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 至 V5.9 通用的 PR53- 恢复码');
       const code=expedition?'PR53-'+raw.slice(5):raw.replace(/-/g,'');
       need(expedition||/^[a-f0-9]{48}$/.test(code),'恢复码格式不正确');
       rider=await one(db,'UPDATE players SET device_hash=?,recovery_hash=? WHERE recovery_hash=? RETURNING *',a,b,await digest(code));
@@ -671,7 +685,7 @@ return serve;
 const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2'),
   islands=makeLeague('5.3','/api/5.3'),deepSea54=makeLeague('5.4','/api/5.4'),
   hunt55=makeLeague('5.5','/api/5.5'),pact56=makeLeague('5.6','/api/5.6'),
-  impact57=makeLeague('5.7','/api/5.7'),surge58=makeLeague('5.8','/api/5.8');
+  impact57=makeLeague('5.7','/api/5.7'),surge58=makeLeague('5.8','/api/5.8'),counter59=makeLeague('5.9','/api/5.9');
 const cors={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -689,7 +703,7 @@ async function handle(request,env,ctx){
     need(['GET','POST'].includes(request.method),'请求方法不支持',405);
     const origin=request.headers.get('Origin');
     need(!origin||origin===ORIGIN||origin===url.origin,'请从官方游戏页访问',403);
-    const route=url.pathname.startsWith('/api/5.8/')?surge58:url.pathname.startsWith('/api/5.7/')?impact57:
+    const route=url.pathname.startsWith('/api/5.9/')?counter59:url.pathname.startsWith('/api/5.8/')?surge58:url.pathname.startsWith('/api/5.7/')?impact57:
       url.pathname.startsWith('/api/5.6/')?pact56:url.pathname.startsWith('/api/5.5/')?hunt55:
       url.pathname.startsWith('/api/5.4/')?deepSea54:url.pathname.startsWith('/api/5.3/')?islands:
       url.pathname.startsWith('/api/5.2/')?tide:legacy;

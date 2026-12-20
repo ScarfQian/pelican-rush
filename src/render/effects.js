@@ -111,6 +111,103 @@ const tireWake58=(()=>{
 })();
 const dustMat=new T.MeshBasicMaterial({transparent:true,color:0xf6ffff,opacity:.29,depthWrite:false});
 for(let i=0;i<7;i++)brakeSmoke.push(egg(bike,dustMat,0,.34,1.25,.14,.148,.19,8));
+// 只读命中点和当前模型姿态。甲片共用一次实例绘制，弱点环不缩放碰撞节点。
+const strikeScene59=(()=>{
+  const caps=[0,6,14,24],limit=caps[3],temp=new T.Object3D(),tint=new T.Color();
+  const chips=new T.InstancedMesh(geom('box',()=>new T.BoxGeometry(1,1,1)),flat(0xffffff),limit);
+  chips.frustumCulled=false;chips.visible=false;chips.count=0;
+  chips.setColorAt(0,tint);chips.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  chips.instanceColor.setUsage(T.DynamicDrawUsage);actors.add(chips);
+  const parts=Array.from({length:limit},()=>({at:-1,p:new V(),v:new V()}));
+  const falls=Array.from({length:3},()=>({ref:null,o:null,p:new V(),s:new V()}));
+  const pulse=torus(actors,flat(0xffdc46),0,0,0,1,.057,'z',20,5),offset=new V();
+  pulse.visible=false;
+  let tick=-1,radius=0,split=false,cursor=0,last=-1;
+  function clear(){
+    if(last<0)return;
+    for(const f of falls){f.ref=null;if(f.o)retire(f)}
+    for(const b of parts)b.at=-1;
+    pulse.visible=chips.visible=false;chips.count=0;tick=last=-1;
+  }
+  function strike(q,at,material,kill,heavy,perfect,weak){
+    const quality=fxQuality57();
+    if(!quality||reduced||G.state!=='race')return;
+    const broken=material==='break',h=q.ref;
+    if(kill&&h?.monsterId&&h.o&&!h.live&&h.d>1){
+      const f=falls.find(v=>!v.o&&!v.ref);
+      if(f){
+        // 本帧先完成掉落、连锁与结算。下一帧再接管被击败模型，绝不复制敌人或延长判定。
+        f.ref=h;f.at=sim;f.origin=travel;f.p.copy(h.o.position);f.s.copy(h.o.scale);
+        f.side=h.x<G.x?-1:1;f.z=h.o.rotation.z;f.x=h.o.rotation.x;f.heavy=heavy;
+        last=sim;
+      }
+    }
+    if(q.type==='boss'&&!kill&&boss.visible&&(weak||broken)){
+      tick=last=sim;radius=clamp(q.r,.45,1.75);split=broken;
+      offset.subVectors(q.p,boss.position);offset.z+=.16;
+      pulse.material=flat(broken?0xa7ffff:perfect?0xfff8ae:0xffd63a);
+      pulse.position.copy(boss.position).add(offset);pulse.scale.setScalar(radius);
+      pulse.visible=true;
+    }
+    if(!(broken||kill||perfect||heavy&&material==='armor'))return;
+    const n=Math.min(caps[quality],broken||kill?quality*2+2:quality+1);
+    const ice=material==='ice',armor=broken||material==='armor';
+    last=sim;
+    for(let i=0;i<n;i++){
+      const b=parts[cursor];cursor=(cursor+1)%caps[quality];
+      const angle=TAU*(i+sprayRand58()*.42)/n,speed=(heavy?6.8:4.6)*(1+sprayRand58());
+      b.at=sim;b.life=.15+.07*sprayRand58();b.p.copy(at);b.origin=travel;
+      b.v.set(cos(angle)*speed,sin(angle)*speed+1.9,1.8+sprayRand58()*4.5);
+      b.size=clamp(q.r*.132,.069,.194)*(heavy?1.29:1);
+      b.spin=(i%2?-1:1)*(8+sprayRand58()*12);b.angle=angle;
+      b.tint=perfect&&i%2?0xffcb3a:ice?0xacffff:armor?(i%2?0xffffff:0x7998bd):h?.elite?0xffcf44:0x81ecff;
+    }
+  }
+  function step(menu){
+    if(last<0)return;
+    const quality=fxQuality57();
+    if(menu||reduced||!quality||sim<last||sim-last>.24){clear();return}
+    if(pulse.visible){
+      const t=(sim-tick)/(split?.18:.11);
+      if(!boss.visible||t>=1)pulse.visible=false;
+      else{
+        pulse.position.copy(boss.position).add(offset);
+        pulse.scale.setScalar(radius*(split?1+1.07*t:1-.61*ease(t)));
+      }
+    }
+    for(const f of falls){
+      if(f.ref){
+        if(!f.ref.live&&f.ref.o){f.o=f.ref.o;f.ref.o=null}
+        f.ref=null;
+      }
+      if(!f.o)continue;
+      const t=(sim-f.at)/(f.heavy?.208:.166);
+      if(t>=1||travel<f.origin||G.state!=='race'){retire(f);continue}
+      const o=f.o,rise=(f.heavy?.94:.61)*4*t*(1-t);
+      o.position.copy(f.p);o.position.x+=t*f.side*.73;o.position.y+=rise;
+      o.position.z+=travel-f.origin-t*(f.heavy?2.5:1.4);
+      o.rotation.z=f.z+f.side*1.34*t;o.rotation.x=f.x-.93*t;
+      o.scale.copy(f.s).multiplyScalar(1-t*t);
+    }
+    chips.count=0;
+    for(const b of parts){
+      if(b.at<0)continue;
+      const age=sim-b.at,t=age/b.life;
+      if(t>=1||travel<b.origin){b.at=-1;continue}
+      if(chips.count>=caps[quality])continue;
+      const k=b.size*(1-t*t);
+      temp.position.copy(b.p).addScaledVector(b.v,age);
+      temp.position.y-=11*age*age;temp.position.z+=travel-b.origin;
+      temp.rotation.set(b.spin*age,b.angle,b.angle+b.spin*age);
+      temp.scale.set(.92*k,1.77*k,.27*k);temp.updateMatrix();
+      chips.setMatrixAt(chips.count,temp.matrix);chips.setColorAt(chips.count++,tint.set(b.tint));
+    }
+    chips.visible=chips.count>0;
+    if(chips.visible){chips.instanceMatrix.needsUpdate=true;chips.instanceColor.needsUpdate=true}
+  }
+  return {clear,step,strike};
+})();
+const strikeFx59=strikeScene59.strike;
 // 每一层只在首次使用时装配。独立挂点跟随现有关节换装，不覆盖骑手、车架和炮身的色板。
 const syncFormRig54=(()=>{
   const tiers=[[]],turrets=[],wings=[];
@@ -260,6 +357,7 @@ const syncFormRig54=(()=>{
   };
 })();
 function pose(dt,menu=false){
+  strikeScene59.step(menu);
   const active=!menu,win=active&&G.faceWin,superOn=active&&G.super>0;
   const flying=active&&endless&&G.flying;
   const ride=sampleRide58(menu);

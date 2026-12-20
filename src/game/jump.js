@@ -1,7 +1,7 @@
 const jumpRules=CONFIG.progression.jump;
 const liftOff55=.01,wingGuard55=.15,landingBuffer55=Math.min(.1,jumpRules.rearmSeconds);
 function resetAir(){
-  G.gliding=G.glided=G.glideArmed=G.trick=G.clearedJump=false;
+  G.wind59=false;G.gliding=G.glided=G.glideArmed=G.trick=G.clearedJump=false;
   G.glideLeft=G.spin=G.vy=G.jumpQueue=0;
   G.jumpStart55=-1;
   G.grounded=true;R.wingActive=false;R.air=0;
@@ -115,7 +115,7 @@ function rideCue(){
 }
 function openWings(){
   G.glideArmed=false;G.glided=G.gliding=true;
-  G.glideLeft=glideLimit55();
+  G.glideLeft=glideLimit55();useMove59(7);
   G.vy=Math.max(G.vy,-1.15);sound('wing');
 }
 function jump(power=0){
@@ -157,6 +157,8 @@ function touchDown(){
   const queued55=G.jumpQueue>0;
   G.air=0;
   if(R.wingActive)landAbilities();
+  if(G.wind59&&!G.secret&&G.stage!==3)useMove59(7,null,true);
+  if(clean&&(trick||cleared))G.steps59++;
   if(trick||cleared){
     G.tailwind=trick?1.58:.72;gain(trick?14:6);combo();const bonus=points(trick?550:150,true);
     if(trick)pop('空翻落地！','#ffea66',.38);
