@@ -1,6 +1,7 @@
 {
-  "rules": "5.5",
-  "endpoint": "https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.5",
+  "rules": "5.6",
+  "endpoint": "https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.6",
   "playURL": "https://scarfqian.github.io/pelican-rush/play/",
+  "islandNames56": ["阳光海湾", "翡翠雨林", "极地冰原", "熔岩火山", "黄金沙漠", "霓虹都市", "幽灵海域", "天空之城"],
   "pendingHours": 24
 }

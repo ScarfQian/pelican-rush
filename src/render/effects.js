@@ -143,6 +143,25 @@ const syncFormRig54=(()=>{
           rod(tips,i%2?sunlit:ice,[s*.417,-.318,-.641],[s*(.696-i*.036),-.129-i*.031,-.842],.024,.001,5);
         }
       }
+    }else if(n===7){
+      const fins=attach(bike,0,.74,1.19);
+      for(const s of sides){
+        rod(fins,navy,[s*.13,.12,-.18],[s*.58,.74,.47],.122,.015,6);
+        rod(fins,violet,[s*.21,.26,-.04],[s*.58,.76,.48],.051,.009,6);
+        rock(fins,ice,s*.32,.55,.32,.064,.15,.074);
+      }
+    }else if(n===8){
+      const storm=attach(bird,0,2.28,.94);
+      for(const s of sides)for(const [i,p] of [[0,.77],[1,1.06]]){
+        const y=.48-i*.11;
+        rod(storm,violet,[s*p,y-.23,0],[s*(p+.26),y+.15,0],.061,.011,5);
+        rod(storm,ice,[s*(p+.21),y+.07,0],[s*(p+.51),y+.14,0],.047,.003,5);
+      }
+    }else if(n===9){
+      const halo=attach(face,0,1.19,.02);
+      torus(halo,gilt,0,0,0,.58,.026,'y',28,6);
+      torus(halo,ice,0,.048,0,.514,.012,'y',28,5);
+      for(let i=0;i<6;i++)rock(halo,sunlit,.58*sin(i*PI/3),.045,.58*cos(i*PI/3),.058,.11,.058);
     }
     for(const layer of parts)batch(layer);
   }

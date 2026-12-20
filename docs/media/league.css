@@ -1,4 +1,4 @@
-/* 极限猎手排行榜 · 全屏与独立页共享。所有样式限定在自己的对话框。 */
+/* 深潮契约排行榜 · 全屏与独立页共享。所有样式限定在自己的对话框。 */
 #prBoard {
   --pb-navy:#071e39;
   --pb-ink:#0d2b49;
@@ -307,9 +307,26 @@
 }
 #prBoard .pb-events .pb-segments {
   display:grid;
-  grid-template-columns:repeat(9,minmax(0,1fr));
-  flex:1 1 720px;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  flex:1 1 910px;
   min-width:0;
+}
+#prBoard .pb-events.pb-weekly56 .pb-segments { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#prBoard .pb-lock56 {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:1 1 auto;
+  gap:6px;
+  color:var(--pb-aqua);
+  font-size:14px;
+  white-space:nowrap;
+}
+#prBoard .pb-filters > .pb-lock56 {
+  border-radius:24px;
+  background:#08243f;
+  padding:10px 14px;
+  min-height:44px;
 }
 #prBoard .pb-events .pb-segments .pb-btn { min-width:0; padding-inline:3px }
 #prBoard .pb-events select { flex:1 1 245px; font-weight:800; border-color:#52cae0 }
@@ -324,6 +341,37 @@
   background:#0c3052;
 }
 #prBoard .pb-rule .pb-note { grid-column:2; color:#d8f1ff }
+#prBoard .pb-route56 {
+  display:grid;
+  grid-column:1/-1;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-top:6px;
+}
+#prBoard .pb-island56 {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:10px 14px;
+  background:linear-gradient(110deg,#14546f,#123a5b);
+  border:1px solid #326984;
+  border-radius:12px;
+}
+#prBoard .pb-island56 .pb-text { display:grid; gap:1px }
+#prBoard .pb-order56 { color:var(--pb-sun); font:400 23px/1 var(--pb-display) }
+#prBoard .pb-report56 {
+  display:grid;
+  gap:10px;
+  padding:15px;
+  background:#09253f;
+  border:1px solid #296684;
+  border-radius:16px;
+}
+#prBoard .pb-report56 .pb-stats { grid-template-columns:repeat(4,minmax(0,1fr)) }
+#prBoard .pb-source56 { display:grid; gap:5px }
+#prBoard .pb-source56 b { color:#d8f1ff; font-size:14px }
+#prBoard .pb-track56 { height:6px; background:#03172d; border-radius:5px; overflow:hidden }
+#prBoard .pb-fill56 { display:block; height:100%; background:linear-gradient(90deg,#18aeca,#77ffdd); border-radius:5px }
 #prBoard .pb-pass .pb-edition {
   padding:10px 13px;
   border-left:3px solid var(--pb-aqua);
@@ -741,6 +789,14 @@
     border-color:#6bdadf;
   }
 }
+@media (max-width:1030px) {
+  #prBoard .pb-events .pb-segments {
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    flex-basis:100%;
+    gap:3px;
+    border-radius:18px;
+  }
+}
 @media (max-width:980px) {
   #prBoard .pb-head { gap:8px }
   #prBoard .pb-nav .pb-btn, #prBoard .pb-segments .pb-btn { padding-inline:10px }
@@ -760,12 +816,7 @@
   #prBoard .pb-filters { display:grid; grid-template-columns:auto minmax(0,1fr) }
   #prBoard .pb-period { grid-column:1/-1 }
   #prBoard .pb-segments .pb-btn { font-size:14px }
-  #prBoard .pb-events .pb-segments {
-    flex-basis:100%;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:3px;
-    border-radius:18px;
-  }
+  #prBoard .pb-filters > .pb-segments:nth-child(2) .pb-btn { padding-inline:4px }
   #prBoard .pb-overview { grid-template-columns:1fr }
   #prBoard .pb-standing { display:grid; grid-template-columns:1fr 1fr; gap:6px 15px; align-items:center }
   #prBoard .pb-standing > .pb-line { grid-column:1/-1 }
@@ -790,6 +841,17 @@
   #prBoard .pb-filters { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:6px }
   #prBoard .pb-segments:nth-child(2) { grid-column:1/-1; grid-row:2 }
   #prBoard .pb-events { grid-row:3; gap:6px }
+  #prBoard .pb-events .pb-segments { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  #prBoard .pb-lock56 { font-size:12px; gap:3px }
+  #prBoard .pb-filters > .pb-lock56 { padding-inline:6px }
+  #prBoard .pb-filters > .pb-segments:nth-child(2) { display:grid; grid-template-columns:1fr 1.35fr 1.25fr 1.1fr }
+  #prBoard .pb-filters > .pb-segments:nth-child(2) .pb-btn { padding-inline:1px }
+  #prBoard .pb-route56 { gap:5px }
+  #prBoard .pb-island56 { padding:8px 2px; flex-direction:column; gap:4px; text-align:center; font-size:13px }
+  #prBoard .pb-island56 .pb-muted { font-size:12px }
+  #prBoard .pb-order56 { font-size:17px }
+  #prBoard .pb-report56 { padding:10px; gap:8px }
+  #prBoard .pb-report56 .pb-stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
   #prBoard .pb-events .pb-segments .pb-btn { padding-inline:2px }
   #prBoard .pb-rule { display:flex; flex-direction:column; align-items:flex-start; padding:8px 12px }
   #prBoard .pb-rule .pb-note { font-size:12px }
@@ -841,6 +903,8 @@
   #prBoard .pb-pass { margin-top:0 }
 }
 @media (max-width:370px) {
+  #prBoard .pb-events .pb-segments { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #prBoard .pb-filters > .pb-segments:nth-child(2) .pb-btn { font-size:12px }
   #prBoard { --pb-edge:8px; --pb-pad:11px }
   #prBoard .pb-user .pb-icon, #prBoard .pb-nav .pb-icon, #prBoard .pb-rider .pb-avatar { display:none }
   #prBoard .pb-head h1 { font-size:16px }

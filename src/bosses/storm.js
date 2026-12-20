@@ -11,6 +11,7 @@ const bossStorm54=(()=>{
   const heavy=new Set(['cross','tail','bite','breach','wall','breakIce','snowball','dive','inferno','meteor','sweep','ram','anchor','feather','echo','partner']);
   function rules(spec){
     const lap=lap54(),goal=breakGoal55(lap);
+    const combined56=()=>B.cycle>=3||G.tide56>=4;
     const ultimate=spec.id==='time'&&B.cycle>=5;
     const cuts=spec.id==='phoenix'?[65,30]:ultimate?[70,35,16]:[70,35];
     const title=ultimate?'终极·时空吞噬者':spec.name.split('·').pop();
@@ -43,12 +44,19 @@ const bossStorm54=(()=>{
       const cost54=critical?(B.band54>=8?3:2):heavy.has(key)?2:1;
       const floor=tide54.warningSeconds[cost54]+.18;
       const tempo=1.98-.18*G.pressure-.072*Math.min(4,B.cycle-1)-(G.variant===1?.07:0);
-      const wait=Math.max(floor,critical?tempo+.79+(lap===1?.6:0):key==='bite'||key==='dive'?tempo+.42:tempo);
+      let wait=Math.max(floor,critical?tempo+.79+(lap===1?.6:0):key==='bite'||key==='dive'?tempo+.42:tempo);
+      if(key==='combo56'){
+        // 靠边向外骑行要先刹住横移。用最低骑速下的转向能力预留过中线的时间，不要求横闪已冷却。
+        const accel=G.slip?4:G.weather>.47?4.8:10.4;
+        const turnBack=Math.max(0,Math.sign(G.x)*G.dx)/accel;
+        const pace=4.49-(spec.id==='dragon'?1.16:0);
+        wait=Math.max(1.94,tempo+.4,turnBack+pace/(2*accel)+(Math.abs(G.x)+1.26)/pace);
+      }
       const family54='boss54/'+G.voyages+'/'+spec.id+'/'+turn;
       return {key,stage,cost54,family54,wait,counter55,guide55:critical&&lap===1,
         stagger:critical?goal:0,hit:0,spot55:null,scored55:false};
     }
-    return {title,cuts,ultimate,phase,deck,support,action};
+    return {title,cuts,ultimate,phase,deck,support,action,combined56};
   }
   function announce(spec,stage,ultimate){
     const rage=stage>=3,word=spec.stages54[stage-1];
@@ -64,7 +72,7 @@ const bossStorm54=(()=>{
   let ui=null;
   function unmount(){
     if(!ui)return;
-    ui.panel.classList.remove('storm54','stormRage54','stormBreak54','stormRed54');
+    ui.panel.classList.remove('storm54','stormRage54','stormBreak54','stormRed54','stormPair56','stormReady56','stormRiposte56');
     ui.panel.style.removeProperty('--storm-hue');
     ui.panel.removeAttribute('data-cost54');
     ui.name.textContent='';
@@ -112,6 +120,9 @@ const bossStorm54=(()=>{
     const cue=s.cue,breaking=cue?.breakable;
     panel.classList.toggle('stormBreak54',!!breaking);
     panel.classList.toggle('stormRed54',cue?.cost===3);
+    panel.classList.toggle('stormPair56',!!cue?.beat56);
+    panel.classList.toggle('stormReady56',!!cue?.ready56);
+    panel.classList.toggle('stormRiposte56',s.riposte56);
     const cost=String(cue?.cost||0);
     if(panel.dataset.cost54!==cost)panel.dataset.cost54=cost;
     parts.hidden=!breaking&&!s.plate;
@@ -121,7 +132,8 @@ const bossStorm54=(()=>{
       if(breaking)label(parts.lastElementChild,Math.min(99,Math.floor(cue.stagger*100))+'%');
       width(parts.children[1].firstElementChild,breaking?cue.stagger:s.armor);
     }
-    label(info.firstElementChild,cue?.text||s.goal);
+    const prefix=cue?.ready56?'现在横闪 · ':cue?.beat56===1?'① ':cue?.beat56===2?'② ':'';
+    label(info.firstElementChild,prefix+(cue?.text||s.goal));
     label(info.lastElementChild,cue?(cue.cost?cue.cost+'♥ ':'')+Math.max(0,cue.time).toFixed(1)+'s':'');
     const show=!!cue?.lanes.length;
     track.hidden=!show;
@@ -133,6 +145,7 @@ const bossStorm54=(()=>{
       const zone=cue.lanes[i],mark=marks[i];
       mark.hidden=!zone;
       if(!zone)continue;
+      mark.classList.toggle('stormNext56',!!zone.beat56&&zone.beat56>cue.beat56);
       const start=pos(zone.x-zone.r),end=pos(zone.x+zone.r);
       mark.style.left=(100*start).toFixed(1)+'%';
       width(mark,end-start);
@@ -143,7 +156,7 @@ const bossStorm54=(()=>{
     width(ui.bar,0);label(ui.name.lastElementChild,'0%');
     ui.track.hidden=ui.parts.hidden=true;
     label(ui.info.firstElementChild,'击破！');label(ui.info.lastElementChild,'');
-    ui.panel.classList.remove('stormRed54','stormBreak54');
+    ui.panel.classList.remove('stormRed54','stormBreak54','stormPair56','stormReady56','stormRiposte56');
     note(270,108,.27,.054,'triangle');
     note(660,990,.31,.045,'triangle',.13);
   }

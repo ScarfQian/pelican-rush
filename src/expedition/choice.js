@@ -1,6 +1,6 @@
 let optionLock53=0;
 function expeditionPanel53(title,subtitle,items,small=false){
-  $('review54')?.remove();
+  $('review54')?.remove();$('saveRun56')?.remove();$('tideMenu56')?.remove();
   release();G.state='expedition';
   $('hud').inert=$('tools').inert=$('home').inert=true;
   $('draft').hidden=true;
@@ -11,10 +11,10 @@ function expeditionPanel53(title,subtitle,items,small=false){
   $('journeyLine').innerHTML=`<span>${icon('heart')}${G.hp}/${G.maxHp}</span><span>${icon('crosshair')} Lv.${G.level}</span><span>${icon('diamond')}${Object.keys(G.runRelics).length}/${tourRules.relicSlots}</span><span>${icon('trophy')}${G.bossCount}</span>`;
   const gear=$('journeyGear'),held=Object.entries(G.runRelics);
   gear.hidden=!held.length;
-  gear.textContent=held.map(([id,level])=>relicTable53.get(id).name+' '+level+'级').join('　·　');
+  gear.textContent=held.map(([id,level])=>relicTable53.get(id).name+' '+legendRelicLevel56(id)+'级').join('　·　');
   $('journeyDock').hidden=true;
   const ribbon=$('journeyRoute');
-  const route=[...G.routeHistory,...G.remaining,7].filter((n,i,a)=>a.indexOf(n)===i);
+  const route=weekly56?weeklyRoute56(G.week53):[...G.routeHistory,...G.remaining,7].filter((n,i,a)=>a.indexOf(n)===i);
   ribbon.innerHTML=route.map(n=>regions[n]).map(m=>`<i style="--tint:${m.tint}" class="${m.id===G.map&&G.routeHistory.length?'here':G.routeHistory.includes(m.id)?'visited':''}" title="${m.name}">${icon(m.icon)}</i>`).join('');
   panel.classList.toggle('compact',small);
   panel.replaceChildren();optionLock53=performance.now()+235;
@@ -44,26 +44,28 @@ function journeyKey53(e){
   }
   return true;
 }
-function regionChoice53(){
-  if(G.voyages%8===0){
+function regionChoice53(restored=null){
+  if(weekly56){enterRegion53(weeklyRoute56(G.week53)[G.voyages]);return}
+  if(!restored&&G.voyages%8===0){
     G.cycle=Math.floor(G.voyages/8)+1;
     G.remaining=worldDeck53();G.routeHistory=[];
     resetSummary54();
   }
-  const pool=G.remaining.length?tourShuffle53(G.remaining):[7];
+  const pool=restored||(G.remaining.length?tourShuffle53(G.remaining):[7]);
   const candidates=pool.slice(0,fairRide?1:2),nextLap=G.voyages+1;
   const cards=candidates.map(i=>{
     const m=regions[i],v=variantFor53(i,G.cycle),elite55=eliteWindows55(m,v);
     return {tag:'第 '+nextLap+' 圈 '+('★'.repeat([1,2,2,3,3,4,5,5][Math.min(8,nextLap)-1]))+' · '+(v?'变体 '+v:'常规'),icon:m.icon,shade:m.shade,tint:m.tint,
       name:v?m.variants[v-1]:m.name,
-      desc:`${m.hunt55.name} · 精英 ${elite55.join(" / ")} 秒<br>${m.advice}<br>首领 · ${CONFIG.bosses[i].name}`+(v?'<br>'+tourRules.variantRules[v]:''),
+      desc:`${maxTide56(nextLap)?pactName56(i)+" · ":""}${m.hunt55.name} · 精英 ${elite55.join(" / ")} 秒<br>${m.advice}<br>首领 · ${CONFIG.bosses[i].name}`+(v?'<br>'+tourRules.variantRules[v]:''),
       action:`金币 +${m.coins}%`+(m.heal?' · 回 1 心':m.risk>=4?' · 传说机会提升':' · 启程'),
-      next:()=>enterRegion53(i)};
+      next:()=>tideChoice56(i,candidates)};
   });
   const prize=G.lastPrize===undefined?'':`宝藏岛 +${G.lastPrize} 金币 · `;
   delete G.lastPrize;
   expeditionPanel53('第 '+(G.voyages+1)+' 圈 · '+(candidates.length>1?'选择下一站':regions[pool[0]].name),
     prize+`第 ${G.cycle} 周目 · ${cycleTitle53()} · `+(fairRide?'本周固定航线':G.remaining.length?'已完成的岛屿本周目不再出现':'天空决战'),cards);
+  offerSuspend56(candidates);
   const dock=$('journeyDock');
   dock.hidden=false;
   dock.innerHTML=icon('anchor')+' 结束远征并结算 · '+bayRewards().coins+' 金币起';

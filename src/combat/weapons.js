@@ -35,6 +35,66 @@ function cannonStage54(parent,level){
   batch(shell);
   return shell;
 }
+// 叠加在天空之王原模型上。近景用车把两侧装甲，跟车镜头用背饰，均在首次穿戴时建模。
+function legendDress56(p){
+  const close=p===fpGun,forms=[],modules={};
+  let lastForm=0,lastSpec='';
+  function mount(stage){
+    const root=close?group(hands,0,-.277,-.745):group(bird,0,2.32,.932);
+    if(close)root.scale.setScalar(.355);
+    const light=flat(stage===7?0xff854b:stage===8?0xb199ff:0x8bffec);
+    const metalwork=metal(stage===9?0xffbd38:0x1b467c);
+    for(const s of [-1,1]){
+      const x=(close?1.31:.51)*s;
+      if(stage===7){
+        for(let j=0;j<3;j++){
+          const y=-j*.113;
+          rod(root,metalwork,[x,y,0],[x+s*(.41-j*.057),y+.36,.1],.103,.018,6);
+          rod(root,light,[x,y+.049,.085],[x+s*(.41-j*.057),y+.36,.128],.035,.006,5);
+        }
+      }else if(stage===8){
+        torus(root,metalwork,x,0,0,.311,.048,'z',16,5);
+        torus(root,light,x,0,.05,.277,.021,'z',16,5);
+        rod(root,light,[x+s*.097,.38,.093],[x-s*.112,0,.093],.021,.101,4);
+        rod(root,light,[x+s*.103,0,.093],[x-s*.103,-.37,.093],.099,.008,4);
+      }else{
+        const hub=close?x:s*.31;
+        torus(root,metalwork,hub,0,0,.27,.047,'z',20,6);
+        rock(root,light,hub,0,.089,.174,.252,.12);
+        for(const i of [-1,0,1]){
+          const base=hub+i*.13;
+          rod(root,metalwork,[base,.155,0],[base+i*.142,i?.43:.635,0],.084,.009,5);
+        }
+      }
+    }
+    batch(root);return root;
+  }
+  function muzzle(id){
+    const root=group(p,0,.032,-.63),light=flat(parseInt(arsenal54.legend.specs[id].color.slice(1),16));
+    const count=id==='volley'?6:id==='prism'?3:2;
+    for(let i=0;i<count;i++){
+      const a=i*TAU/count,x=.345*cos(a),y=.345*sin(a);
+      rod(root,light,[x,y,.36],[x,y,id==='prism'?-.63:-.38],id==='siege'?.091:.037,id==='siege'?.067:.008,6);
+    }
+    torus(root,light,0,0,-.173,.342,.013,'z',24,5);
+    batch(root);return root;
+  }
+  return ()=>{
+    const form=visualForm54(),id=legendKit56.specId();
+    if(form!==lastForm){
+      if(forms[lastForm])forms[lastForm].visible=false;
+      if(form>=7)(forms[form]??=mount(form)).visible=true;
+      lastForm=form;
+    }
+    if(lastSpec!==id){
+      if(lastSpec)modules[lastSpec].visible=false;
+      if(id)(modules[id]??=muzzle(id)).visible=true;
+      lastSpec=id;
+    }
+    if(form>=7)forms[form].rotation.z=reduced?0:.056*sin((G.state==='home'?homeT:sim)*3);
+    if(id==='volley')modules[id].rotation.z=reduced?0:sim*2.5;
+  };
+}
 function upgrades(p){
   const extras=[];
   for(let j=0;j<5;j++){
@@ -60,10 +120,10 @@ function upgrades(p){
     }
     batch(o);
   }
-  const rings=extras[4],shells=[];
+  const rings=extras[4],shells=[],dress56=legendDress56(p);
   let active=0;
   return ()=>{
-    const lv=gun54();
+    const lv=gun54();dress56();
     const next=endless&&lv>=6?lv:0;
     if(next!==active){
       if(active)shells[active].visible=false;
@@ -119,7 +179,7 @@ function defeatEnemy(t){
   if(!t.elite)return 0;
   G.elites++;G.overdrive=Math.max(G.overdrive,relicPower53('sun'));
   raiseLevel();
-  pop('精英击破 · 核心 +'+(G.surge54===2?2:1)+' · 金币 +'+BAY.earn.elite,'#ffdf56',.32);
+  pop('精英击破 · 核心 +'+(G.surge54===2?2:1)+(bayExcluded56()?'':' · 金币 +'+BAY.earn.elite),'#ffdf56',.32);
   return 500;
 }
 // 暂停页与射击结算共用这些公式。目标护甲、暴击和命中后的追加效果留在 damage 中。
@@ -134,12 +194,13 @@ function offense54(source,charged54){
     if(source==='gun'&&G.gliding)power*=1+relicPower53('wind')/100;
     if(endless)power*=1+mastery('aim')+(wingBuff()?amount('sail')/100:0);
   }
-  return power;
+  return endless?power*legendKit56.output(source,charged54):power;
 }
 function gunStyle54(level){return G.super?'ocean':G.special?G.fxMode:level>=5?'ocean':'water'}
 function shotInterval54(level,style,charged){
   let seconds=charged?.34:style==='laser'?.083:style==='fishgun'?.265:style==='ocean'?.154:[.185,.156,.14,.096][level-1]||.16;
   seconds/=(1+boostOf('rapid')/100)*(1+relicPower53('chip')/100);
+  if(endless)seconds*=legendKit56.interval();
   return endless&&G.wash54>0?seconds/arsenal54.washRate:seconds;
 }
 function magazine54(style){return specials.includes(style)?1+boostOf('magazine')/100:1}
@@ -161,9 +222,11 @@ function damage(q,power,source='gun',shot54=null){
   const pierced54=endless&&(charged54||source==='aurora54'||source==='rail54');
   const weak54=endless&&weakPoint54(q);
   power*=offense54(source,charged54);
+  if(endless)power*=legendKit56.targetScale(q,source,weak54);
   if(q.type==='object'&&q.ref.monsterId){
     const scale=monsterScale53(q.ref);
-    power*=pierced54&&scale>0?Math.max(1,scale):scale;
+    const pierce56=pierced54||endless&&legendKit56.piercing(q,source);
+    power*=pierce56&&scale>0?Math.max(1,scale):scale;
   }
   if(source==='gun'||source==='riderCopy'){
     const crit=perk('crit'),critPower=perk('critPower');
@@ -191,6 +254,7 @@ function damage(q,power,source='gun',shot54=null){
     if(endless){
       // 穿甲强化可命中的部位，所有阶段锁和生命下限仍由首领自己处理。
       if(pierced54&&!weak54)power*=1.25;
+      legendKit56.counter(q,source);
       lost54=strikeMeasured54(q,power);
     }else strikeBoss(q,power);
     n=13;gain(.42);
@@ -215,6 +279,7 @@ function damage(q,power,source='gun',shot54=null){
   if(endless&&lost54>0){
     recordDamage54(q,lost54,source,critical,weak54,shot54?.style,u,v);
     if(q.type==='boss'||t?.monsterId)wakeOnHit54(q,power,source);
+    if(source==='gun')legendKit56.onHit(q);
   }
   if(big||q.type==='boss'&&source==='gun'&&sim-G.lastFire>.38){combo();G.lastFire=sim}
   if(source==='gun')relicImpact53(q,critical);
@@ -294,7 +359,7 @@ function fireStep55(dt){
 function fireWeaponVolley(shot,origin,copyFrom=null){
   const {x,y,level,style,charged,heavy}=shot,list=shootables();
   const nozzle=boostOf('nozzle'),width=(heavy?.49:style==='laser'?.312:.024)+nozzle;
-  const radiusScale=heavy?(1+boostOf('boom')/100)*(1+relicPower53('worm')/100):1;
+  const radiusScale=heavy?(1+boostOf('boom')/100)*(1+relicPower53('worm')/100)*legendKit56.radius():1;
   const specialPower=magazine54(style),power=roundPower54(level,style,charged);
   const source=copyFrom?'riderCopy':'gun';
   const spread=heavy||style==='laser'||style==='fishgun'?[0]:level===2?[-.009,.009]:level>=3?[0,-.069,.069]:[0];
@@ -356,7 +421,10 @@ function fireWeaponVolley(shot,origin,copyFrom=null){
     }
     tracer(a,b,G.overdrive?'gold':charged?'ocean':style,(charged?2.66:heavy?1.98:1)*(1+.29*G.pressure));
   }
-  if(endless&&!copyFrom&&level>=6)firePower54(shot,origin,list,firstImpact);
+  if(endless&&!copyFrom){
+    if(level>=6)firePower54(shot,origin,list,firstImpact);
+    legendKit56.volley();
+  }
   return firstImpact;
 }
 function weaponTick(dt,dz){

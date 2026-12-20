@@ -1,5 +1,39 @@
 {
   "version": 5,
+  "honors56": {
+    "rider": {"seconds":6,"hits":8,"boss":20,"contract":4,"titleAt":60,"paintAt":240},
+    "spec": {"boss":20,"clean":10,"interrupt":5,"ranks":[25,100,250]},
+    "expert":3,
+    "legend":6,
+    "extremeCycle":5,
+    "months":12,
+    "titles":[
+      ["踏浪先锋","晨风青帆","#009caa","#ffe370"],
+      ["不灭火种","火轮流光","#e93938","#ffc04f"],
+      ["霜海旅人","极地浮光","#2789c0","#bcfcff"],
+      ["逐电领航员","电离风暴","#353ecd","#fff232"],
+      ["铁壁守护者","海港重工","#46637d","#58ffce"],
+      ["无声之翼","夜幕幻影","#512b78","#ff91ef"],
+      ["七海船长","黑金舷灯","#25233b","#ffba44"],
+      ["曙光王者","曜金彗星","#f99800","#fffbd6"]
+    ],
+    "weapons":[
+      ["毁灭重炮","地火重铸","#aa372e","#ffb02c"],
+      ["极光穿甲","极夜晶棱","#213267","#5efbe5"],
+      ["雷霆弹幕","紫电弧光","#6922bd","#f3ff56"]
+    ],
+    "medals":[
+      {"id":"perfect","name":"无伤","part":"bike","trim":"#fcffff"},
+      {"id":"extreme","name":"极限通关","part":"skin","trim":"#ffe251"},
+      {"id":"breaks","name":"打断","part":"gun","trim":"#102e51"},
+      {"id":"brink","name":"极限打断","part":"bike","trim":"#f3367f"}
+    ],
+    "legendary":[
+      {"name":"深潮星砂","price":1200,"badge":"beast","color":"#195994","trim":"#66f7ef"},
+      {"name":"焰羽巡海","price":2400,"badge":"time","color":"#a63155","trim":"#ffcc5b"},
+      {"name":"天际白金","price":4200,"badge":"veteran","color":"#eeeaff","trim":"#de9520"}
+    ]
+  },
   "earn": {
     "finish": 5,
     "timeStep": 2,
@@ -43,6 +77,7 @@
           "id": "tough",
           "name": "坚韧",
           "stat": "受伤后保护",
+          "limit56": "保护时间上限 1.05 秒，超出部分转为氮气。",
           "step": 0.12,
           "unit": " 秒"
         },
@@ -71,6 +106,7 @@
           "id": "dash",
           "name": "闪避",
           "stat": "闪避冷却",
+          "limit56": "冷却时间下限 0.42 秒，超出部分转为氮气。",
           "step": -5,
           "unit": "%"
         },

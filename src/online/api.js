@@ -1,14 +1,14 @@
 ;(function(){
 'use strict';
 const config=window.PRLeagueConfig,inflight=new Map();
-// 只向 V5.3 原站的 V5.5 路径发送共享凭据。配置错误或误用旧脚本时仅保留本机成绩。
+// 只向 V5.3 原站的 V5.6 路径发送共享凭据。配置错误或误用旧脚本时仅保留本机成绩。
 function leagueEndpoint(){
-  if(config.rules!=='5.5'||!config.endpoint)return null;
+  if(config.rules!=='5.6'||!config.endpoint)return null;
   try{
     const url=new URL(config.endpoint);
     if(url.origin!=='https://pelican-rush-expedition.qwj-1120.chatgpt.site'||
-        url.username||url.password||url.search||url.hash||url.pathname.replace(/\/$/,'')!=='/api/5.5')return null;
-    url.pathname='/api/5.5';
+        url.username||url.password||url.search||url.hash||url.pathname.replace(/\/$/,'')!=='/api/5.6')return null;
+    url.pathname='/api/5.6';
     return url;
   }catch{return null}
 }
@@ -20,7 +20,8 @@ const storageKey=k=>'pelican.rush.online.'+(k==='account'||k==='skip'?'5.3':conf
 const local={};
 const bossNames=config.bossNames;
 const metricLabels={score:'得分',time:'生存时间',voyages:'世界远征',bosses:'首领猎手',flawless:'完美挑战',
-  cycle:'最高周目',totalDamage:'单局总有效伤害',peakDamage:'峰值每秒伤害'};
+  cycle:'最高周目',totalDamage:'单局总有效伤害',peakDamage:'峰值每秒伤害',
+  tide:'最高契约潮位',pacts:'高阶契约',counters:'高阶反制',sprint:'三岛竞速'};
 bossNames.forEach((name,id)=>{metricLabels['speed:'+id]='极速 · '+name});
 const lapTime=ms=>Math.floor(ms/1000)+'.'+String(ms%1000).padStart(3,'0')+'s';
 // 战斗中的新形态不写入骑手证。登记、开局和领奖台共用 V5.3 的四个外观栏。
@@ -52,9 +53,9 @@ function remember(value){
 }
 function failure(s,status=0){return Object.assign(new Error(s),{status})}
 async function api(path,body){
-  if(!endpoint)throw failure('V5.5 排行榜服务尚未配置，当前仅保存本机成绩。');
+  if(!endpoint)throw failure('V5.6 排行榜服务尚未配置，当前仅保存本机成绩。');
   if(offline)throw failure('请在官网打开在线排行榜');
-  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 V5.3 至 V5.5 通用的 PR53- 恢复码。');
+  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 V5.3 至 V5.6 通用的 PR53- 恢复码。');
   const identity=path==='/recover'?null:account,send=body!==undefined||!!identity?.key;
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),13000);
   let response,result;
@@ -93,7 +94,7 @@ function drop(id,run){
 }
 function sendOne(id,record){
   const {data}=record;
-  if(record.rules!==config.rules||account?.player.id!==id)throw failure('请使用开局时的骑手证在 V5.5 补交。',409);
+  if(record.rules!==config.rules||account?.player.id!==id)throw failure('请使用开局时的骑手证在 V5.6 补交。',409);
   if(inflight.has(data.run))return inflight.get(data.run);
   const order=api('/finish',data).then(result=>{
     drop(id,data.run);
@@ -118,14 +119,16 @@ async function finish(id,ticket,data){
 }
 async function retry(){
   const id=account?.player.id;
-  const counts={accepted:0,review:0,rejected:0};
+  const counts={accepted:0,review:0,rejected:0,unranked:0};
   if(!id||offline)return counts;
   const records=pendingFor(id);put(queueKey(id),records);
   for(const row of records){
-    if(account?.player.id!==id)break;
+    if(account?.player.id!==id||cloud.localRun56?.())break;
     try{
       const result=await sendOne(id,row);
-      if(result.status==='accepted')counts.accepted++;else counts.review++;
+      if(result.status==='accepted'&&result.ranked!==false)counts.accepted++;
+      else if(result.status==='review')counts.review++;
+      else counts.unranked++;
     }catch(e){
       if(![400,404,410,413].includes(e.status))throw e;
       counts.rejected++;
@@ -135,13 +138,15 @@ async function retry(){
 }
 async function share(text,url){
   if(navigator.share){
-    try{await navigator.share({title:'鹈鹕飞骑 · 极限猎手',text,url});return}
+    try{await navigator.share({title:'鹈鹕飞骑 · 深潮契约',text,url});return}
     catch(e){if(e.name==='AbortError')return}
   }
   const s=text+'\n'+url;
   try{await navigator.clipboard.writeText(s);return '已复制'}catch{window.prompt('复制下面的内容分享给好友',s)}
 }
 function play({group='growth',mode='endless',room=null}={}){
+  // 三岛是单独的公平周赛，不解绑玩家在常规赛程选中的好友房。
+  if(mode==='weekly'){group='fair';room=null}
   const detail={group,mode,room:room||null};
   if(room?.code)cloud.setRoom(room);
   window.PRBoard?.close();
@@ -156,8 +161,8 @@ const cloud=window.PRCloud={
   skills:config.skills,evolutions:config.evolutions,catalog:config.catalog,bossNames,metricLabels,lapTime,raceLook54,
   get player(){return account?.player||null},
   get skipped(){return !!get('skip')},
-  get room(){const r=account&&get('room.'+account.player.id);return r?.rules===config.rules&&r.endsAt>Date.now()?r:null},
-  setRoom:r=>{if(account&&(!r||r.rules===config.rules))put('room.'+account.player.id,r||null)},
+  get room(){const r=account&&get('room.'+account.player.id);return r?.rules===config.rules&&r.mode!=='weekly'&&r.endsAt>Date.now()?r:null},
+  setRoom:r=>{if(account&&(!r||(r.rules===config.rules&&r.mode!=='weekly')))put('room.'+account.player.id,r||null)},
   pending:run=>{
     const records=account?pendingFor(account.player.id):[];
     return run?records.some(x=>x.data.run===run):records.length;
@@ -182,7 +187,7 @@ window.addEventListener('storage',e=>{
     delete local.account;account=readAccount();window.dispatchEvent(new Event('pr-identity'));
   }
 });
-const restore=()=>retry().catch(()=>{});
+const restore=()=>{if(!cloud.localRun56?.())retry().catch(()=>{})};
 window.addEventListener('online',restore);
 if(!offline&&account)restore();
 })();

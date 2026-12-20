@@ -19,7 +19,7 @@ function inventory(empty=false){
   });
   const rest=R.order.filter(id=>!R.pairs[id]).map(id=>tagOf(id));
   const masters=masteryList.filter(s=>R.masteries[s.id]).map(s=>'<span class="token">'+icon(s.icon)+s.name+' ×'+R.masteries[s.id]+'</span>');
-  return [...joined,...rest,...masters].join('')+(empty?'<span class="token empty">空槽</span>'.repeat(buildRules.slots-R.order.length):'');
+  return [...joined,...rest,...masters].join('')+(empty?'<span class="token empty">空槽</span>'.repeat(slots56()-R.order.length):'');
 }
 function updateBar(){
   deckBar.hidden=!endless||!R.order.length;
@@ -45,7 +45,7 @@ function detailsFor(s){
     const blocked=[...new Set(r.requires.flatMap(k=>openRoutes(k)).filter(p=>p!==r).map(p=>p.name))];
     return '<strong>立即进化 · '+r.name+'</strong><small>绑定'+spec(partner(r,id)).name+(blocked.length?'，关闭'+blocked.join('、'):'')+'</small>';
   }
-  const available=openRoutes(id).filter(p=>level(partner(p,id))||R.order.length+Number(!level(id))<buildRules.slots);
+  const available=openRoutes(id).filter(p=>level(partner(p,id))||R.order.length+Number(!level(id))<slots56());
   if(!available.length)return '强化基础效果 · 本局无可用搭档';
   const first=available.find(p=>level(partner(p,id)));
   if(first)return '<strong>通往「'+first.name+'」</strong><small>'+need(first,id)+'</small>';
@@ -100,8 +100,8 @@ function paintChoices(){
   const title={start:'起手技能',rank:'生存升级',boss:'首领奖励'}[R.pending[0]];
   const progress=R.pending[0]==='rank'?' · 伤害 +'+rankDamage(G.rank)+'%':'';
   $('rewardTitle').innerHTML=icon(R.pending[0]==='boss'?'trophy':'sparkle')+title+progress+(R.total>1?'　'+R.page+' / '+R.total:'');
-  $('deckSub').textContent='第 '+(G.rank+1)+' 阶　·　技能槽 '+R.order.length+' / '+buildRules.slots+'　·　进化 '+R.evolved.length+' / '+buildRules.maxEvolutions+
-    '　·　觉醒 '+awakened54().length+' / '+buildRules.maxEvolutions;
+  $('deckSub').textContent='第 '+(G.rank+1)+' 阶　·　技能槽 '+R.order.length+' / '+slots56()+'　·　进化 '+R.evolved.length+' / '+pairs56()+
+    '　·　觉醒 '+awakened54().length+' / '+pairs56();
   paintWakeTabs54();
   $('slots').innerHTML=inventory(true);
   $('cards').innerHTML=R.cards.map(renderPick).join('');
@@ -110,6 +110,7 @@ function paintChoices(){
   $('chooseBtn').hidden=!touch;
   $('chooseBtn').disabled=true;
   $('deckHint').textContent=touch?'点选卡片后确认 · 战斗已暂停':'按 1 / 2 / 3 或点击选卡　·　F 刷新　·　Esc 暂停';
+  if(R.auto55&&R.cards.some(k=>k.awakePair54&&awakeKit54.active(k.awakePair54)))$('deckHint').textContent='选普通牌可保留改选机会，继续自动精通 · 暂停页可恢复询问';
   for(const b of $('cards').children){
     b.onclick=e=>{
       if(e.detail>1||performance.now()<selectionLock)return;
@@ -163,6 +164,8 @@ function submitCard(index){
   R.commit=true;
   const s=R.cards[index],r=applyCard(s);
   if(r===false){R.commit=false;return}
+  // 首次有改选机会时仍然询问。挑普通牌即保留机会，暂停页可再次开启。
+  if(!s.awakePair54&&R.auto55&&R.cards.some(k=>k.awakePair54&&awakeKit54.active(k.awakePair54)))R.defer56=true;
   const source=R.pending.shift();
   if(r){
     const action=s.awakePair54?(R.awake54.switched[s.awakePair54]?'改选':'觉醒'):'进化';
@@ -207,11 +210,11 @@ function inspectBuild(origin){
   html+='<h3>组合进化</h3><p>两项技能各达到 '+buildRules.levelForEachIngredient+' 级时立即进化。原有效果保留，每项技能本局只绑定一次。先匹配高等级搭档，同级优先先获得的搭档。</p>'+
     '<h3>深海觉醒 · '+Object.keys(awakeKit54.cfg.styles).length+' 种流派</h3><p>仅限无限模式。每对材料均升到 '+buildRules.maxLevel+
     ' 级且本局击败 '+awakeKit54.cfg.unlock+' 位主线首领后，每 '+unitTime+' 秒的升级或首领三选一会加入两条觉醒路线。选一条，或拿普通卡暂缓。多对达标时点配方切换，刷新只换普通卡。</p>'+
-    '<p>每对只保留一条路线，最多 '+buildRules.maxEvolutions+' 对。主线 '+awakeKit54.cfg.switchAfter+
+    '<p>每对只保留一条路线，最多 '+pairs56()+' 对。主线 '+awakeKit54.cfg.switchAfter+
     ' 胜后，每对可在一次三选一中改走另一条路线，改选立即替换原分支，本局不能再改。隐藏首领不计入解锁进度。</p><div class="evoGrid">';
   for(const r of recipes){
     const active=playing&&evolved(r.id),bound=playing&&r.requires.some(k=>R.pairs[k]);
-    const full=playing&&R.order.length+r.requires.filter(k=>!level(k)).length>buildRules.slots;
+    const full=playing&&R.order.length+r.requires.filter(k=>!level(k)).length>slots56();
     const close=playing&&r.requires.some(k=>level(k));
     const status=active?awakeKit54.progress(r.id):bound?'搭档已绑定':full?'槽位不足':!playing?'各 '+buildRules.levelForEachIngredient+' 级':need(r);
     html+='<div class="evoRow '+(active?'active':bound||full?'blocked':close?'almost':'')+'"><div class="evoTitle"><b>'+r.name+'</b><small>'+status+'</small></div><div class="recipe">'+namesOf(r)+'</div><p>'+cardText(r)+(r.cooldownS?'　冷却 '+r.cooldownS+' 秒。':'')+'</p>'+

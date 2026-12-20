@@ -1,0 +1,80 @@
+// 只挂起已完成战利品选择、尚未进入新岛的非排位对局。候选及随机序列一同封存。
+const checkpointKey56='pelican.rush.suspended.v5.6';
+const checkpointFields56=`elapsed time v level hp maxHp energy nitro maxNitro superDuration shield cores rank strength cadence pressure
+  combo longest hits shots comboLife score distance fish usedFish kills perfect flips ultCount caught defeated spoils elites damage
+  contractsDone targetHits lastHitTime lastHealTime wounds breaks55 lastWound healed blocks lastFire wait pet petWait fxMode chase
+  voyages cycle variant map week53 tourSeed streams remaining routeHistory bossCount flawless times tourLog routeBonus questChain
+  runRelics revived53 relicShots relicFish droneWait shellDue armDue tourBase54 cosmetic54 totalDamage54 peakDamage54 sources54
+  tide56 preferTide56 topTide56 pacts56 pactTotal56 pactCoins56 counters56 attempts56 counterTypes56 exposedTime56 bossTime56
+  cloakNext56 guards56 taken56 recovery56 laps56`.split(/\s+/).concat(timerKeys);
+const checkpointBuild56=`order levels pairs evolved masteries rolls random shieldTime elapsed hits shots fish next duckClock
+  splitShots shoalHits sparkHits eddyHits auto55 autoCount55 defer56`.split(/\s+/);
+const checkpointWake56=['switched','next','last','shieldAt','frostCount','gunStamp'];
+const pickSafe56=(obj,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(obj,k)).map(k=>[k,obj[k]]));
+function readCheckpoint56(){
+  try{
+    const s=JSON.parse(localStorage.getItem(checkpointKey56));
+    if(!s||s.rules!=='5.6'||s.mode!=='solo'||!(s.expires>Date.now())||s.expires>Date.now()+86400000)return null;
+    const g=s.game,r=s.build;
+    if(!Number.isSafeInteger(g.voyages)||g.voyages<1||g.hp<=0||!Array.isArray(s.cards)||s.cards.length<1||s.cards.length>2||
+       !s.cards.every(n=>Number.isInteger(n)&&regions[n]&&(g.remaining.length?g.remaining.includes(n):n===7))||
+       !g.streams||!g.tourLog||!s.gear||!s.honor||!s.legend||!s.wake||!s.active||
+       !r.order.every(id=>skillMap.has(id)&&r.levels[id]>0&&r.levels[id]<=buildRules.maxLevel)||
+       !r.evolved.every(id=>recipeMap.has(id))||!Object.keys(g.runRelics).every(id=>relicTable53.has(id))||
+       !arsenal54.weapons[g.level-1])return null;
+    return s;
+  }catch{return null}
+}
+function offerSuspend56(cards){
+  if(!endless||practice56||weekly56||!(solo56||league.offline)||raceTicket?.ready)return;
+  const btn=document.createElement('button');
+  btn.id='saveRun56';btn.textContent='保存并回港 · 可在 24 小时内续玩';
+  $('journeyDock').after(btn);
+  const save=()=>{
+    if(G.state!=='expedition'||!btn.isConnected||raceTicket?.ready)return;
+    try{
+      const data={rules:'5.6',mode:'solo',expires:Date.now()+86400000,cards,fair:fairRide,
+        game:pickSafe56(G,checkpointFields56),build:pickSafe56(R,checkpointBuild56),sim,travel,seed,
+        gear:rideLoadout,look:G.startLook56,wake:pickSafe56(R.awake54,checkpointWake56),
+        active:Object.fromEntries(Object.entries(R.awake54.active).map(([id,card])=>[id,card.side54])),
+        clock:powerClock54.next,legend:legendDump56(),honor:honorDump56()};
+      localStorage.setItem(checkpointKey56,JSON.stringify(data));
+      home();
+    }catch{btn.textContent='无法保存，请允许浏览器存储后重试。当前远征仍可继续。'}
+  };
+  btn.onclick=()=>{
+    if(performance.now()<optionLock53)return;
+    const old=readCheckpoint56();
+    if(!old)return save();
+    askBay('替换上次的续玩进度？','设备上还存有第 '+(old.game.voyages+1)+' 圈的航线。替换后只能继续本次远征。','替换进度',save);
+  };
+}
+function resumeCheckpoint56(){
+  const s=readCheckpoint56();
+  if(!s||G.state!=='home')return;
+  $('harbor56').close();
+  weekly56=practice56=false;solo56=true;fairRide=!!s.fair;
+  modeSelect('endless');hideDialog();clearInput();eventOff();initRun();raceTicket=null;
+  try{
+    if(!honorRestore56(s.honor))throw Error('honor');
+    Object.assign(G,pickSafe56(s.game,checkpointFields56));
+    Object.assign(R,pickSafe56(s.build,checkpointBuild56));
+    Object.assign(R.awake54,pickSafe56(s.wake,checkpointWake56));
+    for(const id of R.evolved){
+      const path=awakeKit54.paths.get(id)?.[s.active[id]];
+      if(path)R.awake54.active[id]=path;
+    }
+    sim=s.sim;travel=s.travel;seed=s.seed;
+    G.armDue??=Infinity;G.shellDue??=Infinity;
+    rideLoadout=s.gear;powerClock54.next=s.clock;powerClock54.last=G.voyages;powerClock54.form=combatForm54();
+    legendRestore56(s.legend);
+    if(s.look&&bayParts.every(k=>profile.owned[k]?.includes(s.look[k]))){G.startLook56=s.look;paintGarage(s.look)}
+    paintHonors56();G.routeWait=true;G.secretQueue=[];G.bossWon=false;
+    setScreen(true);updateBar();regionChoice53(s.cards);
+    const current=readCheckpoint56();
+    if(!current||current.expires!==s.expires)throw Error('changed');
+    localStorage.removeItem(checkpointKey56);
+  }catch{
+    home();openHarbor56();$('dockNote56').textContent='续玩点已变化或无法读取。请重新选择航线。';
+  }
+}

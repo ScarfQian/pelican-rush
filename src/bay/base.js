@@ -1,11 +1,11 @@
 // 展厅只预览选中的外观，开局和返回主菜单均恢复已保存的装备。
 const portTabs=[
   ['port','基地','anchor'],['hall','远征','mountains'],['tune','强化','lightning'],['shop','装扮','bird'],
-  ['awards','成就','trophy'],['save','存档','lifebuoy']
+  ['awards','荣誉','trophy'],['save','存档','lifebuoy']
 ];
 const partNames={hero:'骑手',skin:'皮肤',bike:'车身',gun:'水炮'};
 let bayOpen=false,portFirst=false,portAngle=0,portTab='port',portFacility=0,portKind='hero';
-let portLook={...profile.equipped},portTimer=0;
+let portLook={...profile.equipped},portTimer=0,migrationTimer56=0;
 const bayCoins=n=>icon('coins')+bayNum(n);
 const totalTuning=p=>Object.values(p.upgrades).reduce((a,b)=>a+b,0);
 const ownedCount=p=>bayParts.reduce((n,k)=>n+p.owned[k].length,0);
@@ -16,7 +16,9 @@ const portBtn=(action,label,cls='',disabled=false)=>`<button class="${cls}" data
 function renderRules(){
   $('growRide').setAttribute('aria-pressed',String(!fairRide));
   $('fairRide').setAttribute('aria-pressed',String(fairRide));
-  $('currentHero').textContent=fairRide?'无永久加成':BAY.shop.hero[profile.equipped.hero].name;
+  const rider=profile.equipped.hero,title=honorTitle56(profile,rider);
+  $('currentHero').textContent=fairRide?'无永久加成':title||BAY.shop.hero[rider].name;
+  $('currentHero').title=BAY.shop.hero[rider].name+(title?' · '+title:'');
   syncBayRecords();
 }
 function showBayHome(){
@@ -25,7 +27,17 @@ function showBayHome(){
   document.body.classList.toggle('calm',reduced);
   renderRules();
   $('wallet').innerHTML=`<b>Lv.${bayLevel(profile.xp)}</b> ${bayCoins(profile.coins)}`;
-  $('saveAlert').hidden=!bayStorage;$('saveAlert').textContent=bayStorage;
+  const alert=$('saveAlert');
+  alert.hidden=!bayStorage&&!bayMigration56;alert.textContent=bayStorage||bayMigration56;
+  alert.classList.toggle('migrated56',!!bayMigration56&&!bayStorage);
+  if(bayMigration56&&!migrationTimer56){
+    migrationTimer56=setTimeout(()=>{
+      bayMigration56='';alert.classList.remove('migrated56');
+      alert.hidden=!bayStorage;alert.textContent=bayStorage;
+    },8500);
+  }
+  // 首页会在 showBayHome 返回后涂一次原装色，等到本轮绘制结束再叠加荣誉涂装。
+  queueMicrotask(()=>{if(G.state==='home'&&!bayOpen)paintHonors56()});
 }
 function switchRules(fair){
   refreshBay();
@@ -54,8 +66,15 @@ function leaveBayRide(restart){
     :`主动结束需骑满 ${BAY.earn.minimumExit} 秒才结算，本局将没有金币和经验。`;
   askBay(restart?'重新出发？':'结束这次骑行？',body+(restart?' 确认后会立即重开。':''),restart?'重新出发':paid?'结束并结算':'放弃本局',()=>{
     $('journey').hidden=true;G.retired=true;
-    if(paid)endGame('主动返航');else home();
-    if(restart)start();
+    // 未到结算门槛时跳过会清除 solo56 的 home，避免重开时进入线上排位。
+    const keepSolo=restart&&(solo56||endless&&league.offline);
+    if(paid)endGame('主动返航');
+    else if(keepSolo)G.state='end';
+    else home();
+    if(restart){
+      if(keepSolo)solo56=true;
+      start();
+    }
   });
 }
 function showPortNote(message){
@@ -77,6 +96,7 @@ function closePort(){
   showBayHome();$('start').focus({preventScroll:true});
 }
 function gotoPort(tab,previewSkin){
+  honorCabinet56.reset();
   if(tab==='hall'||portTab==='hall'){portAngle=0;portGrab=null}
   portTab=tab;portLook={...profile.equipped};$('portNotice').hidden=true;
   $('portBody').scrollTop=0;
@@ -91,31 +111,32 @@ function portProgress(value,max){
   return `<div class="bayMeter"><i style="width:${Math.min(100,value/Math.max(1,max)*100)}%"></i></div>`;
 }
 function wardrobe54(){
-  const list=CONFIG.power.forms;
-  return `<details class="costumes54"><summary>形态收藏 · ${profile.cosmetic54?list[profile.cosmetic54].name:'随战斗变化'}　${list.filter(f=>f.bosses<=profile.maxVoyages54).length}/${list.length}</summary>
-    <p>在一次无限远征中通过指定圈数，即可永久穿戴对应外观。外观不改变当前战斗力，公平组和成长组均可用。</p>
-    <div>${list.map((f,i)=>`<button data-outfit="${i}" aria-pressed="${i===profile.cosmetic54}" ${f.bosses>profile.maxVoyages54?'disabled':''}>${i?f.name:'随战斗变化'}<small>${i?f.bosses+' 圈':'默认'}</small></button>`).join('')}</div></details>`;
+  const list=CONFIG.power.forms,earned=profile.honors56.formVoyages;
+  return `<details class="costumes54"><summary>形态收藏 · ${profile.cosmetic54?list[profile.cosmetic54].name:'随战斗变化'}　${list.filter(f=>f.bosses<=earned).length}/${list.length}</summary>
+    <p>单次无限远征通过指定圈数即可收藏。旧版形态继承至天空之王，新增三种形态需在 V5.6 达成。外观不改变战斗力，两组均可穿戴。</p>
+    <div>${list.map((f,i)=>`<button data-outfit="${i}" aria-pressed="${i===profile.cosmetic54}" ${f.bosses>earned?'disabled':''}>${i?f.name:'随战斗变化'}<small>${i?f.bosses+' 圈':'默认'}</small></button>`).join('')}</div></details>`;
 }
 function portSummary(){
   const lv=bayLevel(profile.xp),atMax=lv===BAY.xp.maxLevel;
   const done=profile.xp-xpFor(lv),need=xpFor(lv+1)-xpFor(lv);
   const hero=BAY.shop.hero[profile.equipped.hero];
-  return `<div class="bayIntro"><small>海湾骑手 · Lv.${lv}</small><h3>${hero.name}</h3>
+  return `<div class="bayIntro"><small>${honorTitle56(profile,profile.equipped.hero)||'海湾骑手'} · Lv.${lv}</small><h3>${hero.name}</h3>
     <p>${fairRide?'公平组保留外观，关闭骑手被动和永久强化。':hero.description}</p>
     ${portProgress(atMax?1:done,atMax?1:need)}
     <div class="bayFlex"><small>骑手经验</small><b>${atMax?'已满级':done+' / '+need}</b></div></div>
     <div class="portRules">${portBtn('growth','成长',!fairRide?'selected':'')}${portBtn('fair','公平挑战',fairRide?'selected':'')}</div>
     ${bayHall.shortcut()}
+    ${honorCabinet56.shortcut()}
     ${wardrobe54()}
     <div class="portTiles">
       ${[['tune','永久强化','lightning',totalTuning(profile)+' / '+bayItems.length*BAY.prices.length+' 级'],
          ['shop','骑手和涂装','bird',ownedCount(profile)+' / '+bayParts.reduce((n,k)=>n+BAY.shop[k].length,0)+' 件'],
-         ['awards','海湾勋章','trophy',profile.badges.length+' / '+BAY.achievements.length+' 枚'],
+         ['awards','深潮荣誉','trophy','海湾成就 '+profile.badges.length+' / '+BAY.achievements.length],
          ['save','骑行档案','flag-checkered',profile.stats.runs+' 次结算']].map(([tab,title,symbol,count])=>
         `<button data-page="${tab}">${icon(symbol)}<span>${title}<small>${count}</small></span></button>`).join('')}
     </div><div class="baySub">选择赛程</div>
     <div class="portRules routeBtns">${[['endless','无限'],['adventure','冒险 180s'],['quick','挑战 60s']].map(([id,n])=>portBtn('mode-'+id,n,bayRunMode()===id?'selected':'')).join('')}</div>
-    <p class="portTip">正常结束会自动结算。主动返航需骑满 ${BAY.earn.minimumExit} 秒，刷新页面会放弃未完成的对局。两个组别共享金币和经验。完成委托可得 ${BAY.earn.contract} 金币，击败精英可得 ${BAY.earn.elite} 金币，每升一级骑手再得 ${BAY.earn.levelUp} 金币。</p>`;
+    <p class="portTip">正常结束会自动结算，主动返航需骑满 ${BAY.earn.minimumExit} 秒。两组共享金币和经验，离线及非排位局也可成长。练习和三岛竞速不写入常规纪录或养成。完成委托得 ${BAY.earn.contract} 金币，击败精英得 ${BAY.earn.elite} 金币，升级得 ${BAY.earn.levelUp} 金币，岛屿契约奖金在结算时单列。</p>`;
 }
 function effectText(item,lv){
   const delta=Number((item.step*lv).toFixed(3));
@@ -129,6 +150,7 @@ function facilityView(){
       const n=profile.upgrades[item.id],price=BAY.prices[n],maxed=price===undefined;
       return `<div class="bayRow"><div class="rowMain"><strong>${item.name}</strong> <em>Lv.${n}</em>
       <span>${item.stat}　${effectText(item,n)}${maxed?'':` → <b>${effectText(item,n+1)}</b>`}</span>
+      ${item.limit56?`<span class="bayLimit56">${item.limit56}</span>`:''}
       <div class="bayPips">${BAY.prices.map((_,i)=>`<i class="${n>i?'on':''}"></i>`).join('')}</div></div>
       <button data-upgrade="${item.id}" ${maxed||profile.coins<price?'disabled':''}>${maxed?'已满级':bayCoins(price)}</button></div>`;
     }).join('')}</div>`;
@@ -153,6 +175,8 @@ function shopView(){
   });
   const rack=items=>`<div class="paintRack">${items.join('')}</div>`;
   return `<div class="portRules minor">${bayParts.map((s,i)=>tabButton(s,partNames[s],['bird','feather','wind','crosshair'][i],s===k,'kind')).join('')}</div>
+    ${honorCabinet56.rack()}
+    <p class="portTip">${honorCabinet56.link('legend','试穿传奇皮肤')}　${honorCabinet56.link('bosses','首领限定装备')}</p>
     <div class="bayOffer"><strong>${item.name}</strong><p>${partText}${fairRide&&k==='hero'?' 公平组关闭被动。':''}</p>
     ${item.unlock?`<p class="portUnlock">${icon('trophy')}${owned?'已获得远征限定皮肤。':bayHall.skinGoal(item)}</p>`:''}
     ${status?portBtn('equip',status,'sunBtn',equipped||difference>0):''}
@@ -161,7 +185,7 @@ function shopView(){
     ${k==='skin'?`<div class="bayFlex rackHeading"><strong>远征限定 · 仅凭战绩解锁</strong>
       <button class="portTrack" data-hall="skins" data-index="${item.unlock?id:10}">限定衣橱 ${icon('arrow-fat-right')}</button></div>
       ${rack(swatches.slice(10))}<div class="baySub">骑手原装和常规涂装</div>${rack(swatches.slice(0,10))}`:rack(swatches)}
-    <p class="portTip">试装免费，拖动模型可旋转。只有装备后的外观才会带入比赛。远征限定皮肤在达成目标的对局结算时发放。</p>`;
+    <p class="portTip">拖动模型可旋转。试装时显示当前部件的基础颜色，换装会卸下对应的荣誉涂装。远征限定皮肤在对局结算时发放。</p>`;
 }
 function medalView(){
   return `<div class="baySub">海湾勋章　${profile.badges.length} / ${BAY.achievements.length}</div>
@@ -181,28 +205,36 @@ function saveView(){
     <tbody>${bayModes.map((k,i)=>`<tr><th>${['无限','冒险','挑战','生存'][i]}</th>`+['growth','fair','legacy'].map(key=>{
       const n=profile.records[key][k];return `<td>${k==='seconds'?timeLabel(n):bayNum(n)}</td>`;
     }).join('')+'</tr>').join('')}</tbody></table>
-    <p class="portTip">V5.5 首次打开时继承本浏览器的旧版养成，之后独立保存。可以导入 V5 至 V5.4 备份。自 V5.3 起继承图鉴、限定皮肤和随机起点，V5.4 还可继承形态收藏，比赛纪录与首领用时留在原版。V4 栏只供回顾。</p>
-    <p class="portTip">V5.5 备份包含图鉴、限定皮肤、骑手形态、自动精通和随机起点设置。导入会覆盖本机存档，在线成绩不受影响。换浏览器、迁移到离线版或清理网站数据前请先导出。</p>
+    <p class="portTip">V5.6 首次打开时优先继承同一浏览器的 V5.5 金币、等级、强化、图鉴、外观和自动精通。原版存档保留。新版本的成长组、公平组纪录和首领最快用时从零开始，V4 栏仅供回顾。</p>
+    <p class="portTip">可导入 V5 至 V5.6 的游戏备份。旧版已击败的首领可直接练习，V5.6 首次遇见即可练习。V5.6 备份还保留本机熟练度、称号、八岛目标、荣誉装扮和赛季记录。换设备前请先导出。</p>
+    <p class="portTip">官网骑手证沿用原账号，恢复码和未提交成绩不在成长备份中。导入不会改动云端成绩或旧版。${honorCabinet56.link('season','我的赛季荣誉')}</p>
     <p class="portTip">${bayHall.summary(profile.expedition)}</p>
     <div class="bayPair">${portBtn('export',icon('arrow-up')+'导出存档','sunBtn')}${portBtn('import','导入存档')}</div>
     <div class="bayRow optionRow"><span>自动精通</span>${portBtn('autoMastery',profile.autoMastery55?'已开启':'已关闭')}</div>
     <p class="portTip">基础技能满级且没有觉醒可选时，自动使用三选一中的第一张精通卡。关闭后每次都由你选择。</p>
     <div class="bayRow optionRow"><span>减少动态效果</span>${portBtn('still',profile.still?'已开启':'已关闭')}</div>
-    <div class="bayRow optionRow"><span>重置 V5.5 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
+    <div class="bayRow optionRow"><span>重置 V5.6 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
 }
 function showPortLook(){
   const entry=portTab==='hall'?bayHall.exhibit():null;
   const trial=portTab==='hall'?bayHall.trial():null;
+  const honorId=portTab==='awards'?honorCabinet56.trial():'';
+  const honor=honorGear56(profile,honorId);
   const look=trial===null?portLook:{...profile.equipped,skin:trial};
   $('prevExhibit').hidden=$('nextExhibit').hidden=!entry&&trial===null;
   garageShowExhibit(entry);
   if(entry)portFirst=false;
-  else paintGarage(look);
+  else{
+    paintGarage(look);
+    paintHonors56(honorId,trial!==null?'skin':portTab==='shop'?portKind:'');
+  }
   $('garageCam').innerHTML=icon('camera-rotate')+(entry?'角度复位':portFirst?'查看全身':'第一人称');
   $('turnLeft').disabled=$('turnRight').disabled=portFirst;
   $('swivel').style.cursor=portFirst?'default':'grab';
   if(entry){
     $('lookLabel').innerHTML=`<span>${entry.kind==='boss'?'首领':entry.elite?'精英':'怪物'}</span> ${entry.name}`;
+  }else if(honor){
+    $('lookLabel').innerHTML=`<span>${profile.honors56.paint[honor.part]===honorId?'已装备':'试装'}</span> ${honor.name}`;
   }else{
     const k=trial!==null?'skin':portTab==='shop'?portKind:'hero';
     const trying=bayParts.some(key=>look[key]!==profile.equipped[key]);
@@ -217,20 +249,21 @@ function renderPort(){
   const fromNav=$('portNav').contains(active),fromContent=body.contains(active);
   $('portMoney').innerHTML=bayCoins(profile.coins);
   $('portMoney').setAttribute('aria-label',`余额 ${bayNum(profile.coins)} 枚金币，查看基地概览`);
-  $('portTitle').textContent=portTab==='hall'?'远征大厅':'海湾基地';
+  $('portTitle').textContent=portTab==='hall'?'远征大厅':portTab==='awards'?'深潮荣誉':'海湾基地';
   $('portNav').innerHTML=portTabs.map(([key,label,sym])=>tabButton(key,label,sym,key===portTab,'page')).join('');
-  const view={port:portSummary,hall:bayHall.view,tune:facilityView,shop:shopView,awards:medalView,save:saveView};
+  const view={port:portSummary,hall:bayHall.view,tune:facilityView,shop:shopView,awards:honorCabinet56.view,save:saveView};
   body.innerHTML=(bayStorage?`<div class="saveWarning">${bayStorage}</div>`:'')+view[portTab]();
   body.scrollTop=top;
   const trial=portTab==='hall'?bayHall.trial():null;
-  const trying=trial!==null?trial!==profile.equipped.skin:portTab==='shop'&&portLook[portKind]!==profile.equipped[portKind];
+  const honor=portTab==='awards'?honorGear56(profile,honorCabinet56.trial()):null;
+  const trying=trial!==null?trial!==profile.equipped.skin:honor?profile.honors56.paint[honor.part]!==honor.id:portTab==='shop'&&portLook[portKind]!==profile.equipped[portKind];
   const route=portTab==='hall'&&!endless?portBtn('mode-endless','切换至无限','portTrack'):'';
   $('portActions').innerHTML=`<small>${earnLabel()} · ${rideLabel()}${trying?'<br>试装不会带入比赛':''}</small>`+route+portBtn('ride',icon('play')+'出发','sunBtn');
   showPortLook();
   // 重绘后给键盘用户保留导航位置，不把焦点转到购买或出发按钮上。
   if(fromNav)$('portNav').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
   else if(fromContent){
-    const target=active.dataset.hall==='random'?'[data-hall=random]':
+    const target=active.dataset.h56?'[data-h56=page][aria-pressed=true]':active.dataset.hall==='random'?'[data-hall=random]':
       active.dataset.hall==='island'?'[data-hall=island][aria-pressed=true]':'.portRules.minor [aria-pressed=true]';
     (body.querySelector(target)||body).focus({preventScroll:true});
   }
@@ -271,6 +304,7 @@ function equipBay(){
       next.coins-=item.price;next.owned[kind].push(id);
     }
     next.equipped[kind]=id;
+    if(Object.hasOwn(next.honors56.paint,kind))next.honors56.paint[kind]='';
     commitPort(next,'已装备 · '+item.name);
   };
   if(owned)finish();
@@ -279,12 +313,13 @@ function equipBay(){
 function exportBay(){
   const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
   const link=document.createElement('a');link.href=URL.createObjectURL(file);
-  link.download='Pelican-Rush-V5.5-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
+  link.download='Pelican-Rush-V5.6-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 function replaceBay(next){
   if(refreshBay()){renderPort();showPortNote('本机进度已变化，请重新确认');return}
+  bayMigration56='';
   commitBay(next,true);fairRide=profile.fair;showBayHome();
   gotoPort('port');showPortNote(bayStorage||'已更新本机进度');
 }
@@ -294,9 +329,15 @@ $('bayFile').onchange=async e=>{
   try{
     if(file.size>128*1024)throw new Error('size');
     const data=JSON.parse(await file.text()),next=readBay(data);
-    const notice=data.rules===next.rules?bayHall.summary(next.expedition)+'\n':data.rules==='5.4'?'保留养成、图鉴、形态和限定皮肤。V5.5 本机纪录与首领用时重置。\n':data.rules==='5.3'?'保留养成、图鉴和限定皮肤。V5.5 本机纪录、首领用时和形态收藏重置。\n':'旧版仅继承养成。V5.5 的比赛纪录、远征图鉴、限定皮肤、形态和起点设置将重置。\n';
+    const h=next.honors56;
+    const notice=data.rules===next.rules?
+      bayHall.summary(next.expedition)+'\n八岛目标 '+h.islands.reduce((a,b)=>a+b,0)+'/24 · 传奇皮肤 '+h.legendary.length+' 件 · 赛季 '+h.seasons.length+' 个\n':
+      '从 V'+(data.rules||'5')+' 导入。继承基础养成'+
+      (['5.3','5.4','5.5'].includes(data.rules)?'、图鉴、限定皮肤和随机起点':'')+
+      (['5.4','5.5'].includes(data.rules)?'、形态收藏':'')+(data.rules==='5.5'?'、自动精通':'')+
+      '。V5.6 组别纪录和首领用时重置，新增荣誉仅保留旧图鉴可证明的普通通关与无伤。\n';
     if(!bayOpen)return;
-    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.5 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
+    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.6 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
   }catch{showPortNote('无法导入，请选择有效的 V5 游戏存档。当前进度未改动。')}
 };
 const bayActions={
@@ -304,13 +345,14 @@ const bayActions={
   growth:()=>switchRules(false),fair:()=>switchRules(true),
   autoMastery:()=>commitPort({...profile,autoMastery55:!profile.autoMastery55},profile.autoMastery55?'精通改为手选':'已开启自动精通'),
   still:()=>commitPort({...profile,still:!profile.still},profile.still?'已恢复动态效果':'已减少动态效果'),
-  reset:()=>askBay('清空所有 V5.5 进度？','金币、等级、强化、收藏、勋章、远征图鉴、限定皮肤和 V5.5 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
+  reset:()=>askBay('清空所有 V5.6 进度？','金币、等级、强化、收藏、图鉴、练习资格、称号、熟练度、荣誉装扮、赛季记录和 V5.6 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
     const next=cleanBay();next.records.legacy={...profile.records.legacy};replaceBay(next);
   })
 };
 $('portPanel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!bayOpen)return;
   const d=b.dataset;
+  if(d.h56){honorCabinet56.handle(d);return}
   if(d.page){gotoPort(d.page);return}
   if(d.hall){bayHall.handle(d);return}
   if(d.facility!==undefined){portFacility=+d.facility;$('portBody').scrollTop=0;renderPort();return}
@@ -322,7 +364,7 @@ $('portPanel').addEventListener('click',e=>{
   if(d.outfit!==undefined){
     const idx=Number(d.outfit),f=CONFIG.power.forms[idx];
     refreshBay();
-    if(f&&f.bosses<=profile.maxVoyages54)commitPort({...profile,cosmetic54:idx},idx?'已穿戴 · '+f.name:'已恢复随战斗变化');
+    if(f&&f.bosses<=profile.honors56.formVoyages)commitPort({...profile,cosmetic54:idx},idx?'已穿戴 · '+f.name:'已恢复随战斗变化');
     return;
   }
   if(d.upgrade){upgradeBay(d.upgrade);return}
@@ -353,7 +395,7 @@ $('swivel').onpointermove=e=>{
 $('swivel').onlostpointercapture=()=>{portGrab=null};
 $('growRide').onclick=()=>switchRules(false);
 $('fairRide').onclick=()=>switchRules(true);
-$('marinaDock').innerHTML=portTabs.map(([key,label,sym],i)=>`<button data-bay-open="${key}">${icon(sym)}${['海湾基地','远征大厅','训练改装','骑手装扮','成就','存档'][i]}</button>`).join('');
+$('marinaDock').innerHTML=portTabs.map(([key,label,sym],i)=>`<button data-bay-open="${key}">${icon(sym)}${['海湾基地','远征大厅','训练改装','骑手装扮','荣誉','存档'][i]}</button>`).join('');
 for(const b of document.querySelectorAll('[data-bay-open]'))b.onclick=()=>openPort(b.dataset.bayOpen);
 window.addEventListener('storage',e=>{
   if(e.key!==bayKey||G.state!=='home'||$('bayAsk').open)return;

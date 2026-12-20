@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#39bfea">
-<title>鹈鹕飞骑 V5.5.0 · 极限猎手 | PELICAN RUSH</title>
+<title>鹈鹕飞骑 V5.6.0 · 深潮契约 | PELICAN RUSH</title>
 <script>
 // 已分享的带版本官网链接继续进入相同规则，离线副本不重定向。
-if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.search).get('v')==='5.4.0'){
+if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.search).get('v')==='5.5.0'){
+  location.replace('../v5.5/'+location.search+location.hash);
+}else if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.search).get('v')==='5.4.0'){
   location.replace('../v5.4/'+location.search+location.hash);
 }
 </script>
@@ -32,7 +34,7 @@ if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.searc
   <div class="topLeft"><button id="rankEntry" class="scoreBoard" aria-label="排行榜与好友赛"><svg class="ico" aria-hidden="true"><use href="#ic-trophy"/></svg><span>排行榜</span><b id="record" title="本机最高分">0</b><b id="runBest" aria-label="最长生存时间" title="最长生存时间">0:00</b></button>
     <button id="wallet" data-bay-open="port" aria-label="查看海湾基地、骑手等级与金币"></button></div>
   <div id="intro">
-    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 极限猎手">
+    <svg id="logo" viewBox="0 0 620 372" role="img" aria-label="PELICAN RUSH 鹈鹕飞骑 · 深潮契约">
       <defs>
         <linearGradient id="ice" x2="0" y2="100%"><stop stop-color="#fff"/><stop offset=".54" stop-color="#fffef7"/><stop offset="1" stop-color="#b9eeff"/></linearGradient>
         <linearGradient id="gold" x2="0" y2="100%"><stop stop-color="#fff595"/><stop offset=".32" stop-color="#ffe450"/><stop offset=".69" stop-color="#ffce27"/><stop offset="1" stop-color="#ff9d21"/></linearGradient>
@@ -57,7 +59,7 @@ if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.searc
         <use href="#rush" fill="url(#gold)" stroke="#ffeb77" stroke-width="4"/>
       </g>
       <path d="M141 288L468 288L451 353L133 351Z" fill="#102e4c" stroke="#102e4c" stroke-width="12" stroke-linejoin="round"/>
-      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">极限猎手</text></g>
+      <g fill="#fff" transform="translate(304,0)"><text id="zh" x="0" y="342" text-anchor="middle" textLength="217" lengthAdjust="spacingAndGlyphs" font-size="40">深潮契约</text></g>
       <path d="M150 315h34l-4 9h-34Zm266 0h34l-4 9h-34Z" fill="#ffda30"/>
       <g stroke="#112f4c" stroke-width="5" stroke-linejoin="round" fill="#fff"><use href="#spark" transform="translate(73 40) scale(.93)"/><use href="#spark" transform="translate(554 282) scale(1.13)"/></g>
       <use href="#spark" fill="white" transform="translate(572 249) scale(.43)"/>
@@ -65,7 +67,7 @@ if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.searc
     </svg>
     <div id="modePick" aria-label="选择模式"><button id="endless" aria-pressed="true"><b>∞</b>无限远征</button><button id="adventure" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ic-flag-checkered"/></svg>冒险 <b>180s</b></button><button id="quick" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#ic-timer"/></svg>挑战 <b>60s</b></button></div>
     <div id="rulesPick" aria-label="选择成绩组别"><button id="growRide" aria-pressed="true">成长</button><button id="fairRide" aria-pressed="false">公平挑战</button><span id="currentHero"></span></div>
-    <div id="actions"><button id="start" class="mainButton"><svg class="ico" aria-hidden="true"><use href="#ic-play"/></svg>开始游戏</button><button id="guide" class="bubble" aria-label="玩法指南" title="玩法指南"><svg class="ico" aria-hidden="true"><use href="#ic-game-controller"/></svg></button></div>
+    <div id="actions"><button id="start" class="mainButton"><svg class="ico" aria-hidden="true"><use href="#ic-play"/></svg>开始游戏</button><button id="voyages56" aria-haspopup="dialog" title="每周三岛、首领试炼和非排位续玩">远征厅</button><button id="guide" class="bubble" aria-label="玩法指南" title="玩法指南"><svg class="ico" aria-hidden="true"><use href="#ic-game-controller"/></svg></button></div>
   </div>
   <nav id="marinaDock" aria-label="海湾基地"></nav>
   <div id="saveAlert" hidden></div>
@@ -109,9 +111,22 @@ if(location.pathname==='/pelican-rush/play/'&&new URLSearchParams(location.searc
     <button type="button" id="journeyDock" hidden></button>
   </div>
 </section>
+<dialog id="harbor56" aria-labelledby="routes56">
+  <header><div><small>PELICAN RUSH · V5.6</small><h2 id="routes56">远征厅</h2></div><button type="button" id="back56" aria-label="关闭">×</button></header>
+  <div class="routes56">
+    <section><strong>每周三岛</strong><p id="week56"></p><p>统一 5 级炮 · 4 技能槽 · 公平组。三岛通关可比得分和用时，不计基地奖励。</p><button type="button" id="weekly56">出发挑战</button></section>
+    <section><strong>非排位远征</strong><p id="dockNote56"></p><p>选岛时可以保存回港，24 小时有效。正常结算养成，不交线上成绩。</p><button type="button" id="solo56">新航程</button><button type="button" id="resume56" hidden>继续远征</button></section>
+  </div>
+  <section class="drill56"><strong>首领试炼</strong><p>在无限远征遇见一位首领后可直达练习。固定基础体力，不写战绩和养成。</p>
+    <div><label>首领<select id="enemy56"></select></label><label>圈数<select id="lap56"></select></label>
+    <label>潮位<select id="depth56"></select></label><label>已解锁武器<select id="weapon56"></select></label>
+    <label>进化搭配<select id="build56"></select></label></div>
+    <p id="bossTip56"></p><button type="button" id="practice56">开始练习</button>
+  </section>
+</dialog>
 {{CARDS}}
 {{BAY}}
-<div id="boot"><b>PELICAN RUSH</b><span id="loading" role="status">正在准备 V5.5.0 极限猎手…</span><a id="recover" hidden href="?v=5.5.0&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
+<div id="boot"><b>PELICAN RUSH</b><span id="loading" role="status">正在准备 V5.6.0 深潮契约…</span><a id="recover" hidden href="?v=5.6.0&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
 <script type="text/plain" id="credits">{{NOTES}}</script>
 <script>{{ENGINE}}</script>
 <script>{{LEAGUE}}</script>

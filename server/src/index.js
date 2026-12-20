@@ -28,6 +28,8 @@ function publicPlayer(p){
 const bossKeys=Array.from({length:11},(_,i)=>'speed:'+i);
 // 与 config/power.json 的 weapons[].bosses 同步。临时变身不改变 G.level。
 const weaponGates54=[0,0,0,0,0,1,2,4,6,8];
+// 与 src/expedition/pact-run.js 的 maxTide56 同步，编号表示签约所在的主线圈。
+const tideGates56=[0,3,5,9,17,25,41];
 const weekOf=now=>Math.floor((now+ZONE+3*DAY)/(7*DAY));
 function calendar(now){
   const t=new Date(now+ZONE),year=t.getUTCFullYear(),month=t.getUTCMonth();
@@ -38,24 +40,38 @@ function roomCode(code){
   const s=String(code||'').trim().toUpperCase();
   need(/^BAY-[A-F0-9]{10}$/.test(s),'请输入完整的 BAY 房间码');return s;
 }
-// 同一 Worker 只按固定路径选规则。V5.3 至 V5.5 共享骑手证，榜单按规则分开。
+// 同一 Worker 只按固定路径选规则。V5.3 起共享骑手证，榜单按规则分开。
 function makeLeague(RULES,prefix){
-const hunt55=RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
-// 战报依附于唯一对局。旧版 SQL 不连接 V5.5 的表，也不返回占位值。
-const reportFields=hunt55?'h.interrupts,h.wounds,h.healed,h.blocks,':'';
-const reportJoin=hunt55?'LEFT JOIN hunt_reports h ON h.run=s.run':'';
+const pact56=RULES==='5.6',hunt55=pact56||RULES==='5.5',deep54=hunt55||RULES==='5.4',expedition=RULES==='5.3'||deep54;
+const modes56=pact56?[...MODES,'weekly']:MODES;
+const weekly56=mode=>pact56&&mode==='weekly';
+const explore56=mode=>expedition&&(mode==='endless'||weekly56(mode));
+const pactMetrics56=['tide','pacts','counters'];
+const pactKeys56=[...pactMetrics56,'contracts56','attempts56','vulnerableMs','bossMs','device56','spec56','sources56','counterTypes56'];
+const pactDetails56=row=>Object.fromEntries(pactKeys56.map(k=>[k,row[k]]));
+// 仅相应版本读取附表，列名和 /finish 顶层字段一致。两个 JSON 字段保留字符串。
+const reportFields=(hunt55?'h.interrupts,h.wounds,h.healed,h.blocks,':'')+
+  (pact56?`w.tide,w.pacts,w.counters,w.contracts56,w.attempts56,w.vulnerable_ms AS vulnerableMs,
+    w.boss_ms AS bossMs,w.device56,w.spec56,w.sources56,w.counter_types56 AS counterTypes56,`:'');
+const reportJoin=(hunt55?'LEFT JOIN hunt_reports h ON h.run=s.run':'')+
+  (pact56?' LEFT JOIN pact_reports w ON w.run=s.run':'');
 const cycleSize54=8,cycleOf54=voyages=>1+Math.floor(voyages/cycleSize54);
 // 保留原设备凭据的命名空间及 PR53- 恢复码，不重签已有骑手证。
 const deviceHash=key=>digest(expedition?'5.3|'+key:key);
 // 排序表达式只取自这份白名单。每打完八圈进入下一周目，隐藏战不增加圈数。
 const counters=expedition?{
   voyages:'s.voyages',bosses:'s.bosses',flawless:'s.flawless',
-  ...(deep54?{cycle:'1+CAST(s.voyages/'+cycleSize54+' AS INTEGER)',totalDamage:'s.total_damage',peakDamage:'s.peak_damage'}:{})
+  ...(deep54?{cycle:'1+CAST(s.voyages/'+cycleSize54+' AS INTEGER)',totalDamage:'s.total_damage',peakDamage:'s.peak_damage'}:{}),
+  ...(pact56?{tide:'w.tide',pacts:'w.pacts',counters:'w.counters'}:{})
 }:{};
 const expeditionCounts=Object.keys(counters);
 const metrics=expedition?['score','time',...expeditionCounts,...bossKeys]:['score','time'];
 function raceRule(v){
-  const group=choice(v.group,GROUPS),mode=choice(v.mode,MODES);
+  const group=choice(v.group,GROUPS),mode=choice(v.mode,modes56);
+  if(weekly56(mode)){
+    need(group==='fair'&&!v.room,'每周三岛仅限公平组世界周榜');
+    return {group,mode,metric:choice(v.metric||'score',['score','sprint'])};
+  }
   return {group,mode,metric:choice(v.metric||'score',mode==='endless'?metrics:['score'])};
 }
 const roomCols=`SELECT r.code,r.name,r.owner+1000 AS owner,r.division AS "group",r.mode,r.metric,r.rules,
@@ -78,10 +94,11 @@ function lookOf(input){
   return {hero:int(l.hero,0,7),skin:int(l.skin,0,expedition?18:9),bike:int(l.bike,0,7),gun:int(l.gun,0,5)};
 }
 function snapshot(v,mode){
-  need(Array.isArray(v.skills)&&v.skills.length<=6&&Array.isArray(v.evolutions)&&v.evolutions.length<=3);
+  const weekly=weekly56(mode);
+  need(Array.isArray(v.skills)&&v.skills.length<=(weekly?4:6)&&Array.isArray(v.evolutions)&&v.evolutions.length<=(weekly?2:3));
   const skills=v.skills.map(x=>({id:choice(x?.id,seq),level:int(x.level,1,5)}));
   const levels=new Map(skills.map(x=>[x.id,x.level]));
-  need(levels.size===skills.length&&(mode==='endless'||!skills.length));
+  need(levels.size===skills.length&&(mode==='endless'||weekly||!skills.length));
   const bound=new Set();
   const evolutions=v.evolutions.map(id=>{
     const i=pairs.indexOf(id);need(i>=0);
@@ -95,25 +112,34 @@ function snapshot(v,mode){
 }
 // 个人纪录、房间、世界榜和赛季奖牌使用同一套排序。每套规则独立归档。
 const families=expedition?['score','time',...expeditionCounts,'speed']:metrics;
-function standings(filter,metric,bySeason=false){
+function standings(filter,metric,bySeason=false,weekly=false){
   const boss=bossKeys.indexOf(metric);
   const timed=expedition&&(metric==='speed'||boss>=0);
   const count=expeditionCounts.includes(metric);
-  need(timed||count||metric==='score'||metric==='time','不支持该排行规则');
-  const primary=timed?'milliseconds ASC':count?'metric_value DESC':metric==='time'?'seconds DESC':'';
+  const contract=pact56&&pactMetrics56.includes(metric);
+  const sprint=weekly&&metric==='sprint';
+  need(weekly?pact56&&!bySeason&&(sprint||metric==='score'):
+    timed||count||metric==='score'||metric==='time','不支持该排行规则');
+  const primary=sprint?'seconds ASC':timed?'milliseconds ASC':count?
+    'metric_value DESC'+(metric==='tide'?',voyages DESC':''):metric==='time'?'seconds DESC':'';
   const order=(primary?primary+',':'')+'score DESC,'+(metric==='score'?'bosses DESC,combo DESC,':'')+'finished ASC,run ASC';
   const partition=(bySeason?'season,':'')+'rules,division,mode,category';
   // 计时总类一次计算 11 个独立分榜。没有对应击杀记录的对局不进入该榜。
   const category=timed?"'speed:'||t.boss":`'${metric}'`;
-  const join=timed?'JOIN boss_times t ON t.run=s.run'+(boss>=0?' AND t.boss='+boss:''):'';
+  const join=timed?'JOIN boss_times t ON t.run=s.run'+(boss>=0?' AND t.boss='+boss:''):
+    contract||weekly?'JOIN pact_reports w ON w.run=s.run':'';
+  // 即使调用方只按规则查询（如个人最佳、跨月归档），默认得分榜也不能收入周赛。
+  const scope=weekly?`AND s.mode='weekly' AND s.division='fair' AND s.room IS NULL AND s.week53 IS NOT NULL
+    AND s.voyages=3 AND s.bosses=3 AND w.weekly_win=1`:
+    metric!=='score'?"AND s.mode='endless'":pact56?"AND s.mode<>'weekly'":'';
   // 排序窗口只携带名次计算所需的列。成绩详情在选出目标行后按对局主键读取。
-  const field=timed?'t.milliseconds':count?'('+counters[metric]+') AS metric_value':
-    metric==='time'?'s.seconds':'s.bosses,s.combo';
+  const field=timed?'t.milliseconds':count?'('+counters[metric]+') AS metric_value'+(metric==='tide'?',s.voyages':''):
+    metric==='time'||sprint?'s.seconds':'s.bosses,s.combo';
   return `WITH entries AS (
       SELECT s.run,s.player,s.rules,s.division,s.mode,s.finished,s.score,${bySeason?'s.season,':''}
         ${category} AS category,${field}
       FROM scores s ${join} WHERE s.status='accepted' AND ${filter}
-        ${metric==='score'?'':"AND s.mode='endless'"}
+        ${scope}
         ${count?`AND (${counters[metric]})>0`:''}),
     eligible AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY ${partition},player ORDER BY ${order}) AS personal
       FROM entries),
@@ -133,10 +159,11 @@ function unpack(row){
   const r={...row};
   for(const k of ['look','skills','evolutions','badges'])r[k]=JSON.parse(r[k]);
   if(expedition){
-    if(deep54&&r.mode==='endless')r.cycle=cycleOf54(r.voyages);
-    if(deep54&&r.mode!=='endless'){
+    if(deep54&&explore56(r.mode))r.cycle=cycleOf54(r.voyages);
+    if(deep54&&!explore56(r.mode)){
       delete r.totalDamage;delete r.peakDamage;delete r.weaponLevel;
       if(hunt55){delete r.interrupts;delete r.wounds;delete r.healed;delete r.blocks}
+      if(pact56)for(const k of pactKeys56)delete r[k];
     }
     r.times=JSON.parse(r.times||'{}');
     const boss=bossKeys.indexOf(r.metric);
@@ -163,17 +190,23 @@ async function board(db,query,p,now,light=false){
   const {season,seasonEnd,monday}=calendar(now);
   let room=null;
   if(query.room){
+    need(!weekly56(query.mode),'每周三岛没有好友房');
     need(p,'请先登记骑手',401);
     room=await roomInfo(db,query.room,p.id);
   }
   const {group,mode,metric}=raceRule(room||query);
+  const weekly=weekly56(mode);
   const fairTour=expedition&&group==='fair'&&mode==='endless';
   const currentWeek=weekOf(now);
   let week=currentWeek;
   const page=int(Number(query.page||1),1,1000000),size=int(Number(query.size||20),1,100);
   const subject=query.player?int(Number(query.player),1001)-1000:0;
   let conditions='s.division=? AND s.mode=?',args=[RULES,group,mode];
-  if(room){
+  if(weekly){
+    need(!room&&(query.period===undefined||query.period==='week')&&
+      (query.week53===undefined||Number(query.week53)===currentWeek),'每周三岛只能查看当周世界榜');
+    conditions+=' AND s.week53=?';args.push(currentWeek);
+  }else if(room){
     conditions+=' AND s.room=?';args.push(room.code);
   }else{
     const period=query.period||'week';
@@ -186,27 +219,30 @@ async function board(db,query,p,now,light=false){
       conditions+=' AND s.season=?';args.push(period==='season'?season:period);
     }
   }
-  const base=standings('s.rules=? AND '+conditions,metric),me=p?.id||0;
+  const base=standings('s.rules=? AND '+conditions,metric,false,weekly),me=p?.id||0;
   const mine=base+projection+'WHERE a.place BETWEEN (SELECT place-1 FROM ranked WHERE player=?) AND (SELECT place FROM ranked WHERE player=?) ORDER BY a.place DESC';
   if(light){
     const rows=await many(db,mine,...args,me,me);return {me:unpack(rows[0]),above:unpack(rows[1])};
   }
+  const regular=pact56?" AND mode<>'weekly'":'';
   const jobs=[
     q(db,base+projection+'ORDER BY a.place LIMIT ? OFFSET ?',...args,size,(page-1)*size),
     q(db,base+'SELECT COUNT(*) AS n FROM ranked',...args),
-    q(db,'SELECT COUNT(DISTINCT player) AS n FROM scores WHERE status=? AND rules=?','accepted',RULES),
-    q(db,"SELECT DISTINCT season AS id FROM scores WHERE rules=? AND status='accepted' ORDER BY id DESC",RULES),
     q(db,base+projection+'ORDER BY a.finished DESC LIMIT 5',...args)
   ];
+  if(!weekly)jobs.push(
+    q(db,'SELECT COUNT(DISTINCT player) AS n FROM scores WHERE status=? AND rules=?'+regular,'accepted',RULES),
+    q(db,"SELECT DISTINCT season AS id FROM scores WHERE rules=? AND status='accepted'"+regular+' ORDER BY id DESC',RULES));
+  const ownIndex=jobs.length;
   if(me)jobs.push(q(db,mine,...args,me,me));
   if(subject)jobs.push(q(db,base+projection+'WHERE a.player=?',...args,subject));
   const data=(await db.batch(jobs)).map(x=>x.results);
-  const own=me?data[5]:[];
-  return {rules:RULES,group,mode,metric,room,rows:data[0].map(unpack),total:data[1][0].n,participants:data[2][0].n,
-    ...(fairTour?{week53:week,currentWeek,weekStart:monday+(week-currentWeek)*7*DAY,
+  const own=me?data[ownIndex]:[],total=data[1][0].n;
+  return {rules:RULES,group,mode,metric,room,rows:data[0].map(unpack),total,participants:weekly?total:data[3][0].n,
+    ...(fairTour||weekly?{week53:week,currentWeek,weekStart:monday+(week-currentWeek)*7*DAY,
       weekEnd:monday+(week-currentWeek+1)*7*DAY}:{}),
-    seasons:[...new Set([season,...data[3].map(x=>x.id)])],changes:data[4].map(unpack),
-    me:unpack(own[0]),above:unpack(own[1]),found:subject?unpack(data.at(-1)[0]):null,season,seasonEnd,now};
+    ...(weekly?{seasons:[]}:{seasons:[...new Set([season,...data[4].map(x=>x.id)])],season,seasonEnd}),
+    changes:data[2].map(unpack),me:unpack(own[0]),above:unpack(own[1]),found:subject?unpack(data.at(-1)[0]):null,now};
 }
 async function seasonMedals(db,id,page=1){
   const size=48,offset=(int(page,1,1000000)-1)*size;
@@ -217,7 +253,7 @@ async function seasonMedals(db,id,page=1){
   return {honors:rows.map(({total,...medal})=>medal),honorCount,
     nextHonors:offset+rows.length<honorCount?page+1:null};
 }
-async function riderPage(db,id){
+async function riderPage(db,id,now){
   const player=await one(db,'SELECT * FROM players WHERE id=?',id);
   need(player,'未找到这位骑手',404);
   // 同一昵称可以在两个版本参赛，档案以当前版本最近一次已接收对局的装扮为准。
@@ -225,14 +261,19 @@ async function riderPage(db,id){
     JOIN runs r ON r.id=s.run AND r.rules=s.rules WHERE s.player=? AND s.rules=? AND s.status='accepted'
     ORDER BY r.started DESC,s.finished DESC LIMIT 1`,id,RULES);
   // 从旧版首次进入时保留骑手证，不把另一版的等级和勋章当作本版战绩。
-  const best=last?await db.batch(families.map(metric=>
-    q(db,standings('s.rules=?',metric)+projection+'WHERE a.player=? ORDER BY a.division,a.mode,a.category',RULES,id))):[];
+  const jobs=families.map(metric=>
+    q(db,standings('s.rules=?',metric)+projection+'WHERE a.player=? ORDER BY a.division,a.mode,a.category',RULES,id));
+  if(pact56)for(const metric of ['score','sprint']){
+    jobs.push(q(db,standings('s.rules=? AND s.week53=?',metric,false,true)+projection+
+      'WHERE a.player=?',RULES,weekOf(now),id));
+  }
+  const best=last?await db.batch(jobs):[];
   const records=best.flatMap(res=>res.results.map(unpack));
   const current=publicPlayer({...player,...(last||{level:1,badges:'[]'})});
   return {player:current,records,...await seasonMedals(db,id)};
 }
 // 每局只存同一首领的最短一次用时。后续循环的重复击杀照常计入总数。
-function expeditionResult(v,seconds,bosses,week53,issues){
+function expeditionResult(v,seconds,bosses,week53,issues,weekly=false){
   const voyages=int(v.voyages,0,1000),flawless=int(v.flawless,0,4000);
   need(v.times&&typeof v.times==='object'&&!Array.isArray(v.times),'缺少首领用时');
   let normal=0,hidden=0,sum=0;
@@ -244,6 +285,15 @@ function expeditionResult(v,seconds,bosses,week53,issues){
     return [Number(key),ms];
   });
   const extra=bosses-voyages,seen=new Set(times.map(([id])=>id));
+  // 每周三岛可以从凤凰岛起步。只接受开局周路线的已通关前缀，不能套用无限首岛规则。
+  if(weekly){
+    const route=[0,3,6].map(offset=>(week53+offset)%8);
+    if(v.week53!==week53||voyages>3||bosses!==voyages||flawless>bosses||times.length!==voyages||
+       hidden||route.slice(0,voyages).some(id=>!seen.has(id)))issues.push('weekly-route');
+    if((v.end==='win')!==(voyages===3)||v.end==='win'&&seconds<360)issues.push('weekly-finish');
+    if(voyages*120000+sum>(seconds+1)*1000+times.length)issues.push('boss-time');
+    return {voyages,flawless,times};
+  }
   // 前七圈地图不重复，第八圈固定凤凰。每圈结束后才能进入其隐藏航线。
   if(extra<0||flawless>bosses||normal!==Math.min(voyages,8)||seen.has(7)!==(voyages>=8)||
       hidden>extra||extra>hidden*voyages)issues.push('expedition');
@@ -254,8 +304,53 @@ function expeditionResult(v,seconds,bosses,week53,issues){
   if(week53!==null&&((v.week53!==undefined&&v.week53!==week53)||(voyages&&!seen.has(0))))issues.push('fair-week');
   return {voyages,flawless,times};
 }
+function array56(raw,max){
+  need(typeof raw==='string'&&raw.length<=2048,'战报字段应为 JSON 数组字符串');
+  let a;
+  try{a=JSON.parse(raw)}catch{throw new Rejection('战报数组格式不正确',400)}
+  need(Array.isArray(a)&&a.length<=max,'战报数组长度不正确');
+  return a;
+}
+function pactResult56(v,result,seconds,totalDamage,weekly,issues){
+  const tide=int(v.tide,0,6),pacts=int(v.pacts),counters=int(v.counters);
+  const contracts56=int(v.contracts56),attempts56=int(v.attempts56);
+  const vulnerableMs=int(v.vulnerableMs,0,DAY),bossMs=int(v.bossMs,0,DAY);
+  const device56=choice(v.device56,['touch','mouse']),spec56=v.spec56;
+  // 未获得专精时允许空名。标签仅作展示，拒绝标记、控制字符和任意嵌套数据。
+  const name=s=>typeof s==='string'&&[...s].length<=16&&/\p{Script=Han}/u.test(s)&&
+    /^[\p{Script=Han}A-Za-z0-9][\p{Script=Han}A-Za-z0-9 ·_-]*$/u.test(s);
+  need(spec56===''||name(spec56),'专精名称无效');
+  const sources=array56(v.sources56,6);
+  let sum=0;
+  for(const entry of sources){
+    need(Array.isArray(entry)&&entry.length===2&&name(entry[0]),'伤害来源格式不正确');
+    sum+=int(entry[1],0,Number.MAX_SAFE_INTEGER);
+  }
+  const types=array56(v.counterTypes56,3);
+  need(types.length===3,'反制分类必须包含射击、极限、环境三项');
+  const successes=types.reduce((n,x)=>n+int(x),0);
+  // 分项独立四舍五入。只上报前六项，因此合计可以小于总伤害。
+  if(!Number.isSafeInteger(sum)||sum>totalDamage+Math.ceil(sources.length/2))issues.push('sources');
+  // 常规航线和周赛不签约。潮位与完成量按已通关的主线圈数校验。
+  const wins=result.voyages;
+  if(wins<tideGates56[tide]||contracts56>Math.max(0,wins-tideGates56[1]+1)||
+    pacts>Math.min(contracts56,Math.max(0,wins-tideGates56[4]+1))||
+    (tide>0)!==(contracts56>0)||(tide>=4)!==(pacts>0)||weekly&&contracts56)issues.push('pact');
+  // 射击和环境反制都消耗金环机会。极限反击还能针对普通招式，其总数受极限闪避次数限制。
+  // 第 17 圈正在进行时就能获得高阶反制，即使该场尚未通关。
+  const windowLimit=Math.ceil(bossMs/1000)+v.bosses+1;
+  if(counters>successes||types[1]>v.dodges||types[0]+types[2]>v.interrupts||
+    v.interrupts>Math.min(successes,attempts56)||attempts56>Math.min(seconds+1,windowLimit)||
+    successes>windowLimit*2||
+    counters>0&&(weekly||wins+1<tideGates56[4]||seconds+1<120*tideGates56[4]))issues.push('counter');
+  if(vulnerableMs>bossMs||bossMs>(seconds+1)*1000||bossMs+120000*wins>(seconds+1)*1000+v.bosses||
+    (!bossMs&&(result.times.length||attempts56||successes)))issues.push('boss-window');
+  if(spec56&&(weekly||v.weaponLevel!==10))issues.push('specialization');
+  return {tide,pacts,counters,contracts56,attempts56,vulnerableMs,bossMs,device56,spec56,
+    sources56:JSON.stringify(sources),counterTypes56:JSON.stringify(types)};
+}
 async function expeditionReceipt(db,saved){
-  const jobs=[...expeditionCounts,'speed'].map(metric=>
+  const jobs=(weekly56(saved.mode)?[]:[...expeditionCounts,'speed']).map(metric=>
     q(db,standings('s.rules=? AND s.division=?',metric)+
       `SELECT category,place,run,${metric==='speed'?'milliseconds':'metric_value'} AS value
        FROM ranked WHERE player=?`,RULES,saved.division,saved.player));
@@ -264,6 +359,7 @@ async function expeditionReceipt(db,saved){
   const times=Object.fromEntries(rows.pop().results.map(t=>[t.boss,t.milliseconds]));
   const ranks=Object.fromEntries(rows.flatMap(x=>x.results.map(t=>[t.category,{rank:t.place,value:t.value,best:t.run===saved.run}])));
   return {voyages:saved.voyages,bosses:saved.bosses,flawless:saved.flawless,times,ranks,week53:saved.week53,
+    ...(pact56?pactDetails56(saved):{}),
     ...(hunt55?{interrupts:saved.interrupts,wounds:saved.wounds,healed:saved.healed,blocks:saved.blocks}:{}),
     ...(deep54?{cycle:cycleOf54(saved.voyages),totalDamage:saved.total_damage,
       peakDamage:saved.peak_damage,weaponLevel:saved.weapon_level}:{})};
@@ -273,11 +369,15 @@ async function finish(db,v,p,now){
   const r=await one(db,'SELECT * FROM runs WHERE id=? AND player=? AND rules=?',v.run,p.id,RULES);
   need(r,'找不到本局记录',404);
   const group=r.division,mode=r.mode,metric='score',who={group,mode,metric};
+  const weekly=weekly56(mode),explore=explore56(mode);
+  if(pact56){
+    need((v.mode===undefined||v.mode===mode)&&(v.group===undefined||v.group===group),'结算赛程与开局不符',409);
+    if(weekly)need(group==='fair'&&!r.room&&!v.room,'每周三岛不能绑定好友房',409);
+  }
   let old=null;
   if(r.state==='open'){
     const elapsed=(now-r.started)/1000;
     need(elapsed<=86400,'本局提交期限已过',410);
-    const explore=expedition&&mode==='endless';
     const score=int(v.score,0,explore?Number.MAX_SAFE_INTEGER:1e9),seconds=int(v.seconds,0,86400);
     const bosses=int(v.bosses,0,explore?4000:1000);
     const combo=int(v.combo),dodges=int(v.dodges),meters=int(v.meters),hits=int(v.hits);
@@ -287,11 +387,11 @@ async function finish(db,v,p,now){
     const issues=[];
     if(seconds>elapsed+8)issues.push('clock');
     if((end==='retire'&&seconds<10)||seconds<1)issues.push('duration');
-    if(end==='win'&&(mode!=='adventure'||seconds<134||bosses!==1))issues.push('victory');
-    if(end==='timeout'&&(mode==='endless'||seconds<(mode==='quick'?59:179)))issues.push('timeout');
+    if(end==='win'&&!weekly&&(mode!=='adventure'||seconds<134||bosses!==1))issues.push('victory');
+    if(end==='timeout'&&(weekly||mode==='endless'||seconds<(mode==='quick'?59:179)))issues.push('timeout');
     const week53=explore&&group==='fair'?weekOf(r.started):null;
-    const result=explore?expeditionResult(v,seconds,bosses,week53,issues):{voyages:0,flawless:0,times:[]};
-    // 只收本局两个有效伤害读数。周目由服务端推算，觉醒和临时变身不占用技能及装扮字段。
+    const result=explore?expeditionResult(v,seconds,bosses,week53,issues,weekly):{voyages:0,flawless:0,times:[]};
+    // 周目由服务端推算，觉醒、专精和临时变身不占用基础技能及装扮字段。
     const deepRun=deep54&&explore;
     const report=hunt55&&explore?[v.interrupts,v.wounds,v.healed,v.blocks].map(x=>int(x)):null;
     // 深海之心提升上限的同时会治疗，零损血也可以有恢复记录。
@@ -300,40 +400,51 @@ async function finish(db,v,p,now){
     const totalDamage=deepRun?int(v.totalDamage,0,Number.MAX_SAFE_INTEGER):0;
     const peakDamage=deepRun?int(v.peakDamage,0,Number.MAX_SAFE_INTEGER):0;
     const weaponLevel=deepRun?int(v.weaponLevel,1,weaponGates54.length):null;
-    if(deepRun&&result.voyages<weaponGates54[weaponLevel-1])issues.push('weapon');
+    const pact=pact56&&explore?pactResult56(v,result,seconds,totalDamage,weekly,issues):null;
+    if(deepRun&&(result.voyages<weaponGates54[weaponLevel-1]||weekly&&weaponLevel<5))issues.push('weapon');
     // 单局秒数向下取整，峰值和总量分别四舍五入。每个整秒段均不超过滚动一秒峰值。
     if(deepRun&&(peakDamage>totalDamage||totalDamage>(seconds+1)*(peakDamage+.5)+.5))issues.push('damage');
     const regular=explore?result.voyages:bosses;
-    if(regular>(mode==='endless'?Math.floor((seconds+1)/120):mode==='quick'?0:1))issues.push('boss');
+    if(regular>(mode==='endless'||weekly?Math.floor((seconds+1)/120):mode==='quick'?0:1))issues.push('boss');
     // 射速保留时间余量后，激光叠加芯片、连发、雷鸣和都市超频时可能超过旧上限。火山冷却水幕与都市超频不在同一岛。
+    // V5.6 第八圈通关后才可能拿到风轮增压。十级炮的雷霆弹幕最高再提高 50%。
+    const legendRate=pact56&&explore&&result.voyages>=8?1.14*(weaponLevel===10?1.5:1):1;
     const hitLimit=hunt55&&explore?
-      Math.ceil((1.74*1.14+.94)*1.36*(group==='growth'?1.2:1)/.083)*(seconds+1):seconds*30;
+      Math.ceil((1.74*1.14+.94)*1.36*(group==='growth'?1.2:1)*legendRate/.083)*(seconds+1):seconds*30;
     if(score>20000+seconds*65000||hits>hitLimit+8||combo>seconds*120+50||dodges>seconds*6+3||meters>seconds*25+70)issues.push('pace');
     const picks=build.skills.reduce((n,k)=>n+k.level,0);
     // 每 30 秒一张，普通和隐藏首领各给一张，隐藏战不增加已完成圈数。
     if(picks>1+Math.floor((seconds+1)/30)+bosses)issues.push('cards');
-    const state=issues.length?'review':'accepted';
+    const state=issues.length?'review':weekly&&end!=='win'?'unranked':'accepted';
     const {season,seasonEnd}=calendar(now);
-    const prev=await board(db,{...who,period:'all'},p,now,true);
-    old=prev.me?.rank??null;
+    if(!weekly||state==='accepted'&&week53===weekOf(now)){
+      const prev=await board(db,{...who,period:weekly?'week':'all'},p,now,true);
+      old=prev.me?.rank??null;
+    }
     const [look,badges,skills,evolutions]=[build.look,build.badges,build.skills,build.evolutions].map(x=>JSON.stringify(x));
+    // scores.season 是既有非空外键。周赛只引用日历，不激活月度赛季或参加奖牌归档。
     await db.batch([
       q(db,'INSERT OR IGNORE INTO seasons(id,ends) VALUES(?,?)',season,seasonEnd),
-      q(db,'INSERT OR IGNORE INTO season_rules(rules,season) VALUES(?,?)',RULES,season),
-      q(db,`INSERT OR IGNORE INTO scores(run,player,division,mode,rules,season,room,finished,score,seconds,combo,bosses,dodges,meters,hits,status,voyages,flawless,week53,total_damage,peak_damage)
+      ...(weekly?[]:[q(db,'INSERT OR IGNORE INTO season_rules(rules,season) VALUES(?,?)',RULES,season)]),
+      q(db,`INSERT ${pact56?'':'OR IGNORE'} INTO scores(run,player,division,mode,rules,season,room,finished,score,seconds,combo,bosses,dodges,meters,hits,status,voyages,flawless,week53,total_damage,peak_damage)
         SELECT id,player,division,mode,rules,?,CASE WHEN EXISTS(
           SELECT 1 FROM rooms z JOIN room_members m ON m.code=z.code
           WHERE z.code=runs.room AND z.rules=runs.rules AND m.player=runs.player AND m.joined<=runs.started AND z.ends>?
+          ${pact56?"AND runs.mode<>'weekly' AND z.mode=runs.mode AND z.division=runs.division":''}
         ) THEN room ELSE NULL END, ?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?
         FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
         season,now, now,score,seconds,combo, bosses,dodges,meters,hits, state,result.voyages,result.flawless,week53,
         totalDamage,peakDamage,r.id,p.id,RULES),
-      ...(report?[q(db,`INSERT OR IGNORE INTO hunt_reports(run,interrupts,wounds,healed,blocks)
+      ...(report?[q(db,`INSERT ${pact56?'':'OR IGNORE'} INTO hunt_reports(run,interrupts,wounds,healed,blocks)
         SELECT id,?,?,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
         ...report,r.id,p.id,RULES)]:[]),
+      ...(pact?[q(db,`INSERT INTO pact_reports(run,tide,pacts,counters,contracts56,attempts56,vulnerable_ms,
+          boss_ms,device56,spec56,sources56,counter_types56,weekly_win)
+        SELECT id,?,?,?,?,?,?, ?,?,?,?,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
+        ...pactKeys56.map(k=>pact[k]),Number(weekly&&end==='win'&&state==='accepted'),r.id,p.id,RULES)]:[]),
       ...result.times.map(([boss,ms])=>q(db,`INSERT INTO boss_times(run,boss,milliseconds)
         SELECT id,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,boss,ms,r.id,p.id,RULES)),
-      q(db,`INSERT OR IGNORE INTO loadouts(run,level,look,badges,skills,evolutions,weapon_level)
+      q(db,`INSERT ${pact56?'':'OR IGNORE'} INTO loadouts(run,level,look,badges,skills,evolutions,weapon_level)
         SELECT id,?,?,?,?,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
         build.level,look,badges,skills,evolutions,weaponLevel,r.id,p.id,RULES),
       q(db,`UPDATE players SET level=?,look=?,badges=? WHERE id=? AND EXISTS(
@@ -346,6 +457,19 @@ async function finish(db,v,p,now){
   const saved=await one(db,`SELECT s.*,${reportFields}l.weapon_level FROM scores s JOIN loadouts l ON l.run=s.run ${reportJoin}
     WHERE s.run=? AND s.player=? AND s.rules=?`,r.id,p.id,RULES);
   need(saved,'本局尚未入库，请稍后重试',503);
+  if(weekly&&(saved.status==='accepted'||saved.status==='unranked')){
+    const previousWeek=saved.week53!==weekOf(now);
+    const ranked=saved.status==='accepted'&&!previousWeek;
+    const receipt={run:r.id,status:saved.status,ranked,previousWeek,week53:saved.week53,old,
+      score:saved.score,seconds:saved.seconds,...pactDetails56(saved),expedition:await expeditionReceipt(db,saved)};
+    // 失败、退赛和跨周补交只向本人返回其已存战报，不关联其他对局的排名。
+    for(const [key,category] of [['week','score'],['sprint','sprint']]){
+      receipt[key]=ranked?await board(db,{...who,metric:category,period:'week'},p,now,true):{me:null,above:null};
+      const best=receipt[key].me;
+      if(best)receipt.expedition.ranks[category]={rank:best.rank,best:best.run===r.id,value:key==='week'?best.score:best.seconds};
+    }
+    return receipt;
+  }
   if(saved.status!=='accepted')return {status:'review',run:r.id};
   const payload={run:r.id,status:'accepted',old,score:saved.score,seconds:saved.seconds,seasonId:saved.season};
   const previousWeek=expedition&&mode==='endless'&&group==='fair'&&saved.week53!==weekOf(now);
@@ -357,6 +481,7 @@ async function finish(db,v,p,now){
   if(mode==='endless')payload.survival=await board(db,{...who,metric:'time',period:'all'},p,now,true);
   if(expedition&&mode==='endless'){
     payload.expedition=await expeditionReceipt(db,saved);
+    if(pact56)Object.assign(payload,pactDetails56(saved));
     payload.previousWeek=previousWeek;
   }
   if(saved.room&&await one(db,`SELECT 1 AS ok FROM room_members m JOIN rooms r ON r.code=m.code
@@ -390,14 +515,14 @@ async function serve(req,db,ctx,url){
   const device=v.deviceKey||req.headers.get('X-Rider-Key');
   const p=device&&/^[a-f0-9]{64}$/.test(device)?await one(db,'SELECT * FROM players WHERE device_hash=?',await deviceHash(device)):null;
   if(!write&&path==='/board'){
-    ctx.waitUntil(archiveSeasons(db,now));
+    if(!weekly56(params.mode))ctx.waitUntil(archiveSeasons(db,now));
     return board(db,params,p,now);
   }
   const profilePath=!write&&path.match(/^\/players\/(\d+)(\/honors)?$/);
   if(profilePath){
     const id=int(Number(profilePath[1]),1001)-1000;
     await archiveSeasons(db,now);
-    return profilePath[2]?seasonMedals(db,id,Number(params.page||1)):riderPage(db,id);
+    return profilePath[2]?seasonMedals(db,id,Number(params.page||1)):riderPage(db,id,now);
   }
   if(!write&&path==='/invite'){
     const room=await roomInfo(db,params.code);
@@ -416,7 +541,7 @@ async function serve(req,db,ctx,url){
         label(v.name),a,b,JSON.stringify(lookOf(v.look)),now);
     }else{
       const raw=String(v.code||'').toLowerCase().replace(/\s/g,'');
-      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 至 V5.5 通用的 PR53- 恢复码');
+      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),pact56?'请使用 V5.3 至 V5.6 通用的 PR53- 恢复码':'请使用 V5.3 至 V5.5 通用的 PR53- 恢复码');
       const code=expedition?'PR53-'+raw.slice(5):raw.replace(/-/g,'');
       need(expedition||/^[a-f0-9]{48}$/.test(code),'恢复码格式不正确');
       rider=await one(db,'UPDATE players SET device_hash=?,recovery_hash=? WHERE recovery_hash=? RETURNING *',a,b,await digest(code));
@@ -434,6 +559,7 @@ async function serve(req,db,ctx,url){
     return {rooms:await many(db,roomCols+' JOIN room_members x ON x.code=r.code WHERE x.player=? AND r.rules=? ORDER BY r.ends DESC LIMIT 200',p.id,RULES)};
   }
   if(write&&path==='/rooms'){
+    need(!weekly56(v.mode),'每周三岛不开放好友房');
     await limit(db,'create|'+p.id,now,12,DAY);
     const {group,mode,metric}=raceRule(v);
     const code='BAY-'+random(5).toUpperCase(),end=now+DAY*int(v.days,1,30);
@@ -463,7 +589,7 @@ async function serve(req,db,ctx,url){
   if(write&&path==='/start'){
     await limit(db,'run|'+p.id,now,90,600000);
     const {group,mode}=raceRule(v);need(v.rules===RULES,'请刷新游戏以使用当前规则',409);
-    const fairWeek=expedition&&group==='fair'&&mode==='endless';
+    const fairWeek=group==='fair'&&explore56(mode);
     if(fairWeek)need(v.week53===weekOf(now),'公平组周赛已更换或设备时间有误，请核对北京时间后重新出发。',422);
     const code=v.room?roomCode(v.room):null;
     if(code){
@@ -493,7 +619,7 @@ return serve;
 }
 const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2'),
   islands=makeLeague('5.3','/api/5.3'),deepSea54=makeLeague('5.4','/api/5.4'),
-  hunt55=makeLeague('5.5','/api/5.5');
+  hunt55=makeLeague('5.5','/api/5.5'),pact56=makeLeague('5.6','/api/5.6');
 const cors={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -511,7 +637,8 @@ async function handle(request,env,ctx){
     need(['GET','POST'].includes(request.method),'请求方法不支持',405);
     const origin=request.headers.get('Origin');
     need(!origin||origin===ORIGIN||origin===url.origin,'请从官方游戏页访问',403);
-    const route=url.pathname.startsWith('/api/5.5/')?hunt55:url.pathname.startsWith('/api/5.4/')?deepSea54:url.pathname.startsWith('/api/5.3/')?islands:
+    const route=url.pathname.startsWith('/api/5.6/')?pact56:url.pathname.startsWith('/api/5.5/')?hunt55:
+      url.pathname.startsWith('/api/5.4/')?deepSea54:url.pathname.startsWith('/api/5.3/')?islands:
       url.pathname.startsWith('/api/5.2/')?tide:legacy;
     const data=await route(request,env.DB,ctx,url);
     return Response.json(data,{headers:cors});

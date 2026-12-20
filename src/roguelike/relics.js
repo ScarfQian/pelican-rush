@@ -16,7 +16,7 @@ function relicList53(){
   return `<h3>远征遗物 · ${held.length}/${tourRules.relicSlots}</h3>`+
     (held.length?held.map(id=>{
       const r=relicTable53.get(id);
-      return `<p><b>${r.name} Lv.${G.runRelics[id]}</b>　${r.desc}</p>`;
+      return `<p><b>${r.name} Lv.${legendRelicLevel56(id)}</b>　${legendResonance56(id)} ${r.desc}</p>`;
     }).join(''):'<p>击败首领后可选择一件遗物。</p>');
 }
 function equipRelic53(r,replace){
@@ -33,8 +33,9 @@ function equipRelic53(r,replace){
   if(replace==='whale')G.shellDue=Infinity;
   if(replace==='arm')G.armDue=Infinity;
   if(replace==='drones')hideRelicDrones53();
-  G.relicMessage=r.name+' Lv.'+tier;
-  sound('gold');offerGate53();
+  legendKit56.sync();
+  G.relicMessage=r.name+' Lv.'+tier+(legendResonance56(r.id)?' · '+legendResonance56(r.id):'');
+  sound('gold');legendBeforeGate56(offerGate53);
 }
 function relicCard53(r,action,next){
   const [shade,tint]=relicPaint53[r.rarity];
@@ -51,7 +52,7 @@ function offerRelics53(){
     pool.splice(pool.indexOf(r),1);return r;
   };
   const {n,ms,clean,secret}=G.lastWin;
-  const rare=secret==='dragon'||tourRandom53('relic')<(region53().risk>=4?.46:.17);
+  const rare=secret==='dragon'||tourRandom53('relic')<(region53().risk>=4?.46:.17)+(G.lastWin.pact||0)*.045;
   const picks=[draw(r=>rare?r.rarity==='传说':r.map===G.map),
     draw(r=>held.length>=tourRules.relicSlots?!!G.runRelics[r.id]:r.map===G.map),
     draw(r=>!G.runRelics[r.id])];
@@ -61,11 +62,16 @@ function offerRelics53(){
       return relicCard53(r,lv?'强化至 Lv.'+(lv+1):full?'选择替换':'带上遗物',()=>{
         if(!full){equipRelic53(r);return}
         const options=held.map(k=>relicCard53(relicTable53.get(k),'换下 Lv.'+G.runRelics[k],()=>equipRelic53(r,k)));
-        options.push({name:'保留原搭配',tag:'重新选择',icon:'arrow-counter-clockwise',desc:'返回刚才的三件遗物。',action:'返回',next:show});
+        options.push({name:'重看三件遗物',tag:'重新选择',icon:'arrow-counter-clockwise',desc:'返回刚才的三件遗物。',action:'返回',next:show});
         expeditionPanel53('装备「'+r.name+'」','选择要换下的遗物 · 本局已使用的复活次数不会重置',options,true);
       });
     });
-    expeditionPanel53('首领遗物 · 三选一',CONFIG.bosses[n].name+' · '+(ms/1000).toFixed(3)+' 秒'+(clean?' · 无伤击破':'')+' · 跨圈保留',cards);
+    cards.push({name:'保留装备',tag:'可跳过',icon:'arrow-fat-right',desc:'放弃本次遗物。补 1 次刷新，满额时改为恢复 1 心。',action:'跳过遗物',next:()=>{
+      if(R.rolls<offerRules.rerollCap)R.rolls++;
+      else healRider(1,'放弃遗物');
+      legendBeforeGate56(offerGate53);
+    }});
+    expeditionPanel53('首领遗物 · 任选一件',CONFIG.bosses[n].name+' · '+(ms/1000).toFixed(3)+' 秒'+(clean?' · 无伤击破':'')+(G.lastWin.pact?' · 潮位 '+G.lastWin.pact+' 契约达成':'')+' · 跨圈保留',cards,true);
   };
   show();
 }

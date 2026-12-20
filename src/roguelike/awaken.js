@@ -44,6 +44,7 @@ const awakeKit54=(()=>{
       a.switched[pair]=true;
     }
     a.active[pair]=s;
+    legendKit56.sync();
     return s;
   }
   function progress(pair){
@@ -60,7 +61,8 @@ const awakeKit54=(()=>{
   function tip(s,playing=true){
     const style=cfg.styles[s.style],r=relicTable53.get(style.relic);
     const lv=playing&&G.runRelics?.[style.relic];
-    return (lv?'已配 '+r.name+' Lv.'+lv:'推荐 '+r.name)+' · '+style.tip;
+    const echo=lv&&legendResonance56(style.relic);
+    return (lv?'已配 '+r.name+' Lv.'+lv:'推荐 '+r.name)+(echo?' · '+echo:'')+' · '+style.tip;
   }
   function relicStyles(id){
     if(!endless)return '';
@@ -102,6 +104,7 @@ const awakeKit54=(()=>{
     delete a.next[old.id];
   }
   function clearScene(){
+    legendKit56.clearCombat();
     const a=R.awake54;
     a.waves.length=0;a.guard='';a.ambush=null;a.probe=0;
     if(escorts)escorts.visible=false;
@@ -278,6 +281,7 @@ const awakeKit54=(()=>{
   function event(pair,p){
     const s=active(pair);
     if(!s||!running())return;
+    if(s.style==='漩涡聚怪'&&p)legendKit56.collapse(p);
     const a=R.awake54,c=s.params;
     switch(s.id){
       case 'tsunami54':seek(s,pilot(),c.count,c.power,'ocean',c.cap);break;
@@ -377,4 +381,7 @@ function awakenHit54(q,power,source){awakeKit54.onHit(q,power,source)}
 function awakeSummary54(){return awakeKit54.summary()}
 function awakened54(){return awakeKit54.names()}
 function awakeTick54(dt){awakeKit54.tick(dt)}
-function awakeGuard54(kind){awakeKit54.guard(kind)}
+function awakeGuard54(kind){
+  if(kind==='shield')legendKit56.shield();
+  awakeKit54.guard(kind);
+}

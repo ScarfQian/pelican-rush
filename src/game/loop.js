@@ -105,7 +105,7 @@ function resumeFrames(){
 function interrupt(message){
   const link=$('recover');
   const url=new URL(location.href);
-  url.searchParams.delete('go');url.searchParams.set('v','5.5.0');url.searchParams.set('lite','1');
+  url.searchParams.delete('go');url.searchParams.set('v','5.6.0');url.searchParams.set('lite','1');
   link.href=url.href;
   if(lightStart)link.textContent='重新打开游戏';
   link.hidden=false;
@@ -113,7 +113,7 @@ function interrupt(message){
   $('boot').hidden=false;
 }
 function stopFrame(error){
-  console.error('Pelican Rush V5.5.0',error);
+  console.error('Pelican Rush V5.6.0',error);
   stopped=true;
   G.state='interrupted';release();
   interrupt('画面更新中断，本局已停止。重新打开会返回主菜单，已保存的进度会保留。');

@@ -27,6 +27,35 @@
       ["skyGuard", "stormFalcon"]
     ]
   },
+  "tactics56": {
+    "eliteHealth": [1, 1.1, 1.12, 1.15, 1.15, 1.2, 1.25],
+    "intervalScale": [1, 1, 1, 0.97, 0.97, 0.93, 0.88],
+    "support": ["bird", "flytrap", "penguin", "stoneGiant", "mummy", "patrolDrone", "wispJelly", "cloudSprite"],
+    "secondLine": [
+      ["squid", "crab", "shark"],
+      ["monkey", "flytrap", "boar"],
+      ["polarBear", "penguin", "iceBat"],
+      ["fireDrake", "stoneGiant", "lavaLizard"],
+      ["cactus", "scorpion", "sandLarva"],
+      ["patrolDrone", "hound", "laserTurret"],
+      ["wispJelly", "spectralSailor", "skeletonPirate"],
+      ["cloudSprite", "thunderBird", "skyGuard"]
+    ],
+    "roles": {
+      "先锋": ["crab", "bird", "goldCrab", "boar", "boarKing", "lavaLizard", "stormFalcon"],
+      "狙击": ["squid", "fireDrake", "cactus", "laserTurret", "railSniper", "skeletonPirate", "skyGuard"],
+      "重装": ["shark", "iceBear", "stoneGiant", "lavaKnight", "blastGolem", "ruinGuard", "heavyMech", "cursedKnight"],
+      "支援": ["flytrap", "polarBear", "wispJelly", "cloudSprite"],
+      "控制": ["monkey", "hornet", "penguin", "seal", "penguinChief", "scorpion", "mummy", "spectralSailor", "thunderBird", "thunderEagle"],
+      "自爆": ["fireOrb", "bombFish"],
+      "召唤": ["crownSquid", "queenBee", "goldScorpion", "ghostCaptain", "stormLord"],
+      "猎杀": ["iceBat", "sandLarva", "hound", "patrolDrone", "rocketBot"]
+    },
+    "postStormDelay": 0.95,
+    "postStormWindow": 5,
+    "laneBuffer": 0.46,
+    "squads": [1, 1, 2, 2, 2, 2, 2]
+  },
   "bossBuffer": 8,
   "elite": {
     "first": 26,

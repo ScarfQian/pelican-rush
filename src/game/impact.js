@@ -12,6 +12,7 @@ function impactNote(text,kind,life=1.05){
 function healRider(n,source){
   const actual=Math.min(n,G.maxHp-G.hp);
   if(actual<=0||G.hp<=0||G.state==='end')return 0;
+  tally56(G.recovery56,source,actual);
   G.hp+=actual;G.healed+=actual;G.lastHealTime=G.elapsed;
   if(G.impact?.kind==='loss'&&G.impact.until>sim){
     impactNote(G.impact.text+' · 回血 +'+actual,'loss');
@@ -35,25 +36,29 @@ function hurt(amount,msg,force=false,family=''){
     G.families54.set(family,sim+2.75);
   }
   if(endless&&amount===3&&(G.frozen54||G.stun))return false;
-  const guard=guardName()||(!force&&G.dodge?'横闪避开':'');
+  const guard=guardName()||(!force&&G.dodge>.095?'横闪避开':'');
   if(guard){
+    tally56(G.guards56,guard,1);
     impactNote(guard+' · 未受伤','safe',.58);
     return false;
   }
   if(G.shield){
+    tally56(G.guards56,'护盾',1);
     G.shield=0;G.blocks++;R.shieldTime=0;
     G.ifr=impactRules.shieldProtection;
     impactNote('护盾破裂 · 挡下 '+amount+' ♥','shield');
     sound('glass');mirrorVolley();if(endless)awakeGuard54('shield');
     return false;
   }
-  if(relicSave53(amount))return false;
+  if(relicSave53(amount)){tally56(G.guards56,'黄金沙漏',1);return false}
   const lost=Math.min(amount,G.hp);
   // 独立保留受击瞬间的血量变化，即使紧接着拾取红心或获得保护也能看清。
   G.wound55={before:G.hp,after:G.hp-lost,until:sim+1.55};
+  tally56(G.taken56,msg||'撞击',lost);
   G.hp-=lost;G.wounds+=lost;G.lastWound=msg;G.lastHitTime=G.elapsed;
   R.shieldTime=0;G.combo=G.comboLife=0;
-  G.ifr=impactRules.hitProtection+boostOf('tough');
+  const protection=impactRules.hitProtection+boostOf('tough');
+  G.ifr=Math.min(1.05,protection);refundNitro56(protection-G.ifr);
   const heavy=amount>1;
   G.v=Math.max(2.7,G.v*((heavy?.32:.51)+boostOf('frame')/100));
   G.slow=(heavy?.66:.42)*(1+boostOf('shocks')/100);
@@ -61,7 +66,7 @@ function hurt(amount,msg,force=false,family=''){
   impactNote((msg||'撞击')+'  −'+lost+' ♥','loss',1.35);
   sound('bump');
   if(!G.hp&&revive53()){
-    G.healed+=G.hp;
+    G.healed+=G.hp;tally56(G.recovery56,'凤凰涅槃',G.hp);
     impactNote('凤凰涅槃  +'+G.hp+' ♥','heal',1.6);
   }
   if(G.hp&&endless)awakeGuard54('hit');

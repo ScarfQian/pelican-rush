@@ -18,8 +18,39 @@
     {"name":"雷霆战神","bosses":6,"desc":"双炮每 2.4 秒自动齐射。","power":6.5,"cooldown":2.4,"targets":2,"radius":39},
     {"name":"传奇鹈鹕","bosses":8,"desc":"变身时释放海神怒潮，冲击 36 米内的敌人。","power":36,"targets":16,"radius":36},
     {"name":"深海守护者","bosses":16,"desc":"开启第二条觉醒路径。"},
-    {"name":"天空之王","bosses":24,"desc":"空中主炮增强 35%，极限闪避追加空袭。","power":19,"targets":6,"radius":44,"cooldown":1.3,"airMultiplier":1.35}
+    {"name":"天空之王","bosses":24,"desc":"空中主炮增强 35%，极限闪避追加空袭。","power":19,"targets":6,"radius":44,"cooldown":1.3,"airMultiplier":1.35},
+    {"name":"深渊征服者","bosses":32,"desc":"按 V 标记敌人 5 秒，优先集火并破甲，冷却 10 秒。","duration":5,"cooldown":10,"multiplier":1.2},
+    {"name":"风暴主宰","bosses":40,"desc":"极限闪避召唤雷暴，打击至多 5 个目标。","power":12,"targets":5,"radius":42,"cooldown":3},
+    {"name":"永恒海神","bosses":48,"desc":"装备两种独立成长的专精，按 B 切换，冷却 3 秒。","cooldown":3}
   ],
+  "legend":{
+    "costs":[6,9,12,15],"period":8,"slots":3,
+    "specs":{
+      "siege":{"name":"毁灭重炮","short":"重炮","icon":"fire","color":"#ffb052","damage":1.36,"growth":0.08,"interval":1.22,"radius":1.25,"desc":"主弹、溅射与潮汐爆破伤害 +36%，每级再加 8%。爆炸半径 +25%，射击间隔延长 22%。"},
+      "prism":{"name":"极光穿甲","short":"穿甲","icon":"crosshair","color":"#dfa0ff","damage":1.24,"growth":0.07,"counter":1.2,"splash":0.65,"desc":"主弹穿甲。主弹、极光和轨道束对装甲、弱点或首领 +24%，每级再加 7%。金环打断 +20%，溅射伤害降低 35%。"},
+      "volley":{"name":"雷霆弹幕","short":"弹幕","icon":"lightning","color":"#6dfcff","damage":0.78,"rate":1.3,"growth":0.05,"cooldown":0.85,"targets":2,"power":2.4,"desc":"射速 +30%，每级再加 5%。开火时每 0.85 秒追加两道电弧，主弹单发伤害降低 22%。"}
+    },
+    "boons":{
+      "tide":{"name":"深潮撞角","icon":"waves","value":1.16,"desc":"主弹直击伤害提高 16%。"},
+      "drive":{"name":"风轮增压","icon":"fast-forward","value":1.14,"desc":"主炮射速提高 14%。"},
+      "rift":{"name":"裂海重击","icon":"fire","value":1.3,"desc":"蓄力直击与潮汐爆破伤害提高 30%。"},
+      "ring":{"name":"猎手直觉","icon":"crosshair","value":1.25,"desc":"命中金环时打断进度提高 25%。"},
+      "tempest":{"name":"风暴之心","icon":"lightning","value":0.75,"desc":"雷霆连锁、雷霆弹幕副射与闪避雷暴的冷却缩短 25%。"},
+      "chorus":{"name":"远海回响","icon":"diamond","value":0.8,"desc":"已装备的第四级共鸣冷却缩短 20%。"}
+    },
+    "resonances":{
+      "chip":{"name":"弹幕增幅","cd":1.2,"targets":3,"power":2.4,"desc":"开火时向最多 3 个敌人各追加 240% 追踪弹。"},
+      "fang":{"name":"精准打断","cd":4,"duration":1.3,"factor":1.5,"desc":"主弹命中金环，1.3 秒内打断进度提高 50%。"},
+      "permafrost":{"name":"碎冰冲击","cd":1.6,"radius":5,"power":3.6,"desc":"主弹击中冰冻或受寒敌人，激发 5 米碎冰，造成 360% 伤害。"},
+      "thunder":{"name":"雷神之裁","cd":1.7,"power":5.6,"desc":"主弹命中后落雷追加 560% 伤害，优先打击被标记的敌人。"},
+      "worm":{"name":"引力塌缩","cd":2,"radius":7,"power":4.6,"desc":"磁暴或黑洞触发时集中爆破，7 米内伤害 460%，中心区域翻倍。"},
+      "blast":{"name":"熔火余烬","cd":2.4,"count":3,"period":0.55,"power":2.1,"desc":"主弹点燃目标，每 0.55 秒追加 210% 伤害，共 3 次。"},
+      "totem":{"name":"滑翔导弹","cd":1.35,"targets":2,"power":3.2,"desc":"滑翔或飞行时发射两枚 320% 追踪导弹。"},
+      "drones":{"name":"伙伴拦截","cd":1.5,"radius":26,"power":10,"desc":"派伙伴优先拦截 26 米内即将抵达的敌弹，造成 1000% 伤害。"},
+      "whale":{"name":"破盾冲击","cd":4,"radius":16,"power":6,"desc":"护盾破裂时在 16 米内释放 600% 冲击波。"},
+      "edge":{"name":"追风强袭","cd":2.5,"duration":2,"factor":1.6,"desc":"极限闪避后 2 秒内主弹直击伤害提高 60%。"}
+    }
+  },
   "overdrive":{"cores":3,"seconds":4},
   "washRate":1.25,
   "driftDamage":1.25,

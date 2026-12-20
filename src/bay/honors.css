@@ -1,0 +1,75 @@
+/* 深潮荣誉沿用海湾展台。导航、试装和购买都在同一滚动面板内。 */
+#saveAlert.migrated56{background:#075965;color:#e4ffff;max-width:min(32em,75vw);line-height:1.45}
+.honorDock56{background:linear-gradient(110deg,#162e5b,#454698);border-color:#122849}
+.honorDock56>.ico:first-child{color:#ffdd55}
+.honorDock56 small{color:#e4e5ff}
+#portBody .bayLimit56{color:#006763;font-size:.86em;margin-top:.25em}
+.honorNav56,.honorGrid56,.honorSummary56,.honorGearGrid56{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin:.3em 0 .89em;
+}
+.honorNav56{padding:.38em;background:#102f51;border-radius:18px;gap:.22em}
+.honorNav56 button{
+  padding:.62em .18em;font-weight:900;border-radius:1.1em;color:#d9faff;
+  min-width:0;white-space:normal;font-size:.94em;line-height:1.35;
+}
+.honorNav56 button[aria-pressed=true]{background:var(--yellow);color:var(--ink);box-shadow:inset 0 -3px #f7a431}
+.honorGrid56{grid-template-columns:repeat(auto-fit,minmax(min(13em,100%),1fr));gap:.71em}
+.honorCard56,.honorIsland56,.honorFit56{
+  font-weight:740;color:#183d5d;border:2px solid #b8dce4;border-radius:16px;line-height:1.44;
+  padding:.82em .94em;background:#fff;margin:.77em 0;overflow-wrap:anywhere;
+}
+.honorGrid56 .honorCard56{margin:0;display:flex;flex-direction:column}
+.honorCard56 h4{display:flex;align-items:center;justify-content:space-between;gap:.36em;flex-wrap:wrap;color:var(--ink);font-size:1.05em;margin:0 0 .2em}
+.honorCard56 h4 b{display:inline-flex;align-items:center;gap:.35em;color:#955100}
+.honorCard56 small{font-size:.84em;color:#44667d}
+.honorCard56 p,.honorBoss56{color:#365a71;font-size:.91em;line-height:1.58;margin:.45em 0}
+.honorCard56 .bayMeter{margin:.48em 0;height:.56em}
+.honorCount56,.honorCard56>strong{color:#045b64}
+.honorLink56{color:#005c70;gap:.24em;padding:.32em .15em;font-weight:900;font-size:.92em;white-space:normal}
+.honorLink56 .ico{font-size:1.08em}
+.honorChip56{
+  display:flex;align-items:center;justify-content:flex-start;gap:.48em;width:100%;padding:.58em .64em;
+  margin-top:.58em;border-radius:13px;border:2px solid #aad4db;background:#edf9fb;min-width:0;
+  color:#163857;font-size:.94em;white-space:normal;line-height:1.33;text-align:left;
+}
+.honorChip56[aria-pressed=true]{background:#fff0ae;border-color:#886021;box-shadow:0 2px #b38934}
+.honorChip56 i{
+  width:2.24em;aspect-ratio:1;flex:none;border-radius:50%;border:2px solid var(--ink);
+  background:linear-gradient(132deg,var(--hcolor) 0 51%,var(--htrim) 51% 72%,var(--hcolor) 72%);
+  box-shadow:inset 0 -3px #102d4826,inset 0 2px #ffffff55;
+}
+.honorChip56 span{display:block;min-width:0;overflow-wrap:anywhere}
+.honorChip56 small{display:block;padding-top:.11em}
+.honorGearGrid56{margin:0;gap:.37em;grid-template-columns:repeat(auto-fit,minmax(min(8.2em,46%),1fr))}
+.honorGearGrid56 .honorChip56{display:flex;flex-wrap:wrap;justify-content:center;text-align:center;padding:.51em .14em;gap:.32em}
+.honorGearGrid56 i{width:1.65em}
+.honorGearGrid56 small{font-size:.8em}
+.honorIsland56{font-size:.94em;background:#f2fbfd;margin-top:.7em}
+.honorIsland56 .bayFlex{gap:.4em;flex-wrap:wrap;margin-bottom:.45em}
+.honorIsland56 .bayFlex strong{font-size:1.1em}
+.honorIsland56>div:not(.bayFlex){padding:.29em .47em;margin:.19em 0;background:#e6edf2;border-radius:7px;color:#4a6574}
+.honorIsland56>div.met:not(.bayFlex){color:#055e54;background:#cefae9}
+.honorIsland56 b{display:inline-block;min-width:3.5em}
+.honorIsland56 summary,.honorReceipt56 summary{cursor:pointer;margin:.55em 0 0;font-weight:950}
+.honorIsland56 details p{line-height:1.54;margin:.39em 0}
+.honorSummary56{grid-template-columns:repeat(4,minmax(0,1fr));padding:.95em .4em;background:#143b5a;border-radius:15px;gap:.25em}
+.honorSummary56 div{font-size:.88em;color:#adfaff;text-align:center}
+.honorSummary56 b{display:block;font:400 1.52em/1.32 var(--round);color:white;overflow-wrap:anywhere}
+.honorRack56{display:flex;align-items:center;flex-wrap:wrap;gap:.4em;margin:.66em 0}
+.honorRack56 button{font-size:.86em;border-radius:16px;color:#eaffff;background:#006775;white-space:normal;padding:.55em .79em}
+.honorFit56{display:flex;gap:.48em;align-items:center;background:#dcfaf5;border-color:#338f91;flex-wrap:wrap}
+.honorFit56>div{flex:1;min-width:7em}
+.honorFit56 strong,.honorFit56 small{display:block}
+#portPanel .honorFit56 .sunBtn{padding:.56em .77em;gap:.25em;white-space:normal;font-size:.94em}
+.honorFit56 [data-h56=cancel]{min-width:2em;height:2em;border-radius:50%;background:white;color:#193a53;border:1px solid #559ba5;font-weight:900}
+.honorReceipt56{border-top:1px solid #cfa45b;margin-top:.6em;padding:.1em .38em .22em}
+.honorReceipt56 summary{color:#78460e}
+#copy .payout .honorReceipt56 p{display:block;font-size:.92em;line-height:1.47}
+#portBody [data-h56]:focus-visible{outline:3px solid #dc8500;outline-offset:2px}
+@media(max-width:800px),(max-height:540px){
+  .honorCard56,.honorIsland56,.honorFit56{padding:.64em .69em}
+  .honorNav56 button{padding:.55em .12em}
+  .honorSummary56{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .honorGearGrid56 .honorChip56{flex-direction:column}
+  .honorChip56 small{line-height:1.22}
+}

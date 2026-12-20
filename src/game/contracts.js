@@ -131,7 +131,7 @@ function finishContract(){
   G.contractsDone++;
   if(endless)countTask53(true);
   if(baySupply)takeBaySupply(baySupply.side);
-  pop('委托达成 · '+BAY.earn.contract+' 金币 + '+BAY.earn.contractXp+' 经验','#ffea78',.39);
+  pop(practice56?'委托达成 · 练习补给':'委托达成 · '+BAY.earn.contract+' 金币 + '+BAY.earn.contractXp+' 经验','#ffea78',.39);
   sound('gold');
   const left=Math.min(2.8,bayRoadLeft()-.3);
   baySupply={left,duration:left,d:G.v*left,wait:0,side:0,blocked:false};
@@ -183,6 +183,8 @@ function contractStep(dt,dz){
   if(endless){
     routeHazards53.afterCombat();
     if(G.state!=='race')return;
+    // 机关、武器和伙伴的当帧结果已齐，契约按岛累计，赛段委托仍按段结算。
+    stepPact56(dt);
   }
   // 普通换段用上一帧末的基数，保留新段首帧的拾取和击破。换圈排除首领战。
   if(!bayJob||bayJob.lap!==G.voyages){
@@ -211,13 +213,14 @@ function drawContract(){
   if(hide)return;
   if(!el.classList.contains('bay-contract'))el.classList.add('bay-contract');
   const course=endless?routeHazards53.display():'';
+  const tide=endless?'<span class="bc-tide56">潮位'+pactDepth56(G.tide56)+'</span>':'';
   const route=course?'live':endless?'tour':'bay';
   if(el.dataset.course!==route)el.dataset.course=route;
   if(s){
     const full=G.hp>=G.maxHp;
     const hint=s.blocked?'先避障 · 补给等候':(s.side?'过线领取':'居中领火力')+' · '+(Math.ceil(s.left*10)/10).toFixed(1)+'s';
     const left=icon(full?'shield':'heart')+(full?'护盾':'+1');
-    htmlIf(el,'<div class="bc-head">'+hint+'</div>'+
+    htmlIf(el,'<div class="bc-head">'+hint+tide+'</div>'+
       '<div class="bc-lanes"><b>←'+left+'</b><b>'+icon('fire')+'×2 →</b></div>'+
       '<div class="bc-meter"><i></i></div>'+course);
     const lane=s.blocked?'hold':s.side<0?'left':s.side>0?'right':'center';
@@ -228,11 +231,11 @@ function drawContract(){
   const name=endless?region53().stages[G.stage]:rainbowH(0)>.21?'彩虹海桥':stages[G.stage];
   const lane=job.done?'done':'job';
   if(el.dataset.lane===lane&&job.shown===job.value&&job.place===name&&
-    job.course===course&&job.altShown===job.altBase)return;
-  job.shown=job.value;job.place=name;job.course=course;job.altShown=job.altBase;
+    job.course===course&&job.tide56===tide&&job.altShown===job.altBase)return;
+  job.shown=job.value;job.place=name;job.course=course;job.tide56=tide;job.altShown=job.altBase;
   const lap=endless?'<span>'+(G.voyages+1)+'圈</span>':'';
-  const title='<div class="bc-head">'+name+lap+'<span class="bc-title">'+(endless?'远征':'海湾')+'委托</span></div>';
-  const line=job.done?icon('trophy')+'达成 '+icon('coins')+BAY.earn.contract+' · '+BAY.earn.contractXp+' XP':
+  const title='<div class="bc-head">'+name+lap+tide+'<span class="bc-title">'+(endless?'远征':'海湾')+'委托</span></div>';
+  const line=job.done?icon('trophy')+(practice56?'练习委托达成':'达成 '+icon('coins')+BAY.earn.contract+' · '+BAY.earn.contractXp+' XP'):
     icon(job.symbol)+job.label+'<b>'+job.value+'/'+job.goal+(job.unit||'')+'</b>';
   const alt=!job.done&&job.altBase!==undefined?'<div class="bc-alt">或再击破 1 个飞靶</div>':'';
   el.dataset.lane=lane;

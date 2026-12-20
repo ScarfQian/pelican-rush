@@ -213,7 +213,11 @@ function startDash(perfect){
   }
 }
 function wingBuff(){return ability('sail')&&(R.wingActive||sim<R.airUntil)&&!G.super&&!G.saved}
-function dodgeCooldown(){return (.83-.22*G.pressure)*(1-mastery('foot'))*(1+boostOf('dash')/100)}
+function rawDash56(){return (.83-.22*G.pressure)*(1-mastery('foot'))*(1+boostOf('dash')/100)*(1-relicPower53('edge')/100)}
+function dodgeCooldown(){return Math.max(.42,rawDash56())}
+function refundNitro56(seconds){
+  if(seconds>0)G.nitro=Math.min(G.maxNitro,G.nitro+Math.round(seconds*100));
+}
 function landAbilities(){
   if(!endless||!R.wingActive)return;
   R.wingActive=false;

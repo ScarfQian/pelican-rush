@@ -52,7 +52,7 @@ function bindShare(buttonId, inputId, getUrl) {
     }
   };
 }
-bindShare('share', 'manual', () => new URL('./play/?v=5.5.0', location.href).href);
+bindShare('share', 'manual', () => new URL('./play/?v=5.6.0', location.href).href);
 
 const gallery = document.querySelector('#gallery');
 if (gallery) {
@@ -71,6 +71,7 @@ if (gallery) {
 // 独立页和首页预览共用分享参数，只转交受支持的选项。
 function boardOptions(href) {
   const query = new URL(href).searchParams;
+  if (query.get('mode') === 'weekly') return {tab: 'world', mode: 'weekly', group: 'fair', period: 'week', metric: query.get('metric') === 'sprint' ? 'sprint' : 'score'};
   const group = query.get('group') === 'fair' ? 'fair' : 'growth';
   const tab = query.get('tab');
   const invite = (query.get('invite') || query.get('room') || '').trim().toUpperCase();

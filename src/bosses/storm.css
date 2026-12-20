@@ -1,4 +1,4 @@
-/* 极限猎手，分段本体血量、指定弱点、打断进度与安全路线。仅应用于无限首领战。 */
+/* 深潮契约，分段血量、金环、组合预警与反击提示。仅应用于无限首领战。 */
 #bossPanel.storm54{
   --storm-warm:#ff704f;--storm-danger:#ff3539;--storm-line:#f9feff;
   top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + .85vmin);
@@ -39,6 +39,12 @@
 .storm54 .stormInfo54 strong{flex-shrink:0}
 #bossPanel.stormRed54{border-color:#ff4039;background:#490f24f7;box-shadow:0 0 0 2px #ffb9a6,0 3px 14px #c4001e8a}
 .stormRed54 .stormInfo54 strong{background:#d80b26;color:white;padding:.13em .42em;border-radius:.5em}
+.stormPair56 .stormInfo54 span,.stormReady56 .stormInfo54 span{white-space:normal;overflow:visible;line-height:1.2}
+.stormPair56 .stormInfo54 span{color:#ffefb4}
+.stormPair56 .stormTrack54 b.stormNext56{background:repeating-linear-gradient(125deg,#ffbb4e 0 3px,#aa5410 3px 6px);opacity:.8}
+.stormReady56 .stormInfo54 span,.stormRiposte56 .stormInfo54 span{color:#85ffef;font-weight:900}
+.stormReady56 .stormTrack54 em{background:#85ffef;box-shadow:0 0 0 2px #092744,0 0 0 4px #85ffef}
+#bossPanel.stormRiposte56{border-color:#85ffef;box-shadow:0 0 0 2px #103c56,0 0 12px #66ffe578}
 #bossPanel.storm54:not([hidden])~#alert{
   top:max(26%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 1vmin + 6.6em));
   width:max-content;max-width:88vw;text-align:center;white-space:normal;

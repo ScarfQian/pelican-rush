@@ -14,6 +14,30 @@ const raidLock53=1.32;
 // 开局后按当前岛和变体读取节拍，首页加载时不访问赛道状态。
 const tideRules54={...raids.tide54,reaction:CONFIG.progression.tide.warningSeconds};
 const raidTactics55=raids.hunt55;
+const raidTactics56=raids.tactics56;
+const raidDepth56=()=>endless&&!G.secret&&G.stage<3?pactDepth56(G.tide56):0;
+const foeRoles56=new Map(Object.entries(raidTactics56.roles).flatMap(([role,ids])=>ids.map(id=>[id,role])));
+const foeTips56={'先锋':'横闪','狙击':'拦弹','重装':'破甲','支援':'优先打','控制':'先躲','自爆':'离圈','召唤':'打断','猎杀':'变向'};
+function roleFor56(kind,elite,extra,depth){
+  if(!depth||(!elite&&depth<2)||extra.opener||extra.roadRisk||extra.minion54)return '';
+  if(extra.pair55)return extra.support56?'支援':extra.slot54===0?'狙击':'先锋';
+  const role=foeRoles56.get(kind);
+  if(role==='支援'&&!extra.team54)return monsterMoves53[kind].shot?'狙击':'先锋';
+  return role;
+}
+// 只预测落点，锁定后不追着骑手改道。跳起、滑翔、横闪都可用反向操作骗开攻击。
+function landingAim56(){
+  if(G.dodge)return raidLane53(G.dodgeTo);
+  const air=G.air>0?(G.vy+Math.sqrt(G.vy*G.vy+2*jumpRules.fallGravity*G.air))/jumpRules.fallGravity:0;
+  return raidLane53(G.x+G.dx*clamp(G.gliding?.68:air,.24,.72));
+}
+function outsideLane56(h,aim,radius){
+  if(h.safe56===undefined)return aim;
+  const gap=radius+impactRules.riderRadius+raidTactics56.laneBuffer;
+  if(abs(aim-h.safe56)>=gap)return aim;
+  const side=h.safe56?-Math.sign(h.safe56):Math.sign(aim)||h.side;
+  return raidLane53(h.safe56+side*gap);
+}
 const hasTrait54=(h,name)=>!!h?.traits54?.includes(name);
 const foeOrder54=(h,salt)=>stream53(G.tourSeed,lap54()*503+h*23+salt);
 const foeDelay54=damage=>tideRules54.reaction[damage]+tideRules54.warningMargin;
@@ -21,13 +45,15 @@ function calmSea54(){
   const t=G.roadSeconds,ends=phaseEnds55();
   return G.stage===3||!!G.secret||G.flying||t>=ends[5]||t>=ends[2]&&t<ends[3];
 }
-function traitSet54(elite,extra,token,move){
+function traitSet54(elite,extra,token,move,role){
   if(!endless||extra.minion54||extra.roadRisk||extra.opener||G.roadSeconds<phaseEnds55()[0])return [];
   const w=world54(),b=band54();
-  const count=elite?(w>=5?2+foeOrder54(token,3)%2:w>=3?2:w>=2||b>=5?1:0):
+  const baseCount=elite?(w>=5?2+foeOrder54(token,3)%2:w>=3?2:w>=2||b>=5?1:0):
     w>=5?1+foeOrder54(token,5)%3:w>=4?1:w>=2&&token%3===0?1:0;
   // 夹击只允许防御类强化，不追加反击、控制、幼体或改变两路的攻击时刻。
-  const chosen=[],pool=extra.pair55?['坚甲','守护','吸血']:tideRules54.traits.slice();
+  const chosen=role==='召唤'?['召唤']:role==='支援'?['守护']:[];
+  const count=Math.max(chosen.length,baseCount,elite&&raidDepth56()>=5?2:0);
+  const pool=extra.pair55?(extra.pair55.ids.length===3?['坚甲','吸血']:['坚甲','守护','吸血']):tideRules54.traits.slice();
   // 单体没有守护对象。召唤、分裂和死亡爆炸互斥，不让衍生单位继续繁殖。
   if(!extra.team54){
     pool.splice(pool.indexOf('守护'),1);
@@ -35,6 +61,7 @@ function traitSet54(elite,extra,token,move){
   }
   while(pool.length&&chosen.length<Math.min(count,3,tideRules54.maxTraits)){
     const id=pool.splice(foeOrder54(token,19+pool.length)%pool.length,1)[0];
+    if(chosen.includes(id))continue;
     if(tideRules54.exclusions.some(group=>group.includes(id)&&chosen.some(t=>group.includes(t))))continue;
     chosen.push(id);
   }
@@ -45,15 +72,18 @@ function monster(kind,x,d,extra={}){
   if(extra.elite&&kind==='squid')kind='crownSquid';
   const m=fieldGuide53.get(kind),elite=m.elite,b=endless?band54():1;
   const token=endless?++G.reefWave54.token:0;
-  const traits=traitSet54(elite,extra,token,monsterMoves53[kind]);
+  const depth=raidDepth56(),role56=roleFor56(kind,elite,extra,depth);
+  const traits=traitSet54(elite,extra,token,monsterMoves53[kind],role56);
   const advanced=endless&&!extra.minion54&&!extra.roadRisk&&!extra.opener&&
     (elite?b>=5:b>=3&&G.roadSeconds>=phaseEnds55()[0]||world54()>=2);
-  const move=advanced?{...monsterMoves53[kind],...advancedFoes54[kind]}:monsterMoves53[kind];
+  let move=advanced?{...monsterMoves53[kind],...advancedFoes54[kind]}:monsterMoves53[kind];
+  if(role56==='狙击'&&!extra.pair55)move={...move,beam:true,wind:Math.max(1.13,move.wind||0)};
+  if(role56==='自爆')move={...move,blast:Math.min(2,move.blast+.1)};
   // 耐久倍率已含圈数和周目。spawn 对旧海湾路障的修正不能再次加在正式波次上。
   const tuning=endless?tune54():null;
-  const scale=endless?(elite?tuning.elite:tuning.normal):1+.48*G.pressure;
+  const scale=endless?(elite?tuning.elite*raidTactics56.eliteHealth[depth]:tuning.normal):1+.48*G.pressure;
   const hp=Math.max(1,Math.round(m.hp*scale*(elite?raids.elite.healthFactor:1)*(extra.minion54?.42:1)));
-  const armored=endless&&b>=4&&!extra.minion54&&!extra.roadRisk&&!extra.opener&&
+  const armored=role56==='重装'||endless&&b>=4&&!extra.minion54&&!extra.roadRisk&&!extra.opener&&
     (elite||extra.vanguard54||token%3===0);
   const armor=(armored?.31:0)+(traits.includes('坚甲')?.27:0)+(armored&&G.variant===2&&elite?.09:0);
   const mutation=traits.join('·');
@@ -62,12 +92,13 @@ function monster(kind,x,d,extra={}){
     raid:true,monsterId:kind,spec:m,move,elite,mutation,w:m.w,height:m.height,cy:m.cy,y:m.y,
     plateFloor:1-armor,hidden53:m.map===6&&!G.lit,visibleUntil:0,exposed53:false,
     shotIndex:0,wind:0,attack:0,locked:false,fired:false,
-    token54:token,traits54:traits,advanced54:advanced,bodyFront54:move.blast?1.44:.96
+    token54:token,traits54:traits,role56,advanced54:advanced,bodyFront54:move.blast?1.44:.96
   });
   h.hp=h.max=hp;
   const fast=hasTrait54(h,'迅捷');
   h.windTime=Math.max(.67,(move.wind||raids.lockSeconds)-(fast?.14:0));
   h.chargeSpeed=(move.dash||0)+(fast?1.72:0);
+  if(role56==='先锋'&&!extra.pair55)h.chargeSpeed=Math.max(h.chargeSpeed,2.1)+1.16;
   if(endless){
     h.family54=extra.family54||'foe:'+lap54()+':'+token;
     const blade=G.surge54===1&&world54()>=6&&extra.vanguard54&&!elite&&move.action&&!move.shot;
@@ -81,14 +112,16 @@ function monster(kind,x,d,extra={}){
   seeMonster(kind);
   return h;
 }
-function firstWave(){
+function firstWave(spawnOpening=true){
   const map=endless?G.map:0,roster=islandFoes53[map];
   trimMonsterPool53(map);
   G.wave=0;G.waveIn=raids.firstVolley;G.eliteIndex=0;
   if(endless)G.reefWave54={token:0,phase:-1,next:raids.firstVolley,serial:0,eliteSent:false,
-    notices:new Set(),adds:[],spawned:0,pair55:null,pairSent55:false,controlUntil55:0};
+    notices:new Set(),adds:[],spawned:0,pair55:null,squads56:0,stormUntil56:0,controlUntil55:0};
   G.raidOrder=roster.common.slice(1);
   G.eliteDue=endless?phaseEnds55()[1]:quick?raids.elite.quickFirst:raids.elite.first;
+  // 试炼跳过开场怪，首领援军仍需同一套计数和出怪队列。
+  if(!spawnOpening)return;
   const id=roster.common[0];
   G.lastMonster=id;
   monster(id,0,raids.opening,{dv:1,opener:true});
@@ -182,7 +215,7 @@ function enemyWaves(dt){
 
 function fieldCount54(bolts){
   let count=0;
-  for(const h of hazards)if(h.live&&!h.passed&&(bolts?h.bolt53:h.monsterId))count++;
+  for(const h of hazards)if(h.live&&(!h.passed||h.drill56)&&(bolts?h.bolt53:h.monsterId))count++;
   return count;
 }
 function activeFoe54(h){
@@ -191,6 +224,7 @@ function activeFoe54(h){
 function blocked54(h,eta){
   // 受击恢复由 chase 暂停蓄力，只有真正的赛道冲突才放弃本次攻击。
   return G.lockedLane||split(0)||rainbowH(0)||
+    h.safe56!==undefined&&pairRoadBusy55(h.safe56,eta+.35,h.wave54)||
     (!h.roadRisk&&(raidEventBusy()||baySupply))||raidRoadBusy(eta);
 }
 function tideHint54(id,msg,seconds=1.9){
@@ -255,18 +289,19 @@ function formationMember54(id,slot,total,side,base,lead,vanguard,captain,pair55)
     slot>0?wing*(slot===2?1.54:3.13):raidLane53(G.x+wing*(move.action==='breach'?0:1.32));
   const d=Math.min(47,base+slot*4.3);
   return monster(id,x,d,{side:wing,lead:pair55?null:lead,team54:total>1,slot54:slot,vanguard54:vanguard,
-    pair55,family54:pair55?.family,delay:pair55?0:slot*tideRules54.escortDelay,
+    pair55,support56:!!pair55&&slot===2,family54:pair55?.family,delay:pair55?0:slot*tideRules54.escortDelay,
     escort:slot>0&&!vanguard&&!captain,captain54:captain});
 }
 function riderBound55(){
   return G.frozen54>0||G.saved||G.stun||G.slip||G.claw;
 }
 // 标出的空道必须能横移抵达，不能要求连续闪避。分叉、强制跳跃及横穿空道的路障优先。
-function pairRoadBusy55(safe,seconds){
+function pairRoadBusy55(safe,seconds,wave){
   const v=Math.max(5,G.v),reach=v*seconds;
   if(G.lockedLane||split(0)||split(reach*.5)||split(reach)||rainbowH(0)||rainbowH(reach))return true;
   for(const h of hazards){
     if(!h.live||h.passed||h.d<=0||h.pair55)continue;
+    if(wave!==undefined&&(h.wave54===wave||h.shooter?.wave54===wave))continue;
     if(h.roadRisk||h.elite||h.bolt53||h.kind==='ball'||h.raid&&h.locked)return true;
     if(h.raid)continue;
     const eta=h.kind==='slap'?h.countdown:h.d/Math.max(5,v+h.dv);
@@ -277,25 +312,47 @@ function pairRoadBusy55(safe,seconds){
   }
   return false;
 }
+// 灾害只交接下一波的出场顺序。事件、危区及飞弹全部离开后才可释放，不插入额外波次。
+function afterDisaster56(){
+  const s=G.reefWave54,t=G.roadSeconds,r=raidTactics56;
+  if(!s||raidDepth56()<3||s.phase!==4||phaseEnds55()[4]-t<5)return;
+  s.stormUntil56=Math.min(phaseEnds55()[4],t+r.postStormWindow);
+  s.next=t+r.postStormDelay;
+  G.nextWall=Math.max(G.nextWall,G.v*3.35);
+}
+function safeMix56(){
+  const lane=raidTactics55.laneWidth,side=G.x<0?-1:1;
+  const lanes=abs(G.x)<lane*.5?[side*lane,-side*lane,0]:[0,side*lane];
+  return lanes.find(x=>!pairRoadBusy55(x,3.15));
+}
 function planPair55(s,phase,left){
   const r=raidTactics55,span=r.pairWind+r.pairFlight+r.pairGap;
-  if((phase!==1&&phase!==4)||s.pairSent55||lap54()<r.pairLap||left<span+r.pairBuffer||
+  const depth=raidDepth56(),storm=s.stormUntil56>G.roadSeconds;
+  const limit=phase===1&&depth<5?1:raidTactics56.squads[depth];
+  if((phase!==1&&phase!==4)||s.squads56>=limit||
+      (lap54()<r.pairLap&&depth<2)||left<span+r.pairBuffer||
       G.trick||G.dodge||G.notice||riderBound55())return null;
-  const ids=r.pairs[G.map];
-  if(!ids||!monsterMoves53[ids[0]].shot||!monsterMoves53[ids[1]].action)return null;
+  const pair=r.pairs[G.map];
+  if(!pair||!monsterMoves53[pair[0]].shot||!monsterMoves53[pair[1]].action)return null;
+  const triple=storm||depth===6||depth===5&&s.squads56===1;
+  const ids=depth>=5&&s.squads56===1?raidTactics56.secondLine[G.map]:
+    triple?[...pair,raidTactics56.support[G.map]]:pair;
   const lane=r.laneWidth,side=G.x<0?-1:G.x>0?1:s.serial%2?1:-1;
   const center=abs(G.x)<lane*.5;
   // 在边道时留中道；在中道时留较近的边道。第一发锁近道，第二击封另一道。
   const safe=center?side*lane:0;
   if(pairRoadBusy55(safe,span+.45)||raidRoadBusy(r.pairWind+r.pairFlight)||raidRoadBusy(span))return null;
   const escape=safe<0?'左道':safe>0?'右道':'中道';
-  return {ids,span,safe,escape,hint:'① 红圈远射 · ② 橙圈近冲 · 走'+escape,
+  const hint=triple?(storm?'灾后夹击':'三怪夹击')+' · 先打支援 · 走'+escape:'① 红圈远射 · ② 橙圈近冲 · 走'+escape;
+  return {ids,span,safe,escape,hint,
     shotX:center?0:side*lane,rushX:-side*lane,family:'pair:'+lap54()+':'+s.serial,
     cutoff:phaseEnds55()[phase]-.5,gun:null,blade:null,bolt:null};
 }
 function armPair55(p,h){
   h.introduced54=true;
-  if(h.move.shot){
+  if(h.support56){
+    p.support=h;h.visibleUntil=p.span+5;
+  }else if(h.move.shot){
     p.gun=h;
     // 仅本次协同改为单发直线弹，绝不把普通招式的追踪、热区或散射带到空道。
     h.move={...h.move,lanes:[0],track:0,zone:0,flight:raidTactics55.pairFlight};
@@ -320,7 +377,9 @@ function pairActive55(s,t){
     if(bolt)p.bolt.live=false;
     if(shooter)withdrawFoe54(p.gun);
     if(blade)withdrawFoe54(p.blade);
+    if(p.support?.live)withdrawFoe54(p.support);
     if($('tip').textContent===p.hint)G.toast=0;
+    if(raidDepth56()>=2)s.next=Math.max(s.next,t+.82);
     s.pair55=null;return false;
   }
   G.nextWall=Math.max(G.nextWall,G.v*(left+.45));
@@ -328,16 +387,17 @@ function pairActive55(s,t){
 }
 function enemyWaves54(){
   const t=G.roadSeconds,s=G.reefWave54,r=tideRules54;
+  const depth=raidDepth56();
   if(pairActive55(s,t))return;
   const ends=phaseEnds55(),one=ends[1],two=ends[4];
   const phase=ends.findIndex(end=>t<end);
   if(phase<0)return;
   const elite=phase===2||phase===5;
   if(s.phase!==phase){
-    s.phase=phase;s.eliteSent=false;s.pairSent55=false;s.spawned=0;s.adds.length=0;
+    s.phase=phase;s.eliteSent=false;s.squads56=0;s.stormUntil56=0;s.spawned=0;s.adds.length=0;
     s.next=phase===0?raids.firstVolley:t;
     // 让地图先登记开段事件，避免在事件预告出现前一帧抢占攻击位置。
-    if((phase===1||phase===4)&&lap54()>=raidTactics55.pairLap)s.next+=1.05;
+    if((phase===1||phase===4)&&(lap54()>=raidTactics55.pairLap||depth>=2))s.next+=1.05;
     G.eliteDue=phase<=2?one:two;
   }
   // 补给和首领前的引导由主流程发布。队列在边界清空，绝不把上一段待机的怪物带到下一段。
@@ -360,8 +420,18 @@ function enemyWaves54(){
   if(!phase&&fieldCount54(false))return;
   const roster=islandFoes53[G.map];
   const pair=planPair55(s,phase,left);
+  if(!pair&&s.stormUntil56>t+1&&s.squads56<raidTactics56.squads[depth]){
+    // 灾害的最后一道预警还在消退时稍候；留给普通波次的时间不足就取消配合。
+    s.next=t+.16;return;
+  }
   const {ids,title,vanguard}=pair?{ids:pair.ids,title:'',vanguard:-1}:formation54(s,roster,elite,phase);
   if(fieldCount54(false)+ids.length>r.maxBodies)return;
+  // 第九圈后的普通混编与高潮位战术组同样预留一条能到达的车道。没有空道就顺延。
+  const reserveLane=!pair&&!elite&&ids.length>1&&(lap54()>=9||depth>=5||s.stormUntil56>t);
+  const safe=reserveLane?safeMix56():undefined;
+  if(reserveLane&&safe===undefined){
+    G.nextWall=Math.max(G.nextWall,G.v*1.46);s.next=t+.18;return;
+  }
   const reach=clamp(G.v*2.56,elite?34:29,ids.length>=3?35:42);
   if(!elite&&!pair&&raidRoadBusy(raidETA53(ids[0],reach))){
     G.nextWall=Math.max(G.nextWall,G.v*1.24);return;
@@ -371,25 +441,29 @@ function enemyWaves54(){
   for(let i=0;i<ids.length;i++){
     const h=formationMember54(ids[i],i,ids.length,side,reach,lead,i===vanguard,elite&&i===vanguard+1,pair);
     h.wave54=s.serial;
+    if(reserveLane)h.safe56=safe;
     if(pair)armPair55(pair,h);
     lead=h;
   }
-  s.serial++;s.spawned=0;
+  s.serial++;s.spawned=0;s.stormUntil56=0;
   if(elite){
     s.eliteSent=true;G.eliteIndex++;
     G.eliteDue=phase===2?two:routeLength;
     tideHint54('elite'+phase,(title||seaNames[ids[0]])+' · 依红圈依次闪避',2.2);
   }else if(pair){
-    s.pair55=pair;s.pairSent55=true;G.wave++;G.lastMonster=ids[0];
+    s.pair55=pair;s.squads56++;G.wave++;G.lastMonster=ids[0];
     G.nextWall=Math.max(G.nextWall,G.v*(pair.span+.45));
     // 双线自带地面倒计时，使用次级提示，给同帧开启的地图事件保留预警栏。
     say(pair.hint,2.45);
     sound('tick');
   }else{
     G.wave++;G.lastMonster=ids[0];G.raidOrder.shift();
-    if(title)tideHint54(title,title+' · 优先打掉待攻目标');
+    if(reserveLane){
+      const name=safe<0?'左道':safe>0?'右道':'中道';
+      if(!G.notice)say('混编来袭 · 走'+name+'避开攻击',2.1);
+    }else if(title)tideHint54(title,title+' · 优先打掉待攻目标');
   }
-  const interval=tune54().interval;
+  const interval=Math.max(2.42,tune54().interval*raidTactics56.intervalScale[depth]);
   s.next=t+interval;G.waveIn=interval;
   if(ids.length>1||elite){
     const reserve=2.2+ids.length*1.17;
@@ -399,9 +473,11 @@ function enemyWaves54(){
 }
 // 锁定后的攻击共享落点。只有导弹在飞行前段能修正方向。
 function aimVolley53(h){
-  const x=G.x,side=abs(x)<.45?-h.side:-Math.sign(x);
-  h.marks=(h.move.lanes||[0]).map(n=>abs(n)===2?Math.sign(n)*2.92:
-    n===0?x:raidLane53(x+side*2.67));
+  const x=h.role56==='猎杀'?landingAim56():G.x,side=abs(x)<.45?-h.side:-Math.sign(x);
+  h.marks=(h.move.lanes||[0]).map((n,i)=>{
+    const aim=abs(n)===2?Math.sign(n)*2.92:n===0?x:raidLane53(x+side*2.67);
+    return outsideLane56(h,aim,shotZone54(h,i)?h.move.zone:boltTypes53[h.move.shot].w);
+  });
 }
 function shotZone54(h,i){
   return !!(endless&&h.move.zone&&(h.move.both||i===(h.move.lanes?.length||1)-1));
@@ -431,6 +507,7 @@ function launchBolt53(h,index){
   });
   if(endless){
     shot.family54=h.roadRisk||h.pair55?h.family54:h.family54+':volley';
+    shot.safe56=h.safe56;
     if(h.pair55){shot.pair55=h.pair55;h.pair55.bolt=shot}
     shot.cost54=shotCost54(h,index);
     shot.zone54=shotZone54(h,index);
@@ -450,12 +527,15 @@ function flyBolt53(h,step){
   }
   const f=clamp(h.age/h.duration,0,1),arc=h.arc54??b.arc;
   if(h.age<h.track){
-    h.toX=approach(h.toX,G.x,4.2,step);
+    const aim=h.shooter?.role56==='猎杀'?landingAim56():G.x;
+    const next=approach(h.toX,aim,4.2,step);
+    h.toX=h.shooter?outsideLane56(h.shooter,next,h.w):next;
     if(endless&&h.shooter?.move?.track&&h.shooter.marks)h.shooter.marks.fill(h.toX);
   }
   // 预警之后新出现的强控和窄道也必须避开。已被打碎的弹体不再进入此分支。
-  if(endless&&h.shooter&&f<1&&
+  if(endless&&h.shooter&&(f<1||h.safe56!==undefined)&&
       (G.frozen54>0||G.lockedLane||G.saved||G.flying||
+       h.safe56!==undefined&&(raidEventBusy()||pairRoadBusy55(h.safe56,h.duration-h.age+.25,h.shooter.wave54))||
        h.cost54===3&&(G.stun||G.claw||G.slip||raidEventBusy()||raidRoadBusy(h.duration-h.age)))){
     h.passed=true;h.live=false;return;
   }
@@ -469,6 +549,7 @@ function flyBolt53(h,step){
   h.o.rotation.z=h.age*(h.bolt53==='gust'?9:3.3);
   if(f<1)return;
   h.passed=true;h.live=false;
+  if(h.drill56)return;
   const u=step?clamp((h.duration-h.age+step)/step,0,1):1;
   if(h.zone54)burst(deltaX(front)+h.x,levelY(front)+.3,-front,h.w,h.bolt53==='snow'?0x74ffff:0xff7432);
   if(abs(h.x-mix(G.prevX,G.x,u))<h.w+impactRules.riderRadius){
@@ -486,7 +567,7 @@ function volley53(h,t){
   if(t>=next){
     const flight=flightTime54(h,h.shotIndex);
     const blocked=endless?(blocked54(h,flight)||fieldCount54(true)>=tideRules54.maxBolts||
-      (!h.roadRisk&&calmSea54())||hazards.some(v=>v.live&&v.bolt53&&v.shooter!==h)):
+      (!h.roadRisk&&calmSea54())||hazards.some(v=>v.live&&!v.passed&&v.bolt53&&v.shooter!==h)):
       raidRecovering()||!h.roadRisk&&(raidEventBusy()||!h.opener&&raidRoadBusy(flight));
     if(!blocked)launchBolt53(h,h.shotIndex);
     h.shotIndex++;
@@ -685,6 +766,7 @@ function rushFoe54(h,t,step){
     if(breach||bird)h.toX=h.x;
     if(m.slam)h.w=m.slam;
     if(h.minion54)h.w=Math.min(h.w,h.spec.w*.74);
+    h.toX=outsideLane56(h,h.role56==='猎杀'?landingAim56():h.toX,h.w);
     h.lockAt54=h.age;h.hold54=required;
     if(hearts===3)tideHint54('crusher:'+h.kind,'红色重击 −3 ♥ · 立即离圈',1.82);
   }
@@ -693,6 +775,9 @@ function rushFoe54(h,t,step){
   if(remain>0)h.d=Math.max(h.d,front+(h.startD-front)*remain/h.hold54);
   if(breach)h.d=Math.min(h.d,Math.max(front+.45,G.v*.84));
   if(bird)h.d=Math.min(h.d,Math.max(6,G.v*.64));
+  if(h.safe56!==undefined&&pairRoadBusy55(h.safe56,Math.max(.3,remain+.3),h.wave54)){
+    withdrawFoe54(h);return;
+  }
   if(remain>0&&(G.lockedLane||G.frozen54>0||(!h.roadRisk&&raidEventBusy())||
     hearts===3&&(G.stun||G.slip||G.claw||raidRoadBusy(remain)))){
     withdrawFoe54(h);return;
@@ -752,6 +837,16 @@ function chase(h,step){
     if(h.age-h.withdraw>.78)h.live=false;
     return;
   }
+  if(h.support56){
+    // 第三只只护卫，不额外封道。射掉它即失去守护减伤，队友退场后一起撤离。
+    const p=h.pair55;
+    if(G.reefWave54.pair55!==p){withdrawFoe54(h);return}
+    const near=p.blade.live&&!p.blade.passed?p.blade.d:p.gun.d;
+    h.d=clamp(near+4,14,h.d0);h.prevD53=h.d;
+    h.y=h.spec.y+.15*sin(h.age*3.5);h.wind=.55+.32*sin(h.age*4.1);
+    monsterPose53(h);return;
+  }
+  if(h.safe56!==undefined&&!h.fired&&!h.passed)G.nextWall=Math.max(G.nextWall,G.v*1.48);
   let t=h.age-h.delay;
   if(endless&&h.lead){
     // 即使中间一只被提前击破，后卫也要等待所有排在它前面的攻击完成。
@@ -925,7 +1020,7 @@ function markEscape55(p){
   ctx.fillStyle='#86fff1';ctx.fillText(text,x,y+24);ctx.restore();
 }
 function raidWarning53(h){
-  if(h.passed||h.lead||h.d<(endless?.95:1.46))return;
+  if(h.passed||h.lead||h.support56||h.d<(endless?.95:1.46))return;
   if(h.pair55&&!h.fired){
     const p=h.pair55,rush=h===p.blade;
     const left=rush?h.left55:h.bolt53?h.duration-h.age:
@@ -953,6 +1048,8 @@ function raidWarning53(h){
   }
 }
 function raidLabel53(h){
+  if(h.drill56)return h.bolt53==='rocket'?'训练 · 时速47+拦截':h.bolt53==='sting'?'训练 · 射断毒箭':'训练 · 击碎陨石';
+  if(h.support56&&!h.passed)return '支援 · 先击破守护者';
   if(h.pair55&&!h.fired&&!h.passed){
     if(h.bolt53)return '① '+boltTypes53[h.bolt53].name+' · 射碎';
     return h===h.pair55.blade?'② '+seaNames[h.kind]+' · 走'+h.pair55.escape:
@@ -983,7 +1080,7 @@ function drawEnemy(h){
   p.project(view);
   if(p.z>=-1&&p.z<=1&&abs(p.x)<1.19&&abs(p.y)<1.13){
     const x=(p.x+1)*W/2,w=clamp(1250/h.d,bolt?26:42,bolt?54:91);
-    const offset=endless&&h.lead?((h.slot54||1)%3)*clamp(H*.073,32,55):0;
+    const offset=endless&&(h.lead||h.support56)?((h.slot54||1)%3)*clamp(H*.073,32,55):0;
     const y=endless?clamp((1-p.y)*H/2-offset,39,H-12):(1-p.y)*H/2;
     if(endless&&named&&!h.hidden53&&!h.passed)foeBadge54(h,x,y,w);
     const msg=raidLabel53(h);
@@ -1034,19 +1131,21 @@ function runReinforcement54(s,t){
     const count=Math.min(room,q.type==='分裂'?2:1);
     for(let i=0;i<count;i++){
       const id=ids[(h.token54+i)%ids.length],side=i?1:-1;
-      const child=monster(id,side*2.98,33+i*8,{minion54:true,lead,side,delay:.62+i*1.2,escort:true});
+      const child=monster(id,side*2.98,33+i*8,{minion54:true,lead,side,delay:.62+i*1.2,escort:true,safe56:h.safe56});
       child.wave54=h.wave54;child.slot54=10+i;
       s.spawned++;lead=child;
     }
     tideHint54('add'+q.type,q.type+' · 幼体不会再繁殖');
   }else{
     if(fieldCount54(true)>=tideRules54.maxBolts||
+       h.safe56!==undefined&&pairRoadBusy55(h.safe56,2.2,h.wave54)||
        hazards.some(v=>v.live&&!v.passed&&(v.bolt53||v.locked||v.marks&&!v.fired))||raidRoadBusy(1.57))return false;
     const blast=q.type==='爆裂',key=blast?'magma':q.type==='雷电'?'shock':'pulse';
     const d=clamp(h.d,15,36),x=raidLane53(h.x),height=blast?2.92:2.26;
     const shot=spawn('bolt53:'+key,x,d,{
       raid:true,bolt53:key,roadBolt:key,sourceId:h.kind,shooter:h,track:0,cy:0,
-      y:height,startY:height,toX:raidLane53(G.x),duration:blast?1.83:1.57,
+      y:height,startY:height,toX:outsideLane56(h,raidLane53(G.x),blast?1.52:boltTypes53[key].w),
+      safe56:h.safe56,duration:blast?1.83:1.57,
       cost54:blast?2:1,family54:h.family54+':'+q.type,traitBolt54:q.type,zone54:blast
     });
     if(blast)shot.w=1.52;
@@ -1104,10 +1203,11 @@ function afterContact54(h){
     else if(key==='ghost'||key==='skull')status='curse';
   }
   // 第三圈缩短停发时间，单独给控制效果留恢复期。伤害、吸血、中毒仍按原规则处理。
-  const wave=G.reefWave54,protect=wave&&lap54()>=raidTactics55.recoveryLap;
-  const control=foeControlKeys55.has(key),debuff=status==='ice'||status==='curse';
+  const wave=G.reefWave54,protect=wave&&(lap54()>=raidTactics55.recoveryLap||raidDepth56()>=2);
+  const control=foeControlKeys55.has(key)||owner.role56==='控制',debuff=status==='ice'||status==='curse';
   const resisted=protect&&sim<wave.controlUntil55;
   if(!resisted||!control)monsterEffect54(h,key);
+  if(!resisted&&owner.role56==='控制')G.nitroLock=Math.max(G.nitroLock,.65);
   if(status&&(!resisted||!debuff))ailment54(status);
   if(protect&&!resisted&&(control||debuff))wave.controlUntil55=sim+raidTactics55.controlRest;
   if(hasTrait54(owner,'吸血')&&!owner.drained54){
@@ -1147,7 +1247,8 @@ function foeBadge54(h,x,y,w){
       for(const b of [-1,1])ctx.fillRect(cx+w*b*.081-1.5,cy-3,3,5);
     }
   }
-  const label=(h.fury54?'暴走 ':'')+(h.mutation||'')+(guard?' 受守护':'');
+  const role=h.role56&&!h.pair55?h.role56+'·'+foeTips56[h.role56]:'';
+  const label=(role?role+' ':'')+(h.fury54?'暴走 ':'')+(h.mutation||'')+(guard?' 受守护':'');
   if(label){
     const size=clamp(Math.min(W,H)*.018,11,15);
     ctx.textAlign='center';ctx.font='900 '+size+'px sans-serif';ctx.lineWidth=3;

@@ -13,8 +13,8 @@ function tideHud54(){
   const ends=phaseEnds55(),road=G.stage!==3&&!G.secret;
   const elite=road&&(G.tidePhase54===1||G.tidePhase54===4)?ends[G.tidePhase54]:0;
   const lead=elite?elite-G.roadSeconds:0;
-  const line=lead>0&&lead<=6?'精英将至 · '+Math.ceil(lead)+' 秒':G.cycle+' 周目 · '+phase;
-  hudText('tideLine54',line);
+  const line=practice56?'试炼 · 潮位 '+G.tide56:weekly56?'每周三岛 · '+Math.min(3,G.voyages+1)+' / 3':lead>0&&lead<=6?'精英将至 · '+Math.ceil(lead)+' 秒':G.cycle+' 周目 · '+phase;
+  hudText('tideLine54',line+(!practice56&&G.stage===3&&G.tide56?' · 潮位 '+G.tide56:''));
   const t=G.roadSeconds;
   el.style.setProperty('--distance54',Math.min(1,t/routeLength));
   el.classList.toggle('intense',G.stage===3||[2,5].includes(G.tidePhase54));
@@ -27,7 +27,7 @@ function drawHud(){
   if(endless){
     const segment=G.elapsed%unitTime;
     hudText('tier','第 '+(G.rank+1)+' 阶');
-    hudText('nextRank',Math.ceil(unitTime-segment)+'s 升级');
+    hudText('nextRank',practice56?'练习':Math.ceil(unitTime-segment)+'s 升级');
     const held=$('holdCards55'),recent=R.lastAuto55;
     const hand=R.pending.length&&!R.cards.length;
     held.hidden=!hand&&!(recent&&G.elapsed<recent.until);
@@ -47,7 +47,7 @@ function drawHud(){
   $('alert').hidden=!G.notice;
   if(!G.secret)drawContract();
   else $('place').hidden=G.secret!=='gold';
-  tourHud53();
+  tourHud53();drawPact56();
   $('bossPanel').hidden=G.stage!==3;
   if(G.stage===3)bossHud53();
   $('energy').style.width=(G.super?100*G.super/G.superDuration:G.energy)+'%';

@@ -11,7 +11,7 @@
   {"id":"worm","name":"沙虫之牙","rarity":"稀有","icon":"tornado","desc":"蓄力水弹和海神炮的爆炸半径增加。 50 / 65 / 80%","values":[50,65,80],"unit":"%","map":4},
   {"id":"chip","name":"超频芯片","rarity":"史诗","icon":"fast-forward","desc":"主武器射速增加。 20 / 28 / 36%","values":[20,28,36],"unit":"%","map":5},
   {"id":"drones","name":"无人机母舰","rarity":"传说","icon":"rocket","desc":"两架无人机自动瞄准射击，升级提高单发威力。 1.25 / 1.7 / 2.2倍","values":[1.25,1.7,2.2],"unit":"倍","map":5},
-  {"id":"cloak","name":"幽灵斗篷","rarity":"史诗","icon":"wind","desc":"极限闪避后进入虚化，短暂免伤。 1.2 / 1.6 / 2秒","values":[1.2,1.6,2],"unit":"秒","map":6},
+  {"id":"cloak","name":"幽灵斗篷","rarity":"史诗","icon":"wind","desc":"极限闪避后免伤 0.8 / 1 / 1.2 秒，冷却 3 秒。","values":[0.8,1,1.2],"unit":"秒","map":6},
   {"id":"cache","name":"海盗宝藏","rarity":"稀有","icon":"coins","desc":"结算金币增加，不计骑手升级和勋章。 12 / 18 / 24%","values":[12,18,24],"unit":"%","map":6},
   {"id":"phoenix","name":"凤凰之羽","rarity":"传说","icon":"feather","desc":"本局一次，致命伤后复活，恢复最大生命的一部分。 50 / 75 / 100%","values":[50,75,100],"unit":"%","map":7},
   {"id":"thunder","name":"雷神之眼","rarity":"传说","icon":"lightning","desc":"主弹获得额外暴击率，暴击向附近两个敌人放电。 12 / 17 / 22%","values":[12,17,22],"unit":"%","map":7},

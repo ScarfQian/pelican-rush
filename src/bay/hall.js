@@ -61,16 +61,25 @@ const bayHall=(()=>{
         <div class="hallStages">${m.stages.map((s,i)=>`<span>${i+1} ${s}</span>`).join('')}</div>
         <p>${m.advice}。${m.coins?'路线金币 +'+m.coins+'%。':''}${m.heal?'到达时回复 1 颗心。':''}</p>
         ${m.variants.map((v,i)=>`<p><b>${v}</b>　${rules.variantRules[i+1]}</p>`).join('')}
+        ${honorCabinet56.island(region)}
         ${eventGuide(region)}
         <div class="hallLinks">${jumps('monster',monster,icon('target')+'当地怪物')}${jumps('boss',region,icon('trophy')+CONFIG.bosses[region].name)}</div>
       </div>
       ${secrets(e)}
-      <p class="portTip">远征档案在无限模式结算后更新。成长组与公平组共享图鉴和外观。</p>`;
+      <p class="portTip">正式遭遇首领立即开放练习。个人战绩在无限远征结算后更新，两组共享图鉴与外观。${honorCabinet56.link('islands','八岛挑战进度')}</p>`;
   }
   function speciesCard(m,category,figures){
+    const ailment={ice:'寒气',poison:'中毒',curse:'诅咒'}[m.ailment54];
+    const points=m.counters55?Array.from(new Set(Object.values(m.counters55).map(x=>
+      (x.guardLabel?x.guardLabel+' → ':'')+x.label))):[];
     return `<article class="hallSpecimen"><small>${category}</small><h3>${m.name}</h3>
       <div class="hallFigures">${figures}</div>
-      <p><b>招式</b>${m.behavior}</p><p><b>应对</b>${m.weakness}</p>
+      <p><b>招式</b>${m.behavior}</p>
+      ${m.surge54?`<p><b>进阶攻击</b>${m.surge54} · ${m.tell54}${ailment?' · '+ailment:''}</p>`:''}
+      ${m.stages54?`<p><b>阶段</b>${m.stages54.join(' → ')}</p>`:''}
+      ${m.combo56?`<p><b>组合技</b>${m.combo56.name} · ${m.combo56.moves}</p>`:''}
+      ${points.length?`<p><b>打断目标</b>${points.join(' 或 ')}</p>`:''}
+      <p><b>应对</b>${m.weakness}</p>
       <small>拖动模型旋转，点击名称两侧的箭头切换展品。</small></article>`;
   }
   function monsters(e){
@@ -79,7 +88,8 @@ const bayHall=(()=>{
     return `<div class="hallSwitcher">${jumps('area',(region+7)%8,icon('arrow-fat-left')+'上一岛')}
         <strong>${map.name}</strong>${jumps('area',(region+1)%8,'下一岛'+icon('arrow-fat-right'))}</div>
       ${speciesCard(m,`${m.elite?'精英':'普通'} · 图鉴 ${count(e.seen)} / ${e.seen.length}`,
-        cell('累计遭遇',bayNum(e.seen[monster]))+cell('累计击败',bayNum(e.kills[monster])))}
+        cell('累计遭遇',bayNum(e.seen[monster]))+cell('累计击败',bayNum(e.kills[monster]))+
+        cell('击败率',e.seen[monster]?Math.round(e.kills[monster]/e.seen[monster]*100)+'%':'暂无'))}
       <div class="hallGrid">${local.map(i=>{
         const v=CONFIG.monsters[i];
         return jumps('monster',i,`${icon(v.elite?'trophy':'target')}<span>${v.name}<small>${v.elite?'精英':'普通'} · ${e.seen[i]?'击败 '+bayNum(e.kills[i]):'未遭遇'}</small></span>`,monster===i);
@@ -92,6 +102,9 @@ const bayHall=(()=>{
     const row=(item,i)=>jumps('boss',i,`<span>${item.name}<small>${e.bosses[i]?'击败 '+bayNum(e.bosses[i])+' · 无伤 '+bayNum(e.perfect[i]):'未击败'}</small></span>`,i===boss);
     return `${speciesCard(b,`${label} · 已击败 ${count(e.bosses)} / ${e.bosses.length} 种`,
       cell('击败',bayNum(e.bosses[boss]))+cell('无伤',bayNum(e.perfect[boss]))+cell('最快击败',time(e.fastest[boss])))}
+      ${honorCabinet56.bossInfo(boss)}
+      ${canPractice56(boss)?`<div class="hallLinks">${jumps('drill',boss,icon('target')+'练习这位首领')}</div>`:''}
+      ${honorCabinet56.link('bosses','查看首领勋章与限定装扮')}
       ${main?`<div class="hallLinks">${jumps('skins',boss+10,icon('feather')+BAY.shop.skin[boss+10].name)}${jumps('atlas',boss,'岛屿档案')}</div>
         ${bossRelics(e,boss)}`:''}
       <h4>主线首领 · ${flawless(e)} / 8 位达成无伤</h4><div class="hallGrid">${CONFIG.bosses.slice(0,8).map(row).join('')}</div>
@@ -131,7 +144,7 @@ const bayHall=(()=>{
         const i=j+10;
         return jumps('skins',i,`<i style="--paint:${s.color};--trim:${s.trim}"></i><span>${s.name}<small>${profile.equipped.skin===i?'已装备':profile.owned.skin.includes(i)?'已拥有':i===18?'无伤 '+flawless(e)+'/8':CONFIG.maps[s.boss].name}</small></span>`,i===skin);
       }).join('')}</div>
-      <p class="portTip">限定皮肤在对局结算时自动发放，无法用金币购买。两组共享外观，试穿不会更改装备。</p>`;
+      <p class="portTip">上方九款远征限定皮肤在对局结算时自动发放。两组共享外观，试穿不会更改装备。${honorCabinet56.link('legend','查看传奇皮肤')}</p>`;
   }
   function exhibit(){
     if(page==='monster')return {...CONFIG.monsters[monster],kind:'monster'};
@@ -152,6 +165,15 @@ const bayHall=(()=>{
   }
   function handle({hall,index}){
     const i=Number(index);
+    if(hall==='drill'){
+      if(portTab!=='hall'||page!=='boss'||i!==boss||!canPractice56(i))return;
+      closePort();openHarbor56();
+      if($('harbor56').open&&canPractice56(i)){
+        $('enemy56').value=String(i);$('enemy56').onchange?.();
+        $('enemy56').focus({preventScroll:true});
+      }
+      return;
+    }
     if(hall==='random'){
       if(refreshBay()){
         fairRide=profile.fair;showBayHome();renderPort();showPortNote('存档已变化，请重新确认');return;

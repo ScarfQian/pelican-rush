@@ -1,0 +1,37 @@
+#home #actions{gap:clamp(7px,1.38vmin,18px)}
+#voyages56{color:#ffed9c;border:3px solid var(--ink);background:linear-gradient(#1a7798,#0b466e);box-shadow:inset 0 2px #73eaf3,0 4px #102e4c;font-weight:950;border-radius:4em;padding:1.12em .9em;font-size:clamp(13px,2.14vmin,22px)}
+#harbor56{margin:auto;background:linear-gradient(150deg,#0e486c,#061d40 85%);color:#f6fffe;width:min(92vw,700px);max-height:90dvh;overflow:auto;border:2px solid #83f3f3;border-radius:26px;box-shadow:0 6px #04203e,0 22px 80px #031a41b8;padding:clamp(14px,3vmin,28px);font:650 clamp(14px,1.8vmin,17px)/1.55 system-ui,sans-serif;overscroll-behavior:contain}
+#harbor56,#harbor56 *{touch-action:pan-y}
+#harbor56::backdrop{background:#082444ab}
+#harbor56 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1em}
+#harbor56 header small{color:#82faf1;letter-spacing:.16em}
+#harbor56 h2{margin:0;line-height:1.25;font-size:1.9em;font-weight:1000}
+#harbor56 strong{font-weight:950;font-size:1.24em;color:#ffeb87}
+#harbor56 p{font-size:.91em;margin:.5em 0 .8em;color:#ceeffc}
+#harbor56 p:is(#week56,#dockNote56){color:white}
+#harbor56 section{background:#0d3958;border:1px solid #529db2;border-radius:18px;padding:1em;text-align:left}
+#harbor56 button,#tideMenu56 button,#saveRun56{background:#ffda44;color:#102e4c;font-weight:900;font-size:.95em;padding:.8em 1.05em;border-radius:28px;box-shadow:0 3px #cc862d}
+#harbor56 #back56{background:#256285;color:#fff;border:1px solid #77e3fe;font-size:26px;padding:0;width:42px;height:42px;box-shadow:none}
+#harbor56 #resume56{background:#81f8db;box-shadow:0 3px #1ea6a0;margin-left:.5em}
+.routes56,.drill56>div{display:grid;gap:.8em;grid-template-columns:1fr 1fr}
+.drill56{margin-top:.8em}
+.drill56 label{font-size:.87em;color:#8be7f4}
+.drill56 label:last-child{grid-column:1/-1}
+.drill56 select{display:block;width:100%;max-width:100%;min-height:40px;margin-top:5px;color:#fff;font:inherit;background:#0a2747;border:1px solid #397b9a;border-radius:10px;padding:0 .7em}
+#tideMenu56{margin:0 auto 1em;display:flex;justify-content:center;gap:.55em;flex-wrap:wrap;font-size:clamp(12px,1.7vmin,17px)}
+#tideMenu56 button[aria-pressed=false],#tideMenu56 button:last-child,#saveRun56{background:#113b61;color:#fff;border:1px solid #6ed8ef;box-shadow:0 3px #071b44}
+#saveRun56{display:block;margin:1.2em auto;font-size:clamp(13px,2vmin,17px);white-space:normal}
+.report56{margin:.8em 0;padding:.7em 1em;border-radius:12px;background:#e4f8ff;color:#103d5c}
+#copy .report56 p{margin:.35em 0;line-height:1.55;color:#144466}
+.report56 summary{color:#086483;cursor:pointer}
+.report56 details{max-height:12em;overflow:auto}
+@media(max-aspect-ratio:1/1){
+  #home #intro #actions{gap:2.1vw;width:100%;max-width:96vw}
+  #home #actions #start{min-width:0;padding-inline:1.15em;font-size:clamp(17px,4.7vw,28px)}
+  #home #voyages56{font-size:clamp(12px,3.55vw,18px)}
+}
+@media(max-width:520px){.routes56,.drill56>div{grid-template-columns:1fr}}
+@media(max-height:520px) and (orientation:landscape){
+  #home #voyages56{font-size:clamp(10px,2.7vh,15px);padding:.65em}
+  #home #actions #start{padding-inline:.75em;min-width:0}
+}

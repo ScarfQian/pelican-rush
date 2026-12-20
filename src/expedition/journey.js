@@ -34,7 +34,7 @@ function resetJourney53(){
     times:{},tourLog:emptyLog53(),routeBonus:0,questChain:0,goldReady:false,
     routeWait:false,secretQueue:[],relicReady:false,runRelics:{},routeHistory:[],lastWin:null,lastPrize:undefined,relicMessage:''});
   resetRelics53();
-  const start=endless&&!fairRide&&profile.randomStart&&profile.expedition.cycle>=2?tourShuffle53(G.remaining)[0]:0;
+  const start=weekly56?weeklyRoute56(G.week53)[0]:practice56?Math.min(7,drill56.boss):endless&&!fairRide&&profile.randomStart&&profile.expedition.cycle>=2?tourShuffle53(G.remaining)[0]:0;
   setRegion53(start);
 }
 function variantFor53(index,cycle){
@@ -54,7 +54,7 @@ function setRegion53(index){
     G.tourLog.cycle=G.cycle;
     if(m.heal)healRider(m.heal,'航路补给');
   }
-  startTide54();resetHazards53();setExpeditionScenery();
+  startTide54();resetHazards53();setExpeditionScenery();resetPact56();
 }
 function seeMonster(id){
   if(!endless||!G.tourLog)return;
@@ -68,6 +68,7 @@ function recordMonster53(h){
   if(h.elite&&G.variant===2)gain(15);
 }
 function countTask53(success){
+  if(weekly56||practice56)return;
   G.questChain=success?G.questChain+1:0;
   if(G.questChain>=3){
     G.questChain=0;
@@ -75,7 +76,7 @@ function countTask53(success){
   }
 }
 function expeditionRune53(){
-  if(!endless||G.secret||G.stage===3||!tourRules.runeMaps.includes(G.map))return;
+  if(weekly56||!endless||G.secret||G.stage===3||!tourRules.runeMaps.includes(G.map))return;
   const due=tourRules.runeSeconds[G.runeStep];
   if(due===undefined||G.roadSeconds<due)return;
   const t=spawnTarget(45);if(!t)return;
@@ -95,6 +96,7 @@ function collectRune53(t){
 }
 function prepareGates53(){
   G.secretQueue=[];
+  if(weekly56||practice56)return;
   if(G.runes>=3)G.secretQueue.push('dragon');
   if(G.goldReady)G.secretQueue.push('gold');
   if(G.cycle>=2&&tourRandom53('secret')<tourRules.shadowChance)G.secretQueue.push('shadow');
@@ -114,6 +116,7 @@ function clearRoad53(){
   G.x=G.dx=G.narrow=G.flightLift=0;G.ifr=2.5;G.toast=0;
 }
 function recordBossStart53(){
+  honorMeet56(bossNumber53());
   G.titanStart=G.elapsed;G.titanHurt=G.wounds;
 }
 function completeBoss53(){
@@ -123,13 +126,17 @@ function completeBoss53(){
   G.times[n]=Math.min(G.times[n]||Infinity,ms);G.tourLog.fastest[n]=G.times[n];
   if(clean){G.flawless++;G.tourLog.perfect[n]++}
   G.lastWin={n,clean,ms,secret:G.secret};
+  honorWin56(n,clean);
+  if(practice56){champion=true;sound('finish');endGame('试炼成功');return}
   if(main){
     // 仅正常关卡推进圈数。按本地图的实际收入计入路线奖金。
     const e=BAY.earn;
     const base=Math.floor((G.elapsed-G.routeStart)/e.timeStep)+G.spoils-G.routeSpoils+e.boss+
       Math.min(Math.floor((G.hits-G.routeHits)/e.hitsStep),Math.floor((G.elapsed-G.routeStart)/e.hitCapSeconds));
     G.routeBonus+=Math.floor(base*region53().coins/100);
+    settlePact56(base);
     G.voyages++;
+    if(weekly56&&G.voyages===3){champion=true;sound('finish');endGame('三岛完赛');return}
     G.strength=1+rankDamage(G.rank)/100;
     upgrade54();
     if(G.voyages%8===0)G.reviewReady54=true;
@@ -139,14 +146,19 @@ function completeBoss53(){
   G.relicReady=true;G.routeWait=true;
   R.rolls=Math.min(offerRules.rerollCap,R.rolls+offerRules.rerollRewardPerBoss);
   queueReward('boss',offerRules.perBossDefeated);
-  healRider(baseRules.afterBoss.heal,'首领补给');
-  G.shield=baseRules.afterBoss.shield;R.shieldTime=0;G.nitro=G.maxNitro;gain(baseRules.afterBoss.addEnergy);
+  G.provision56=main&&G.voyages>8;
+  if(!G.provision56){
+    healRider(baseRules.afterBoss.heal,'首领补给');
+    G.shield=baseRules.afterBoss.shield;R.shieldTime=0;
+  }
+  G.nitro=G.maxNitro;gain(baseRules.afterBoss.addEnergy);
   rememberRun();sound('finish');
   if(R.pending.length)startChoices();else afterDraft53();
 }
 function afterDraft53(){
   if(!G.routeWait)return false;
   if(G.reviewReady54){G.reviewReady54=false;showReview54();return true}
+  if(G.provision56){G.provision56=false;provision56();return true}
   if(G.relicReady){
     G.relicReady=false;
     offerRelics53();
@@ -154,7 +166,7 @@ function afterDraft53(){
   return true;
 }
 function enterPassage53(key){
-  clearRoad53();startTide54();G.secret=key;G.routeWait=false;G.stage=key==='gold'?0:3;
+  clearRoad53();startTide54();G.secret=key;resetPact56();G.routeWait=false;G.stage=key==='gold'?0:3;
   resetHazards53();setExpeditionScenery();G.bossDrop=G.elapsed+3;
   if(key==='gold'){
     G.tourLog.gold++;G.secretTime=tourRules.goldSeconds;G.treasureAt=0;

@@ -22,7 +22,7 @@ function visualForm54(){
 }
 function coreGoal54(){
   if(!endless)return baseRules.coreCost[G.level-1]??baseRules.coresPerOverdrive;
-  return arsenal54.weapons[G.level]?.cores??arsenal54.overdrive.cores;
+  return arsenal54.weapons[G.level]?.cores??(legendKit56.cost()||arsenal54.overdrive.cores);
 }
 function resetPower54(){
   G.totalDamage54=G.peakDamage54=0;G.sources54={};
@@ -48,7 +48,9 @@ function upgrade54(){
   if(G.level!==before){
     pop('Lv.'+G.level+' '+arsenal54.weapons[G.level-1].name,'#9dffff',.44);
     if(endless&&G.level>5)burst(G.x,1.1,-1,3.7,0x69eaff);
+    if(legendKit56.full())say('十级专精已开放 · 暂停选取或等本圈奖励',3);
   }
+  if(endless&&G.level===cap&&legendKit56.bank())return;
   // 一次只用一组。最后一次突破多余的核心，在上一轮双倍伤害到期后继续触发。
   if(G.level===cap&&G.cores>=coreGoal54()&&(!endless||!G.overdrive)){
     G.cores-=coreGoal54();
@@ -60,7 +62,8 @@ const sourceNames54={
   gun:'主炮',riderCopy:'骑手分身',blast:'溅射',chain:'电弧',skill:'技能',evolution:'技能进化',
   duck:'小鸭',relic:'遗物',powder:'炸药桶',pulse54:'深海脉冲',storm54:'雷霆连锁',
   aurora54:'极光穿甲',rail54:'轨道束',tide54:'潮汐爆破',dash54:'疾风反击',twins54:'双炮齐射',
-  crown54:'海神怒潮',sky54:'天空空袭',awaken54:'觉醒'
+  crown54:'海神怒潮',sky54:'天空空袭',awaken54:'觉醒',
+  spec56:'雷霆弹幕',storm56:'闪避雷暴',resonance56:'遗物共鸣'
 };
 // 控制面板已有独立主炮数值行。其他使用方可传 true 一并生成这段数值。
 function powerSummary54(includeStats=false){
@@ -81,7 +84,7 @@ function powerSummary54(includeStats=false){
     (up?'<p>下一形态 · 通关 '+up.bosses+' 圈后成为'+up.name+'。</p>':'')+
     (next?'<p>'+next.name+' · 核心 '+G.cores+'/'+next.cores+
       (next.bosses?'，主线 '+G.voyages+'/'+next.bosses+' 圈。提前收集的核心会保留。':'。')+'</p>':
-      '<p>每 '+coreGoal54()+' 枚核心触发 '+arsenal54.overdrive.seconds+' 秒双倍伤害。已存 '+G.cores+' 枚。</p>')+
+      '<p>'+legendCoreLabel56()+' · 已存 '+G.cores+' 枚核心。'+(legendKit56.full()?'在深潮契约中调整核心用途。':'每 '+coreGoal54()+' 枚触发 '+arsenal54.overdrive.seconds+' 秒双倍伤害。')+'</p>')+
     gunInfo.join('')+'<h3>累计伤害 '+fmt(G.totalDamage54)+' · 最高一秒 '+fmt(G.peakDamage54)+'</h3>'+
     '<p>'+(parts.join('　')||'尚未造成伤害')+'</p>';
 }
@@ -105,7 +108,7 @@ function recordDamage54(q,lost,source,critical,weak,element,u,v){
   if(!(u>=-.03&&u<=1.03&&v>=-.08&&v<=1.08))return;
   const kind=critical?'crit':weak?'weak':
     element==='ice'||source==='pulse54'||q.ref?.ice>0?'ice':
-    element==='bolt'||['chain','storm54','twins54'].includes(source)?'bolt':
+    element==='bolt'||['chain','storm54','twins54','storm56','spec56'].includes(source)?'bolt':
     source==='tide54'||source==='crown54'?'tide':'normal';
   const tags=p.labels,who=q.ref||q.part||B;
   for(let i=tags.length-1;i>=0;i--){
@@ -166,7 +169,7 @@ function picked54(list,cap){
 function autoAim54(range,cap){
   const start=pilot();
   const choices=shootables().filter(q=>q.type!=='target'&&q.p.z<-.16&&q.p.distanceTo(start)<=range+q.r);
-  choices.sort((a,b)=>enemyOrder(a)-enemyOrder(b)||b.p.z-a.p.z);
+  choices.sort((a,b)=>Number(legendKit56.marked(b))-Number(legendKit56.marked(a))||enemyOrder(a)-enemyOrder(b)||b.p.z-a.p.z);
   return picked54(choices,cap);
 }
 function formVolley54(type){
@@ -198,6 +201,7 @@ function formVolley54(type){
 }
 function dashPower54(){
   if(!endless||G.state!=='race')return;
+  legendKit56.perfect();
   const form=combatForm54();
   for(const i of [1,6])if(form>=i&&powerReady54('dash'+i)&&formVolley54(i)){
     armPower54('dash'+i,arsenal54.forms[i].cooldown);
@@ -208,6 +212,8 @@ function transformPower54(){
 }
 function powerTick54(dt){
   if(!endless||G.state!=='race')return;
+  legendTick56(dt);
+  if(G.state!=='race')return;
   const p=powerClock54,form=combatForm54();
   if(p.last!==G.voyages){
     p.last=G.voyages;
@@ -216,7 +222,8 @@ function powerTick54(dt){
       p.form=form;pop('形态进阶 · '+form54(),'#ffe56c',.32);
       sound('gold');
     }
-  }else if(G.level===arsenal54.weapons.length&&!G.overdrive&&G.cores>=coreGoal54())upgrade54();
+  }else if(G.level===arsenal54.weapons.length&&!G.overdrive&&G.cores>=coreGoal54()&&
+    (!legendKit56.full()||legendKit56.planned()))upgrade54();
   p.flash=Math.max(0,p.flash-dt);
   if(form>=3&&powerReady54('twins')&&!G.frozen54&&G.secret!=='gold'){
     armPower54('twins',formVolley54(3)?arsenal54.forms[3].cooldown:.21);
@@ -254,7 +261,7 @@ function firePower54(shot,origin,choices,main){
         if(d<dist){next=q;dist=d}
       }
       if(!next)break;
-      if(!i)armPower54(7,w.cooldown);
+      if(!i)armPower54(7,w.cooldown*legendKit56.bonus('tempest'));
       used.add(next.type==='boss'?B:next.ref);
       if(dist<.12)tracer(origin,project(next.p),'bolt',1.55);
       else chainBeam(at,next.p,'bolt',1.64);
@@ -279,9 +286,10 @@ function firePower54(shot,origin,choices,main){
       ndc.set(x*2/W-1,1-y*2/H);ray.setFromCamera(ndc,view);
       center=ray.ray.at(22,new V());
     }
-    const area=picked54(choices.filter(q=>q.p.distanceTo(center)<=w.radius+q.r*.45),w.targets);
+    const radius=w.radius*legendKit56.radius();
+    const area=picked54(choices.filter(q=>q.p.distanceTo(center)<=radius+q.r*.45),w.targets);
     armPower54(10,w.cooldown);
-    burst(center.x,center.y,center.z,w.radius,0x4efff9);
+    burst(center.x,center.y,center.z,radius,0x4efff9);
     sparkMark(center,0xffea93,3.4);
     for(const q of area){
       chainBeam(center,q.p,'ice',1.23);damage(q,w.power,'tide54');

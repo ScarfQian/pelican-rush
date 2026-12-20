@@ -18,7 +18,8 @@ const routeHazards53=(()=>{
   function itinerary54(){
     const all=CONFIG.events[G.map],pool=tourShuffle53(all.filter(e=>!e.world),'events');
     const trial=pool.find(e=>e.kind==='trial'),prizes=pool.filter(e=>e.kind==='reward');
-    const attacks=pool.filter(e=>e.kind==='danger'),storm=all.find(e=>e.world&&world54()>=e.world);
+    const depth=raidDepth56();
+    const attacks=pool.filter(e=>e.kind==='danger'),storm=all.find(e=>e.world&&(world54()>=e.world||depth>=3));
     const slots=[];
     const slot=(entry,start,end)=>{
       if(entry)slots.push({entry,start:start+tourRandom53('events')*.45,end});
@@ -37,7 +38,8 @@ const routeHazards53=(()=>{
     }
     if(G.map!==7)slot(prizes.shift(),52.2,63.8);
     const challenge=storm||attacks.shift()||prizes.shift();
-    const swap=G.variant===2&&late>=91&&challenge;
+    // 高潮位把本岛灾害放到中段第一槽，让下一波有完整的预告时间。保留另一槽的标志事件。
+    const swap=depth>=3&&storm||G.variant===2&&late>=91&&challenge;
     slot(swap?challenge:signature,65.45,76.8);
     const second=swap?signature:challenge;
     // 提前出精英时，中段第二件事挪到精英之后，避开 80 秒的强制换景。
@@ -406,7 +408,7 @@ const routeHazards53=(()=>{
     const {height=1.31,width=1.28,score,follow}=options;
     const heavy=G.surge54===1&&['anchor','icicle','boulder','jet','bolt'].includes(id);
     const m=mark(id,x,seconds,(inside,item)=>{
-      if(!inside||G.air>=height||G.dodge||G.super||G.inv){
+      if(!inside||G.air>=height||G.dodge>.095||G.super||G.inv){
         if(score)stat(score);
         if(!G.super)points(65);
       }else if(id==='emp'){
@@ -453,7 +455,7 @@ const routeHazards53=(()=>{
   function lightGate(x,seconds=2.17,moving=false,rescue=false){
     mark('beacon',x,seconds,inside=>{
       if(!inside)return;
-      illuminateRoad(road.config.litSeconds);stat('beacons');gain(7);
+      illuminateRoad(road.config.litSeconds);stat('beacons');pactEvent56('beacons');gain(7);
       burst(G.x,.25,-1,3.3,0x74ffdb);pop('灯塔照明 · 幽灵显形','#84ffea',.41);
     },{rescue,width:1.56,offer:'beacons',follow:moving?t=>mix(-x,x,ease(t/.68)):null});
     hint(laneName(x)+'道灯标 · 显形解咒',seconds,'reward');
@@ -462,7 +464,7 @@ const routeHazards53=(()=>{
     mark('purify54',x,seconds,inside=>{
       if(!inside)return;
       const sick=G.poison54>0;
-      G.poison54=0;refill(12);
+      G.poison54=0;pactEvent56('wash');refill(12);
       burst(G.x,1,-1,2.5,0x64ffb0);
       pop(sick?'水幕净化 · 已解毒':'穿过水幕 · 氮气 +12','#91ffce',.42);
     },{rescue,width:road.config.washWidth});
@@ -487,6 +489,7 @@ const routeHazards53=(()=>{
       const jumped=G.air>=cfg.waveHeight;
       if(!inside&&!jumped){if(!practice)hit54(item,'白浪拍击');return}
       if(jumped)cleanJump(item);
+      pactEvent56('surf');
       refill(cfg.surfNitro);points(jumped?180:95);
       burst(G.x,.36,-1,2.7,0x6ceaff);
       pop(jumped?'跃浪成功':'穿浪成功','#acfaff',.43);
@@ -523,14 +526,14 @@ const routeHazards53=(()=>{
   }
   function heatPatch(x,seconds=2.08){
     mark('heat',x,seconds,inside=>{
-      if(inside&&G.air<.53&&!G.dodge&&!G.super&&!G.inv){
+      if(inside&&G.air<.53&&!(G.dodge>.095)&&!G.super&&!G.inv){
         road.heat=Math.min(100,road.heat+32);hint('踩到熔岩 · 热量 +32',1.4,'danger');
       }
     },{risk:true});
   }
   function quicksand(x,practice=false){
     mark('sink',x,2.12,inside=>{
-      if(inside&&G.air<.22&&!G.dodge&&!G.inv&&!G.super){
+      if(inside&&G.air<.22&&!(G.dodge>.095)&&!G.inv&&!G.super){
         if(!practice){road.shallow=1.68;hint('流沙 · 跳跃脱困',1.68,'danger')}
       }else{stat('clearSand');refill(6)}
     },{risk:!practice,width:1.5,offer:'clearSand'});
@@ -594,7 +597,7 @@ const routeHazards53=(()=>{
     s.flightIndex++;
     mark('air54',x,1.96,inside=>{
       if(!s.training||!inside||abs(G.air-alt)>1.32)return;
-      s.ringHits++;points(190);gain(5);refill(9);
+      s.ringHits++;pactEvent56('rings');points(190);gain(5);refill(9);
       burst(G.x,G.air+1.2,-1,2.4,0x79faff);sound('loot');
     },{width:1.5,y:alt+1.48,flight54:true,alt});
     goldTarget(x,()=>gain(3),alt+1.53);
@@ -686,7 +689,7 @@ const routeHazards53=(()=>{
         G.skid=.19;
       }else if(!brake){
         if(s.skate>=1&&free){
-          stat('drifts');G.tailwind=Math.max(G.tailwind,1.68);refill(26);
+          stat('drifts');pactEvent56('drift');G.tailwind=Math.max(G.tailwind,1.68);refill(26);
           gain(8);points(160);sound('wing');pop('漂移加速 · 氮气 +26','#82faff',.4);
         }
         s.skate=0;
@@ -754,7 +757,7 @@ const routeHazards53=(()=>{
     if(id==='blizzard'||id==='thunder'||id==='twister'||id==='eruption')storm=1;
     if(id==='dust'||id==='blizzard')fog=.77;
     s.disaster=approach(s.disaster,e?.world&&e.started?1:0,4.6,dt);
-    if(world54()>=3){
+    if(world54()>=3||raidDepth56()>=3&&e?.world){
       const gust=.5+.5*sin(G.roadSeconds*.71);
       if(G.variant===1)storm=Math.max(storm,.3+.32*gust);
       if(G.variant===2&&!G.lit)fog=Math.max(fog,.19+.21*gust);
@@ -778,10 +781,16 @@ const routeHazards53=(()=>{
         if(h.visibleUntil>0||G.lit&&h.live){s.seen.add(h);stat('revealed')}
       }
       if(G.map===5&&h.bolt53==='rocket'){
-        s.seen.add(h);offer('rockets');watch(h,()=>stat('rockets'));
+        s.seen.add(h);offer('rockets');watch(h,()=>{
+          stat('rockets');
+          if(Math.round(G.v*3.6)>=pactRules56.speedKmh)pactEvent56('rockets');
+        });
       }
       if(G.map===1&&h.bolt53==='sting'||G.map===3&&h.bolt53==='magma'){
-        s.seen.add(h);offer('intercepts');watch(h,()=>{stat('intercepts');refill(7)});
+        s.seen.add(h);offer('intercepts');watch(h,()=>{
+          stat('intercepts');refill(7);
+          pactEvent56(h.bolt53==='sting'?'stings':'meteors');
+        });
       }
       if(G.map===0&&(h.kind==='crab'||h.kind==='goldCrab')){
         s.seen.add(h);offer('crabs');
@@ -810,7 +819,7 @@ const routeHazards53=(()=>{
       if(poolPoint(h).distanceTo(origin)<=radius&&desertHit54(h,barrel?'powder':'seal54'))kills++;
     }
     if(!kills)return;
-    if(barrel)stat('blasted',kills);
+    if(barrel){stat('blasted',kills);pactEvent56('blasted',kills)}
     else refill(6*kills);
     pop((barrel?'炸桶击败':'金印击败')+' ×'+kills,'#ffea89',.38);
   }
@@ -842,18 +851,28 @@ const routeHazards53=(()=>{
     const h=actor('barrel',x,d,{kind:'powder53',cy:.86,w:.85,passed:support,
       family54:road.volley,cost54:1},!support);
     h.o.scale.setScalar(1.18);
-    watch(h,can=>detonate54(can.x,can.d,road.config.barrelRadius,true));
+    watch(h,can=>{
+      pactEvent56('barrels');
+      detonate54(can.x,can.d,road.config.barrelRadius,true);
+    });
     if(!support)visitor('scorpion',x+(x>0?-2.3:2.3),d+3.85,{dv:.6});
     hint('远射红桶 · 爆破敌群',2.46,'trial');
   }
   function supportBarrel54(){
     const s=road;
-    if(G.map!==4||G.stage!==1||G.roadSeconds>=77||s.barrels>=4||s.stats.blasted>=3)return;
+    if(G.map!==4)return;
+    // 原委托保留中段四次支援桶。若契约未完成，首尾段再各给一次只可射击的桶。
+    const extra=G.stage!==1;
+    if(extra){
+      if(s.extraBarrel56===G.stage||G.roadSeconds>=phaseEnds55()[5]-3||
+        !needPact56('blasted')||s.event||baySupply||danger())return;
+    }else if(G.roadSeconds>=77||s.barrels>=4||s.stats.blasted>=3)return;
     if(s.actors.some(h=>h.live&&h.d>0&&h.kind==='powder53'))return;
     const near=hazards.find(h=>h.live&&!h.passed&&!h.elite&&h.spec?.map===4&&
       h.d>=17&&h.d<=40&&!h.pairedBarrel54);
     if(!near)return;
-    near.pairedBarrel54=true;s.barrels++;
+    near.pairedBarrel54=true;
+    if(extra)s.extraBarrel56=G.stage;else s.barrels++;
     powder(clamp(near.x+(near.x>0?-1.9:1.9),-3.2,3.2),near.d-1.38,true);
   }
   function driftRing(x){
@@ -867,6 +886,7 @@ const routeHazards53=(()=>{
   function gateFlight(x,seconds=2.3){
     mark('glide',x,seconds,inside=>{
       if(!inside||!G.gliding)return;
+      pactEvent56('rings');
       G.vy=Math.max(G.vy,2.91);gain(8);points(160);refill(11);
       burst(G.x,G.air,-.48,2.5,0x8afaff);pop('上升气流','#bffffd',.41);
     },{width:1.67,y:1.4});
@@ -1273,6 +1293,7 @@ const routeHazards53=(()=>{
     if(e.won||e.t>=e.seconds||G.roadSeconds>=e.end){
       if(e.won)hint(e.name+' · 宝箱到手',1.58,'reward');
       else if(e.kind==='trial')hint('挑战结束 · 继续骑行',1.55);
+      if(e.world&&e.started&&e.n>0)afterDisaster56();
       s.event=null;s.next=G.roadSeconds+.52;
       return;
     }
@@ -1298,11 +1319,26 @@ const routeHazards53=(()=>{
     e.next=e.t+gap*(G.surge54===2&&e.kind==='reward'?2:1);
   }
 
+  // 拦截训练沿用真实弹体和击破回调。未打碎则飞离，不会扣血或施加异常。
+  function pactDrill56(x){
+    const style=G.map===1?'sting':G.map===3?'magma':G.map===5?'rocket':'';
+    const key=style==='sting'?'stings':style==='magma'?'meteors':'rockets';
+    if(!style||!needPact56(key)||fieldCount54(true)||raidRecovering()||G.frozen54||
+       G.roadSeconds+2.8>=phaseEnds55()[road.phase])return;
+    const height=style==='magma'?4.6:2.25;
+    const h=actor('bolt53:'+style,x,clamp(G.v*2.65,22,41),{
+      raid:true,bolt53:style,drill56:true,passed:true,cy:0,y:height,startY:height,
+      duration:2.65,toX:lane(),track:0,cost54:1
+    },false);
+    h.hp=h.max=1;
+    if(style==='rocket')refill(14);
+  }
   // 练习和补给不造成伤害，也不重复发放普通补给。成功通过仍计入原赛段委托。
   function lesson54(now){
     const s=road,first=s.phase===0,start=first?3.8:51.1;
     if(G.map===7&&!first||now<start||now<s.next||s.phaseSerial>=3||baySupply||protectedRoad())return;
     const i=s.phaseSerial,x=i===0?0:i===1?-2.55:2.55;
+    if(!first||i===2)pactDrill56(x);
     if(first){
       switch(G.map){
         case 0:
@@ -1321,8 +1357,10 @@ const routeHazards53=(()=>{
       switch(G.map){
         case 0:
           for(let j=0;j<4;j++)loot('fish',x,16+j*2.24);
+          if(i===2&&needPact56('surfKills'))breaker54(x,true);
           break;
         case 1:case 5:
+          if(G.map===1&&!i&&needPact56('wash'))purify54(x);
           if(s.event?.id!=='maglev'&&!hazards.some(h=>h.live&&!h.passed&&h.kind==='ramp'&&h.d>3))ramp(x);
           break;
         case 2:iceWall54(x,true);break;
@@ -1332,7 +1370,7 @@ const routeHazards53=(()=>{
           if(i===1)lightGate(0);
           else{
             mark('anchor',x,2.2,inside=>{
-              if(!inside||G.air>=2.44||G.dodge){stat('dodged');refill(9)}
+              if(!inside||G.air>=2.44||G.dodge>.095){stat('dodged');refill(9)}
             },{width:1.61,y:1.35,offer:'dodged'});
             hint('练习 · 绕开'+laneName(x)+'道船锚',2.2,'info');
           }
@@ -1377,6 +1415,7 @@ const routeHazards53=(()=>{
       }
     }
     if(!battle54(phase)||busy||elite||now<s.next||s.guard>0||raidRecovering())return;
+    if(G.reefWave54?.stormUntil56>now||G.reefWave54?.pair55?.support)return;
     const until=Math.min((G.stage+1)*baseRules.stageSeconds,phaseEnds55()[phase],
       s.slots[s.slot]?.start??routeLength);
     if(until-now<3.07)return;

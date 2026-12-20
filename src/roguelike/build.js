@@ -15,7 +15,7 @@ function clearBuild(){
     // 觉醒单独保存，不把路线或改选计入基础技能等级和联网进化数组。
     awake54:{active:{},switched:{},next:{},groups:[],base:[],focus:'',last:'',
       waves:[],guard:'',shieldAt:0,frostCount:0,ambush:null,gunStamp:-1,probe:0},
-    selected:-1,commit:false,waitForBoss:false,auto55:false,autoCount55:0,lastAuto55:null
+    selected:-1,commit:false,waitForBoss:false,defer56:false,auto55:false,autoCount55:0,lastAuto55:null
   };
 }
 clearBuild();
@@ -50,7 +50,7 @@ function openRoutes(id){
 }
 // 预览与提交都调用该函数。等级优先，同级按获取次序和 ID 决定。
 function nextPair(id){
-  if(R.evolved.length>=buildRules.maxEvolutions||level(id)+buildRules.levelPerPick<buildRules.levelForEachIngredient)return null;
+  if(R.evolved.length>=pairs56()||level(id)+buildRules.levelPerPick<buildRules.levelForEachIngredient)return null;
   const eligible=openRoutes(id).filter(r=>level(partner(r,id))>=buildRules.levelForEachIngredient);
   return eligible.sort((a,b)=>{
     const x=partner(a,id),y=partner(b,id);
@@ -60,13 +60,15 @@ function nextPair(id){
 function hasPartner(id){
   return openRoutes(id).some(r=>level(partner(r,id))>0);
 }
+const slots56=()=>weekly56?4:buildRules.slots;
+const pairs56=()=>weekly56?2:buildRules.maxEvolutions;
 function baseCandidates(){
   const count=R.order.length;
-  const lastChance=count===buildRules.slots-1&&!R.evolved.length&&!R.order.some(hasPartner);
+  const lastChance=count===slots56()-1&&!R.evolved.length&&!R.order.some(hasPartner);
   return skillList.filter(s=>level(s.id)?level(s.id)<buildRules.maxLevel:
-    count<buildRules.slots&&(!lastChance||hasPartner(s.id)));
+    count<slots56()&&(!lastChance||hasPartner(s.id)));
 }
-function chooseOffer(remove=[]){
+function chooseOffer(remove=[],automatic=false){
   const picked=[];
   function takeOne(list){
     const pool=list.filter(s=>!picked.includes(s));
@@ -107,7 +109,7 @@ function chooseOffer(remove=[]){
       }
     }
   }
-  return awakeKit54.offer(shuffleCards(picked),remove);
+  return automatic?shuffleCards(picked):awakeKit54.offer(shuffleCards(picked),remove);
 }
 function mayReroll(){
   if(R.rolls<=0)return false;
@@ -140,8 +142,8 @@ function applyCard(s){
 function autoPicks55(){
   if(!R.auto55||!R.pending.length||baseCandidates().length)return 0;
   let done=0;
-  while(R.pending.length&&R.pending[0]!=='start'&&!R.evolved.some(pair=>awakeKit54.candidates(pair).length)){
-    const card=chooseOffer()[0];
+  while(R.pending.length&&R.pending[0]!=='start'&&!R.evolved.some(pair=>awakeKit54.candidates(pair).length&&(!R.defer56||!awakeKit54.active(pair)))){
+    const card=chooseOffer([],true)[0];
     if(!card?.halfAt)break;
     applyCard(card);R.pending.shift();
     R.lastAuto55={name:card.name,count:R.masteries[card.id],until:G.elapsed+3};

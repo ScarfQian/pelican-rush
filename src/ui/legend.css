@@ -1,0 +1,41 @@
+/* 深潮契约沿用暂停页的海湾色板，战斗中的标记和切换沿用状态区锚点。 */
+#legendDock56{display:flex;flex-wrap:wrap;gap:.35em;max-width:min(38vw,285px);z-index:2}
+#legendDock56 button{display:inline-flex;align-items:center;gap:.36em;background:#113d5c;color:#f5feff;
+  border:1.5px solid #73eaf4;border-radius:14px;padding:.36em .62em;line-height:1.25;pointer-events:auto;
+  touch-action:manipulation;font-weight:800;font-size:.93em;cursor:pointer;font-variant-numeric:tabular-nums}
+#legendDock56 button:first-child{border-color:#ffbf76}
+#legendDock56 kbd{color:#ffeb8b;font-weight:900;font-size:.95em}
+#legendDock56 button:disabled{color:#bdd1de;border-color:#9fbfd1;background:#21394fd9;cursor:default}
+.touch #legendDock56 button{min-height:36px;min-width:58px;justify-content:center}
+.touch #legendDock56 kbd{display:none}
+#legendMark56{position:absolute;pointer-events:none;box-sizing:border-box;border:2px solid #ff783c;
+  width:clamp(28px,5.5vmin,54px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);
+  border-radius:25% 3%;box-shadow:0 0 0 2px #3a1524a6,inset 0 0 0 2px #ffd089b3}
+#legendMark56::before,#legendMark56::after{content:"";position:absolute;inset:-6px;background:none;
+  border-top:3px solid #ffed9c;border-left:3px solid #ffed9c;clip-path:inset(0 72% 72% 0)}
+#legendMark56::after{transform:rotate(180deg)}
+.legendPanel56{background:#e5f6ff;color:#174565;line-height:1.5;margin:14px 0;padding:14px;
+  border-radius:18px;text-align:left;overflow-wrap:anywhere;font-size:clamp(13px,1.7vmin,16px)}
+.legendPanel56 h3,.legendPanel56 h4{margin:0 0 6px;line-height:1.35;font-weight:950;color:#0c385e}
+.legendPanel56 h3{font-size:1.2em}
+.legendPanel56 h4{font-size:1.03em;border-top:1px solid #b4d5e6;padding-top:10px;margin-top:12px}
+.legendPanel56 p{margin:5px 0;color:inherit;font-size:.95em}
+.legendPanel56 details{margin-top:10px}
+.legendPanel56 summary{cursor:pointer;color:#16638f;font-weight:850}
+.legendPanel56 details>div{padding:8px 0;border-top:1px solid #c4deea}
+.legendPanel56 small{display:block;font-size:.93em;margin-top:3px;line-height:1.5}
+.legendSelect56,.legendSwitch56{display:grid;gap:7px;margin-top:9px}
+.legendSwitch56{grid-template-columns:repeat(2,minmax(0,1fr))}
+.legendPanel56 button{display:block;width:100%;min-height:42px;white-space:normal;color:#14405e;background:#fff;
+  border:2px solid #a3d3eb;padding:9px 11px;border-radius:13px;cursor:pointer;text-align:left;
+  font-family:inherit;font-size:inherit;font-weight:700;line-height:1.45;touch-action:manipulation}
+.legendPanel56 button em{float:right;font-size:.89em;margin-left:.55em;font-style:normal}
+.legendPanel56 button[aria-pressed=true]{background:#0b5272;border-color:#20a1b8;color:#fff}
+.legendPanel56 button[aria-pressed=true] em{color:#ffea8c}
+.legendPanel56 button:disabled{opacity:.68;cursor:default}
+.legendPanel56 button:focus-visible,#legendDock56 button:focus-visible{outline:3px solid #ffb230;outline-offset:2px}
+@media(max-width:430px){.legendSwitch56{grid-template-columns:1fr}#legendDock56{max-width:42vw;font-size:11px}}
+@media(max-height:480px) and (orientation:landscape){
+  #legendDock56{font-size:11px;gap:4px}
+  .touch #legendDock56 button{min-height:30px;min-width:54px}
+}
