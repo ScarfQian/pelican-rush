@@ -13,7 +13,7 @@ ASSETS = ROOT / 'assets'
 CONFIG = ROOT / 'config'
 MODULES = (
     'render/scene', 'render/rider', 'render/coast', 'render/track', 'render/cockpit',
-    'combat/targets', 'roguelike/build', 'game/state', 'bay/profile', 'render/models', 'game/events',
+    'combat/targets', 'roguelike/build', 'game/state', 'game/impact', 'game/jump', 'bay/profile', 'render/models', 'game/events',
     'combat/boss', 'render/camera', 'combat/weapons', 'render/effects',
     'roguelike/combat', 'render/skills', 'render/garage', 'ui/controls', 'ui/hud', 'ui/selection',
     'expedition/journey', 'expedition/choice', 'roguelike/relics',
@@ -130,11 +130,11 @@ def assemble(data, league):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.3.1，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.3.2，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
     parser.add_argument('--publish-files', action='store_true', help='同时更新网站游戏和排行榜资源')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-群岛远征-V5.3.1.html')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-群岛远征-V5.3.2.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:

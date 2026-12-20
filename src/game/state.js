@@ -61,13 +61,13 @@ function grow(dt){
   if(previous+levels>baseRules.weaponCap)gain(baseRules.energyAtAutoCap*(previous+levels-baseRules.weaponCap));
   sound('gold');
 }
-const timerKeys=['overdrive','rankFx','bumpGuard','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
+const timerKeys=['overdrive','rankFx','land','jumpQueue','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
 function initRun(){
   cleanBattle();clearBuild();updateBar();
   Object.assign(G,{state:'race',v:8,dx:0,x:0,time:endless?0:quick?60:180,elapsed:0,
     rank:0,strength:1,cadence:1,pressure:0,roadSeconds:0,voyages:0,score:0,combo:0,longest:0,hits:0,shots:0,comboLife:0,
     chase:false,aimX:0,aimY:0,yaw:0,pitch:0,recoil:0,hit:0,flash:0,wait:0,fire:false,steer:0,throttle:0,toast:0,
-    cores:0,elites:0,lastHitTime:-100,wounds:0,lastWound:'',defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,autoGlide:false,grounded:true,
+    cores:0,elites:0,lastHitTime:-100,lastHealTime:-100,wounds:0,lastWound:'',healed:0,blocks:0,impact:null,prevX:0,prevAir:0,defeated:0,hp:endless?baseRules.startHp:5,level:1,energy:0,nitro:100,air:0,vy:0,gliding:false,glided:false,glideArmed:false,glideLeft:0,grounded:true,clearedJump:false,jumpWounds:0,landForce:0,
     stage:0,narrow:0,shield:0,pet:false,petWait:0,fish:0,usedFish:0,kills:0,charge:0,charging:false,boosting:false,
     fxMode:'',stat:'',lastFire:0,spin:0,spinTotal:0,trick:false,land:0,
     serial:0,distance:0,spawn:10,nextWall:42,nextLoot:3,dropIdx:0,obIdx:0,skyStart:-9999,fork:-9999,
@@ -126,7 +126,7 @@ function raiseLevel(){
 function transform(){
   if(G.state!=='race'||G.super||G.energy<100)return;
   G.super=G.superDuration;G.ultCount++;G.energy=0;G.ultFlash=.7;G.ifr=0;G.inked=G.slip=G.claw=0;
-  G.gliding=G.glided=false;G.vy=0;G.trick=false;G.saved=0;
+  resetAir();G.saved=0;
   warn('超级鹈鹕 · 海神炮',1.56,false,'feather');sound('gold');musicNext=0;
   burst(0,2.1,-1,3.7,0xffdb29);
 }
@@ -138,18 +138,18 @@ function take(kind){
   if(kind==='fish'){fishCredit();G.fish++;G.caught++;gain(6+boostOf('feast'));points(35);
     G.nitro=Math.min(G.maxNitro,G.nitro+6+relicPower53('surge'));
     if(relicPower53('nectar')&&++G.relicFish>=relicPower53('nectar')){
-      G.relicFish=0;G.hp=Math.min(G.maxHp,G.hp+1);pop('翡翠花蜜 · 回复','#82ffbd');
+      G.relicFish=0;healRider(1,'翡翠花蜜');
     }
     return;
   }
   if(kind==='box')return take(pick(premium));
   if(kind==='feather'){
-    if(G.super){pop('彩虹羽毛 +'+points(300),'#ffe676');return}
+    if(G.super||G.inv){pop('彩虹羽毛 +'+points(300),'#ffe676');return}
     G.energy=100;transform();return;
   }
   if(kind==='core'){raiseLevel();return}
-  if(kind==='shield'){G.shield=1;R.shieldTime=0}
-  if(kind==='heart'){if(G.hp<G.maxHp)G.hp++;else points(350)}
+  if(kind==='shield'){G.shield=1;R.shieldTime=0;impactNote('护盾就绪 · 可挡一次','shield');return}
+  if(kind==='heart'){if(!healRider(1,'拾取红心'))pop('满血  +'+points(350),'#ffea67');return}
   if(kind==='clock'){
     if(endless){G.overdrive=baseRules.clockDoubleDamageSeconds;pop('超载 · '+G.overdrive+' 秒双倍伤害','#a5faff');return}
     G.time+=5;
@@ -157,49 +157,17 @@ function take(kind){
   if(kind==='magnet')G.mag=12;
   if(kind==='boost'){G.nitro=G.maxNitro;G.nitroLock=0}
   if(kind==='gem')points(1000);
-  if(kind==='star')G.inv=5;
+  if(kind==='star')G.inv=impactRules.starSeconds;
   if(kind==='duck'){if(G.pet)points(650);G.pet=true}
   if(specials.includes(kind)){G.fxMode=kind;G.special=[8,8,10,6,8][specials.indexOf(kind)]}
   pop(info[0],kind==='gem'?'#67fdff':'#ffea67',.436);
 }
-function hurt(amount,msg,force=false){
-  if(G.ifr||G.super||G.inv||G.saved||G.bossWon||(!force&&G.dodge))return false;
-  if(!amount&&G.bumpGuard)return false;
-  if(amount&&G.shield){G.shield=0;R.shieldTime=0;mirrorVolley();G.ifr=1.25;pop('护盾抵挡','#69f5ff');sound('glass');return false}
-  if(G.state!=='race')return false;
-  if(relicSave53(amount))return false;
-  if(amount>0){R.shieldTime=0;G.wounds+=amount;G.lastWound=msg;G.lastHitTime=G.elapsed}
-  G.hp=Math.max(0,G.hp-amount);G.combo=G.comboLife=0;
-  if(amount)G.ifr=1.22+boostOf('tough');else G.bumpGuard=.55;
-  G.v=Math.max(2.28,G.v*((amount?.26:.52)+boostOf('frame')/100));
-  G.slow=(amount?.85:.45)*(1+boostOf('shocks')/100);
-  G.damage=amount?.62:.31;G.flash=amount?.6:.34;G.jolt=.39;pop(amount?msg+'  −'+amount+' ♥':msg,amount?'#ff6361':'#ffbf60',.56);sound('bump');
-  if(amount)drawHud();
-  if(!G.hp&&!revive53())endGame('体力耗尽');
-  return true;
-}
-function jump(power=0){
-  if(G.state!=='race'||G.super||G.saved)return;
-  if(G.flying){G.flightLift=.4;return}
-  if(G.air>.03&&!power){
-    if(!G.glided&&!G.trick){
-      G.glided=G.gliding=true;G.vy=Math.max(G.vy,-.68);sound('wing');
-    }
-    return;
-  }
-  if(!power&&G.vy>0)return;
-  if(!R.wingActive)R.air=0;
-  R.wingActive=true;
-  G.vy=power||8.89;G.gliding=G.glided=false;G.air=Math.max(G.air,.016);G.skid=G.claw=G.brake=0;
-  if(power){
-    G.trick=true;G.spinTotal=2*power/17.8;G.spin=0;pop('空中翻转！','#fcf975',.36);
-  }
-  sound('jump');
-}
 function dodge(s){
   if(G.state!=='race'||G.dodgeCD||G.saved)return;
+  const nextX=clamp(G.x+3.18*s,-widthAt(0)+.68,widthAt(0)-.68);
+  if(abs(nextX-G.x)<.32)return;
   G.dodge=.275;G.dodgeCD=dodgeCooldown()*(1-relicPower53('edge')/100);G.dodgeDir=s;G.dodgeX=G.x;
-  G.slip=G.claw=G.inked=0;G.dodgeFrom=G.x;G.dodgeTo=clamp(G.x+3.18*s,-widthAt(0)+.68,widthAt(0)-.68);
+  G.slip=G.claw=G.inked=0;G.dodgeFrom=G.x;G.dodgeTo=nextX;
   const near=hazards.some(h=>{
     if(!h.live||h.passed||h.d<=.17||h.ice>0)return false;
     if(h.bolt53||h.kind==='ball'){
@@ -238,30 +206,14 @@ function moveRider(dt){
     G.x=G.lockedLane*clamp(G.x*G.lockedLane,forkWidth+.35,limit);
   }else G.lockedLane=0;
   G.lean=approach(G.lean,clamp((G.x-before)/Math.max(.001,dt),-10,10),10,dt);
+  if(G.jumpQueue&&G.grounded&&G.land<=jumpRules.landingSeconds-jumpRules.rearmSeconds)jump();
   if(G.flying)flight53(dt,throttle);
   else if(G.saved>0){
     const rescue=1-G.saved/1.2;
     G.air=rescue<.36?-.92*sin(PI*rescue/.36):1.46*sin(PI*(rescue-.36)/.64);
     G.vy=0;
   }else if(G.super){G.air=approach(G.air,1.77+.14*sin(sim*4),6,dt);G.vy=0}
-  else if(G.air>0||G.vy>0){
-    G.vy-=dt*(G.gliding?6.3:17.8);
-    if(G.gliding)G.vy=Math.max(-2.28*(1+boostOf('glide')/100),G.vy);
-    G.air+=G.vy*dt;
-    if(G.trick)G.spin+=dt;
-    if(G.air<=0){
-      landAbilities();
-      if(G.glided||G.trick){
-        G.tailwind=1.58;gain(G.trick?14:8);combo();points(G.trick?550:200,true);
-        pop(G.trick?'空翻落地！':'完美落地！','#ffea66',.38);sound('gold');
-      }
-      if(G.trick){
-        G.flips++;if(relicPower53('totem'))forwardPulse(relicPower53('totem'),350,0x88ff62,false);burst(G.x,.19,0,6.33,0x6ffbff);blast(new V(G.x,.56,0),6.33,5);
-      }
-      G.air=G.vy=0;G.gliding=G.trick=G.glided=false;G.land=.18;
-    }
-  }
+  else if(G.air>0||G.vy>0||!G.grounded)airborneStep(dt);
   if(endless&&!G.secret&&G.stage!==3)hazardRide53(dt);
-  G.land=Math.max(0,G.land-dt);
   if(G.charging)G.charge=Math.min(1,G.charge+dt*G.cadence*(1+boostOf('chargeSpeed')/100)*(1+relicPower53('blast')/100)/.94);
 }

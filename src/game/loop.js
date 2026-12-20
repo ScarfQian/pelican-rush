@@ -21,14 +21,18 @@ function drive(frameDt,visualDt=frameDt){
   G.toast-=dt;G.comboLife-=dt;if(G.comboLife<=0)G.combo=0;
   G.wait=Math.max(0,G.wait-dt*G.cadence);G.flash=Math.max(0,G.flash-dt*1.82);
   G.hit=Math.max(0,G.hit-dt);G.recoil*=Math.exp(-18*dt);
-  moveRider(dt);const dz=G.v*dt;
+  G.prevX=G.x;G.prevAir=G.air;
+  moveRider(dt);
+  if(G.state!=='race')return;
+  const dz=G.v*dt;
   G.distance+=dz;travel+=dz;
   if(G.secret==='gold')goldStep53(frameDt,dz);
   else{
     roadStream53(G.stage===3?'titan':'road',()=>progress(dt,dz));
+    if(G.state!=='race')return;
     if(endless&&G.stage!==3&&!G.secret){
       roadStream53('events',()=>hazardStep53(dt,dz));
-      roadStream53('road',expeditionRune53);
+      if(G.state==='race')roadStream53('road',expeditionRune53);
     }
   }
   if(G.state!=='race')return;
@@ -43,6 +47,7 @@ function drive(frameDt,visualDt=frameDt){
   if(draw)roadFrame();
   if(G.chase)updateSun();
   weaponTick(dt,dz);
+  if(G.state!=='race')return;
   abilityFrame(dt,dz);
   if(G.state!=='race')return;
   if(endless)relicStep53(dt);
@@ -91,7 +96,7 @@ function resumeFrames(){
 function interrupt(message){
   const link=$('recover');
   const url=new URL(location.href);
-  url.searchParams.delete('go');url.searchParams.set('v','5.3.1');url.searchParams.set('lite','1');
+  url.searchParams.delete('go');url.searchParams.set('v','5.3.2');url.searchParams.set('lite','1');
   link.href=url.href;
   if(lightStart)link.textContent='重新打开游戏';
   link.hidden=false;
@@ -99,7 +104,7 @@ function interrupt(message){
   $('boot').hidden=false;
 }
 function stopFrame(error){
-  console.error('Pelican Rush V5.3.1',error);
+  console.error('Pelican Rush V5.3.2',error);
   stopped=true;
   G.state='interrupted';release();
   interrupt('画面更新中断，本局已停止。重新打开会返回主菜单，已保存的进度会保留。');

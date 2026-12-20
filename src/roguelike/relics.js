@@ -25,7 +25,9 @@ function equipRelic53(r,replace){
   const tier=G.runRelics[r.id]=(G.runRelics[r.id]||0)+1;
   G.tourLog.relics[r.i]++;
   const delta=relicPower53('heart')-old;
-  G.maxHp+=delta;G.hp=Math.min(G.maxHp,G.hp+Math.max(0,delta));
+  G.maxHp+=delta;
+  if(delta>0)healRider(delta,'深海之心');
+  else G.hp=Math.min(G.hp,G.maxHp);
   if(r.id==='whale')G.shellDue=Math.min(G.shellDue,sim+relicPower53('whale'));
   if(r.id==='arm')G.armDue=sim+1;
   if(replace==='whale')G.shellDue=Infinity;
@@ -68,7 +70,7 @@ function offerRelics53(){
 function relicSave53(amount){
   if(!endless||amount<G.hp)return false;
   if(relicPower53('hour')&&!G.hourSpent){
-    G.hourSpent=true;G.ifr=relicPower53('hour');pop('黄金沙漏 · 抵挡致命伤','#ffd35b');sound('glass');return true;
+    G.hourSpent=true;G.ifr=relicPower53('hour');impactNote('黄金沙漏 · 挡下致命伤','shield',1.5);sound('glass');return true;
   }
   return false;
 }

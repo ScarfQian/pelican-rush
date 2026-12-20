@@ -184,9 +184,9 @@ function inkStep53(){
   inkTag53.rotation.y=yawAt(3);
   inkTag53.scale.x=shot.r;
   if(u<1)return;
-  if(abs(G.x-shot.x)<shot.r&&G.air<1.55&&!G.super&&!G.inv&&!G.dodge&&!G.ifr){
+  if(abs(G.x-shot.x)<shot.r&&G.air<1.55&&hurt(1,'章鱼墨弹')&&G.state==='race'){
     G.inked=shot.weak?1.1:2.29;
-    say('墨汁遮挡 · 横闪清除',1.41);sound('bump');
+    say('墨汁遮挡 · 横闪清除',1.41);
   }
   inkSplash53.visible=inkTag53.visible=false;B.ink=null;
 }
@@ -205,6 +205,7 @@ function bossStep(dt){
   boss.position.set(G.x*.36+1.48*sin(t*.621),.31*sin(t*2.13),-18.5-13*(1-ease(t/2.1)));
   octopusPose53(octopus53,t,true);
   inkStep53();
+  if(G.state!=='race')return;
   if(exposed())tideStep(dt);
   else if(t>=B.next&&!raidRecovering()){
     const attack=B.attacks++%4,weak=tentacles[attack].life<=0;

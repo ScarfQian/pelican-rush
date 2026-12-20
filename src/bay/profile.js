@@ -169,7 +169,7 @@ function beginBayRide(){
   G.maxHp=(endless?baseRules.maxHp:5)+boostOf('vitality')+(isRider(4)?2:0);
   G.hp=(endless?baseRules.startHp:5)+boostOf('vitality')+(isRider(4)?2:0);
   G.maxNitro=100+boostOf('tank');G.nitro=G.maxNitro;
-  G.energy=boostOf('energy');G.superDuration=10+boostOf('transform');
+  G.energy=boostOf('energy');G.superDuration=impactRules.transformSeconds+boostOf('transform');
   G.spoils=0;G.caught=0;G.tally=null;G.retired=false;
   if(endless&&isRider(0))R.rolls=Math.min(offerRules.rerollCap,R.rolls+1);
 }

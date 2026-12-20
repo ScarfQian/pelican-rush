@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#39bfea">
-<title>鹈鹕飞骑 V5.3.1 · 群岛远征 | PELICAN RUSH</title>
+<title>鹈鹕飞骑 V5.3.2 · 群岛远征 | PELICAN RUSH</title>
 <style>
 {{STYLE}}
 </style>
@@ -67,11 +67,12 @@
 <section id="hud" class="layer" hidden aria-label="比赛信息">
   <div class="topLeft"><div class="scoreBoard"><svg class="ico" aria-hidden="true"><use href="#ic-target"/></svg><b id="gameScore">0</b></div></div>
   <div class="centerTop"><div id="clock" class="scoreBoard"><svg class="ico" aria-hidden="true"><use href="#ic-timer"/></svg><span id="endlessMark">∞</span><b id="time">0:00</b></div></div>
-  <div id="status"><div id="voyageMeter" hidden></div><div id="hearts"></div><div id="model"></div><div id="rankBox" hidden>
+  <div id="status"><div id="voyageMeter" hidden></div><div id="health"><b id="hpRead"></b><div id="hearts"></div></div><div id="model"></div><div id="rankBox" hidden>
   <div class="line"><strong id="tier">第 1 阶</strong><span id="nextRank">30s 升级</span></div>
   <div id="tempo" class="line"><span id="powerRead">伤害 +0%</span><span id="rateRead">射速 +0%</span></div>
   <div class="meter"><div id="rankBar"></div></div></div><div id="combo" hidden></div></div>
   <div id="place"></div><div id="buffs"></div><div id="bossPanel" hidden><div id="bossName"></div><div class="bar"><i id="bossLife"></i></div></div>
+  <div id="impactNote" role="status" hidden></div><div id="airRead" hidden></div>
   <div id="alert" hidden></div><div id="rankFlash" hidden></div>
   <div id="nitroBox"><svg class="ico" aria-hidden="true"><use href="#ic-lightning"/></svg><div class="bar"><i id="nitro"></i></div></div>
   <button id="ult"><kbd>R</kbd>变身<div class="bar"><i id="energy"></i></div><b id="percent">0%</b></button>
@@ -104,7 +105,7 @@
 </section>
 {{CARDS}}
 {{BAY}}
-<div id="boot"><b>PELICAN RUSH</b><span id="loading" role="status">正在准备 V5.3.1 群岛远征…</span><a id="recover" hidden href="?v=5.3.1&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
+<div id="boot"><b>PELICAN RUSH</b><span id="loading" role="status">正在准备 V5.3.2 群岛远征…</span><a id="recover" hidden href="?v=5.3.2&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
 <script type="text/plain" id="credits">{{NOTES}}</script>
 <script>{{ENGINE}}</script>
 <script>{{LEAGUE}}</script>

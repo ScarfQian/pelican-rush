@@ -28,7 +28,6 @@ function rememberBayTotals(){
   for(const key of bayRotation)bayTotals[key]=G[key];
   bayTotals.comboLife=G.comboLife;
   bayTotals.damage=G.damage;
-  bayTotals.bumpGuard=G.bumpGuard;
 }
 function beginContract(){
   const stage=G.stage,lap=G.voyages;
@@ -64,20 +63,19 @@ function takeBaySupply(side){
   if(!baySupply)return;
   baySupply=null;
   if(bayMarks)bayMarks.visible=false;
-  // 居中或无法换道时优先保命，已有完整防护时给火力。
-  if(!side)side=G.hp<G.maxHp||!G.shield?-1:1;
+  // 左道主动修复，居中或右道拿火力，不在玩家未选择时自动补血。
+  if(!side)side=1;
   let message;
   if(side>0){
     G.overdrive=Math.max(G.overdrive,5);
     message='双倍伤害 · '+Math.ceil(G.overdrive)+'s';
   }else if(G.hp<G.maxHp){
-    G.hp++;
-    message='修复 +1 心';
+    healRider(1,'委托补给');
   }else{
     G.shield=1;R.shieldTime=0;
-    message='护盾就绪';
+    impactNote('护盾就绪 · 可挡一次','shield');
   }
-  pop(message,side>0?'#ffe04e':'#85f6ff',.58);
+  if(message)pop(message,'#ffe04e',.58);
   sound('loot');
 }
 
@@ -102,7 +100,7 @@ function bayBlocked(){
   const near=Math.max(4,G.v*.6);
   if(endless&&eventDanger53())return true;
   if(G.saved||G.lockedLane||G.slip||G.claw||split(0)||split(near))return true;
-  return hazards.some(h=>h.live&&!h.passed&&h.kind!=='bird'&&h.kind!=='ramp'&&h.kind!=='portal'&&
+  return hazards.some(h=>h.live&&!h.passed&&h.kind!=='ramp'&&h.kind!=='portal'&&
     h.d>-.7&&h.d<near+Math.max(0,h.dv)*.6+(h.kind==='van'?2:0));
 }
 function stepBaySupply(dt,dz){
@@ -199,7 +197,7 @@ function contractStep(dt,dz){
     if(!job.done&&expeditionProgress53(job))finishContract();
   }else if(!job.done){
     if(job.key==='combo'&&(G.combo<bayTotals.combo||bayTotals.comboLife<=dt||
-        G.damage>bayTotals.damage||G.bumpGuard>bayTotals.bumpGuard))job.base=0;
+        G.damage>bayTotals.damage))job.base=0;
     job.value=clamp(G[job.key]-job.base,0,job.goal);
     if(job.value>=job.goal)finishContract();
   }
@@ -217,7 +215,7 @@ function drawContract(){
   if(el.dataset.course!==route)el.dataset.course=route;
   if(s){
     const full=G.hp>=G.maxHp;
-    const hint=s.blocked?'先避障 · 补给等候':(s.side?'过线领取':'骑向一侧')+' · '+(Math.ceil(s.left*10)/10).toFixed(1)+'s';
+    const hint=s.blocked?'先避障 · 补给等候':(s.side?'过线领取':'居中领火力')+' · '+(Math.ceil(s.left*10)/10).toFixed(1)+'s';
     const left=icon(full?'shield':'heart')+(full?'护盾':'+1');
     htmlIf(el,'<div class="bc-head">'+hint+'</div>'+
       '<div class="bc-lanes"><b>←'+left+'</b><b>'+icon('fire')+'×2 →</b></div>'+

@@ -5,7 +5,7 @@
   "minimum": 2.85,
   "sprintSeconds": 9,
   "restSeconds": 5.8,
-  "hitRest": 2.6,
+  "hitRest": 1.25,
   "bossBuffer": 8,
   "elite": {
     "first": 26,

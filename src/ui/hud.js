@@ -33,21 +33,23 @@ function drawHud(){
   hudText('percent',G.super?Math.ceil(G.super)+'s':Math.floor(G.energy)+'%');
   $('ult').classList.toggle('ready',G.energy>=100||G.super>0);
   htmlIf($('hearts'),icon('heart').repeat(G.hp)+icon('heart').replace('class="ico"','class="ico lost"').repeat(Math.max(0,G.maxHp-G.hp)));
+  impactHud();
   htmlIf($('model'),'<b>Lv.'+(G.super?5:G.level)+'</b>'+(G.super?guns[4]:G.special?lootInfo[G.fxMode][0]:guns[G.level-1])+'<small>'+coreMeter()+'</small>');
   const tags=[];
   const tag=(i,label)=>tags.push('<span>'+icon(i)+label+'</span>');
   if(G.overdrive)tag('fire','×2 · '+Math.ceil(G.overdrive)+'s');
   if(G.special&&!G.super)tag(lootInfo[G.fxMode][2],Math.ceil(G.special)+'s');
-  if(G.shield)tag('shield','护盾');
-  if(G.inv)tag('star',Math.ceil(G.inv)+'s');
+  if(G.shield)tag('shield','护盾 ×1');
+  const guard=guardName(),duration=G.super||G.inv||G.saved||G.ifr;
+  if(guard)tag(G.inv||G.super?'star':'shield',guard+' '+(Math.ceil(duration*10)/10).toFixed(1)+'s');
   if(G.mag)tag('magnet',Math.ceil(G.mag)+'s');
   if(G.pet||ability('duck'))tag('bird',G.pet&&ability('duck')?'双炮':'小鸭');
-  if(ability('shell')&&!G.shield)tag('shield',Math.ceil(Math.max(0,amount('shell')-R.shieldTime))+'s');
+  if(ability('shell')&&!G.shield)tag('shield','充能 '+Math.ceil(Math.max(0,amount('shell')-R.shieldTime))+'s');
   if(G.fish)tag('fish',G.fish);
   tag('coins',G.spoils);
   if(fairRide)tag('flag-checkered','公平');
   htmlIf($('buffs'),tags.join(''));
-  const jumpLabel=G.flying?'上升':G.gliding?'滑翔中':G.air>.06?'展翼':'跳跃';
+  const jumpLabel=G.flying?'上升':G.trick?'空翻':G.gliding?'收翼':G.glideArmed?'待展翼':G.glided?'下落':R.wingActive?'展翼':'跳跃';
   if($('jump').lastChild.nodeValue!==jumpLabel)$('jump').lastChild.nodeValue=jumpLabel;
   $('slideL').style.opacity=$('slideR').style.opacity=G.dodgeCD?.44:1;
 }

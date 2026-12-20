@@ -52,7 +52,7 @@ function setRegion53(index){
   if(endless){
     G.tourLog.maps[index]++;G.routeHistory.push(index);
     G.tourLog.cycle=G.cycle;
-    if(m.heal)G.hp=Math.min(G.maxHp,G.hp+m.heal);
+    if(m.heal)healRider(m.heal,'航路补给');
   }
   resetHazards53();setExpeditionScenery();
 }
@@ -110,7 +110,7 @@ function clearRoad53(){
   for(const t of targets){t.active=false;t.pivot.visible=false}
   for(const arr of [rays,floaters,particles,streaks])arr.length=0;
   resetBoss();G.burns53.clear();hideRelicDrones53();G.flying=false;G.air=G.vy=G.slip=G.inked=G.claw=G.lockedLane=G.dodge=G.notice=G.saved=0;
-  G.trick=G.gliding=G.glided=false;G.fork=G.skyStart=-9999;G.bossWon=false;
+  resetAir();G.land=0;G.fork=G.skyStart=-9999;G.bossWon=false;
   G.x=G.dx=G.narrow=G.flightLift=0;G.ifr=2.5;G.toast=0;
 }
 function recordBossStart53(){
@@ -136,7 +136,7 @@ function completeBoss53(){
   G.relicReady=true;G.routeWait=true;
   R.rolls=Math.min(offerRules.rerollCap,R.rolls+offerRules.rerollRewardPerBoss);
   queueReward('boss',offerRules.perBossDefeated);
-  G.hp=Math.min(G.maxHp,G.hp+baseRules.afterBoss.heal);
+  healRider(baseRules.afterBoss.heal,'首领补给');
   G.shield=baseRules.afterBoss.shield;R.shieldTime=0;G.nitro=G.maxNitro;gain(baseRules.afterBoss.addEnergy);
   rememberRun();sound('finish');
   if(R.pending.length)startChoices();else afterDraft53();

@@ -62,7 +62,7 @@ function raidRoadBusy(eta){
   // 按预计抵达时间避开整排路障，也给相邻两次操作留出空隙。
   let blockers=0;
   for(const h of hazards){
-    if(!h.live||h.passed||h.d<=0||h.raid||h.kind==='bird'||h.kind==='ball')continue;
+    if(!h.live||h.passed||h.d<=0||h.raid||h.kind==='ball')continue;
     const arrival=h.kind==='slap'?h.countdown:h.d/Math.max(5,G.v+h.dv);
     if(abs(arrival-eta)>.68)continue;
     if(['gap','wave','slap','sign','rail','portal','ramp','shark','van'].includes(h.kind))return true;
@@ -190,8 +190,10 @@ function flyBolt53(h,step){
   h.o.rotation.z=h.age*(h.bolt53==='gust'?9:3.3);
   if(f<1)return;
   h.passed=true;h.live=false;
-  if(abs(h.x-G.x)<h.w+.285&&G.air<h.height+h.y){
-    if(G.super||G.inv)points(100);
+  const u=step?clamp((h.duration-h.age+step)/step,0,1):1;
+  if(abs(h.x-mix(G.prevX,G.x,u))<h.w+impactRules.riderRadius){
+    if(mix(G.prevAir,G.air,u)>=h.height+h.y)cleanJump(h);
+    else if(G.super||G.inv){points(100);impactNote(guardName()+' · 未受伤','safe',.58)}
     else monsterHit53(h);
   }
   splash(new V(deltaX(h.d)+h.x,levelY(h.d)+h.y,-h.d),true);
@@ -360,9 +362,6 @@ function rush53(h,t,step){
   const action=h.move.action;
   // 鲨鱼跃出、氮气甩脱、海鸥偷鱼和回收道具由原赛道与武器流程处理。
   if(action==='breach'||action==='steal'){
-    if(action==='steal'&&h.d<6&&!h.escape&&(G.inv||G.super||G.dodge||!G.fish)){
-      h.escape=2.46;h.stolen=0;
-    }
     h.fired=!!h.escape||h.d<1.44;
     if(action==='breach'&&h.age>=1.36&&h.d<=.85*G.v&&!h.locked){
       h.locked=true;h.toX=h.x;
@@ -443,7 +442,7 @@ function monsterScale53(h){
   return scale;
 }
 // 仅在实际命中时施加附带状态，闪避、护盾和无敌均沿用 hurt 的判定。
-// 返回 true 表示已消费这次碰撞，普通撞击返回 false 交给赛道扣一心。
+// 返回 true 表示已消费这次碰撞，普通撞击返回 false 交给赛道按碰撞强度处理。
 function monsterHit53(h){
   const key=h.bolt53||h.monsterId;
   let message;
@@ -461,7 +460,7 @@ function monsterHit53(h){
       message=boltTypes53[key].name+'命中';
   }
   if(key==='bombFish'||key==='fireOrb')h.live=false;
-  if(!hurt(key==='banana'?0:1,message)||G.state!=='race')return true;
+  if(!hurt(impactCost(h),message)||G.state!=='race')return true;
   switch(key){
     case 'banana':G.slip=Math.max(G.slip,1.24);break;
     case 'penguin':case 'penguinChief':case 'ice':
@@ -525,7 +524,7 @@ function raidLabel53(h){
   const prefix=plateIntact53(h)?'护甲 ':h.mutation?h.mutation+' ':'';
   const hint=h.exposed53?'弱点开放':h.locked&&h.move.blast?'离开爆心':
     h.locked&&h.move.action!=='breach'?'已锁定 · 横闪':h.move.hint;
-  return prefix+name+' · '+hint;
+  return prefix+name+(h.move.action&&impactCost(h)>1?' −2 ♥':'')+' · '+hint;
 }
 function drawEnemy(h){
   const bolt=h.kind==='ball'||h.bolt53,named=seaNames[h.kind];

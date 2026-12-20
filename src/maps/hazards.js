@@ -10,7 +10,7 @@ const routeHazards53=(()=>{
   const offer=key=>{road.chances[key]=(road.chances[key]||0)+1};
   const crabEntries=CONFIG.monsters.flatMap((m,i)=>m.id==='crab'||m.id==='goldCrab'?[i]:[]);
   const crabKills=()=>crabEntries.reduce((total,i)=>total+G.tourLog.kills[i],0);
-  const safeKinds=['ramp','portal','bird'];
+  const safeKinds=['ramp','portal'];
   const protectedRoad=()=>G.saved||G.lockedLane||split(0)||rainbowH(0)>.1;
   function reset(){
     G.lit=G.fogPulse=G.stormPulse=0;
@@ -286,16 +286,13 @@ const routeHazards53=(()=>{
       const lift=m.id==='spikes'||m.id==='ridge'?-Math.min(.9,left*.72):0;
       positionAt(o,m.x,m.d,m.y+lift);
       if(o.userData.fall)o.userData.fall.position.y=drop;
-      if(!m.called&&left<=.66&&m.jump){
+      if(!m.called&&left<=.56&&m.jump){
         m.called=true;hint(m.jump,.72,m.risk?'danger':'jump');sound('tick');
       }
       if(left>0)continue;
       o.visible=false;s.marks.splice(i,1);
-      // 锁道、强制起跳或同一落点的其他威胁会取消这一击，不扣心、不叠伤。
-      const blocked=m.risk&&(protectedRoad()||G.claw||G.slip||raidRecovering()||
-        hazards.some(h=>h.live&&!h.passed&&abs(h.d)<Math.max(2.8,G.v*.4)&&
-          (['gap','ramp','portal','sign','wave'].includes(h.kind)||abs(h.x-G.x)<h.w+.55)));
-      if(!blocked){
+      // 安全路段外，已预警的机关按实际接触结算，重复受伤由统一保护时间限制。
+      if(!m.risk||!protectedRoad()){
         if(m.offer)offer(m.offer);
         m.pass(abs(G.x-m.x)<=m.width,m);
       }
@@ -310,9 +307,9 @@ const routeHazards53=(()=>{
         if(score)stat(score);
         if(!G.super)points(65);
       }else if(id==='emp'){
-        if(!G.ifr){G.nitroLock=Math.max(G.nitroLock,1.48);hurt(0,'电磁干扰')}
+        if(hurt(1,'电磁干扰')&&G.state==='race')G.nitroLock=Math.max(G.nitroLock,1.48);
       }else if(id==='twister'){
-        if(hurt(0,'卷入旋风'))G.slip=.76;
+        if(hurt(1,'卷入旋风')&&G.state==='race')G.slip=.76;
       }else hurt(1,label);
     },{risk:true,width,follow,offer:score,y:id==='anchor'?1.35:0});
     return m;
@@ -321,7 +318,7 @@ const routeHazards53=(()=>{
     const name={vine:'带刺藤墙',snow:'雪崩',low:'低位激光',high:'上层激光'}[id];
     mark(id,0,seconds,()=>{
       const cleared=high?G.air<.38:G.air>=1.04;
-      if(cleared){stat('hurdles');gain(4);points(110)}
+      if(cleared){if(!high)cleanJump({kind:id});stat('hurdles');gain(4);points(110)}
       else hurt(1,name);
     },{risk:true,jump:high?'贴地穿过！':'现在起跳！'});
     hint(name+(high?' · 贴地':' · 准备跳'),seconds,'danger');
@@ -447,7 +444,7 @@ const routeHazards53=(()=>{
         if(s.heat<97)s.overheat=0;
         else if((s.overheat-=dt)<=0){
           s.overheat=0;s.heat=38;s.stats.temperate=0;
-          if(!raidRecovering()&&!protectedRoad())hurt(1,'岩浆过热');
+          if(!protectedRoad())hurt(1,'岩浆过热');
         }
       }else stat('temperate',dt);
     }
@@ -558,7 +555,7 @@ const routeHazards53=(()=>{
         if(!q.ref.live&&q.ref.hp<=0)kills++;
       }
       if(kills){stat('blasted',kills);pop('机关爆破 ×'+kills,'#ffea89',.38)}
-      if(can.d<3.51&&abs(can.x-G.x)<2.7)hurt(1,'近距离爆破');
+      if(can.d<3.51&&abs(can.x-G.x)<2.7)hurt(impactCost(can),'近距离爆破');
     });
     const side=x>0?-1:1;
     visitor('scorpion',x+side*2.3,d+3.85,{dv:.6});
@@ -1007,7 +1004,11 @@ const routeHazards53=(()=>{
     for(const h of s.actors){
       if(!h.live||h.kind!=='powder53'||h.d>dz+1.46)continue;
       h.live=false;
-      if(abs(G.x-h.x)<1.08&&G.air<1.55&&!raidRecovering())hurt(1,'撞上炸药桶');
+      const contact=crossing({d:h.d-dz},h.d,1.46);
+      if(contact&&abs(contact.x-h.x)<h.w+impactRules.riderRadius){
+        if(contact.y<1.55)hurt(impactCost(h),'撞上炸药桶');
+        else cleanJump(h);
+      }
       if(G.state!=='race')return;
     }
     moveFields(dt,dz);

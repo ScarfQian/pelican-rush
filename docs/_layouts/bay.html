@@ -28,7 +28,7 @@
       {% assign labels = "开发日志,版本更新,更新计划,设计方案" | split: "," %}
       {% for key in sections %}<a href="./{{ key }}.html"{% if page.key == key %} aria-current="page"{% endif %}>{{ labels[forloop.index0] }}</a>{% endfor %}
     </nav>
-    {% if page.key == 'home' %}<a class="git" href="{{ site.repo }}">GitHub <span aria-hidden="true">↗</span></a>{% else %}<a class="git yellow" href="./play/?v=5.3.1">进入游戏</a>{% endif %}
+    {% if page.key == 'home' %}<a class="git" href="{{ site.repo }}">GitHub <span aria-hidden="true">↗</span></a>{% else %}<a class="git yellow" href="./play/?v=5.3.2">进入游戏</a>{% endif %}
   </div>
 </header>
 <main id="main">
@@ -41,7 +41,7 @@
 <small>© ScarfQian · {{ site.release }} {{ site.version_name }}</small>
 <nav aria-label="项目链接"><a href="./leaderboard/">排行榜</a><a href="./v5.2/">V5.2 潮汐试炼</a><a href="./leaderboard-v5.2/">V5.2 榜</a><a href="./v5.1/">V5.1 海湾荣耀</a><a href="./leaderboard-v5.1/">V5.1 榜</a><a href="./v5/">V5 海湾传奇</a><a href="./v4/">原版 V4</a><a href="./play/index.html" download="Pelican-Rush-{{ site.release }}.html">下载单机版</a><a href="{{ site.repo }}">GitHub ↗</a><a href="{{ site.repo }}/issues/new">反馈问题</a><a href="./media/licenses.txt">资源许可</a></nav>
 </div></footer>
-{% if page.key == 'home' %}<script src="./media/league.js?v=5.3.1" defer></script>{% endif %}
-<script src="./bay.js?v=5.3.1" defer></script>
+{% if page.key == 'home' %}<script src="./media/league.js?v=5.3.2" defer></script>{% endif %}
+<script src="./bay.js?v=5.3.2" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
   {"id":"crab","name":"追击蟹","map":0,"elite":false,"behavior":"追着前轮横移，接近后直扑。","weakness":"等它停止追踪再跳过或横闪。","hp":3,"w":0.96,"height":1.15,"cy":0.78,"y":0,"points":275},
   {"id":"squid","name":"墨炮乌贼","map":0,"elite":false,"behavior":"悬停瞄准，向锁定车道抛射水弹。","weakness":"先击落乌贼，或射碎迎面水弹。","hp":4,"w":1.08,"height":0,"cy":0,"y":2.52,"points":450},
   {"id":"shark","name":"突击鲨","map":0,"elite":false,"behavior":"从海侧跃上赛道，追咬落后的骑手。","weakness":"近身时持续氮气冲刺可甩开它。","hp":7,"w":1.82,"height":4,"cy":0,"y":1.53,"points":650},
-  {"id":"bird","name":"盗鱼海鸥","map":0,"elite":false,"behavior":"俯冲偷走小鱼，左右绕飞逃跑。","weakness":"逃走前击落可收回失鱼并获得补给。","hp":2,"w":0.74,"height":3,"cy":0,"y":2.38,"points":425},
+  {"id":"bird","name":"盗鱼海鸥","map":0,"elite":false,"behavior":"俯冲撞击，命中后偷走最多 3 条鱼再绕飞。","weakness":"逃走前击落可收回失鱼并获得补给。","hp":2,"w":0.74,"height":3,"cy":0,"y":2.38,"points":425},
   {"id":"goldCrab","name":"金甲巨蟹","map":0,"elite":true,"behavior":"金钳锁道后加速猛扑。","weakness":"红圈固定后横闪，或从钳上跃过。","hp":3,"w":0.96,"height":1.53,"cy":0.88,"y":0,"points":275},
   {"id":"crownSquid","name":"金冠乌贼","map":0,"elite":true,"behavior":"两发水弹依次落在同一条车道。","weakness":"第一发出膛时换道，避开整组齐射。","hp":4,"w":1.08,"height":0,"cy":0,"y":2.52,"points":450},
 

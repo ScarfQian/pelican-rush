@@ -1349,7 +1349,7 @@ const titans53=(()=>{
           reveal(2.61,true);say('灯塔照明 · 幽火易伤',2.35);sound('gold');
           continue;
         }
-        if(!raidRecovering()&&hurt(1,danger[z.kind])){
+        if(hurt(1,danger[z.kind])){
           if(G.state!=='race')return;
           if(z.kind==='geyser'||z.kind==='shard')G.slip=Math.max(G.slip,1.24);
         }

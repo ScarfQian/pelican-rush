@@ -31,6 +31,25 @@
     "bossRankFactor": 0.19,
     "bossLapFactor": 0.25
   },
+  "impact": {
+    "riderRadius": 0.44,
+    "hitProtection": 0.68,
+    "shieldProtection": 0.38,
+    "transformSeconds": 6,
+    "starSeconds": 3,
+    "heavy": ["van", "shark", "gap", "slap", "fireOrb", "bombFish", "powder53"]
+  },
+  "jump": {
+    "launchSpeed": 10.25,
+    "riseGravity": 27,
+    "fallGravity": 38,
+    "rampSpeed": 13.1,
+    "glideLimit": 0.62,
+    "skyGlideLimit": 1.9,
+    "glideSpeed": 3.6,
+    "landingSeconds": 0.2,
+    "rearmSeconds": 0.12
+  },
   "offers": {
     "start": 1,
     "perRank": 1,

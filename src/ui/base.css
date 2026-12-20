@@ -91,6 +91,32 @@ body:not(.touch) #pad,.touch #hints{display:none}
  #start{font-size:2.7vmin;min-width:25vmin;height:8.5vmin}
  #guide{height:8.5vmin;width:8.5vmin}
 }
+
+/* 生命读数固定在左上。单次命中反馈留在准星与车把之间。 */
+#health{display:flex;align-items:center;gap:.42em;max-width:31vw;line-height:1;padding:.36em .65em;color:#fff;background:#0b2d4bee;border-radius:.96em;border:1px solid #c5ecff30;transition:background-color .1s}
+#hpRead{font-size:1.07em;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+#health #hearts{gap:.13em;filter:none}
+#health #hearts svg{font-size:1.03em;stroke:#45182c;stroke-width:18}
+#health #hearts .lost{color:#40566e;stroke:#9bb3c6}
+#health.critical{background:#762238f5;border-color:#ff9c8a}
+#health.struck{background:#ae1435;border-color:white}
+#impactNote,#airRead{position:absolute;pointer-events:none;text-align:center;font-variant-numeric:tabular-nums;line-height:1.25;font-weight:900}
+#impactNote{top:61%;left:50%;transform:translate(-50%,-50%);max-width:67vw;padding:.44em .86em;color:white;background:#143759ee;border-radius:.8em;font-size:clamp(14px,2.28vmin,24px);box-shadow:0 3px 0 #05213d99;z-index:1}
+#impactNote[data-kind=loss]{background:#b51c37f5;border:2px solid #ffaf98}
+#impactNote[data-kind=heal]{background:#076646f5;color:#b5ffce}
+#impactNote[data-kind=shield],#impactNote[data-kind=safe]{color:#90faff;background:#09476af5}
+#impactNote[data-kind=clear]{color:#ffe876}
+#airRead{left:var(--edge);bottom:calc(var(--edge) + 6.6em);background:#102e4ce8;border-radius:1em;color:#94f7ff;font-size:var(--ui);padding:.3em .7em}
+#airRead.timed{bottom:auto;left:50%;top:69%;transform:translateX(-50%);background:#ffdb55;color:#172f46;box-shadow:0 3px 0 #12324dcc}
+#finger #jump.timed{outline:3px solid #ffdb55;outline-offset:2px}
+@media(max-width:620px),(max-height:470px){
+  #health{font-size:clamp(10px,2.48vw,13px);padding:.3em .48em;gap:.34em;max-width:33vw}
+  #health #hearts svg{font-size:.9em}
+  #impactNote{max-width:55vw;top:60%;font-size:clamp(12px,2vmin,15px)}
+  #airRead{bottom:auto;left:50%;top:68%;transform:translateX(-50%);font-size:11px}
+}
+@media(max-width:420px){#health #hearts{max-width:16vw}#health #hearts svg{font-size:.83em}}
+@media(prefers-reduced-motion:reduce){#health{transition:none}}
 @media(max-aspect-ratio: 999/1000){
  :root{--size:clamp(40px,8vw,56px);--edge:clamp(12px,3.6vw,23px)}
  #intro{inset:0;width:100%;transform:none;display:block}

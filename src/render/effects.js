@@ -62,8 +62,9 @@ function pose(dt,menu=false){
   bird.rotation.x=menu?0:G.brake?.173:-clamp((G.v-7)*.015,0,.126);
   bird.position.z=-1.79*bird.rotation.x;
   if(active){
-    bike.rotation.x=G.trick?ease(G.spin/G.spinTotal)*TAU:clamp(G.vy*.024,-.156,.22)-(G.brake?.293*sin(G.brake/.67*PI):0);
-    bike.position.y=G.air+abs(sin(bike.rotation.x))*.268+Math.max(0,-sin(bike.rotation.x))*.63;
+    const landing=flying||reduced?0:landingCompression();
+    bike.rotation.x=G.trick?ease(G.spin/G.spinTotal)*TAU:clamp(G.vy*.024,-.156,.22)-landing*.061-(G.brake?.293*sin(G.brake/.67*PI):0);
+    bike.position.y=G.air-landing*.084+abs(sin(bike.rotation.x))*.268+Math.max(0,-sin(bike.rotation.x))*.63;
     bike.rotation.y=-G.lean*.031+(flying?0:yawAt(0)*.37)+(G.slip?.298*sin(sim*7):0);
     groundShadow.visible=G.chase&&!flying;
     bike.position.x=groundShadow.position.x=G.x;
@@ -83,7 +84,7 @@ function pose(dt,menu=false){
   engines.forEach(o=>o.visible=superOn);
   plumes.forEach((o,i)=>o.scale.z=(superOn?1:.64)*(.91+.216*sin(t*31+i)));
   brakeSmoke.forEach((o,i)=>{
-    o.visible=active&&!flying&&G.brake>0;
+    o.visible=active&&!flying&&(G.brake>0||(!reduced&&G.land>0&&G.landForce>.65));
     const f=(t*2.7+i*.147)%1;
     o.position.set(.135*sin(i*3.22),.149+.51*f,1.16+1.339*f);o.scale.setScalar(.094+f*.274);
   });

@@ -150,6 +150,7 @@ function progress(dt,dz){
     const roll=rand();
     let k=n%5===3?'core':n%11===5?'duck':n%19===12?'feather':pick(roll<.12+.08*G.stage+boostOf('luck')/100?premium:regular);
     if((k==='feather'||k==='star')&&(G.elapsed<16||G.super||G.inv))k=pick(specials);
+    if((k==='heart'&&G.elapsed-G.lastHealTime<12)||(k==='shield'&&G.shield))k=specials[n%specials.length];
     if(!split(dist)&&!rainbowH(dist)){
       loot(k,x,dist,n%7===4?3.38:1.19);
       // 单独的金币行不会替换原有武器核心和补给。
@@ -222,6 +223,7 @@ function actorStep(dt,dz){
   for(const h of hazards){
     if(!h.live)continue;
     const k=h.kind,frozen=h.ice>0,previousD=h.d;
+    const previousX=h.x+(k==='tire'?.76*sin(h.o.rotation.z):0);
     h.ice-=dt;
     const step=frozen?0:dt*speedRatio(h);
     h.age+=step;
@@ -237,12 +239,15 @@ function actorStep(dt,dz){
       h.o.rotation.z=-h.age*h.dx*1.45;h.y=.756*(1-cos(h.o.rotation.z));
     }
     if(k==='bird'){
-      h.y=2.38+.42*sin(h.age*5.85);h.x=approach(h.x,G.x,2.2,step);h.o.rotation.z=.26*sin(h.age*4.5);
-      if(h.d<6&&!h.escape){
-        h.stolen=Math.min(3,G.fish);G.fish-=h.stolen;G.energy=Math.max(0,G.energy-h.stolen*3);pop('海鸥偷鱼！','#ffe893',.36);
-        h.escape=3.64;
+      h.o.rotation.z=.26*sin(h.age*4.5);
+      if(h.escape){
+        h.d=6+3*sin(h.age*1.48);h.y=2.38+.42*sin(h.age*5.85);
+        h.x=G.x+2.27*sin(h.age*2.66);h.escape-=step;
+        if(h.escape<=0)h.live=false;
+      }else{
+        if(h.d>Math.max(6,G.v*.65))h.x=approach(h.x,G.x,2.2,step);
+        h.y=mix(1.12,2.38+.42*sin(h.age*5.85),clamp((h.d-1)/6,0,1));
       }
-      if(h.escape){h.d=6+3*sin(h.age*1.48);h.x=G.x+2.27*sin(h.age*2.66);h.escape-=step;if(h.escape<0)h.live=false}
     }
     if(k==='shark'){
       if(h.age<1.36){h.x=mix(-8.4,h.x0,ease(h.age/1.36));h.y=1.53+2.7*sin(h.age*PI/1.36)}
@@ -272,35 +277,50 @@ function actorStep(dt,dz){
       if(k==='portal')say('彩虹跳台 · 对准光圈进入隐藏路线',1.86);
       if(k==='sign')say('低空广告牌 · 贴地通过',1.54);
     }
-    if(k==='gap'&&h.d<1.14&&h.d> -1.45&&!h.passed&&G.air<.25&&!G.super){
-      h.passed=true;
-      if(hurt(1,'跌入海中 · 自动救援',true)){G.saved=1.2;G.air=G.vy=0;G.gliding=false;G.trick=false}
-    }else if(k==='gap'&&h.d<=-1.45&&!h.passed){
-      h.passed=true;gain(5);points(125);
-    }
-    const reachZ=k==='van'?2.72:k==='slap'?1.95:k==='ramp'||k==='portal'?1.34:.89;
-    // 保留两帧之间越过玩家的高速碰撞，防止低帧率下穿过目标。
-    const crosses=abs(h.d-.55)<reachZ||(previousD>.55&&h.d<=.55);
-    if(k!=='gap'&&!h.passed&&crosses&&abs(h.x-G.x)<h.w+.285){
-      if(k==='ramp'||k==='portal'){
+    if(k==='gap'&&!h.passed&&h.d<=1.14){
+      const startY=previousD>1.14?crossing(h,previousD,1.14).y:G.prevAir;
+      const exit=h.d<=-1.45?crossing(h,previousD,-1.45):null;
+      if(Math.min(startY,exit?exit.y:G.air)<.25){
         h.passed=true;
-        if(G.air<.78&&!G.super)jump(10.51);
+        if(hurt(impactCost(h),'断桥落水',true)&&G.state==='race'){
+          resetAir();G.saved=1.2;G.air=0;
+        }
+      }else if(exit){
+        h.passed=true;gain(5);points(125);cleanJump(h);
+      }
+    }
+    // 只在目标抵达时结算一次。不要用骑手已经落地的位置去补算身后的障碍。
+    const front=k==='van'?2.75:k==='slap'?1.95:k==='ramp'||k==='portal'?1.34:h.detonated?1.44:k==='ball'?0:.96;
+    const contact=k!=='gap'&&!h.passed&&crossing(h,previousD,front);
+    if(contact&&!(k==='slap'&&h.countdown>-.1)){
+      h.passed=true;
+      const x=mix(previousX,h.x+(k==='tire'?.76*sin(h.o.rotation.z):0),contact.u);
+      const overlaps=abs(x-contact.x)<h.w+impactRules.riderRadius;
+      const low=contact.y<(k==='ball'?1.45:k==='bird'?1.5:h.height+h.y);
+      if(!overlaps){
+        if(k==='ball')h.live=false;
+      }else if(k==='ramp'||k==='portal'){
+        if(contact.y<.78&&!G.super)jump(jumpRules.rampSpeed);
         if(k==='portal'){
           G.skyStart=travel+1.2;G.fork=-999;G.forkDue=Math.max(G.forkDue,travel+111);
           for(let i=0;i<19;i++)loot(i%5===4?pick(premium):i%2?'gem':'fish',clamp(h.x*cos(i*.422),-3,3),16+i*2.38,1.52);
           for(const other of hazards)if(other!==h&&between(3,66,other.d)&&other.kind!=='bird')other.live=false;
           warn('隐藏路线 · 彩虹海桥',2,false,'sparkle');
         }
-      }else if(k==='slap'&&h.countdown>-.1)continue;
-      else if(k==='bird')continue;
-      else if(G.super||G.inv){
+      }else if(G.super||G.inv){
+        impactNote(guardName()+' · 未受伤','safe',.58);
         if(k!=='slap'){h.live=false;splash(poolPoint(h),true);points(100+defeatEnemy(h))}
-      }else if(k==='sign'?G.air>.29:G.air<h.height+h.y-(k==='ball'?1.17:0)){
-        if(h.monsterId&&monsterHit53(h)){h.passed=true;continue}
-        const labels={cone:'路锥减速',crate:'撞上木箱',drop:'撞上货箱',van:'紧急刹车',wave:'被巨浪冲走',slap:'触手重击',sign:'撞到广告牌',peel:'轮胎打滑',tire:'轮胎撞击',crab:'被蟹钳夹住',rail:'撞到护栏',shark:'鲨鱼突袭',ball:'水球命中',barrel:'水桶爆炸'};
-        const hard=!!h.monsterId||['crab','tire','drop','crate','van','wave','slap','shark','ball','rail','barrel','sign'].includes(k);
-        const hit=hurt(hard?1:0,labels[k]||seaNames[k]||'怪物撞击',k==='wave'||k==='sign');
-        if(hit){
+      }else if(k==='sign'?contact.y<=.29:!low){
+        if(k!=='sign')cleanJump(h);
+      }else if(!h.monsterId||!monsterHit53(h)){
+        const labels={cone:'撞上路锥',crate:'撞上木箱',drop:'撞上货箱',van:'货车重撞',wave:'巨浪冲击',slap:'触手重击',sign:'撞到广告牌',peel:'踩中香蕉皮',tire:'轮胎撞击',crab:'被蟹钳夹住',rail:'撞到护栏',shark:'鲨鱼突袭',ball:'水球命中',barrel:'水桶爆炸',bird:'海鸥俯冲'};
+        const hit=hurt(impactCost(h),labels[k]||seaNames[k]||'怪物撞击',k==='wave'||k==='sign');
+        if(hit&&G.state==='race'){
+          if(k==='bird'){
+            h.stolen=Math.min(3,G.fish);G.fish-=h.stolen;G.energy=Math.max(0,G.energy-h.stolen*3);
+            if(h.stolen)pop('海鸥偷鱼 ×'+h.stolen,'#ffe893',.36);
+            h.escape=3.64;
+          }
           if(k==='peel')G.slip=1.3;
           if(k==='tire'){G.dx=14*Math.sign(h.dx||1);G.x=clamp(G.x+Math.sign(h.dx||1)*.59,-4.43,4.43)}
           if(k==='crab')G.claw=.56;
@@ -308,7 +328,6 @@ function actorStep(dt,dz){
           if(k==='crate'||k==='drop')G.dizzy=1.26;
           if(k==='barrel')burst(h.x,.5,-h.d,4,0xff9b32);
         }
-        if(!G.dodge||k!=='van')h.passed=true;
         if(k==='ball'||(['cone','crate','drop','barrel','peel'].includes(k)&&hit)){splash(poolPoint(h),true);h.live=false}
       }
     }

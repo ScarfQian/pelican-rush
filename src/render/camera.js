@@ -86,15 +86,18 @@ function cameraRace(dt){
     F+=aspect<1?3:5;
     if(game.chase)view.position.z+=.45;
   }
-  view.position.y+=flight?G.air:G.air*(G.chase?.82:.96)-G.land*.504-(G.saved>.93?.57:0);
+  const landing=flight||reduced?0:landingCompression();
+  const lift=R.wingActive&&!flight&&!reduced?clamp(G.vy/11,-1,1):0;
+  view.position.y+=flight?G.air:G.air*(G.chase?.82:.96)-landing*(G.chase?.09:.145)-(G.saved>.93?.57:0);
   view.rotation.x+=(flight?(G.chase?.118:.025):-.029*G.air+(G.chase?-.023:-.031))+sway*(G.jolt*.042*sin(sim*74)+.015*G.recoil);
+  view.rotation.x+=lift*.012-landing*.015;
   if(!flight)view.rotation.y+=yawAt(1)*.51;
   view.rotation.z+=sway*(G.dodge?-.051*G.dodgeDir:G.slip?.071*sin(sim*8):0);
   view.fov=F+sway*(boost*2.46+(G.boosting?6:0)+(G.super?4:0));view.aspect=aspect;view.updateProjectionMatrix();view.updateMatrixWorld(true);
   firstCam.aspect=aspect;firstCam.fov=aspect<1?76:64;firstCam.updateProjectionMatrix();
   const k=clamp(aspect/.995,.448,1);
   const handleBob=flight?.006*sin(sim*7.5):.009*sin(pedalPhase*2);
-  hands.position.set((-.026*steer+game.yaw*.39)*k,-.009+handleBob*sway-game.pitch*.19,.016*game.recoil);
+  hands.position.set((-.026*steer+game.yaw*.39)*k,-.009+handleBob*sway-game.pitch*.19+lift*.026-landing*.047,.016*game.recoil);
   hands.scale.set(k,1,1);
   hands.rotation.z=.026*steer;
   fpBill.scale.x=clamp(aspect,.63,1);fpBill.position.set(.012*sin(pedalPhase)*sway,-.031+game.recoil*.006,0);

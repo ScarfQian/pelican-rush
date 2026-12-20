@@ -1,10 +1,18 @@
 # 鹈鹕飞骑 · Pelican Rush
 
-[**立即开玩 V5.3.1**](https://scarfqian.github.io/pelican-rush/play/?v=5.3.1)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[V5.2 潮汐试炼](https://scarfqian.github.io/pelican-rush/v5.2/)　·　[V5.2 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.2/)　·　[V5.1 旧版](https://scarfqian.github.io/pelican-rush/v5.1/)　·　[V5.1 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
+[**立即开玩 V5.3.2**](https://scarfqian.github.io/pelican-rush/play/?v=5.3.2)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[V5.2 潮汐试炼](https://scarfqian.github.io/pelican-rush/v5.2/)　·　[V5.2 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.2/)　·　[V5.1 旧版](https://scarfqian.github.io/pelican-rush/v5.1/)　·　[V5.1 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
 
 一只戴头盔的鹈鹕，一辆自行车，一门水炮。从阳光海湾出发，穿过雨林峡谷和霓虹立交，躲开冰墙、追踪弹与落雷，最后在云层上迎战雷霆凤凰。可以贴着车把瞄准，也可以切到车后看路。
 
-[![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/?v=5.3.1)
+[![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/?v=5.3.2)
+
+## V5.3.2 受伤与跳跃
+
+路锥、香蕉皮、怪物和敌弹都会造成伤害。普通撞击扣 1 心，货车、鲨鱼、精英本体等重击扣 2 心。准星下方显示伤害来源或格挡原因，左上角显示剩余生命。受伤后有 0.68 秒基础保护。向左骑领取委托修复，居中或向右领双倍火力。
+
+靠近路障按空格起跳，空中再按展翼，滑翔时再按收翼。成功越障并安全落地可以加分。官网继续使用 V5.3 的养成存档、骑手证和排行榜。
+
+[流畅画质](https://scarfqian.github.io/pelican-rush/play/?v=5.3.2&lite=1)　·　[下载 V5.3.2 单文件](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.3.2)　·　[受伤与跳跃规则](https://scarfqian.github.io/pelican-rush/design.html)
 
 ## V5.3.1 开局卡顿修复
 
@@ -64,7 +72,7 @@
 | --- | --- |
 | 转向、调速 | A / D、W / S |
 | 瞄准、连射、蓄力 | 移动鼠标、按住左键、按住右键后松开 |
-| 跳跃、滑翔 | 空格、空中再按一次 |
+| 起跳、滑翔、收翼 | 空格起跳，空中再按展翼，滑翔中再按收翼 |
 | 闪避、冲刺 | Q / E、按住 Shift |
 | 变身、切换视角、暂停 | R、C、Esc 或 P |
 | 选择技能、刷新选项 | 1 / 2 / 3、F |
