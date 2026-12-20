@@ -126,17 +126,18 @@ function guideTab(tab){
     ['瞄准 / 连射','移动鼠标 / 按住左键'],['高压水弹','按住右键蓄力，松开发射'],['超级变身','能量满后按 R'],['视角 / 暂停','C / Esc 或 P'],['声音 / 全屏','M / F']
   ];
   const pages=[
-    (endless?'<p><b>无限远征</b>　每圈一座岛，骑完三个赛段后迎战当地首领。成长组可自选航线，公平组每周按同一路线出发。开局、每次升阶和击败首领都从三张牌里选一张。重复选卡升到 '+buildRules.maxLevel+' 级。两项搭档各到 '+buildRules.levelForEachIngredient+' 级自动进化。最多携带 '+buildRules.slots+' 项技能、'+buildRules.maxEvolutions+' 对进化。</p>':'<p>自行车自动前进。冒险模式要在倒计时结束前击败机械章鱼。挑战模式中，尽量在 60 秒内拿到高分。</p>')+controls.map(r=>row(...r)).join(''),
-    (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒升阶。前 '+baseRules.damageBreaks[0]+' 次每次增加 '+baseRules.damageSteps[0]+'% 基础伤害，接下来 '+(baseRules.damageBreaks[1]-baseRules.damageBreaks[0])+' 次每次增加 '+baseRules.damageSteps[1]+'%，之后每次增加 '+baseRules.damageSteps[2]+'%。每阶射速加成提高 '+baseRules.fireRatePctPerRank+' 个百分点，射速加成最高 '+rateLimit+'%。每 '+baseRules.autoWeaponSeconds+' 秒水枪自动升一级，满级后每次补充 '+baseRules.energyAtAutoCap+' 点变身能量。</p>':'')+'<p>升至 2～5 级依次需 '+baseRules.coreCost.join('、')+' 枚核心。满级后每 '+baseRules.coresPerOverdrive+' 枚核心触发 '+baseRules.coreBoostSeconds+' 秒双倍伤害。本局内保留等级，特殊武器到时自动恢复。蓄力超过半圈再松开，可以引爆高压水弹。</p>'+
-    guns.map((v,i)=>row('Lv.'+(i+1)+' '+v,['基础直射','双发齐射','扇形三连射','快速穿透','爆裂水弹'][i])).join('')+
+    (endless?'<p><b>无限远征</b>　每圈一座岛，骑完三个赛段后迎战当地首领。成长组可自选航线，公平组每周按同一路线出发。开局、每次升阶和击败首领都从三张牌里选一张。重复选卡升到 '+buildRules.maxLevel+' 级。两项搭档各到 '+buildRules.levelForEachIngredient+' 级自动进化。双双满级并通关 4 圈后，升级时可从两条觉醒路线中选择。第 16 圈后每对可改选一次。最多携带 '+buildRules.slots+' 项技能、'+buildRules.maxEvolutions+' 对进化。</p>':'<p>自行车自动前进。冒险模式要在倒计时结束前击败机械章鱼。挑战模式中，尽量在 60 秒内拿到高分。</p>')+controls.map(r=>row(...r)).join(''),
+    (endless?'<p><b>战力成长</b>　每 '+unitTime+' 秒升阶。第 '+baseRules.damageBreaks.join('、')+' 次升级后增幅逐段放缓，五段每阶伤害分别增加 '+baseRules.damageSteps.join('、')+' 个百分点，射速增加 '+baseRules.fireRateSteps.join('、')+' 个百分点，最高 +'+rateLimit+'%。每过一圈再增加 '+baseRules.bossRewardPct+'% 基础伤害。</p><p>每 '+baseRules.autoWeaponSeconds+' 秒自动升级，达到 Lv.'+baseRules.autoWeaponCap+' 后改为补 '+baseRules.energyAtAutoCap+' 点能量。Lv.6 起需要通关和核心，提前收集的核心会保留。高级炮保留前级能力，独立冷却。满级每 '+arsenal54.overdrive.cores+' 枚核心触发 '+arsenal54.overdrive.seconds+' 秒双倍伤害。</p>':'<p>满级后每 '+baseRules.coresPerOverdrive+' 枚核心触发 '+baseRules.coreBoostSeconds+' 秒双倍伤害。</p>')+'<p>蓄力超过半圈后松开，发射高压水弹。</p>'+
+    arsenal54.weapons.slice(0,endless?arsenal54.weapons.length:baseRules.weaponCap).map(w=>row('Lv.'+w.level+' '+w.name,(w.cores?w.cores+' 核心':'')+(w.bosses?' ＋ '+w.bosses+' 圈':'')+'　'+w.desc)).join('')+
     mods.map((v,i)=>row(v,['冰冻弹 8 秒','连锁电击 8 秒','自动追踪 10 秒','持续穿透 6 秒','聚拢飞靶 8 秒'][i])).join(''),
     Object.keys(lootInfo).slice(0,12).map((k,i)=>row(icon(lootInfo[k][2])+(endless&&k==='clock'?'超载时钟':lootInfo[k][0]),['加能量、氮气与积分','积攒升级，满级后超载','抵挡一次碰撞','吸附道具 12 秒','立即补满氮气','恢复 1 点生命',endless?'双倍伤害 '+baseRules.clockDoubleDamageSeconds+' 秒':'延长本局时间','无敌 '+impactRules.starSeconds+' 秒','随机高级补给','获得 1,000 分','立即触发超级变身','自动跟随射击'][i])).join('')+
     '<p>带数字的圆形金币可拾取 1、10 或 30 枚，结束时一起结算。成长组可使用永久升级和骑手被动，公平组只保留外观。两组的金币和经验进入同一存档，纪录分开保存。</p>'+
-    '<p>收集小鱼、连击、特技和极限闪避都能充能。变身基础时长 '+impactRules.transformSeconds+' 秒，可悬浮、吸附道具和撞碎障碍，火力满级，积分翻倍。</p>',
+    '<p>收集小鱼、连击、特技和极限闪避都能充能。变身基础时长 '+impactRules.transformSeconds+' 秒，可悬浮、吸附道具和撞碎障碍，火力至少达到 5 级，积分翻倍。</p>',
     '<p>瞄准红靶得 100 分，金靶得 250 分。起跳射击有双倍基础分，3.2 秒内连续命中可延续连击。</p>'+
     '<p><b>赛段委托</b>　完成上方目标，向左骑回 1 心，满血时获得护盾。居中或向右骑获得 5 秒双倍伤害。金色精英携带武器核心。海湾的机械章鱼破甲后瞄准双眼，打断蓄力可获得 2.4 秒易伤机会。</p>'+
     row('5 / 10 / 20 / 40 连击','×2 / ×3 / ×5 / ×8')+
     '<p><b>受伤与恢复</b>　路锥、香蕉皮、护栏、普通怪物和敌弹命中扣 1 心。货车、断桥落水、鲨鱼、触手重击、自爆怪、炸药桶和精英本体撞击扣 2 心。红心回 1 心，普通护盾抵挡一次。生命归零且没有保命遗物时结束本局。</p>'+
+    (endless?'<p>第 8 圈起，标有三颗心的高危招式会扣 3 心。屏幕会提前标明方向和躲法。同一轮弹幕不会连续扣血。蓝盾或雨林水幕可解毒，横闪破冰，幽灵海域的灯塔可解除诅咒。</p>':'')+
     '<p>受伤后基础保护 '+impactRules.hitProtection+' 秒，破盾保护 '+impactRules.shieldProtection+' 秒。右上角显示剩余保护时间，扣血和格挡会在准星下方提示。追击蟹锁定后可横闪，敌弹可射落，鲨鱼可冲刺甩开。</p>'+
     '<p><b>越障</b>　快到护栏前起跳，贴地通过低广告牌。空中再按跳跃可滑翔，上升时提前按会在最高处展翼。滑翔中再按收翼下落。跳台自动空翻，真正越障并安全落地才有越障奖励。临撞前横闪可恢复氮气，触发慢动作和 1.6 秒双倍伤害。</p>'+
     (quick?'<p>限时挑战初始 60 秒。首只精英计划在第 23 秒出现，危险路况下顺延。每枚时钟延长 5 秒。</p>':endless?'<p>每段 '+baseRules.stageSeconds+' 秒，首领战单独计时。每次打赢首领都可以选择遗物，最多携带 8 件，重复选择可以升至 3 级。暂停后可在本局搭配中查看效果。</p><p>一周目游历八座岛，最后在天空之城决战。空中用'+(touch?'摇杆上下':'W / S')+'升降。第二周目起地图出现变体。成长组完成第一周目后可在基地开启随机起点。</p><p>在雨林、沙漠或幽灵海域射中同一圈的三枚青色菱形符文可进入深海遗迹。连续完成三份委托有机会登上黄金岛。第二、第三周目起还可能分别遇到镜像世界、时空裂缝。隐藏首领只计入首领数。</p>':'<p>冒险每 45 秒换一段赛道。最终战先击破四处发光关节，削弱触手、墨汁、水球和巨浪，再瞄准双眼。拾取时钟能延长决战时间。</p>')
@@ -162,7 +163,7 @@ function showDialog(kind){
     $('heading').textContent='玩法指南';guideTab(0);primary('play','开始游戏');
   }else if(kind==='paused'){
     $('heading').textContent='暂停骑行';
-    copy.innerHTML=pointsDiv+(endless?line('第 '+G.cycle+' 周目 · '+regionName53(),timeLabel(G.elapsed))+line('第 '+(G.voyages+(G.secret?0:1))+' 圈 · 遗物',Object.keys(G.runRelics).length+' / '+tourRules.relicSlots)+line('当前难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.bossCount)+line('伤害 / 射速','+'+rankDamage(G.rank)+'% / +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%'):line(stages[G.stage],Math.ceil(G.time)+'s'))+line('武器等级','Lv.'+G.level+' · '+coreMeter())+line('命中次数',G.hits)+
+    copy.innerHTML=pointsDiv+(endless?line('第 '+G.cycle+' 周目 · '+regionName53(),timeLabel(G.elapsed))+line('第 '+(G.voyages+(G.secret?0:1))+' 圈 · 遗物',Object.keys(G.runRelics).length+' / '+tourRules.relicSlots)+line('当前难度 / 击败首领','Lv.'+(G.rank+1)+' / '+G.bossCount)+line('伤害 / 射速','+'+rankDamage(G.rank)+'% / +'+rate54(G.rank)+'%'):line(stages[G.stage],Math.ceil(G.time)+'s'))+line('武器等级','Lv.'+G.level+' · '+coreMeter())+line('命中次数',G.hits)+
     '<div id="pauseOptions"><button id="pauseSound">'+icon(muted?'speaker-slash':'speaker-high')+'音效</button><button id="pauseView">'+icon('camera-rotate')+(G.chase?'第一人称':'第三人称')+'</button></div>'+
     '<p style="text-align:center">'+(touch?'拖动摇杆骑行，点按怪物射击。':'空格跳跃，Q / E 闪避，Shift 冲刺，R 变身。')+'</p>';
     const leave=document.createElement('button');leave.className='catalogAction';
@@ -184,6 +185,15 @@ function showDialog(kind){
     primary('arrow-counter-clockwise','再来一局');
   }
   if(endless){
+    if(kind!=='help'){
+      const stats=gunStats54();
+      const crit=((perk('crit')||perk('critPower'))?4+boostOf('crit'):0)+relicPower53('thunder');
+      copy.insertAdjacentHTML('beforeend','<section class="powerPanel54">'+
+        line('主炮单发 / 蓄力',stats.power.toFixed(1)+' / '+stats.charged.toFixed(1))+
+        line('每秒射击 / 暴击率',stats.rate.toFixed(1)+' / '+Math.min(100,crit).toFixed(1)+'%')+
+        '<small>此刻的主炮面板，不含命中后的弱点、护甲与追加伤害。</small>'+
+        powerSummary54()+awakeSummary54()+'</section>');
+    }
     const viewButton=document.createElement('button');viewButton.className='catalogAction';
     viewButton.innerHTML=icon('sparkle')+(kind==='help'?'技能与进化图鉴':'查看本局搭配');
     viewButton.onclick=()=>inspectBuild(kind);
@@ -241,7 +251,10 @@ function home(){
 function endGame(result){
   if(G.state==='end')return;
   R.pending.length=0;
-  G.state='end';G.fire=false;reason=result;release();if(!champion)sound('finish');showDialog('end');
+  G.state='end';G.fire=false;reason=result;
+  // 先让当前命中结算返回，避免遍历机关时提前释放整座岛。
+  if(endless)queueMicrotask(()=>{if(G.state==='end')resetHazards53()});
+  release();if(!champion)sound('finish');showDialog('end');
 }
 function dismiss(){
   if(currentDialog==='paused')resume();

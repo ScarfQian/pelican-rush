@@ -26,7 +26,8 @@ function publicPlayer(p){
   return {id:p.id+1000,name:p.name,level:p.level,look:JSON.parse(p.look),badges:JSON.parse(p.badges),renamedAt:p.renamed};
 }
 const bossKeys=Array.from({length:11},(_,i)=>'speed:'+i);
-const expeditionCounts=['voyages','bosses','flawless'];
+// 与 config/power.json 的 weapons[].bosses 同步。临时变身不改变 G.level。
+const weaponGates54=[0,0,0,0,0,1,2,4,6,8];
 const weekOf=now=>Math.floor((now+ZONE+3*DAY)/(7*DAY));
 function calendar(now){
   const t=new Date(now+ZONE),year=t.getUTCFullYear(),month=t.getUTCMonth();
@@ -37,17 +38,24 @@ function roomCode(code){
   const s=String(code||'').trim().toUpperCase();
   need(/^BAY-[A-F0-9]{10}$/.test(s),'请输入完整的 BAY 房间码');return s;
 }
-// V5.3 在独立站点使用独立 DB。旧版兼容入口仍保留原有的规则编号与路径。
+// 同一 Worker 只按固定路径选规则。V5.3 与 V5.4 共享骑手证，榜单按规则分开。
 function makeLeague(RULES,prefix){
-const expedition=RULES==='5.3';
-// 即使请求走到兼容入口，新站的设备凭据也只对 V5.3 有效。
+const deep54=RULES==='5.4',expedition=RULES==='5.3'||deep54;
+const cycleSize54=8,cycleOf54=voyages=>1+Math.floor(voyages/cycleSize54);
+// 保留原设备凭据的命名空间及 PR53- 恢复码，不重签已有骑手证。
 const deviceHash=key=>digest(expedition?'5.3|'+key:key);
+// 排序表达式只取自这份白名单。每打完八圈进入下一周目，隐藏战不增加圈数。
+const counters=expedition?{
+  voyages:'s.voyages',bosses:'s.bosses',flawless:'s.flawless',
+  ...(deep54?{cycle:'1+CAST(s.voyages/'+cycleSize54+' AS INTEGER)',totalDamage:'s.total_damage',peakDamage:'s.peak_damage'}:{})
+}:{};
+const expeditionCounts=Object.keys(counters);
 const metrics=expedition?['score','time',...expeditionCounts,...bossKeys]:['score','time'];
 function raceRule(v){
   const group=choice(v.group,GROUPS),mode=choice(v.mode,MODES);
   return {group,mode,metric:choice(v.metric||'score',mode==='endless'?metrics:['score'])};
 }
-const roomCols=`SELECT r.code,r.name,r.owner+1000 AS owner,r.division AS "group",r.mode,r.metric,
+const roomCols=`SELECT r.code,r.name,r.owner+1000 AS owner,r.division AS "group",r.mode,r.metric,r.rules,
  r.ends AS endsAt,r.capacity,(SELECT COUNT(*) FROM room_members m WHERE m.code=r.code) AS count FROM rooms r`;
 async function roomInfo(db,code,member){
   const c=roomCode(code);
@@ -82,40 +90,50 @@ function snapshot(v,mode){
   return {skills,evolutions,look:lookOf(v.look),level:int(v.level,1,100),
     badges:medals.filter(x=>Array.isArray(v.badges)&&v.badges.includes(x))};
 }
-// 个人纪录、房间、世界榜和赛季奖牌使用同一套排序。每个数据库独立归档。
-const families=['score','time',...expeditionCounts,'speed'];
+// 个人纪录、房间、世界榜和赛季奖牌使用同一套排序。每套规则独立归档。
+const families=expedition?['score','time',...expeditionCounts,'speed']:metrics;
 function standings(filter,metric,bySeason=false){
   const boss=bossKeys.indexOf(metric);
-  const timed=metric==='speed'||boss>=0;
+  const timed=expedition&&(metric==='speed'||boss>=0);
   const count=expeditionCounts.includes(metric);
   need(timed||count||metric==='score'||metric==='time','不支持该排行规则');
-  const primary=timed?'milliseconds ASC':count?`${metric} DESC`:metric==='time'?'seconds DESC':'';
+  const primary=timed?'milliseconds ASC':count?'metric_value DESC':metric==='time'?'seconds DESC':'';
   const order=(primary?primary+',':'')+'score DESC,'+(metric==='score'?'bosses DESC,combo DESC,':'')+'finished ASC,run ASC';
   const partition=(bySeason?'season,':'')+'rules,division,mode,category';
   // 计时总类一次计算 11 个独立分榜。没有对应击杀记录的对局不进入该榜。
   const category=timed?"'speed:'||t.boss":`'${metric}'`;
   const join=timed?'JOIN boss_times t ON t.run=s.run'+(boss>=0?' AND t.boss='+boss:''):'';
+  // 排序窗口只携带名次计算所需的列。成绩详情在选出目标行后按对局主键读取。
+  const field=timed?'t.milliseconds':count?'('+counters[metric]+') AS metric_value':
+    metric==='time'?'s.seconds':'s.bosses,s.combo';
   return `WITH entries AS (
-      SELECT s.*,${category} AS category${timed?',t.milliseconds':''}
+      SELECT s.run,s.player,s.rules,s.division,s.mode,s.finished,s.score,${bySeason?'s.season,':''}
+        ${category} AS category,${field}
       FROM scores s ${join} WHERE s.status='accepted' AND ${filter}
         ${metric==='score'?'':"AND s.mode='endless'"}
-        ${count||timed?"AND s.rules='5.3'":''} ${count?`AND s.${metric}>0`:''}),
+        ${count?`AND (${counters[metric]})>0`:''}),
     eligible AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY ${partition},player ORDER BY ${order}) AS personal
       FROM entries),
     ranked AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY ${partition} ORDER BY ${order}) AS place
       FROM eligible WHERE personal=1) `;
 }
 const projection=`SELECT a.run,a.player+1000 AS id,p.name,a.place AS rank,a.division AS "group",a.mode,
-  a.score,a.seconds,a.combo,a.bosses,a.hits,a.dodges,a.meters,a.finished AS finishedAt,
-  ${expedition?`a.voyages,a.flawless,a.week53,
+  a.score,s.seconds,s.combo,s.bosses,s.hits,s.dodges,s.meters,a.finished AS finishedAt,
+  ${expedition?`s.voyages,s.flawless,s.week53,
     (SELECT json_group_object(boss,milliseconds) FROM boss_times WHERE run=a.run) AS times,`:''}
+  ${deep54?'s.total_damage AS totalDamage,s.peak_damage AS peakDamage,l.weapon_level AS weaponLevel,':''}
   a.category AS metric,l.level,l.look,l.skills,l.evolutions,l.badges FROM ranked a
+  JOIN scores s ON s.run=a.run AND s.rules=a.rules
   JOIN players p ON p.id=a.player JOIN loadouts l ON l.run=a.run `;
 function unpack(row){
   if(!row)return null;
   const r={...row};
   for(const k of ['look','skills','evolutions','badges'])r[k]=JSON.parse(r[k]);
   if(expedition){
+    if(deep54&&r.mode==='endless')r.cycle=cycleOf54(r.voyages);
+    if(deep54&&r.mode!=='endless'){
+      delete r.totalDamage;delete r.peakDamage;delete r.weaponLevel;
+    }
     r.times=JSON.parse(r.times||'{}');
     const boss=bossKeys.indexOf(r.metric);
     if(boss>=0){r.boss=boss;r.milliseconds=r.times[boss]}
@@ -123,13 +141,18 @@ function unpack(row){
   return r;
 }
 async function archiveSeasons(db,now){
-  const due='SELECT id FROM seasons WHERE archived=0 AND ends<=?';
-  if(!await one(db,due+' LIMIT 1',now))return;
+  const due=`SELECT st.season FROM season_rules st JOIN seasons c ON c.id=st.season
+    WHERE st.rules=? AND st.archived=0 AND c.ends<=?`;
+  if(!await one(db,due+' LIMIT 1',RULES,now))return;
   // 若几个月都没人打开榜单，一次处理所有到期月份，名次逐月重新计算。
   const requests=families.map(metric=>q(db,
-    standings('s.season IN ('+due+')',metric,true)+`INSERT OR IGNORE INTO season_results(season,rules,division,mode,metric,player,run,place)
-      SELECT season,rules,division,mode,category,player,run,place FROM ranked`,now));
-  requests.push(q(db,'UPDATE seasons SET archived=1 WHERE archived=0 AND ends<=?',now));
+    standings('s.rules=? AND s.season IN ('+due+')',metric,true)+`INSERT OR IGNORE INTO season_results(season,rules,division,mode,metric,player,run,place)
+      SELECT season,rules,division,mode,category,player,run,place FROM ranked`,RULES,RULES,now));
+  requests.push(q(db,`UPDATE season_rules SET archived=1 WHERE rules=? AND archived=0
+      AND season IN (SELECT id FROM seasons WHERE ends<=?)`,RULES,now));
+  // 原日历列仅汇总所有已参赛版本的状态，不能再用它判断本版本是否已颁奖。
+  requests.push(q(db,`UPDATE seasons SET archived=1 WHERE archived=0 AND ends<=?
+    AND NOT EXISTS(SELECT 1 FROM season_rules st WHERE st.season=seasons.id AND st.archived=0)`,now));
   await db.batch(requests);
 }
 async function board(db,query,p,now,light=false){
@@ -193,10 +216,16 @@ async function seasonMedals(db,id,page=1){
 async function riderPage(db,id){
   const player=await one(db,'SELECT * FROM players WHERE id=?',id);
   need(player,'未找到这位骑手',404);
-  const best=await db.batch((expedition?families:metrics).map(metric=>
-    q(db,standings('s.rules=?',metric)+projection+'WHERE a.player=? ORDER BY a.division,a.mode,a.category',RULES,id)));
+  // 同一昵称可以在两个版本参赛，档案以当前版本最近一次已接收对局的装扮为准。
+  const last=await one(db,`SELECT l.level,l.look,l.badges FROM scores s JOIN loadouts l ON l.run=s.run
+    JOIN runs r ON r.id=s.run AND r.rules=s.rules WHERE s.player=? AND s.rules=? AND s.status='accepted'
+    ORDER BY r.started DESC,s.finished DESC LIMIT 1`,id,RULES);
+  // 从旧版首次进入时保留骑手证，不把另一版的等级和勋章当作本版战绩。
+  const best=last?await db.batch(families.map(metric=>
+    q(db,standings('s.rules=?',metric)+projection+'WHERE a.player=? ORDER BY a.division,a.mode,a.category',RULES,id))):[];
   const records=best.flatMap(res=>res.results.map(unpack));
-  return {player:publicPlayer(player),records,...await seasonMedals(db,id)};
+  const current=publicPlayer({...player,...(last||{level:1,badges:'[]'})});
+  return {player:current,records,...await seasonMedals(db,id)};
 }
 // 每局只存同一首领的最短一次用时。后续循环的重复击杀照常计入总数。
 function expeditionResult(v,seconds,bosses,week53,issues){
@@ -224,13 +253,15 @@ function expeditionResult(v,seconds,bosses,week53,issues){
 async function expeditionReceipt(db,saved){
   const jobs=[...expeditionCounts,'speed'].map(metric=>
     q(db,standings('s.rules=? AND s.division=?',metric)+
-      `SELECT category,place,run,${metric==='speed'?'milliseconds':metric} AS value
+      `SELECT category,place,run,${metric==='speed'?'milliseconds':'metric_value'} AS value
        FROM ranked WHERE player=?`,RULES,saved.division,saved.player));
   jobs.push(q(db,'SELECT boss,milliseconds FROM boss_times WHERE run=?',saved.run));
   const rows=await db.batch(jobs);
   const times=Object.fromEntries(rows.pop().results.map(t=>[t.boss,t.milliseconds]));
   const ranks=Object.fromEntries(rows.flatMap(x=>x.results.map(t=>[t.category,{rank:t.place,value:t.value,best:t.run===saved.run}])));
-  return {voyages:saved.voyages,bosses:saved.bosses,flawless:saved.flawless,times,ranks,week53:saved.week53};
+  return {voyages:saved.voyages,bosses:saved.bosses,flawless:saved.flawless,times,ranks,week53:saved.week53,
+    ...(deep54?{cycle:cycleOf54(saved.voyages),totalDamage:saved.total_damage,
+      peakDamage:saved.peak_damage,weaponLevel:saved.weapon_level}:{})};
 }
 async function finish(db,v,p,now){
   need(typeof v.run==='string'&&/^[0-9a-f]{32}$/.test(v.run));
@@ -255,6 +286,14 @@ async function finish(db,v,p,now){
     if(end==='timeout'&&(mode==='endless'||seconds<(mode==='quick'?59:179)))issues.push('timeout');
     const week53=explore&&group==='fair'?weekOf(r.started):null;
     const result=explore?expeditionResult(v,seconds,bosses,week53,issues):{voyages:0,flawless:0,times:[]};
+    // 只收本局两个有效伤害读数。周目由服务端推算，觉醒和临时变身不占用技能及装扮字段。
+    const deepRun=deep54&&explore;
+    const totalDamage=deepRun?int(v.totalDamage,0,Number.MAX_SAFE_INTEGER):0;
+    const peakDamage=deepRun?int(v.peakDamage,0,Number.MAX_SAFE_INTEGER):0;
+    const weaponLevel=deepRun?int(v.weaponLevel,1,weaponGates54.length):null;
+    if(deepRun&&result.voyages<weaponGates54[weaponLevel-1])issues.push('weapon');
+    // 单局秒数向下取整，峰值和总量分别四舍五入。每个整秒段均不超过滚动一秒峰值。
+    if(deepRun&&(peakDamage>totalDamage||totalDamage>(seconds+1)*(peakDamage+.5)+.5))issues.push('damage');
     const regular=explore?result.voyages:bosses;
     if(regular>(mode==='endless'?Math.floor((seconds+1)/120):mode==='quick'?0:1))issues.push('boss');
     if(score>20000+seconds*65000||hits>seconds*30+8||combo>seconds*120+50||dodges>seconds*6+3||meters>seconds*25+70)issues.push('pace');
@@ -268,24 +307,29 @@ async function finish(db,v,p,now){
     const [look,badges,skills,evolutions]=[build.look,build.badges,build.skills,build.evolutions].map(x=>JSON.stringify(x));
     await db.batch([
       q(db,'INSERT OR IGNORE INTO seasons(id,ends) VALUES(?,?)',season,seasonEnd),
-      q(db,`INSERT OR IGNORE INTO scores(run,player,division,mode,rules,season,room,finished,score,seconds,combo,bosses,dodges,meters,hits,status,voyages,flawless,week53)
+      q(db,'INSERT OR IGNORE INTO season_rules(rules,season) VALUES(?,?)',RULES,season),
+      q(db,`INSERT OR IGNORE INTO scores(run,player,division,mode,rules,season,room,finished,score,seconds,combo,bosses,dodges,meters,hits,status,voyages,flawless,week53,total_damage,peak_damage)
         SELECT id,player,division,mode,rules,?,CASE WHEN EXISTS(
           SELECT 1 FROM rooms z JOIN room_members m ON m.code=z.code
           WHERE z.code=runs.room AND z.rules=runs.rules AND m.player=runs.player AND m.joined<=runs.started AND z.ends>?
-        ) THEN room ELSE NULL END,?,?,?,?,?,?,?,?,?,?,?,? FROM runs WHERE id=? AND player=? AND state='open'`,
-        season,now,now,score,seconds,combo,bosses,dodges,meters,hits,state,result.voyages,result.flawless,week53,r.id,p.id),
+        ) THEN room ELSE NULL END, ?,?,?,?, ?,?,?,?, ?,?,?,?, ?,?
+        FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
+        season,now, now,score,seconds,combo, bosses,dodges,meters,hits, state,result.voyages,result.flawless,week53,
+        totalDamage,peakDamage,r.id,p.id,RULES),
       ...result.times.map(([boss,ms])=>q(db,`INSERT INTO boss_times(run,boss,milliseconds)
-        SELECT id,?,? FROM runs WHERE id=? AND player=? AND state='open'`,boss,ms,r.id,p.id)),
-      q(db,`INSERT OR IGNORE INTO loadouts(run,level,look,badges,skills,evolutions)
-        SELECT id,?,?,?,?,? FROM runs WHERE id=? AND player=? AND state='open'`,build.level,look,badges,skills,evolutions,r.id,p.id),
+        SELECT id,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,boss,ms,r.id,p.id,RULES)),
+      q(db,`INSERT OR IGNORE INTO loadouts(run,level,look,badges,skills,evolutions,weapon_level)
+        SELECT id,?,?,?,?,?,? FROM runs WHERE id=? AND player=? AND rules=? AND state='open'`,
+        build.level,look,badges,skills,evolutions,weaponLevel,r.id,p.id,RULES),
       q(db,`UPDATE players SET level=?,look=?,badges=? WHERE id=? AND EXISTS(
-        SELECT id FROM runs WHERE id=? AND state='open') AND ?='accepted'
+        SELECT id FROM runs WHERE id=? AND player=? AND rules=? AND state='open') AND ?='accepted'
         AND NOT EXISTS(SELECT 1 FROM runs WHERE player=? AND state='accepted' AND started>?)`,
-        build.level,look,badges,p.id,r.id,state,p.id,r.started),
-      q(db,`UPDATE runs SET state=?,reason=? WHERE id=? AND state='open'`,state,issues.join(','),r.id)
+        build.level,look,badges,p.id,r.id,p.id,RULES,state,p.id,r.started),
+      q(db,`UPDATE runs SET state=?,reason=? WHERE id=? AND player=? AND rules=? AND state='open'`,state,issues.join(','),r.id,p.id,RULES)
     ]);
   }
-  const saved=await one(db,'SELECT * FROM scores WHERE run=?',r.id);
+  const saved=await one(db,`SELECT s.*,l.weapon_level FROM scores s JOIN loadouts l ON l.run=s.run
+    WHERE s.run=? AND s.player=? AND s.rules=?`,r.id,p.id,RULES);
   need(saved,'本局尚未入库，请稍后重试',503);
   if(saved.status!=='accepted')return {status:'review',run:r.id};
   const payload={run:r.id,status:'accepted',old,score:saved.score,seconds:saved.seconds,seasonId:saved.season};
@@ -300,12 +344,13 @@ async function finish(db,v,p,now){
     payload.expedition=await expeditionReceipt(db,saved);
     payload.previousWeek=previousWeek;
   }
-  if(saved.room&&await one(db,'SELECT 1 AS ok FROM room_members WHERE code=? AND player=?',saved.room,p.id)){
+  if(saved.room&&await one(db,`SELECT 1 AS ok FROM room_members m JOIN rooms r ON r.code=m.code
+    WHERE m.code=? AND m.player=? AND r.rules=?`,saved.room,p.id,RULES)){
     payload.room=await board(db,{...who,room:saved.room},p,now,true);
     payload.roomMetric=(await roomInfo(db,saved.room,p.id)).metric;
     if(payload.expedition){
       const metric=payload.roomMetric;
-      payload.roomEligible=expeditionCounts.includes(metric)?saved[metric]>0:
+      payload.roomEligible=expeditionCounts.includes(metric)?payload.expedition[metric]>0:
         !bossKeys.includes(metric)||!!payload.expedition.times[bossKeys.indexOf(metric)];
     }
   }
@@ -323,6 +368,10 @@ async function serve(req,db,ctx,url){
   }
   // 带身份的只读请求也可以走 POST，设备凭据不进入 URL 和访问日志。
   if(write&&v.readOnly===true)write=false;
+  if(v.rules!==undefined||params.rules!==undefined){
+    need((v.rules===undefined||v.rules===RULES)&&(params.rules===undefined||params.rules===RULES),
+      '榜单版本不一致，请从对应版本进入',409);
+  }
   const device=v.deviceKey||req.headers.get('X-Rider-Key');
   const p=device&&/^[a-f0-9]{64}$/.test(device)?await one(db,'SELECT * FROM players WHERE device_hash=?',await deviceHash(device)):null;
   if(!write&&path==='/board'){
@@ -342,7 +391,7 @@ async function serve(req,db,ctx,url){
   }
   if(write&&(path==='/register'||path==='/recover')){
     await limit(db,'identity|'+(req.headers.get('CF-Connecting-IP')||'anonymous'),now,60,600000);
-    // 新站签发带版本标记的恢复码。旧站仍使用原格式，恢复时只接受当前版本。
+    // 远征和深海共用 PR53- 恢复码，旧站仍使用原格式。
     const key=random(32),recovery=(expedition?'PR53-':'')+random(24);
     const a=await deviceHash(key),b=await digest(recovery);
     let rider;
@@ -352,7 +401,7 @@ async function serve(req,db,ctx,url){
         label(v.name),a,b,JSON.stringify(lookOf(v.look)),now);
     }else{
       const raw=String(v.code||'').toLowerCase().replace(/\s/g,'');
-      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 PR53- 开头的 V5.3 恢复码');
+      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 V5.3 / V5.4 通用的 PR53- 恢复码');
       const code=expedition?'PR53-'+raw.slice(5):raw.replace(/-/g,'');
       need(expedition||/^[a-f0-9]{48}$/.test(code),'恢复码格式不正确');
       rider=await one(db,'UPDATE players SET device_hash=?,recovery_hash=? WHERE recovery_hash=? RETURNING *',a,b,await digest(code));
@@ -392,7 +441,8 @@ async function serve(req,db,ctx,url){
   }
   if(write&&path==='/leave'){
     const room=await roomInfo(db,v.code,p.id);
-    await q(db,'DELETE FROM room_members WHERE code=? AND player=?',room.code,p.id).run();
+    await q(db,`DELETE FROM room_members WHERE code=? AND player=?
+      AND EXISTS(SELECT 1 FROM rooms WHERE code=? AND rules=?)`,room.code,p.id,room.code,RULES).run();
     return {left:true};
   }
   if(write&&path==='/start'){
@@ -408,7 +458,7 @@ async function serve(req,db,ctx,url){
     const run=random(16);
     await q(db,'INSERT INTO runs(id,player,rules,division,mode,room,started) VALUES(?,?,?,?,?,?,?)',
        run,p.id,RULES,group,mode,code,now).run();
-    return fairWeek?{run,started:now,week53:weekOf(now)}:{run,started:now};
+    return {run,started:now,rules:RULES,...(fairWeek?{week53:weekOf(now)}:{})};
   }
   if(write&&path==='/finish'){
     await limit(db,'finish|'+p.id,now,120,600000);
@@ -426,7 +476,8 @@ async function serve(req,db,ctx,url){
 }
 return serve;
 }
-const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2'),islands=makeLeague('5.3','/api/5.3');
+const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2'),
+  islands=makeLeague('5.3','/api/5.3'),deepSea54=makeLeague('5.4','/api/5.4');
 const cors={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -444,7 +495,8 @@ async function handle(request,env,ctx){
     need(['GET','POST'].includes(request.method),'请求方法不支持',405);
     const origin=request.headers.get('Origin');
     need(!origin||origin===ORIGIN||origin===url.origin,'请从官方游戏页访问',403);
-    const route=url.pathname.startsWith('/api/5.3/')?islands:url.pathname.startsWith('/api/5.2/')?tide:legacy;
+    const route=url.pathname.startsWith('/api/5.4/')?deepSea54:url.pathname.startsWith('/api/5.3/')?islands:
+      url.pathname.startsWith('/api/5.2/')?tide:legacy;
     const data=await route(request,env.DB,ctx,url);
     return Response.json(data,{headers:cors});
   }catch(err){

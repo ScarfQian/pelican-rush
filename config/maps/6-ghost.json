@@ -12,7 +12,12 @@
     "深海迷雾"
   ],
   "risk": 5,
-  "advice": "穿行灯塔光区，辨别幽灵真身",
+  "advice": "穿过灯塔光区，驱散诅咒，辨认真身",
+  "course54": {
+    "lesson": "穿过灯标 · 显形并解咒",
+    "litSeconds": 4.65,
+    "rescueLead": 1.93
+  },
   "icon": "anchor",
   "shade": "#165264",
   "tint": "#59ffbd",

@@ -10,11 +10,11 @@ const colors={
   bike:{color:'#ed3620',trim:'#fff6dd'},gun:{color:'#03bbcb',trim:'#ff9e12'}
 };
 function outfit(row){
-  const catalog=window.PRCloud?.catalog,shop={},look={};
+  const catalog=window.PRCloud?.catalog,shop={},look=window.PRCloud?.raceLook54?.(row.look)||{};
   for(const key of Object.keys(colors)){
-    const items=catalog?.[key],i=Number(row.look?.[key]);
+    const items=catalog?.[key];
     shop[key]=items?.[0]?items:[colors[key]];
-    look[key]=Number.isInteger(i)&&i>=0&&shop[key][i]&&(key!=='hero'||i<8)?i:0;
+    if(!shop[key][look[key]])look[key]=0;
   }
   return {shop,look,rank:row.rank};
 }

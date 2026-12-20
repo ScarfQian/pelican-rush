@@ -1,26 +1,38 @@
 ;(function(){
 'use strict';
 const config=window.PRLeagueConfig,inflight=new Map();
-// V5.3 使用独立站点和数据库。地址未配置时绝不回退到旧站或向当前页面发送请求。
+// 只向 V5.3 原站的 V5.4 路径发送共享凭据。配置错误或误用旧脚本时仅保留本机成绩。
 function leagueEndpoint(){
-  if(config.rules!=='5.3'||!config.endpoint)return null;
+  if(config.rules!=='5.4'||!config.endpoint)return null;
   try{
     const url=new URL(config.endpoint);
-    if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||
-        url.pathname.replace(/\/$/,'')!=='/api/5.3')return null;
+    if(url.origin!=='https://pelican-rush-expedition.qwj-1120.chatgpt.site'||
+        url.username||url.password||url.search||url.hash||url.pathname.replace(/\/$/,'')!=='/api/5.4')return null;
+    url.pathname='/api/5.4';
     return url;
   }catch{return null}
 }
 const endpoint=leagueEndpoint();
 const offline=!endpoint||location.origin!==new URL(config.playURL).origin||!location.pathname.startsWith('/pelican-rush/');
-// 身份、跳过选项、好友房、待补交对局共用这一前缀，换站时也不会误用同编号的另一位骑手。
-const root='pelican.rush.online.5.3.'+(endpoint?.host||'unconfigured')+'.';
-const storageKey=k=>root+k;
+// 只有身份及登记提示沿用 V5.3 键。房间与补交队列不会读取、改写或清空历史版本的键。
+const storageKey=k=>'pelican.rush.online.'+(k==='account'||k==='skip'?'5.3':config.rules)+'.'+
+  (endpoint?.host||'unconfigured')+'.'+k;
 const local={};
 const bossNames=config.bossNames;
-const metricLabels={score:'得分',time:'生存时间',voyages:'世界远征',bosses:'首领猎手',flawless:'完美挑战'};
+const metricLabels={score:'得分',time:'生存时间',voyages:'世界远征',bosses:'首领猎手',flawless:'完美挑战',
+  cycle:'最高周目',totalDamage:'单局总有效伤害',peakDamage:'峰值每秒伤害'};
 bossNames.forEach((name,id)=>{metricLabels['speed:'+id]='极速 · '+name});
 const lapTime=ms=>Math.floor(ms/1000)+'.'+String(ms%1000).padStart(3,'0')+'s';
+// 战斗中的新形态不写入骑手证。登记、开局和领奖台共用 V5.3 的四个外观栏。
+const lookBounds54={hero:7,skin:18,bike:7,gun:5};
+function raceLook54(source){
+  const look={};
+  for(const [key,max] of Object.entries(lookBounds54)){
+    const i=source?.[key];
+    look[key]=Number.isInteger(i)&&i>=0&&i<=max?i:0;
+  }
+  return look;
+}
 function get(k,otherwise=null){
   try{return JSON.parse(localStorage.getItem(storageKey(k)))??local[k]??otherwise}catch{return local[k]??otherwise}
 }
@@ -40,9 +52,9 @@ function remember(value){
 }
 function failure(s,status=0){return Object.assign(new Error(s),{status})}
 async function api(path,body){
-  if(!endpoint)throw failure('V5.3 排行榜服务尚未配置，当前仅保存本机成绩。');
+  if(!endpoint)throw failure('V5.4 排行榜服务尚未配置，当前仅保存本机成绩。');
   if(offline)throw failure('请在官网打开在线排行榜');
-  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 PR53- 开头的新版恢复码。旧码仅适用于旧站。');
+  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 V5.3 / V5.4 通用的 PR53- 恢复码。');
   const identity=path==='/recover'?null:account,send=body!==undefined||!!identity?.key;
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),13000);
   let response,result;
@@ -50,9 +62,9 @@ async function api(path,body){
     const options={signal:ctrl.signal,credentials:'omit',redirect:'error',cache:'no-store'};
     if(send){
       options.method='POST';options.headers={'Content-Type':'text/plain;charset=UTF-8'};
-      options.body=JSON.stringify({...body,deviceKey:identity?.key,readOnly:body===undefined});
+      options.body=JSON.stringify({...body,rules:config.rules,deviceKey:identity?.key,readOnly:body===undefined});
     }
-    response=await fetch(endpoint.origin+'/api/5.3'+path,options);
+    response=await fetch(endpoint.href+path,options);
     result=await response.json();
   }catch{throw failure('暂时无法连接排行榜，请检查网络后重试。')}
   finally{clearTimeout(timer)}
@@ -60,6 +72,7 @@ async function api(path,body){
     if(response.status===401&&identity&&identity===account)remember(null);
     throw failure(result.error||'排行榜暂时不可用',response.status);
   }
+  if(result?.rules!=null&&result.rules!==config.rules)throw failure('榜单版本不符，请刷新页面。',409);
   return result;
 }
 async function identify(path,values){
@@ -80,7 +93,7 @@ function drop(id,run){
 }
 function sendOne(id,record){
   const {data}=record;
-  if(record.rules!==config.rules||account?.player.id!==id)throw failure('请使用本局的 V5.3 骑手证补交。',409);
+  if(record.rules!==config.rules||account?.player.id!==id)throw failure('请使用开局时的骑手证在 V5.4 补交。',409);
   if(inflight.has(data.run))return inflight.get(data.run);
   const order=api('/finish',data).then(result=>{
     drop(id,data.run);
@@ -97,6 +110,7 @@ function sendOne(id,record){
 }
 async function finish(id,ticket,data){
   if(id!==account?.player.id)throw failure('骑手已切换，本局不提交。',409);
+  if(ticket.rules!==config.rules)throw failure('开局版本不匹配，本局不提交。',409);
   const record={rules:config.rules,started:ticket.started,until:(ticket.localStart||Date.now())+config.pendingHours*3600000,
     data:{...data,run:ticket.run,week53:ticket.week53}};
   put(queueKey(id),[...pendingFor(id).filter(x=>x.data.run!==ticket.run),record]);
@@ -121,7 +135,7 @@ async function retry(){
 }
 async function share(text,url){
   if(navigator.share){
-    try{await navigator.share({title:'鹈鹕飞骑 · 群岛远征',text,url});return}
+    try{await navigator.share({title:'鹈鹕飞骑 · 深海狂潮',text,url});return}
     catch(e){if(e.name==='AbortError')return}
   }
   const s=text+'\n'+url;
@@ -139,11 +153,11 @@ function play({group='growth',mode='endless',room=null}={}){
 }
 const cloud=window.PRCloud={
   offline,configured:!!endpoint,api,finish,play,share,retry,playURL:config.playURL,rules:config.rules,
-  skills:config.skills,evolutions:config.evolutions,catalog:config.catalog,bossNames,metricLabels,lapTime,
+  skills:config.skills,evolutions:config.evolutions,catalog:config.catalog,bossNames,metricLabels,lapTime,raceLook54,
   get player(){return account?.player||null},
   get skipped(){return !!get('skip')},
-  get room(){const r=account&&get('room.'+account.player.id);return r?.endsAt>Date.now()?r:null},
-  setRoom:r=>{if(account)put('room.'+account.player.id,r||null)},
+  get room(){const r=account&&get('room.'+account.player.id);return r?.rules===config.rules&&r.endsAt>Date.now()?r:null},
+  setRoom:r=>{if(account&&(!r||r.rules===config.rules))put('room.'+account.player.id,r||null)},
   pending:run=>{
     const records=account?pendingFor(account.player.id):[];
     return run?records.some(x=>x.data.run===run):records.length;

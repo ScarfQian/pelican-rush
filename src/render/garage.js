@@ -164,7 +164,7 @@ function garagePreview(first,angle=0){
   bike.rotation.y=groundShadow.rotation.y=angle;
   bike.visible=groundShadow.visible=!first;
   if(first)centerGarageCockpit();
-  const tall=garageHero===1||garageHero===2||garageHero===6||garageHero===7;
+  const tall=visualForm54()>=4||garageHero===1||garageHero===2||garageHero===6||garageHero===7;
   garageCamera(first,tall);
 }
 

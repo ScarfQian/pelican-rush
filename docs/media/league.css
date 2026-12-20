@@ -1,4 +1,4 @@
-/* 群岛远征排行榜 · 全屏与独立页共享。所有样式限定在自己的对话框。 */
+/* 深海狂潮排行榜 · 全屏与独立页共享。所有样式限定在自己的对话框。 */
 #prBoard {
   --pb-navy:#071e39;
   --pb-ink:#0d2b49;
@@ -305,8 +305,13 @@
   align-items:center;
   gap:9px;
 }
-#prBoard .pb-events .pb-segments { flex:2 1 410px; min-width:0 }
-#prBoard .pb-events .pb-btn { flex:1 1 0; min-width:0 }
+#prBoard .pb-events .pb-segments {
+  display:grid;
+  grid-template-columns:repeat(9,minmax(0,1fr));
+  flex:1 1 720px;
+  min-width:0;
+}
+#prBoard .pb-events .pb-segments .pb-btn { min-width:0; padding-inline:3px }
 #prBoard .pb-events select { flex:1 1 245px; font-weight:800; border-color:#52cae0 }
 #prBoard .pb-rule {
   display:grid;
@@ -495,6 +500,11 @@
   font-variant-numeric:tabular-nums;
 }
 #prBoard .pb-step .pb-result { color:#0b3259; font-size:clamp(17px,2vw,23px) }
+#prBoard .pb-damage54 .pb-result {
+  font-size:clamp(14px,1.8vw,21px);
+  letter-spacing:0;
+  overflow-wrap:anywhere;
+}
 #prBoard .pb-standing {
   display:flex;
   flex-direction:column;
@@ -750,6 +760,12 @@
   #prBoard .pb-filters { display:grid; grid-template-columns:auto minmax(0,1fr) }
   #prBoard .pb-period { grid-column:1/-1 }
   #prBoard .pb-segments .pb-btn { font-size:14px }
+  #prBoard .pb-events .pb-segments {
+    flex-basis:100%;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:3px;
+    border-radius:18px;
+  }
   #prBoard .pb-overview { grid-template-columns:1fr }
   #prBoard .pb-standing { display:grid; grid-template-columns:1fr 1fr; gap:6px 15px; align-items:center }
   #prBoard .pb-standing > .pb-line { grid-column:1/-1 }
@@ -774,11 +790,13 @@
   #prBoard .pb-filters { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:6px }
   #prBoard .pb-segments:nth-child(2) { grid-column:1/-1; grid-row:2 }
   #prBoard .pb-events { grid-row:3; gap:6px }
-  #prBoard .pb-events .pb-btn { padding-inline:2px }
+  #prBoard .pb-events .pb-segments .pb-btn { padding-inline:2px }
   #prBoard .pb-rule { display:flex; flex-direction:column; align-items:flex-start; padding:8px 12px }
   #prBoard .pb-rule .pb-note { font-size:12px }
   #prBoard .pb-timed .pb-row .pb-result, #prBoard .pb-timed .pb-step .pb-result { font-size:clamp(12px,3.65vw,17px) }
   #prBoard .pb-timed .pb-row { grid-template-columns:34px minmax(0,1fr) max-content 14px }
+  #prBoard .pb-damage54 .pb-row { grid-template-columns:34px minmax(0,1fr) minmax(0,39%) 14px }
+  #prBoard .pb-damage54 .pb-row .pb-result, #prBoard .pb-damage54 .pb-step .pb-result { font-size:clamp(12px,3.65vw,17px) }
   #prBoard .pb-period { grid-column:2; grid-row:1; gap:3px }
   #prBoard .pb-period select { min-width:0; padding:7px; font-size:14px }
   #prBoard .pb-segments .pb-btn { padding-inline:4px; font-size:13px }

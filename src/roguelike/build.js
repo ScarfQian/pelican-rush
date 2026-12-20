@@ -12,6 +12,9 @@ function clearBuild(){
     shieldTime:0,elapsed:0,hits:0,shots:0,fish:0,air:0,airUntil:0,wingActive:false,
     next:{},seekers:[],vortices:[],stamps:[],phantoms:[],lastDodge:0,perfect:false,
     damageLog:new WeakMap(),frames:[],duckClock:0,
+    // 觉醒单独保存，不把路线或改选计入基础技能等级和联网进化数组。
+    awake54:{active:{},switched:{},next:{},groups:[],base:[],focus:'',last:'',
+      waves:[],guard:'',shieldAt:0,frostCount:0,ambush:null,gunStamp:-1,probe:0},
     selected:-1,commit:false,waitForBoss:false
   };
 }
@@ -89,7 +92,9 @@ function chooseOffer(remove=[]){
       // 两个材料都在身上时优先升到进化线，保留一个改变路线的选择。
       const remaining=pool.filter(s=>!picked.includes(s)&&level(s.id));
       const pair=remaining.filter(s=>hasPartner(s.id)&&level(s.id)<buildRules.levelForEachIngredient);
-      takeOne(pair.length?pair:remaining);
+      // 先帮已有搭档完成进化，再优先补齐已进化配方的材料等级。
+      const bound=remaining.filter(s=>R.pairs[s.id]);
+      takeOne(pair.length?pair:bound.length?bound:remaining);
       if(G.hp<=Math.ceil(G.maxHp/3)&&picked.length<offerRules.choices){
         takeOne(pool.filter(s=>['shell','dash','frost'].includes(s.id)));
       }
@@ -102,15 +107,17 @@ function chooseOffer(remove=[]){
       }
     }
   }
-  return shuffleCards(picked);
+  return awakeKit54.offer(shuffleCards(picked),remove);
 }
 function mayReroll(){
   if(R.rolls<=0)return false;
+  if(R.cards.some(s=>s.awakePair54))return true;
   const base=baseCandidates();
   return R.pending[0]==='start'||base.length>offerRules.choices||
     (base.length<offerRules.choices&&base.length+masteryList.length>offerRules.choices);
 }
 function applyCard(s){
+  if(s.awakePair54)return awakeKit54.select(s);
   if(s.halfAt){R.masteries[s.id]=(R.masteries[s.id]||0)+1;return null}
   const id=s.id,combo=nextPair(id);
   if(!level(id)){

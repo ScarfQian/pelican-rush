@@ -1,0 +1,63 @@
+/* 深海狂潮，分段本体血量、装甲或打断进度与落点预告。仅应用于无限首领战。 */
+#bossPanel.storm54{
+  --storm-warm:#ff704f;--storm-danger:#ff3539;--storm-line:#f9feff;
+  top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + .85vmin);
+  width:min(36vw,402px);padding:.38em .6em .46em;border-radius:1em;
+  font-size:clamp(11px,1.65vmin,17px);color:white;
+  background:linear-gradient(115deg,#153854f7,#0d2545f7 67%,#122745f7);
+  border:2px solid var(--storm-hue);box-shadow:0 3px #071f34bb;pointer-events:none;
+  font-variant-numeric:tabular-nums;
+}
+.storm54 #bossName,.stormPart54,.stormInfo54{display:flex;gap:.42em;align-items:center}
+#bossPanel.storm54 #bossName{padding:0;font-size:1em;line-height:1.17;white-space:nowrap;border-radius:0;background:none;justify-content:space-between}
+.storm54 #bossName strong{color:var(--storm-hue);overflow:hidden;text-overflow:ellipsis}
+.storm54 #bossName span{font-size:.89em;margin-left:auto;color:#f6fbff}
+.storm54 #bossName b{font:400 1.08em/1 var(--round);color:#fff}
+#bossPanel.storm54 .bar{height:.67em;position:relative;border:0;margin:.29em 0 .22em;background:#02152c;box-shadow:none}
+#bossPanel.storm54 #bossLife{background:linear-gradient(95deg,#f83d56,#ff9162);box-shadow:inset 0 2px #ffffff52}
+.stormCuts54,.stormCuts54>b{position:absolute;inset:0}
+.stormCuts54>b{right:auto;width:3px;background:#102542;border-right:1px solid #fff9}
+.stormPart54,.stormInfo54{font-size:.86em;line-height:1.32}
+.stormPart54{color:#84ecff}
+.stormPart54>div{flex:1;height:.48em;background:#031a38;border-radius:1em;overflow:hidden}
+.stormPart54 b{display:block;height:100%;background:linear-gradient(90deg,#1ea2e0,#72faff)}
+.stormInfo54{justify-content:space-between;color:#e4f7ff}
+.stormInfo54 strong,.stormInfo54 span{white-space:nowrap}
+.stormInfo54 strong{color:#ffe596}
+.stormInfo54 span{overflow:hidden;text-overflow:ellipsis}
+.stormTrack54{position:relative;border-radius:2em;margin:.31em .13em .07em;height:.43em;background:#34d4bd}
+.stormTrack54 b{position:absolute;inset:0 auto 0 0;border-radius:.3em;background:repeating-linear-gradient(125deg,#fb3b31 0 4px,#c62632 4px 7px)}
+.stormTrack54 em{position:absolute;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:.74em;height:.74em;background:white;border:1px solid #002540;box-shadow:0 0 2px #06101b}
+#bossPanel.stormRage54{border-color:#ff9945;background:linear-gradient(105deg,#542637f7,#341932f7 60%,#172142f7)}
+#bossPanel.stormRage54 #bossLife{background:linear-gradient(90deg,#ff335a,#ff9036)}
+.stormBreak54 .stormPart54{color:#ffdc6b}
+.stormBreak54 .stormPart54 b{background:linear-gradient(90deg,#ef922a,#ffdf44)}
+#bossPanel.stormRed54{border-color:#ff4039;background:#490f24f7;box-shadow:0 0 0 2px #ffb9a6,0 3px 14px #c4001e8a}
+.stormRed54 .stormInfo54 strong{background:#d80b26;color:white;padding:.13em .42em;border-radius:.5em}
+#bossPanel.storm54:not([hidden])~#alert{
+  top:max(26%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 1vmin + 6.6em));
+  width:max-content;max-width:88vw;text-align:center;white-space:normal;
+  font-size:clamp(12px,1.86vmin,19px);line-height:1.22;padding:.38em .64em;
+}
+#bossPanel.stormRed54:not([hidden])~#alert.danger{background:#c20b23;border-color:#ffe7cf}
+@media(max-width:740px){
+  #bossPanel.storm54{width:36vw;font-size:clamp(10px,2.5vw,12px);padding:.35em .39em}
+  .storm54 #bossName span{font-size:.85em}
+  .stormPart54,.stormInfo54{font-size:.91em}
+}
+@media(max-width:500px) and (orientation:portrait){
+  #bossPanel.storm54{width:39vw}
+  #bossPanel.storm54 #bossName{flex-wrap:wrap;gap:.14em .28em}
+  .storm54 #bossName strong{max-width:100%;flex:1 0 100%}
+  .storm54 #bossName span{margin-left:0}
+  .stormPart54,.stormInfo54{font-size:.95em}
+  .stormInfo54 span{white-space:normal;line-height:1.15}
+  #bossPanel.storm54:not([hidden])~#alert{top:max(26%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 8.7em));font-size:12px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #bossPanel.storm54{font-size:10px;padding:.25em .47em;border-width:1px}
+  #bossPanel.storm54:not([hidden])~#alert{font-size:11px;top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 62px);padding:.2em .5em;border-width:1px}
+}
+@media(max-height:405px) and (orientation:landscape){
+  #bossPanel.storm54:not([hidden])~#alert{top:auto;bottom:25%;max-width:51vw}
+}

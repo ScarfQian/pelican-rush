@@ -28,9 +28,9 @@ function allowEvolvedHit(q){
   if(list.length>=combatRules.maxEvolutionHitsPerTargetPerSecond)return false;
   list.push(sim);R.damageLog.set(key,list);return true;
 }
-function strike(q,pct,special=false){
+function strike(q,pct,special=false,awake54=''){
   if(!q||!alive(q)||G.state!=='race'||(special&&!allowEvolvedHit(q)))return;
-  damage(q,pct/100,special?'evolution':'skill');
+  damage(q,pct/100,awake54?'awaken54':special?'evolution':'skill');
 }
 function chainBeam(from,to,style='bolt',width=.61){
   if(from.z<view.position.z-.02&&to.z<view.position.z-.02)tracer(project(from),project(to),style,width);
@@ -67,6 +67,7 @@ function bounceHit(main,side=false){
     return q.p.distanceTo(nearest)<q.r+arc.width;
   });
   for(const q of singleBossArea(hit))strike(q,arc.power,true);
+  awakeKit54.event('arc',p);
 }
 function chill(q){
   if(!ability('frost'))return;
@@ -89,6 +90,7 @@ function discharge(main){
   if(freeze&&triggerReady('thunder')){
     const p=params('thunder');areaAt(freeze,p.radius,p.power,0x7affff,true);
     sparkMark(freeze,0x98fbff,1.58);
+    awakeKit54.event('thunder',freeze);
   }
 }
 function riderArcs(main){
@@ -142,22 +144,24 @@ function extraShots(origin,shot){
       tracer(origin,[aim/W,y/H],'ice',.86);
       if(q){strike(q,amount('split'));if(evolved('shoal_burst'))bounceHit(q,true)}
     }
+    awakeKit54.event('shoal_burst');
   }
   for(const c of R.phantoms){
     if(c.rider||c.remaining<=0||c.until<=sim)continue;
     const m=params('phantom');c.remaining--;
-    launch(c.o.position.clone().add(new V(0,1.99,-1.06)),m.count,m.power,true,'ice');
+    launch(c.o.position.clone().add(new V(0,1.99,-1.06)),c.count||m.count,c.power||m.power,true,'ice',Infinity,c.awake54);
   }
 }
-function launch(from,count,pct,special=false,style='ice',cap=Infinity){
-  R.seekers.push({from,count,pct,special,style,cap,until:sim+combatRules.homingWaitSeconds});
+function launch(from,count,pct,special=false,style='ice',cap=Infinity,awake54=''){
+  R.seekers.push({from,count,pct,special,style,cap,awake54,until:sim+combatRules.homingWaitSeconds});
 }
 function processSeekers(){
   if(!R.seekers.length)return;
   const available=lockList();
   const batchNow=R.seekers;R.seekers=[];
   for(const b of batchNow){
-    const choices=available.filter(alive);
+    const live=available.filter(alive);
+    const choices=b.awake54?singleBossArea(live):live;
     if(!choices.length){if(sim<b.until)R.seekers.push(b);continue}
     const visits=new Map();
     for(let i=0;i<b.count;i++){
@@ -167,8 +171,8 @@ function processSeekers(){
       const from=b.from.clone();from.x+=(i-(b.count-1)*.5)*.29;
       if(from.z>=view.position.z-.12){from.z=view.position.z-1.19;from.y=G.air+2.4}
       chainBeam(from,q.p,b.style,.97);
-      guidedArc(from,q.p,b.style,i);
-      strike(q,b.pct,b.special);
+      if(!b.awake54||!reduced&&!lowGraphics)guidedArc(from,q.p,b.style,i);
+      strike(q,b.pct,b.special,b.awake54);
       choices.push(choices.shift());
     }
   }
@@ -179,6 +183,7 @@ function fishCredit(){
   launch(pilot(),count,amount('shoal')/count,false,'gold');
   if(triggerReady('fleet')){
     const f=params('fleet');launch(petGun(),f.count,f.power,true,'ocean');
+    awakeKit54.event('fleet');
   }
   if(triggerReady('pearl')){
     const f=params('pearl');
@@ -201,8 +206,11 @@ function startDash(perfect){
   if(isRider(5))leavePhantom(true);
   if(!endless)return;
   R.perfect=perfect;R.lastDodge=G.dodge;
-  if(perfect)mirrorVolley();
-  if(triggerReady('phantom'))leavePhantom(false);
+  if(perfect){mirrorVolley();awakeKit54.guard('perfect')}
+  if(triggerReady('phantom')){
+    leavePhantom(false);
+    awakeKit54.event('phantom');
+  }
 }
 function wingBuff(){return ability('sail')&&(R.wingActive||sim<R.airUntil)&&!G.super&&!G.saved}
 function dodgeCooldown(){return (.83-.22*G.pressure)*(1-mastery('foot'))*(1+boostOf('dash')/100)}
@@ -219,23 +227,33 @@ function landAbilities(){
         const target=foeID(q),n=(touched.get(target)||0)+1;
         touched.set(target,n);return n<=k.cap;
       });
+      awakeKit54.event('quake');
     }
   }
   const dive=params('dive');
-  if(R.air>=dive.air&&triggerReady('dive'))launch(new V(G.x,4.1,-1.83),dive.count,dive.power,true,'ocean');
+  if(R.air>=dive.air&&triggerReady('dive')){
+    launch(new V(G.x,4.1,-1.83),dive.count,dive.power,true,'ocean');
+    awakeKit54.event('dive');
+  }
   R.air=0;
 }
 function activeVortices(dt,dz){
   if(!R.vortices.length)return;
+  const depth=awakeKit54.active('depth');
+  const collapse=depth?.id==='collapse54'?depth.params:null;
   R.vortices=R.vortices.filter(v=>{
     const p=v.p;
+    if(collapse)v.radius=amount('eddy')*(1+collapse.bonus/100);
     if(!v.boss)p.z=Math.min(-1.92,p.z+dz);
     for(const q of shootables()){
       if(!q.ref||q.p.distanceTo(p)>v.radius+q.r)continue;
       const obj=q.ref;
       if(q.type==='target'||obj.monsterId||['crab','squid','bird','shark'].includes(obj.kind)){
-        obj.x=clamp(approach(obj.x,p.x-deltaX(obj.d),5,dt),-4.25,4.25);
-        obj.d=approach(obj.d,-p.z,4,dt);
+        // 已锁定攻击的敌人保持预警位置，额外吸力也不把近身敌人提前拉到车前。
+        if(collapse&&obj.monsterId&&(obj.locked||obj.d<7||-p.z<7))continue;
+        const pull=collapse?collapse.pull:1;
+        obj.x=clamp(approach(obj.x,p.x-deltaX(obj.d),5*pull,dt),-4.25,4.25);
+        obj.d=approach(obj.d,-p.z,4*pull,dt);
         if(q.type==='target')obj.y=approach(obj.y,p.y-levelY(obj.d),4,dt);
       }
     }
@@ -245,10 +263,12 @@ function activeVortices(dt,dz){
       const cfg=params('blizzard');
       for(const q of shootables())if(q.ref&&q.p.distanceTo(p)<v.radius+q.r)q.ref.ice=Math.max(q.ref.ice,cfg.duration);
       areaAt(p,v.radius,cfg.power,0x84f8ff,true);
+      awakeKit54.event('blizzard',p);
     }
     areaAt(p,v.radius,params('eddy').power,0xb380ff);
     if(triggerReady('depth')){
       const k=params('depth');areaAt(p,k.radius,k.power,0xff8641,true);
+      awakeKit54.event('depth',p);
     }
     return false;
   });
@@ -276,7 +296,7 @@ function abilityFrame(dt,dz){
     }
   }
   if(ability('duck')){
-    const team=evolved('wing')&&wingBuff();
+    const team=evolved('wing')&&(wingBuff()||G.flying&&awakeKit54.active('wing'));
     R.duckClock-=dt*(team?params('wing').rate:1);
     if(R.duckClock<=0){
       R.duckClock+=params('duck').interval;
@@ -285,12 +305,14 @@ function abilityFrame(dt,dz){
         const [x,y]=cross(),q=cast(x,y,shootables(),.2)[0];
         tracer(project(new V(G.x+.69,G.air+1.92,-2.6)),[x/W,y/H],'ice');
         if(q)strike(q,params('wing').power,true);
+        awakeKit54.event('wing');
       }
     }
   }
   activeVortices(dt,dz);processSeekers();
 }
 function cleanBattle(){
+  awakeKit54.clearScene();
   for(const v of R.phantoms)retire(v);
   R.phantoms=[];R.seekers=[];R.vortices=[];R.frames=[];R.damageLog=new WeakMap();
   for(const t of targets)t.chillUntil=0;

@@ -140,6 +140,14 @@
  .baySwatch,.portTiles button{gap:.48em;font-size:.95em;padding:.65em .5em}
  .routeBtns button{font-size:.9em}
 }
+.costumes54{margin:.7em 0;padding:.75em 1em;background:#e6f7fd;border-radius:1em}
+.costumes54 summary{cursor:pointer;color:#0b4166;font-weight:900}
+.costumes54 p{font-size:.86em;line-height:1.55;margin:.65em 0}
+.costumes54>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:.42em}
+.costumes54 button{background:white;color:#153b58;padding:.55em .2em;border-radius:.68em;font-size:.9em}
+.costumes54 button small{display:block;margin-top:.2em}
+.costumes54 button[aria-pressed=true]{background:#0d5785;color:#fff}
+.costumes54 button:disabled{background:transparent;color:#607888;opacity:.83}
 @media (min-aspect-ratio:1/1) and (max-height:560px){
  #home #intro{width:min(41vw,48vh);top:47%}
  #home #modePick{width:max-content;padding:3px;margin-bottom:2.1vh}

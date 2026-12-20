@@ -12,7 +12,13 @@
     "黑曜灰烬"
   ],
   "risk": 4,
-  "advice": "控制热量，穿过冷却区",
+  "advice": "80% 预警，跳起散热，蓝幕冷却并提升射速",
+  "course54": {
+    "lesson": "跳起散热 · 蓝幕加快射击",
+    "warning": 80,
+    "countdown": 3,
+    "rapidSeconds": 3.5
+  },
   "icon": "fire",
   "shade": "#a62334",
   "tint": "#ffaf45",

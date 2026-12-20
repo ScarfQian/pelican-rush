@@ -6,6 +6,8 @@ const ray=new T.Raycaster(), ndc=new T.Vector2();
 let W=1,H=1,pixelRatio=1,aspect=1,sim=0,travel=0,homeT=0;
 const locked=()=>document.pointerLockElement===world;
 function addText(msg,color,x,y,life=.78){
+  const limit=lowGraphics?12:28;
+  if(floaters.length>=limit)floaters.splice(0,floaters.length-limit+1);
   floaters.push({msg,color,x,y,life,t:0});
 }
 
@@ -36,29 +38,29 @@ function rememberRun(){
 }
 // 两个时钟分别控制难度和关卡。首领战期间生存计时、成长都继续，下一段赛道在击败首领后开始。
 function rankDamage(n){
-  const [early,mid,late]=baseRules.damageSteps,[a,b]=baseRules.damageBreaks;
-  return early*Math.min(n,a)+mid*clamp(n-a,0,b-a)+late*Math.max(0,n-b);
+  return pct54(n,baseRules.damageSteps)+(endless?G.voyages*baseRules.bossRewardPct:0);
 }
 function grow(dt){
   // 压力逐帧变化。冒险与挑战按正常赛程封顶，吃时钟不会回退难度。
-  G.pressure=endless?1-Math.exp(-G.elapsed/baseRules.pressureSeconds):
+  G.pressure=endless?Math.min(1,((lap54()-1)+Math.min(1,G.roadSeconds/routeLength))/8):
     quick?baseRules.quickPressure*Math.min(1,G.elapsed/60):
       baseRules.adventurePressure*Math.min(1,G.elapsed/135);
   if(!endless)return;
   if(G.stage!==3&&!G.secret)G.roadSeconds+=dt;
   const n=Math.floor(G.elapsed/unitTime);
+  G.cadence=(1+rate54(n)/100)*(G.surge54===3?1.14:1);
   if(n<=G.rank)return;
   const levels=Math.floor(n*unitTime/baseRules.autoWeaponSeconds)-Math.floor(G.rank*unitTime/baseRules.autoWeaponSeconds);
   queueReward('rank',(n-G.rank)*offerRules.perRank);
   G.rank=n;
   G.strength=1+rankDamage(n)/100;
-  G.cadence=1+Math.min(rateLimit,n*baseRules.fireRatePctPerRank)/100;
   const previous=G.level;
-  G.level=Math.min(baseRules.weaponCap,G.level+levels);
+  const auto=Math.min(levels,Math.max(0,baseRules.autoWeaponCap-G.level));
+  G.level+=auto;
   if(levels)checkCores();
   G.rankFx=2.38;
-  $('rankFlash').innerHTML=icon('lightning')+'第 '+(n+1)+' 阶 · '+(G.level>previous?guns[G.level-1]:'伤害 +'+rankDamage(n)+'%');
-  if(previous+levels>baseRules.weaponCap)gain(baseRules.energyAtAutoCap*(previous+levels-baseRules.weaponCap));
+  $('rankFlash').innerHTML=icon('lightning')+'第 '+(n+1)+' 阶 · '+(G.level>previous?gunName54():'伤害 +'+rankDamage(n)+'%');
+  if(levels>auto)gain(baseRules.energyAtAutoCap*(levels-auto));
   sound('gold');
 }
 const timerKeys=['overdrive','rankFx','land','jumpQueue','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
@@ -81,7 +83,7 @@ function initRun(){
   for(const arr of [particles,streaks,floaters,rays,fireworks])arr.length=0;
   for(const t of targets){t.active=false;t.pivot.visible=false}
   for(const p of particlePools)p.count=0;
-  resetBoss();resetJourney53();stageFx(0);G.alertTime=0;resetContracts();
+  resetBoss();resetJourney53();resetPower54();resetSummary54();stageFx(0);G.alertTime=0;resetContracts();
 }
 function pop(msg,color='#fff1a3',y=.48){addText(msg,color,.5,y,.92)}
 function warn(msg,seconds=2,bad=false,symbol='seal-warning'){
@@ -89,7 +91,7 @@ function warn(msg,seconds=2,bad=false,symbol='seal-warning'){
   $('alert').innerHTML=icon(symbol)+msg;$('alert').hidden=false;
   if(bad){note(529,341,.18,.04,'triangle');note(612,423,.21,.042,'triangle',.22)}
 }
-function gain(n){if(!G.super)G.energy=Math.min(100,G.energy+n*(1+mastery("charge"))*(isRider(7)?1.25:1))}
+function gain(n){if(!G.super)G.energy=Math.min(100,G.energy+n*(G.curse54?.5:1)*(1+mastery("charge"))*(isRider(7)?1.25:1))}
 function multiplier(){return G.combo>=40?8:G.combo>=20?5:G.combo>=10?3:G.combo>=5?2:1}
 function combo(){
   G.combo++;G.comboLife=(isRider(1)?4.2:3.2)+relicPower53('lantern');G.longest=Math.max(G.longest,G.combo);
@@ -99,26 +101,14 @@ function points(n,withCombo=false){
   const value=Math.round(n*(withCombo?multiplier():1)*(G.super?2:1));
   G.score+=value;return value;
 }
-function coreGoal(){
-  return baseRules.coreCost[G.level-1]??baseRules.coresPerOverdrive;
-}
+function coreGoal(){return coreGoal54()}
 function coreMeter(){
-  return (G.level===baseRules.weaponCap?'超载':'核心')+' '+G.cores+'/'+coreGoal();
+  const full=endless?G.level>=10:G.level>=5;
+  return (full?'超载':G.level>=5?'突破':'核心')+' '+G.cores+'/'+coreGoal();
 }
-function checkCores(){
-  // 自动升到满级时，已收集的核心也能触发一次超载。
-  if(G.cores<coreGoal())return;
-  G.cores-=coreGoal();
-  if(G.level<baseRules.weaponCap){
-    G.level++;
-    pop('Lv.'+G.level+' '+guns[G.level-1],'#9dffff',.44);
-  }else{
-    G.overdrive=Math.max(G.overdrive,baseRules.coreBoostSeconds);
-    gain(10);pop('核心超载 · 双倍伤害','#ffe676',.44);
-  }
-}
+function checkCores(){upgrade54()}
 function raiseLevel(){
-  G.cores++;
+  G.cores+=G.surge54===2?2:1;
   if(G.cores<coreGoal()){pop(coreMeter(),'#a1fbff',.44);return}
   checkCores();
   [441,588,880].forEach((v,i)=>note(v,v*1.28,.21,.045,'triangle',.073*i));
@@ -127,6 +117,7 @@ function transform(){
   if(G.state!=='race'||G.super||G.energy<100)return;
   G.super=G.superDuration;G.ultCount++;G.energy=0;G.ultFlash=.7;G.ifr=0;G.inked=G.slip=G.claw=0;
   resetAir();G.saved=0;
+  if(endless)transformPower54();
   warn('超级鹈鹕 · 海神炮',1.56,false,'feather');sound('gold');musicNext=0;
   burst(0,2.1,-1,3.7,0xffdb29);
 }
@@ -148,7 +139,7 @@ function take(kind){
     G.energy=100;transform();return;
   }
   if(kind==='core'){raiseLevel();return}
-  if(kind==='shield'){G.shield=1;R.shieldTime=0;impactNote('护盾就绪 · 可挡一次','shield');return}
+  if(kind==='shield'){if(G.poison54){G.poison54=0;pop('毒素已解除','#8effcb',.42)}G.shield=1;R.shieldTime=0;impactNote('护盾就绪 · 可挡一次','shield');return}
   if(kind==='heart'){if(!healRider(1,'拾取红心'))pop('满血  +'+points(350),'#ffea67');return}
   if(kind==='clock'){
     if(endless){G.overdrive=baseRules.clockDoubleDamageSeconds;pop('超载 · '+G.overdrive+' 秒双倍伤害','#a5faff');return}
@@ -167,7 +158,7 @@ function dodge(s){
   const nextX=clamp(G.x+3.18*s,-widthAt(0)+.68,widthAt(0)-.68);
   if(abs(nextX-G.x)<.32)return;
   G.dodge=.275;G.dodgeCD=dodgeCooldown()*(1-relicPower53('edge')/100);G.dodgeDir=s;G.dodgeX=G.x;
-  G.slip=G.claw=G.inked=0;G.dodgeFrom=G.x;G.dodgeTo=nextX;
+  G.frozen54=0;G.slip=G.claw=G.inked=0;G.dodgeFrom=G.x;G.dodgeTo=nextX;
   const near=hazards.some(h=>{
     if(!h.live||h.passed||h.d<=.17||h.ice>0)return false;
     if(h.bolt53||h.kind==='ball'){
@@ -182,18 +173,19 @@ function dodge(s){
   if(perfect){
     G.ifr=Math.max(G.ifr,relicPower53('cloak'));G.slomo=.55;G.nitro=Math.min(G.maxNitro,G.nitro+36);gain(15);combo();G.perfect++;points(400,true);
     G.overdrive=Math.max(G.overdrive,baseRules.dodgeBoostSeconds);
+    if(endless){dashPower54();if(G.surge54===1)gain(16)}
     pop('极限闪避 · 双倍反击','#91ffff');sound('gold');
   }else sound('wing');
 }
 function moveRider(dt){
   const key=(k,a)=>keys.has(k)||keys.has(a)?1:0;
-  const turn=clamp(key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+G.steer,-1,1);
+  const turn=G.frozen54?0:clamp(key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')+G.steer,-1,1);
   const throttle=clamp(key('KeyW','ArrowUp')-key('KeyS','ArrowDown')+G.throttle,-1,1);
   if(throttle<-.68&&G.v>7&&!G.brake&&!G.boosting)G.brake=.67;
-  G.boosting=(keys.has('ShiftLeft')||keys.has('ShiftRight')||G.touchBoost)&&!G.nitroLock&&G.nitro>0&&!G.claw;
-  G.nitro=clamp(G.nitro+dt*(G.boosting?-31:9.5+G.pressure*4.5+(endless&&G.variant===1?3:0)+boostOf('hub')),0,G.maxNitro);
+  G.boosting=(keys.has('ShiftLeft')||keys.has('ShiftRight')||G.touchBoost)&&!G.frozen54&&!G.nitroLock&&G.nitro>0&&!G.claw;
+  G.nitro=clamp(G.nitro+dt*(G.boosting?-31:(9.5+G.pressure*4.5+(endless&&G.variant===1?3:0)+boostOf('hub')+(G.surge54===0?5:0))*(G.poison54?.36:1)),0,G.maxNitro);
   if(!G.nitro)G.nitroLock=1.54;
-  const targetV=G.saved?4.5:G.claw?2:G.slow?4.1:G.boosting?17.8+boostOf('turbo'):G.super?14:8.1+3.34*G.pressure+throttle*4.04+(G.tailwind?3.3:0);
+  const targetV=G.frozen54?2.5:G.saved?4.5:G.claw?2:G.slow?4.1:G.boosting?17.8+boostOf('turbo'):G.super?14:8.1+3.34*G.pressure+throttle*4.04+(G.tailwind?3.3:0);
   G.v=approach(G.v,targetV,throttle<0?5*(1+boostOf('brake')/100):3.76*(1+boostOf('pedal')/100),dt);
   const wind=eventIs(4)?2.53*sin(sim*2.67):0;
   const drift=G.slip?4.3*sin(sim*8):0;
@@ -207,7 +199,9 @@ function moveRider(dt){
   }else G.lockedLane=0;
   G.lean=approach(G.lean,clamp((G.x-before)/Math.max(.001,dt),-10,10),10,dt);
   if(G.jumpQueue&&G.grounded&&G.land<=jumpRules.landingSeconds-jumpRules.rearmSeconds)jump();
-  if(G.flying)flight53(dt,throttle);
+  const sky=endless&&G.stage!==3&&!G.secret&&skyRide54(dt,throttle);
+  if(sky){/* 天空试飞已处理升降。 */}
+  else if(G.flying)flight53(dt,throttle);
   else if(G.saved>0){
     const rescue=1-G.saved/1.2;
     G.air=rescue<.36?-.92*sin(PI*rescue/.36):1.46*sin(PI*(rescue-.36)/.64);

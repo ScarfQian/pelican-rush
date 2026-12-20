@@ -3,10 +3,19 @@ layout: bay
 key: roadmap
 title: 更新计划
 en: ROADMAP
-description: 群岛远征新增两项跟进计划。日期用于集中整理反馈与复核，具体发布日期另行公布。
+description: 深海狂潮新增八岛战斗、觉醒搭配、分榜与存档两项跟进计划。日期用于集中整理反馈与复核，具体发布日期另行公布。
 ---
 
-## 2026-12-20 · V5.3.2 受伤与跳跃
+## 2026-12-20 · V5.4.0 深海狂潮
+
+本版包括八岛难度、怪群强化、分阶段首领战、十级武器、七种骑手形态、双路线觉醒和新榜。详情见[版本更新](./changes.html)和[设计方案](./design.html)。
+
+[深海狂潮里程碑](https://github.com/ScarfQian/pelican-rush/milestone/9)的反馈整理日期为 **2027-01-09**。这一天用于归纳问题，补丁日期将依据实际反馈确定。
+
+- [八岛战斗与觉醒搭配 #11](https://github.com/ScarfQian/pelican-rush/issues/11)　按岛屿、圈数、周目和组别，重点看第 5～8 圈的躲避机会、首领用时、武器突破速度与长局伤害构成。反馈时可附战报截图。
+- [新旧分榜与存档继承 #12](https://github.com/ScarfQian/pelican-rush/issues/12)　分别跟进旧入口、跨版本房间提示、好友赛、月度归档和旧版养成。反馈时请注明版本、设备、组别以及从哪里进入，隐藏恢复码和存档内容。
+
+### 2026-12-20 · V5.3.2 受伤与跳跃
 
 本次更新调整了伤害、格挡、回血和跳跃。接下来在[开局怪物和伤害节奏](https://github.com/ScarfQian/pelican-rush/issues/6)记录首次扣血、连续受伤与恢复机会，在[八岛路线与首领难度](https://github.com/ScarfQian/pelican-rush/issues/9)跟进冰原、火山和天空之城的越障时机。反馈时请注明地图、怪物或障碍名称，以及命中时显示的伤害或保护提示。
 
@@ -36,6 +45,8 @@ V5.1.0 加入主动进攻的怪物、受伤提示、在线分组排名和好友�
 | 2027-01-01 | [开局怪物和伤害节奏](https://github.com/ScarfQian/pelican-rush/issues/6) | 对照三条赛程的第一波追击、乌贼预警、受伤与躲避机会 |
 | 2027-01-01 | [潮汐试炼的升级节奏、精英与海湾委托](https://github.com/ScarfQian/pelican-rush/issues/8) | 收集首次进化、首只精英、双道补给和首领打断的操作反馈 |
 | 2027-01-09 | [金币结算与存档迁移](https://github.com/ScarfQian/pelican-rush/issues/2) | 关注 V5.1 养成继承、V5.2 独立纪录与新增结算奖励 |
+| 2027-01-09 | [八岛战斗与觉醒](https://github.com/ScarfQian/pelican-rush/issues/11) | 整理高周目怪群、首领招式与长局成长反馈 |
+| 2027-01-09 | [分榜与旧存档](https://github.com/ScarfQian/pelican-rush/issues/12) | 区分两版排行、好友赛、伤害指标和本机成绩 |
 | 2027-01-15 | [在线排行、好友赛和赛季归档](https://github.com/ScarfQian/pelican-rush/issues/7) | 核对分版本的成长榜、公平榜、补交、房间和跨月奖牌 |
 | 2027-01-23 | [永久强化与公平挑战](https://github.com/ScarfQian/pelican-rush/issues/3) | 核对 24 项强化在各等级的数值与实际效果 |
 | 2027-01-28 | [八岛航线与首领难度](https://github.com/ScarfQian/pelican-rush/issues/9) | 查看跨圈重复、精英与事件重叠、飞行、隐藏航线和遗物替换 |

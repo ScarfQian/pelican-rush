@@ -12,7 +12,13 @@
     "月蚀沙海"
   ],
   "risk": 3,
-  "advice": "利用炸药桶和机关清敌",
+  "advice": "远射炸药桶，借滚石或遗迹金印清敌",
+  "course54": {
+    "lesson": "远射红桶 · 金印启动机关",
+    "barrelRadius": 8.6,
+    "sealRadius": 10.5,
+    "rockRadius": 2.25
+  },
   "icon": "sun",
   "shade": "#a7492f",
   "tint": "#ffdc72",

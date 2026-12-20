@@ -3,6 +3,19 @@ function hudText(id,value){
   const el=$(id),text=String(value);
   if(el.textContent!==text)el.textContent=text;
 }
+function tideHud54(){
+  const el=$('tidePanel54');
+  el.hidden=!endless;
+  if(!endless)return;
+  const f=combatForm54(),next=CONFIG.power.forms[f+1];
+  hudText('formLine54',form54()+(next?' · '+G.voyages+'/'+next.bosses+' 圈':' · 完成突破'));
+  const phase=G.stage===3?'首领决战':G.secret?'寻宝':tide54.phases[Math.max(0,G.tidePhase54)]||'换段';
+  const line=G.cycle+' 周目 · '+phase;
+  hudText('tideLine54',line);
+  const t=G.roadSeconds;
+  el.style.setProperty('--distance54',Math.min(1,t/routeLength));
+  el.classList.toggle('intense',G.stage===3||[2,5].includes(G.tidePhase54));
+}
 function drawHud(){
   const seconds=Math.max(0,Math.ceil(G.time));
   hudText('time',timeLabel(endless?G.elapsed:seconds));
@@ -15,7 +28,7 @@ function drawHud(){
     $('rankBar').style.width=(segment/unitTime*100)+'%';
     $('rankBox').classList.toggle('levelUp',G.rankFx>0);
     hudText('powerRead','伤害 +'+rankDamage(G.rank)+'%');
-    hudText('rateRead','射速 +'+Math.min(rateLimit,G.rank*baseRules.fireRatePctPerRank)+'%');
+    hudText('rateRead','射速 +'+rate54(G.rank)+'%');
   }
   hudText('speed',Math.round(G.v*3.6));hudText('gameScore',G.score);
   $('combo').hidden=G.combo<1;
@@ -34,9 +47,19 @@ function drawHud(){
   $('ult').classList.toggle('ready',G.energy>=100||G.super>0);
   htmlIf($('hearts'),icon('heart').repeat(G.hp)+icon('heart').replace('class="ico"','class="ico lost"').repeat(Math.max(0,G.maxHp-G.hp)));
   impactHud();
-  htmlIf($('model'),'<b>Lv.'+(G.super?5:G.level)+'</b>'+(G.super?guns[4]:G.special?lootInfo[G.fxMode][0]:guns[G.level-1])+'<small>'+coreMeter()+'</small>');
+  tideHud54();
+  htmlIf($('model'),'<b>Lv.'+gun54()+'</b>'+(G.special&&!G.super?lootInfo[G.fxMode][0]:gunName54())+'<small>'+coreMeter()+'</small>');
   const tags=[];
   const tag=(i,label)=>tags.push('<span>'+icon(i)+label+'</span>');
+  if(endless){
+    const carry=(icon,name,t)=>{if(t>0)tag(icon,name+' '+(Math.ceil(t*10)/10).toFixed(1)+'s')};
+    carry('snowflake','冰冻 · 横闪',G.frozen54);
+    if(G.chill54&&!G.frozen54)tag('snowflake','寒气 '+Math.ceil(G.chill54)+'%');
+    carry('seal-warning','中毒',G.poison54);
+    carry('seal-warning','诅咒',G.curse54);
+    carry('lightning','冷却加速',G.wash54);
+    carry('fire','漂移增伤',G.driftPower54);
+  }
   if(G.overdrive)tag('fire','×2 · '+Math.ceil(G.overdrive)+'s');
   if(G.special&&!G.super)tag(lootInfo[G.fxMode][2],Math.ceil(G.special)+'s');
   if(G.shield)tag('shield','护盾 ×1');
@@ -139,7 +162,9 @@ function drawEffects(dt){
     ctx.restore();
   }
   ctx.lineCap='round';
-  atmosphere();drawRays(dt);drawSkillFX();
+  const rayCap54=lowGraphics?32:96;
+  if(rays.length>rayCap54)rays.splice(0,rays.length-rayCap54);
+  atmosphere();drawRays(dt);drawSkillFX();drawDamage54();
   for(const h of hazards)drawEnemy(h);
   const [x,y]=cross(),hot=cast(x,y,shootables())[0];
   ctx.save();ctx.translate(x,y);

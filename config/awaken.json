@@ -1,0 +1,66 @@
+{
+  "unlock": 4,
+  "switchAfter": 16,
+  "styles": {
+    "弹幕扫射": {"relic":"chip","tip":"连续开火覆盖多条车道。"},
+    "精准破甲": {"relic":"fang","tip":"先打精英和首领亮起的弱点。"},
+    "冰冻控场": {"relic":"permafrost","tip":"冻住敌人后集中射击。"},
+    "连锁雷电": {"relic":"thunder","tip":"先打密集敌群的中心。"},
+    "漩涡聚怪": {"relic":"worm","tip":"向密集敌群发射蓄力水弹。"},
+    "爆炸重炮": {"relic":"blast","tip":"蓄力瞄准下一处爆点。"},
+    "空中轰炸": {"relic":"totem","tip":"跳台起飞后滑翔再落地。"},
+    "伙伴召唤": {"relic":"drones","tip":"靠伙伴清理小怪，主弹盯住精英。"},
+    "护盾反击": {"relic":"whale","tip":"破盾后优先避伤等护盾恢复。"},
+    "极限闪避": {"relic":"edge","tip":"等红圈锁定再横闪。"}
+  },
+  "paths": {
+    "shoal_burst": [
+      {"id":"tsunami54","name":"海啸弹幕","style":"弹幕扫射","icon":"waves","effect":"每轮分流加射 {count} 枚追踪水弹，各 {power}%，同一目标最多 {cap} 枚。","params":{"count":5,"power":120,"cap":2}},
+      {"id":"pierce54","name":"深海穿甲","style":"精准破甲","icon":"crosshair","effect":"主弹命中后沿弹道贯穿最多 {count} 个目标，追加 {power}%，精英与首领 {heavy}%。冷却 {cd} 秒。","params":{"count":3,"power":210,"heavy":360,"cd":0.65,"width":1.25}}
+    ],
+    "arc": [
+      {"id":"conduit54","name":"无限传导","style":"连锁雷电","icon":"lightning","effect":"电弧沿相邻目标再传导 {count} 次，每跳 {power}%，每命中一个目标充能 {energy} 点。","params":{"count":6,"power":160,"energy":2,"radius":13}},
+      {"id":"magnet54","name":"磁暴核心","style":"漩涡聚怪","icon":"magnet","effect":"电弧引发半径 {radius} 米的磁暴，普通目标受 {power}% 伤害，可拦截弹体受 {bolt}%。","params":{"radius":10,"power":215,"bolt":620}}
+    ],
+    "thunder": [
+      {"id":"tundra54","name":"永冻领域","style":"冰冻控场","icon":"snowflake","effect":"雷暴留下 {radius} 米冰域，共 {count} 次脉冲，每次 {power}%。冻结周围敌人，首领减速。","params":{"radius":7,"count":4,"period":0.6,"power":95,"freeze":0.75}},
+      {"id":"zeus54","name":"雷神降临","style":"连锁雷电","icon":"lightning","effect":"雷暴追加落雷，优先劈中首领或精英，造成 {power}% 伤害，周围 {radius} 米受 {splash}%。","params":{"radius":6,"power":460,"splash":165}}
+    ],
+    "blizzard": [
+      {"id":"glacier54","name":"冰川碎裂","style":"冰冻控场","icon":"snowflake","effect":"冰封风眼结束时再炸裂 {radius} 米冰环，造成 {power}% 伤害，冻结敌人 {freeze} 秒，首领减速。","params":{"radius":8,"power":290,"freeze":2.25}},
+      {"id":"floe54","name":"霜甲回流","style":"护盾反击","icon":"shield","effect":"每次冰封风眼收束补 {nitro} 点氮气。每 {every} 次补一层护盾，已有护盾则充能 {energy} 点。","params":{"nitro":18,"every":3,"energy":22}}
+    ],
+    "depth": [
+      {"id":"collapse54","name":"坍缩黑洞","style":"漩涡聚怪","icon":"tornado","effect":"漩涡半径扩大 {bonus}%，牵引加快。深海奇点收束时再引爆 {radius} 米范围，造成 {power}%。","params":{"bonus":55,"pull":1.65,"radius":8,"power":320}},
+      {"id":"pulsar54","name":"深渊脉冲","style":"爆炸重炮","icon":"fire","effect":"奇点每 {period} 秒释放一次扩散爆破，半径依次为 {radii} 米，每次 {power}%。","params":{"radii":[5,7,9],"period":0.38,"power":165}}
+    ],
+    "quake": [
+      {"id":"fissure54","name":"熔岩裂谷","style":"爆炸重炮","icon":"fire","effect":"重炮落地后沿赛道向前延伸，在 {steps} 米处依次引爆，每次 {power}%。","params":{"steps":[11,16,21],"period":0.18,"radius":3.5,"power":245}},
+      {"id":"hammer54","name":"破城重锤","style":"精准破甲","icon":"anchor","effect":"重炮落地锁定前方 {range} 米内的单体，优先攻击首领或精英，追加 {power}% 重击。","params":{"range":38,"power":590}}
+    ],
+    "dive": [
+      {"id":"meteor54","name":"流星轰炸","style":"空中轰炸","icon":"star","effect":"俯冲落地引来 {count} 颗追踪流星，各 {power}%，同一目标最多承受 {cap} 颗。","params":{"count":4,"power":210,"cap":2}},
+      {"id":"seismic54","name":"地震波","style":"爆炸重炮","icon":"waves","effect":"俯冲落地震击前方 {radius} 米，造成 {power}%，冻结敌人 {freeze} 秒，首领减速。","params":{"radius":20,"power":330,"freeze":1.35}}
+    ],
+    "wing": [
+      {"id":"carrier54","name":"空中舰队","style":"伙伴召唤","icon":"bird","effect":"滞空加成或飞行期间，两架僚机随编队齐射，各造成 {power}% 伤害，可集火同一目标。","params":{"power":155}},
+      {"id":"sniper54","name":"精准狙击","style":"精准破甲","icon":"crosshair","effect":"编队齐射时狙击前方 {range} 米目标，优先瞄准精英或首领，造成 {power}%，重型目标 {heavy}%。","params":{"range":48,"power":275,"heavy":435}}
+    ],
+    "fleet": [
+      {"id":"shoal54","name":"沙丁鱼风暴","style":"弹幕扫射","icon":"fish","effect":"舰队出击时连发 {waves} 轮追踪鱼雷，每轮 {count} 枚，每枚 {power}%。","params":{"waves":3,"count":2,"period":0.34,"power":130}},
+      {"id":"escort54","name":"护航编队","style":"伙伴召唤","icon":"rocket","effect":"自动拦截 {range} 米内威胁最大的弹体，造成 {power}%，冷却 {cd} 秒。舰队出击另补 {nitro} 点氮气。","params":{"range":24,"power":620,"cd":1.25,"nitro":24}}
+    ],
+    "pearl": [
+      {"id":"bulwark54","name":"海神壁垒","style":"护盾反击","icon":"shield","effect":"破盾或受伤后 {delay} 秒自动补一层护盾。已有护盾则充能 {energy} 点。冷却 {cd} 秒。","params":{"delay":4,"energy":18,"cd":18}},
+      {"id":"reflect54","name":"反射装甲","style":"护盾反击","icon":"arrows-clockwise","effect":"破盾或受伤后反射 {count} 枚追踪弹，每枚 {power}%，并在 {radius} 米内反击来弹。冷却 {cd} 秒。","params":{"count":3,"power":180,"radius":14,"bolt":540,"cd":2.4}}
+    ],
+    "mirror": [
+      {"id":"stasis54","name":"时停反击","style":"极限闪避","icon":"hourglass","effect":"极限闪避或破盾时，冻结周围 {radius} 米的敌人与来弹 {freeze} 秒，首领减速，并反击 {power}%。冷却 {cd} 秒。","params":{"radius":24,"freeze":1.6,"power":360,"cd":3.8}},
+      {"id":"echo54","name":"幻影连击","style":"极限闪避","icon":"wind","effect":"极限闪避或破盾唤出双影，持续 {duration} 秒。每个分身跟射 {volleys} 次，每次 {power}%。冷却 {cd} 秒。","params":{"duration":3,"volleys":3,"power":115,"cd":3.5}}
+    ],
+    "phantom": [
+      {"id":"twins54","name":"双生幻影","style":"弹幕扫射","icon":"wind","effect":"幻影骑手额外留下一个分身，跟射 {volleys} 轮，每轮 {count} 枚，各 {power}%。","params":{"duration":3,"volleys":4,"count":2,"power":80}},
+      {"id":"ambush54","name":"潮影突袭","style":"极限闪避","icon":"fast-forward","effect":"召唤幻影后的 {duration} 秒内，前 {count} 次主弹命中各追加 {power}%。极限闪避时提高至 {heavy}%。","params":{"duration":3,"count":3,"power":190,"heavy":300}}
+    ]
+  }
+}

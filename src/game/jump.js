@@ -29,7 +29,7 @@ function openWings(){
   G.vy=Math.max(G.vy,-1.15);sound('wing');
 }
 function jump(power=0){
-  if(G.state!=='race'||G.saved)return;
+  if(G.state!=='race'||G.saved||G.frozen54)return;
   if(G.flying){G.flightLift=.4;return}
   if(G.super)return;
   if(!power){

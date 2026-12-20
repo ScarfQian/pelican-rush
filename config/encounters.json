@@ -16,8 +16,19 @@
     "doubleDelay": 0.72,
     "dashSpeed": 5.4
   },
-  "endlessArmorPerRank": 0.10,
-  "eliteArmorPerRank": 0.24,
+  "tide54": {
+    "warningMargin": 0.12,
+    "escortDelay": 1.16,
+    "maxBodies": 5,
+    "maxBolts": 4,
+    "maxChildren": 2,
+    "maxTraits": 3,
+    "traits": ["狂暴","坚甲","迅捷","分裂","吸血","召唤","雷电","冰霜","爆裂","幻影","反击","守护"],
+    "exclusions": [["分裂","召唤","爆裂"],["狂暴","迅捷"],["雷电","反击","爆裂"],["坚甲","守护"],["冰霜","雷电"]],
+    "guardRadius": 18,
+    "guardScale": 0.72,
+    "leech": 0.24
+  },
   "lockSeconds": 0.92,
   "boltSeconds": 1.72,
   "waves": [

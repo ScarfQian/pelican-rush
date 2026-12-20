@@ -14,11 +14,12 @@ const archipelago53=(()=>{
     const o=torus(p,c,x,y,z,1,thin?.023:.073,axis,24,5);o.scale.setScalar(r);return o;
   };
   let active=false,style='',part=0,variant=0,boss=false,clock=0,scroll=0,look;
-  let airDust=null,cloudGlow=null;
+  let airDust=null,cloudGlow=null,skyGuide54=null;
   const domeMap=texture(1024,512,()=>{});
   const domeMat=new T.MeshBasicMaterial({map:domeMap,side:T.BackSide,fog:false,depthWrite:false});
   const haze=new T.Color(),overcast=new T.Color(),skyLit=new T.Color(),skyShade=new T.Color();
   const white=new T.Color(0xffffff),stormTint=new T.Color(0x8494c2);
+  const lavaGlare54=new T.Color(0xff5418),pulseGlow54=new T.Color(0x47edff);
   // 天顶、低空、地平线、近景、远水、地表类型、三段路面、栏杆和嵌条。
   const palettes={
     bay:    [0x0659bd,0x52d8ff,0xfff4d1,0x09e3d7,0x048ad6,0,[0x637489,0x586579,0xad754c],0x216886,0xffe592],
@@ -195,7 +196,7 @@ const archipelago53=(()=>{
     for(const obj of owned)obj.dispose();
     for(let i=root.children.length-1;i>=0;i--)root.children[i].removeFromParent();
     strips.length=draws.length=motions.length=owned.length=0;
-    airDust=cloudGlow=null;
+    airDust=cloudGlow=skyGuide54=null;
   }
 
   // 地标共用的实体部件。所有尺寸都按赛道宽度（约 11 m）标定。
@@ -815,6 +816,19 @@ const archipelago53=(()=>{
     }
   }
 
+  // 试飞时公路隐藏。两列标尺保留地平线和相对高度参照，随弯道移动，空战另用首领布景。
+  function flightGuide54(){
+    const p=skyGuide54=group(root);
+    for(const side of [-1,1]){
+      for(let i=0;i<4;i++){
+        const d=9+i*9,x=side*5.65;
+        box(p,foam,x,0,-d,.11,.1,6.72);
+        for(let y=1;y<=6;y++)box(p,y%2?foam:luminous,x,y,-d,y%2?.26:.54,.08,.14);
+      }
+    }
+    batch(p);p.visible=false;
+  }
+
   // 隐藏航线独立搭建，不叠画来源地图。
   function treasure(p,x,y,z){
     const c=group(p,x,y,z);c.rotation.y=-Math.sign(x)*.9;
@@ -1141,6 +1155,7 @@ const archipelago53=(()=>{
       row(p,i);variantRow(p,i);
     }
     pack();makeDust();place();drift();
+    if(style==='sky'&&part===1&&!boss)flightGuide54();
     G.weather=look.rain;
     applyWeather(0);
   }
@@ -1161,6 +1176,19 @@ const archipelago53=(()=>{
     scene.fog.color.copy(haze).lerp(overcast,.29*stormLevel).lerp(white,.13*fog+.12*shade);
     scene.fog.density=lit?.008:Math.min(.023,look.density+.009*fog+.0047*strength);
     domeMat.color.copy(white).lerp(stormTint,.47*stormLevel).lerp(haze,.17*fog);
+    if(!boss&&!G.secret){
+      const storm=routeHazards53.storm();
+      if(storm)scene.fog.color.lerp(stormTint,storm*.17);
+      if(style==='lava'){
+        const heat=clamp((routeHazards53.heat()-75)/25,0,1);
+        domeMat.color.lerp(lavaGlare54,.29*heat);
+        scene.fog.color.lerp(lavaGlare54,.44*heat);
+      }else if(style==='neon'&&!reduced){
+        const spark=routeHazards53.emp();
+        domeMat.color.lerp(pulseGlow54,.64*spark);
+        scene.fog.color.lerp(pulseGlow54,spark);
+      }
+    }
     cloudWhite.color.copy(skyLit).lerp(stormTint,.57*strength);
     cloudSoft.color.copy(skyShade).lerp(overcast,.53*strength);
     if(cloudGlow)cloudGlow.opacity=1-.67*fog-.27*stormLevel;
@@ -1172,9 +1200,16 @@ const archipelago53=(()=>{
   function step(dt,dz,draw){
     if(!endless||G.state==='home')return;
     sync();
-    // G.flying 由凤凰涅槃和战斗清场设置。空战保留地平线与周围空岛，撤去整条道路及车影。
+    // 练习和凤凰战共享飞行开关，撤去整条道路及车影。
     racingRoad.visible=!G.flying;
     groundShadow.visible=G.chase&&!G.flying;
+    if(skyGuide54){
+      skyGuide54.visible=!!G.flying;
+      if(G.flying&&draw){
+        skyGuide54.position.set(deltaX(9),levelY(9),0);
+        skyGuide54.rotation.y=yawAt(9);
+      }
+    }
     scroll+=dz;
     if(!reduced)clock+=dt;
     if(draw){place();drift()}

@@ -1,0 +1,27 @@
+{
+  "weapons": [
+    {"level":1,"name":"小型水枪","cores":0,"bosses":0,"desc":"基础直射。","cooldown":0},
+    {"level":2,"name":"双管水枪","cores":1,"bosses":0,"desc":"双发齐射。","cooldown":0},
+    {"level":3,"name":"三叉水炮","cores":2,"bosses":0,"desc":"扇形三连射。","cooldown":0},
+    {"level":4,"name":"高压机关炮","cores":3,"bosses":0,"desc":"快速穿透。","cooldown":0},
+    {"level":5,"name":"超级海神炮","cores":4,"bosses":0,"desc":"爆裂水弹。","cooldown":0},
+    {"level":6,"name":"深海脉冲炮","cores":5,"bosses":1,"desc":"沿准星打出脉冲，穿透最多 5 个目标。","cooldown":0.82,"power":4.8,"width":0.72,"targets":5},
+    {"level":7,"name":"雷霆风暴炮","cores":7,"bosses":2,"desc":"从命中点放电，逐次跳到 12 米内的目标，最多命中 4 个。","cooldown":1.18,"power":5.2,"radius":12,"targets":4},
+    {"level":8,"name":"极光歼灭炮","cores":9,"bosses":4,"desc":"对装甲或首领发射穿甲光束，击中弱点威力翻倍。","cooldown":1.44,"power":9,"weakMultiplier":2},
+    {"level":9,"name":"海神轨道炮","cores":12,"bosses":6,"desc":"发射重型贯穿光束，可击穿一列最多 9 个目标。","cooldown":1.85,"power":16,"width":1.21,"targets":9},
+    {"level":10,"name":"终极潮汐炮","cores":15,"bosses":8,"desc":"蓄力射击在命中点引爆潮汐，轰击 10 米内最多 12 个目标。","cooldown":2.55,"power":31,"radius":10,"targets":12}
+  ],
+  "forms": [
+    {"name":"海湾骑手","bosses":0,"desc":"骑车穿越海湾，收集核心强化主炮。"},
+    {"name":"疾风骑士","bosses":2,"desc":"极限闪避时反击附近至多 3 个目标。","power":6,"cooldown":0.95,"targets":3,"radius":26},
+    {"name":"海神战骑","bosses":4,"desc":"蓄力主弹增强 50%，并可穿甲。","chargeMultiplier":1.5},
+    {"name":"雷霆战神","bosses":6,"desc":"双炮每 2.4 秒自动齐射。","power":6.5,"cooldown":2.4,"targets":2,"radius":39},
+    {"name":"传奇鹈鹕","bosses":8,"desc":"变身时释放海神怒潮，冲击 36 米内的敌人。","power":36,"targets":16,"radius":36},
+    {"name":"深海守护者","bosses":16,"desc":"开启第二条觉醒路径。"},
+    {"name":"天空之王","bosses":24,"desc":"空中主炮增强 35%，极限闪避追加空袭。","power":19,"targets":6,"radius":44,"cooldown":1.3,"airMultiplier":1.35}
+  ],
+  "overdrive":{"cores":3,"seconds":4},
+  "washRate":1.25,
+  "driftDamage":1.25,
+  "damageLabels":14
+}

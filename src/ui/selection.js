@@ -1,13 +1,22 @@
 const deckBar=document.createElement('div');deckBar.id='deckBar';$('hud').appendChild(deckBar);
+const wakeTabs54=document.createElement('div');
+wakeTabs54.id='wakeTabs54';wakeTabs54.hidden=true;
+wakeTabs54.setAttribute('role','group');wakeTabs54.setAttribute('aria-label','本次可选的觉醒配方');
+$('cards').before(wakeTabs54);
 let atlasOrigin='',selectionLock=0;
 const namesOf=r=>r.requires.map(id=>spec(id).name).join(' ＋ ');
 const ownName=id=>spec(id).name+' Lv.'+level(id);
 function tagOf(id,tiny=false){
-  const label=ownName(id);
-  return '<span class="token '+(R.pairs[id]?'complete':'')+'" title="'+label+'">'+icon(spec(id).icon)+(tiny?level(id):label)+'</span>';
+  const label=ownName(id),s=awakeKit54.active(R.pairs[id]);
+  const cls=s?'wakeToken54':R.pairs[id]?'complete':'';
+  return '<span class="token '+cls+'" title="'+label+(s?' · '+s.name:'')+'">'+icon(spec(id).icon)+(tiny?level(id):label)+'</span>';
 }
 function inventory(empty=false){
-  const joined=R.evolved.map(id=>{const r=recipeMap.get(id);return '<span class="slotPair bound" title="'+r.name+'">'+r.requires.map(k=>tagOf(k)).join('<i></i>')+'</span>'});
+  const joined=R.evolved.map(id=>{
+    const r=recipeMap.get(id),s=awakeKit54.active(id);
+    return '<span class="slotPair bound'+(s?' wakePair54':'')+'" title="'+r.name+(s?' → '+s.name:'')+'">'+
+      r.requires.map(k=>tagOf(k)).join('<i></i>')+'</span>';
+  });
   const rest=R.order.filter(id=>!R.pairs[id]).map(id=>tagOf(id));
   const masters=masteryList.filter(s=>R.masteries[s.id]).map(s=>'<span class="token">'+icon(s.icon)+s.name+' ×'+R.masteries[s.id]+'</span>');
   return [...joined,...rest,...masters].join('')+(empty?'<span class="token empty">空槽</span>'.repeat(buildRules.slots-R.order.length):'');
@@ -25,7 +34,13 @@ function need(r,after=''){
 function detailsFor(s){
   if(s.halfAt)return '<strong>精通 · 不占技能槽</strong><small>可重复选择，收益逐层递减</small>';
   const id=s.id,bind=R.pairs[id],r=nextPair(id);
-  if(bind)return '保留进化 · '+recipeMap.get(bind).name;
+  if(bind){
+    const recipe=recipeMap.get(bind),mate=partner(recipe,id);
+    const left=2*buildRules.maxLevel-level(id)-level(mate)-buildRules.levelPerPick;
+    const goal=left>0?'材料还差 '+left+' 级':G.voyages<awakeKit54.cfg.unlock?
+      '还需击败 '+(awakeKit54.cfg.unlock-G.voyages)+' 位主线首领':'下次可觉醒';
+    return '<strong>'+recipe.name+' · '+goal+'</strong><small>'+awakeKit54.paths.get(bind).map(p=>p.name).join(' / ')+'</small>';
+  }
   if(r){
     const blocked=[...new Set(r.requires.flatMap(k=>openRoutes(k)).filter(p=>p!==r).map(p=>p.name))];
     return '<strong>立即进化 · '+r.name+'</strong><small>绑定'+spec(partner(r,id)).name+(blocked.length?'，关闭'+blocked.join('、'):'')+'</small>';
@@ -36,7 +51,41 @@ function detailsFor(s){
   if(first)return '<strong>通往「'+first.name+'」</strong><small>'+need(first,id)+'</small>';
   return '<strong>可搭配</strong><small>'+available.map(p=>spec(partner(p,id)).name).join(' / ')+'</small>';
 }
+function renderWake54(s,i){
+  const pair=s.awakePair54,r=recipeMap.get(pair),old=awakeKit54.active(pair);
+  const kind=old?'改选':'觉醒 '+(s.side54?'B':'A');
+  return '<button class="pick wakeCard54'+(old?' rewake54':'')+'" data-choice="'+i+'" aria-pressed="false">'+
+    '<div class="cardArt"><kbd class="keyIndex">'+(i+1)+'</kbd><small>'+kind+' · '+s.style+'</small>'+
+    '<div class="seal">'+icon(s.icon)+'</div><h3>'+s.name+'</h3></div>'+
+    '<div class="cardMain"><b>'+(old?'替换「'+old.name+'」':r.name+' · 双技能满级')+'</b><span>'+cardText(s)+'</span></div>'+
+    '<div class="cardBottom"><strong>'+(old?'本对仅可改选一次，选后锁定':s.style+' · 不占新槽位')+'</strong>'+
+    '<small>'+awakeKit54.tip(s)+'</small></div></button>';
+}
+function paintWakeTabs54(){
+  const {groups,focus}=R.awake54;
+  wakeTabs54.hidden=!groups.length;
+  wakeTabs54.replaceChildren();
+  $('deckHeading').textContent=groups.length?'选择觉醒或其他强化':'选择一项强化';
+  if(!groups.length)return;
+  const buttons=groups.map(k=>{
+    const label=recipeMap.get(k).name+(awakeKit54.active(k)?' · 改选':'');
+    return groups.length>1?'<button type="button" data-pair="'+k+'" aria-pressed="'+(k===focus)+'">'+label+'</button>':
+      '<b>'+label+'</b>';
+  }).join('');
+  const note=awakeKit54.active(focus)?'选普通卡保留当前分支，改选后本局锁定。':
+    '两条路线只能选一条。主线 '+awakeKit54.cfg.switchAfter+' 胜后可改选一次，选普通卡可暂缓。';
+  wakeTabs54.innerHTML=buttons+'<span>'+note+'</span>';
+  for(const b of wakeTabs54.querySelectorAll('button'))b.onclick=()=>{
+    if(G.state!=='draft'||R.commit||performance.now()<selectionLock||focus===b.dataset.pair)return;
+    const cards=awakeKit54.focus(b.dataset.pair);
+    if(!cards)return;
+    R.cards=cards;R.selected=-1;selectionLock=performance.now()+180;
+    sound('tap');paintChoices();
+    wakeTabs54.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  };
+}
 function renderPick(s,i){
+  if(s.awakePair54)return renderWake54(s,i);
   const id=s.id,m=!!s.halfAt,n=m?R.masteries[id]||0:level(id),v=n+1,pair=m?null:nextPair(id);
   const cls=m?'master':pair?'evolve':n?'up':'new';
   const type=m?'精通':s.category,kind=m?'第 '+v+' 层':n?'Lv.'+n+' → '+v:'新技能';
@@ -51,11 +100,13 @@ function paintChoices(){
   const title={start:'起手技能',rank:'生存升级',boss:'首领奖励'}[R.pending[0]];
   const progress=R.pending[0]==='rank'?' · 伤害 +'+rankDamage(G.rank)+'%':'';
   $('rewardTitle').innerHTML=icon(R.pending[0]==='boss'?'trophy':'sparkle')+title+progress+(R.total>1?'　'+R.page+' / '+R.total:'');
-  $('deckSub').textContent='第 '+(G.rank+1)+' 阶　·　技能槽 '+R.order.length+' / '+buildRules.slots+'　·　进化 '+R.evolved.length+' / '+buildRules.maxEvolutions;
+  $('deckSub').textContent='第 '+(G.rank+1)+' 阶　·　技能槽 '+R.order.length+' / '+buildRules.slots+'　·　进化 '+R.evolved.length+' / '+buildRules.maxEvolutions+
+    '　·　觉醒 '+awakened54().length+' / '+buildRules.maxEvolutions;
+  paintWakeTabs54();
   $('slots').innerHTML=inventory(true);
   $('cards').innerHTML=R.cards.map(renderPick).join('');
   $('rollBtn').disabled=!mayReroll();
-  $('rollBtn').innerHTML=icon('arrows-clockwise')+'刷新 ×'+R.rolls;
+  $('rollBtn').innerHTML=icon('arrows-clockwise')+(R.awake54.focus?'刷新普通卡':'刷新')+' ×'+R.rolls;
   $('chooseBtn').hidden=!touch;
   $('chooseBtn').disabled=true;
   $('deckHint').textContent=touch?'点选卡片后确认 · 战斗已暂停':'按 1 / 2 / 3 或点击选卡　·　F 刷新　·　Esc 暂停';
@@ -99,8 +150,13 @@ function reroll(){
 function submitCard(index){
   if(G.state!=='draft'||R.commit||!R.cards[index]||performance.now()<selectionLock)return;
   R.commit=true;
-  const s=R.cards[index],r=applyCard(s),source=R.pending.shift();
-  if(r){R.notice=r.name;sound('gold')}else sound('loot');
+  const s=R.cards[index],r=applyCard(s);
+  if(r===false){R.commit=false;return}
+  const source=R.pending.shift();
+  if(r){
+    const action=s.awakePair54?(R.awake54.switched[s.awakePair54]?'改选':'觉醒'):'进化';
+    R.notice=action+' · '+r.name;sound('gold');
+  }else sound('loot');
   updateBar();
   if(R.pending.length){R.page++;deal();return}
   R.cards=[];R.selected=-1;
@@ -109,10 +165,19 @@ function submitCard(index){
   G.rankFx=0;
   if(afterDraft53()){R.notice='';return}
   if(R.waitForBoss){R.waitForBoss=false;nextStage(3)}
-  if(R.notice){pop('进化 · '+R.notice,'#ffe35a',.426);R.notice=''}
+  if(R.notice){pop(R.notice,'#ffe35a',.426);R.notice=''}
   else if(source!=='start')pop(s.name+' '+(s.halfAt?'×'+R.masteries[s.id]:'Lv.'+level(s.id)),'#faffd3');
   else sound('go');
   resumeFrames();audioOn();captureMouse();drawHud();
+}
+function wakeGuide54(pair,playing){
+  const chosen=playing&&awakeKit54.active(pair);
+  return awakeKit54.paths.get(pair).map(s=>{
+    const on=chosen===s;
+    const label=on?'已选':chosen&&R.awake54.switched[pair]?'已锁定':s.side54?'分支 B':'分支 A';
+    return '<div class="wakePath54'+(on?' selected54':'')+'"><b>'+icon(s.icon)+s.name+'</b>'+
+      '<small>'+label+' · '+s.style+'</small><span>'+cardText(s)+'</span><small>'+awakeKit54.tip(s,playing)+'</small></div>';
+  }).join('');
 }
 function inspectBuild(origin){
   atlasOrigin=origin;
@@ -121,18 +186,24 @@ function inspectBuild(origin){
   $('atlasHeading').textContent=(origin==='help'?'技能':origin==='draft'?'进化':'本局')+'图鉴';
   const playing=origin!=='help';
   let html=playing?'<div class="own">'+(inventory()||'还没有获得技能')+'</div>':'';
+  if(playing)html+=awakeSummary54();
   if(playing&&G.runRelics)html+=relicList53();
   if(playing&&R.order.length){
     html+='<h3>本局技能</h3>'+R.order.map(id=>'<p><b>'+ownName(id)+'</b>　'+cardText(spec(id),level(id))+'</p>').join('');
     html+=masteryList.filter(s=>R.masteries[s.id]).map(s=>'<p>'+s.name+'　'+s.description+' '+renderValues(s,R.masteries[s.id])+'</p>').join('');
   }
-  html+='<h3>组合进化</h3><p>两项技能各达到 '+buildRules.levelForEachIngredient+' 级时立即进化。原有效果保留，每项技能本局只绑定一次。先匹配高等级搭档，同级优先先获得的搭档。</p><div class="evoGrid">';
+  html+='<h3>组合进化</h3><p>两项技能各达到 '+buildRules.levelForEachIngredient+' 级时立即进化。原有效果保留，每项技能本局只绑定一次。先匹配高等级搭档，同级优先先获得的搭档。</p>'+
+    '<h3>深海觉醒 · '+Object.keys(awakeKit54.cfg.styles).length+' 种流派</h3><p>仅限无限模式。每对材料均升到 '+buildRules.maxLevel+
+    ' 级且本局击败 '+awakeKit54.cfg.unlock+' 位主线首领后，每 '+unitTime+' 秒的升级或首领三选一会加入两条觉醒路线。选一条，或拿普通卡暂缓。多对达标时点配方切换，刷新只换普通卡。</p>'+
+    '<p>每对只保留一条路线，最多 '+buildRules.maxEvolutions+' 对。主线 '+awakeKit54.cfg.switchAfter+
+    ' 胜后，每对可在一次三选一中改走另一条路线，改选立即替换原分支，本局不能再改。隐藏首领不计入解锁进度。</p><div class="evoGrid">';
   for(const r of recipes){
     const active=playing&&evolved(r.id),bound=playing&&r.requires.some(k=>R.pairs[k]);
     const full=playing&&R.order.length+r.requires.filter(k=>!level(k)).length>buildRules.slots;
     const close=playing&&r.requires.some(k=>level(k));
-    const status=active?'已进化':bound?'搭档已绑定':full?'槽位不足':!playing?'各 '+buildRules.levelForEachIngredient+' 级':need(r);
-    html+='<div class="evoRow '+(active?'active':bound||full?'blocked':close?'almost':'')+'"><div class="evoTitle"><b>'+r.name+'</b><small>'+status+'</small></div><div class="recipe">'+namesOf(r)+'</div><p>'+cardText(r)+(r.cooldownS?'　冷却 '+r.cooldownS+' 秒。':'')+'</p></div>';
+    const status=active?awakeKit54.progress(r.id):bound?'搭档已绑定':full?'槽位不足':!playing?'各 '+buildRules.levelForEachIngredient+' 级':need(r);
+    html+='<div class="evoRow '+(active?'active':bound||full?'blocked':close?'almost':'')+'"><div class="evoTitle"><b>'+r.name+'</b><small>'+status+'</small></div><div class="recipe">'+namesOf(r)+'</div><p>'+cardText(r)+(r.cooldownS?'　冷却 '+r.cooldownS+' 秒。':'')+'</p>'+
+      wakeGuide54(r.id,playing)+'</div>';
   }
   html+='</div><h3>基础技能</h3><div class="evoGrid">'+skillList.map(s=>'<div class="evoRow"><div class="evoTitle"><b>'+s.name+'</b><small>'+s.category+'</small></div><p>'+cardText(s,1)+'</p><div class="recipe">'+s.values.map((_,n)=>renderValues(s,n+1)).join(' / ')+'</div></div>').join('')+'</div>';
   html+='<h3>无限精通</h3><p>普通卡不足三张后，精通加入候选。每层都有效，越往后每层提升越小。</p>'+masteryList.map(s=>'<p><b>'+s.name+'</b>　'+s.description+'，上限 '+s.limitPct+'%。</p>').join('');

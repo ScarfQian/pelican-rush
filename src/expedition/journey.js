@@ -1,7 +1,7 @@
 const tourRules=CONFIG.expedition,regions=CONFIG.maps;
 const region53=()=>regions[G.map||0];
 const regionName53=()=>G.variant?region53().variants[G.variant-1]:region53().name;
-const cycleTitle53=()=>tourRules.cycleNames[Math.min(4,G.cycle-1)];
+const cycleTitle53=()=>tourRules.cycleNames[Math.min(tourRules.cycleNames.length-1,G.cycle-1)];
 const bossNumber53=()=>G.secret?CONFIG.bosses.findIndex(b=>b.id===G.secret):G.map;
 const worldDeck53=()=>regions.slice(0,-1).map(m=>m.id);
 const weekNumber53=()=>Math.floor((Date.now()+28800000+259200000)/604800000);
@@ -54,7 +54,7 @@ function setRegion53(index){
     G.tourLog.cycle=G.cycle;
     if(m.heal)healRider(m.heal,'航路补给');
   }
-  resetHazards53();setExpeditionScenery();
+  startTide54();resetHazards53();setExpeditionScenery();
 }
 function seeMonster(id){
   if(!endless||!G.tourLog)return;
@@ -98,7 +98,7 @@ function prepareGates53(){
   if(G.runes>=3)G.secretQueue.push('dragon');
   if(G.goldReady)G.secretQueue.push('gold');
   if(G.cycle>=2&&tourRandom53('secret')<tourRules.shadowChance)G.secretQueue.push('shadow');
-  if(G.cycle>=tourRules.riftCycle&&tourRandom53('secret')<tourRules.riftChance)G.secretQueue.push('time');
+  if(G.cycle>=tourRules.riftCycle&&(G.cycle>=5&&G.voyages%8===0||tourRandom53('secret')<tourRules.riftChance))G.secretQueue.push('time');
   G.goldReady=false;
 }
 function clearRoad53(){
@@ -130,6 +130,9 @@ function completeBoss53(){
       Math.min(Math.floor((G.hits-G.routeHits)/e.hitsStep),Math.floor((G.elapsed-G.routeStart)/e.hitCapSeconds));
     G.routeBonus+=Math.floor(base*region53().coins/100);
     G.voyages++;
+    G.strength=1+rankDamage(G.rank)/100;
+    upgrade54();
+    if(G.voyages%8===0)G.reviewReady54=true;
     if(G.voyages%8===0)G.tourLog.cycle=G.cycle+1;
     prepareGates53();
   }
@@ -143,6 +146,7 @@ function completeBoss53(){
 }
 function afterDraft53(){
   if(!G.routeWait)return false;
+  if(G.reviewReady54){G.reviewReady54=false;showReview54();return true}
   if(G.relicReady){
     G.relicReady=false;
     offerRelics53();
@@ -150,7 +154,7 @@ function afterDraft53(){
   return true;
 }
 function enterPassage53(key){
-  clearRoad53();G.secret=key;G.routeWait=false;G.stage=key==='gold'?0:3;
+  clearRoad53();startTide54();G.secret=key;G.routeWait=false;G.stage=key==='gold'?0:3;
   resetHazards53();setExpeditionScenery();G.bossDrop=G.elapsed+3;
   if(key==='gold'){
     G.tourLog.gold++;G.secretTime=tourRules.goldSeconds;G.treasureAt=0;

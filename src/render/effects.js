@@ -40,11 +40,138 @@ batch(duck);duck.visible=false;
 const brakeSmoke=[];
 const dustMat=new T.MeshBasicMaterial({transparent:true,color:0xf6ffff,opacity:.29,depthWrite:false});
 for(let i=0;i<7;i++)brakeSmoke.push(egg(bike,dustMat,0,.34,1.25,.14,.148,.19,8));
+// 每一层只在首次使用时装配。独立挂点跟随现有关节换装，不覆盖骑手、车架和炮身的色板。
+const syncFormRig54=(()=>{
+  const tiers=[[]],turrets=[],wings=[];
+  const ice=flat(0x96ffff),blue=flat(0x229dff),violet=flat(0xdcb0ff);
+  const navy=metal(0x133366),gilt=metal(0xffba27),sunlit=flat(0xffed96);
+  let current=0,wake;
+  function dress(n){
+    const parts=tiers[n]=[];
+    function attach(root,x,y,z){
+      const o=group(root,x,y,z);parts.push(o);return o;
+    }
+    const sides=[-1,1];
+    if(n===1){
+      wake=attach(bike,0,.57,1.08);
+      const grips=attach(hands);
+      for(const wheel of wheelsets){
+        const rim=attach(wheel);
+        for(const s of sides){
+          torus(rim,blue,s*.071,0,0,.468,.018,'x',24,6);
+          for(let j=0;j<4;j++){
+            const a=j*PI/2;
+            rod(rim,ice,[s*.08,.15*cos(a),.15*sin(a)],[s*.08,.43*cos(a+.48),.43*sin(a+.48)],.03,.008,5);
+          }
+        }
+      }
+      for(const s of sides){
+        rod(wake,blue,[s*.15,.06,0],[s*.23,.015,1.85],.061,.004,6);
+        rod(wake,ice,[s*.155,.08,0],[s*.205,.07,1.21],.044,.003,6);
+        rod(grips,blue,[s*.36,-.293,-.751],[s*.55,-.253,-.699],.031,.016,6);
+        rod(grips,ice,[s*.35,-.267,-.75],[s*.505,-.238,-.71],.009,.006,6);
+      }
+    }else if(n===2){
+      const cuffs=attach(hands);
+      for(const {s,flipper} of flippers){
+        const armor=attach(flipper);
+        for(let k=0;k<3;k++){
+          const z=-.22-k*.192,y=.035-k*.088;
+          const scale=1-k*.13;
+          egg(armor,alloy,s*.202,y,z,.088,.143*scale,.217,10).rotation.x=-.36;
+          rod(armor,ice,[s*.267,y+.077,z+.078],[s*.25,y-.073,z-.143],.027,.003,5);
+          egg(cuffs,alloy,s*(.42+k*.06),-.244,-.675,.038,.031,.105-k*.011,10).rotation.x=.37;
+        }
+      }
+    }else if(n===3){
+      // 镜头前的两根副炮靠车把外沿布置，给准星和喙尖留出空间。
+      for(const close of [false,true]){
+        const pod=close?attach(hands,0,-.217,-.84):attach(bird,0,1.75,.46);
+        turrets.push({pod,z:pod.position.z,close});
+        if(close)pod.scale.setScalar(.39);
+        for(const s of sides){
+          const x=s*(close?1.39:.762);
+          rod(pod,navy,[x-s*.28,-.23,.05],[x,0,0],.071,.088,8);
+          rod(pod,navy,[x,0,.32],[x,0,-.86],.141,.109,10);
+          rod(pod,alloy,[x,0,.14],[x,0,-.41],.151,.15,10);
+          torus(pod,violet,x,0,-.83,.108,.024,'z',12,5);
+          torus(pod,violet,x,0,.32,.121,.021,'z',12,5);
+          egg(pod,ice,x,0,.328,.075,.075,.025,8);
+        }
+      }
+    }else if(n===4){
+      const crown=attach(face,0,.709,.018);
+      torus(crown,gilt,0,0,0,.462,.059,'y',24,6);
+      torus(crown,sunlit,0,.063,0,.464,.018,'y',24,6);
+      for(let j=0;j<8;j++){
+        const a=j*PI/4,x=sin(a),z=cos(a),height=j%2?.201:.324;
+        rod(crown,gilt,[.44*x,.03,.44*z],[.497*x,height,.497*z],.135,.014,5);
+        rock(crown,j%2?sunlit:ice,.497*x,height,.497*z,.045,.059,.045);
+      }
+      const crest=attach(hands,-.323,-.213,-.757);
+      torus(crest,gilt,0,0,0,.075,.015,'y',16,5);
+      for(const j of [-1,0,1]){
+        rod(crest,gilt,[.055*j,0,0],[.092*j,j?.076:.107,0],.042,.003,5);
+      }
+      rock(crest,ice,0,.043,.03,.026,.032,.018);
+    }else if(n===5){
+      const shell=attach(bird),gauntlets=attach(hands);
+      for(const s of sides){
+        for(let i=0;i<3;i++){
+          const x=s*(.31+.054*i),y=1.67+.154*i,z=.852-i*.077;
+          egg(shell,navy,x,y,z,.196,.162,.411,12).rotation.z=s*.32;
+          rod(shell,blue,[x-.105*s,y+.045,z+.34],[x+.081*s,y+.083,z+.316],.023,.005,6);
+        }
+        egg(gauntlets,navy,s*.466,-.306,-.555,.131,.077,.124,12).rotation.x=.36;
+        torus(gauntlets,blue,s*.466,-.239,-.575,.056,.009,'y',16,5);
+        rock(gauntlets,ice,s*.466,-.231,-.575,.029,.021,.038);
+      }
+    }else if(n===6){
+      const lift=attach(bike),tips=attach(hands);
+      for(const z of [-.98,.98]){
+        torus(lift,ice,0,-.049,z,.277,.019,'y',24,5);
+        torus(lift,sunlit,0,-.024,z,.185,.013,'y',18,5);
+      }
+      for(const s of sides){
+        const wing=attach(bird,s*.367,2.094,.792);
+        wings.push({wing,s});
+        for(let i=0;i<5;i++){
+          const tip=[s*(1.30-i*.129),.684-i*.229,.41+i*.05];
+          const base=[s*.062*i,-i*.057,0];
+          rod(wing,i%2?sunlit:ice,base,tip,.129-.013*i,.005,5);
+          rod(wing,gilt,base,[tip[0]*.64,tip[1]*.71,tip[2]*.81],.065,.005,5);
+          rod(tips,i%2?sunlit:ice,[s*.417,-.318,-.641],[s*(.696-i*.036),-.129-i*.031,-.842],.024,.001,5);
+        }
+      }
+    }
+    for(const layer of parts)batch(layer);
+  }
+  return (t,menu)=>{
+    const stage=visualForm54();
+    if(stage!==current){
+      for(let i=1;i<=stage;i++)if(!tiers[i])dress(i);
+      for(let i=1;i<tiers.length;i++)for(const o of tiers[i])o.visible=i<=stage;
+      current=stage;
+    }
+    if(!stage)return 0;
+    const motion=reduced?0:1;
+    wake.scale.z=(menu?.63:clamp(G.v/10,.34,1.32))*(1+motion*.084*sin(t*18));
+    if(stage>=3){
+      const kick=menu?0:motion*powerClock54.flash;
+      for(const {pod,z,close} of turrets)pod.position.z=z+kick*(close?.24:.68);
+    }
+    if(stage<6)return 0;
+    for(const {wing,s} of wings)wing.rotation.z=s*(.08+motion*.12*sin(4*t));
+    // 整车同步悬浮，车轮、曲柄和叉架仍共用轴心，碰撞只看原有 G.air。
+    return .117+motion*.031*sin(3*t);
+  };
+})();
 function pose(dt,menu=false){
   const active=!menu,win=active&&G.faceWin,superOn=active&&G.super>0;
   const flying=active&&endless&&G.flying;
   const wing=win?1.95:flying?1.75:superOn?1.6:active&&G.gliding?1.51:active&&G.brake?.882:0;
   const t=menu?homeT:sim;
+  const float54=syncFormRig54(t,menu);
   duck.visible=active&&(G.pet||ability('duck'));
   secondTurret.visible=G.pet&&ability('duck');
   duck.position.set(G.x+(G.x>2?-1.28:1.28),.043+.048*sin(t*9.4)+G.air*(flying?1:.64),G.chase?.66:-2.69);
@@ -77,6 +204,7 @@ function pose(dt,menu=false){
     }
     sweep(echoes);
   }else{bike.position.y=0;bike.rotation.x=0;groundShadow.scale.setScalar(1)}
+  bike.position.y+=float54;
   victoryFish.visible=win;
   aura.visible=active&&(superOn||G.inv>0);petal.visible=superOn;
   jets.visible=active&&(superOn||G.boosting);

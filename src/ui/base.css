@@ -91,6 +91,30 @@ body:not(.touch) #pad,.touch #hints{display:none}
  #start{font-size:2.7vmin;min-width:25vmin;height:8.5vmin}
  #guide{height:8.5vmin;width:8.5vmin}
 }
+.powerPanel54{margin:14px 0;padding:13px;border-radius:16px;background:#e5f7fc;color:#114165;line-height:1.6}
+.powerPanel54 h3{font-size:1.05em;color:#025285;margin:14px 0 4px}
+#copy .powerPanel54 p,.powerPanel54 small{font-size:.88em;font-weight:650;margin:6px 0;line-height:1.6}
+#tidePanel54{width:max-content;min-width:9.1em;max-width:30vw;background:#07304fe8;color:#fff;border-radius:.78em;padding:.48em .72em;line-height:1.36;font-size:.87em;font-variant-numeric:tabular-nums}
+#formLine54{font-weight:950;color:#ffdb5d}
+#tideLine54{color:#bff4fc}
+.tideRail54{margin-top:.35em;background:#315879;height:.29em;border-radius:2em;overflow:hidden}
+.tideRail54 i{display:block;height:100%;background:#3de9dc;transform-origin:left;transform:scaleX(var(--distance54,0))}
+#tidePanel54.intense .tideRail54 i{background:#ff875d}
+#tidePanel54.intense #tideLine54{color:#ffbf98}
+#hud #model{flex-wrap:wrap;max-width:32vw}
+#hud #model small{white-space:nowrap}
+#hud #buffs{max-height:53vh;flex-wrap:wrap-reverse}
+@media(max-width:660px),(max-height:550px){
+ #hud #tidePanel54{font-size:10px;padding:.32em .58em}
+ #hud #model{font-size:10px;gap:.22em}
+ #hud #buffs{font-size:10px;gap:.2em;max-height:44vh}
+}
+@media(max-height:470px){
+ #hud #tidePanel54{max-width:30vw}
+ #tidePanel54 .tideRail54{display:none}
+ #hud #buffs{flex-flow:row wrap;max-width:31vw}
+ #hud #buffs span{padding:.23em .4em}
+}
 
 /* 生命读数固定在左上。单次命中反馈留在准星与车把之间。 */
 #health{display:flex;align-items:center;gap:.42em;max-width:31vw;line-height:1;padding:.36em .65em;color:#fff;background:#0b2d4bee;border-radius:.96em;border:1px solid #c5ecff30;transition:background-color .1s}

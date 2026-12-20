@@ -12,7 +12,13 @@
     "极光风暴"
   ],
   "risk": 3,
-  "advice": "冰面转向有惯性，刹车漂移蓄能",
+  "advice": "刹车蓄力，松开增伤，穿过冰墙缺口",
+  "course54": {
+    "lesson": "刹车蓄力 · 转向可漂移",
+    "brakeSeconds": 0.48,
+    "powerSeconds": 2.6,
+    "recharge": 3.8
+  },
   "icon": "snowflake",
   "shade": "#495bba",
   "tint": "#8fe9ff",

@@ -1,9 +1,10 @@
 const league=window.PRCloud;
-league.outfit=()=>({...profile.equipped});
+// 骑手证沿用 V5.3 服饰编号。变身、形态和武器实战等级均不属于外观。
+league.outfit=()=>league.raceLook54(profile.equipped);
 let raceTicket=null;
 function rankLink(){
   const r=league.room;
-  $('rankEntry').title=league.player?league.player.name+' #'+league.player.id+(r?' · '+r.name:''):'V5.3 在线排行榜与好友赛';
+  $('rankEntry').title=league.player?league.player.name+' #'+league.player.id+(r?' · '+r.name:''):'V5.4 在线排行榜与好友赛';
   $('rankEntry').classList.toggle('connected',!!league.player);
 }
 function startOnline(){
@@ -31,17 +32,17 @@ function resultButton(parent,label,action){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;parent.appendChild(b);return b;
 }
 // 回执只使用服务器已经接受的那一局，重新开跑也不改变分享内容。
-function expeditionReceipt53(parent,stats,opts){
+function expeditionReceipt54(parent,stats,opts){
   const panel=document.createElement('details');
   panel.className='leagueJourney';
   const caption=document.createElement('summary');
-  caption.textContent=`远征总榜 · ${stats.voyages} 圈 · 击败 ${stats.bosses} · 无伤 ${stats.flawless}`;
+  caption.textContent=`深海总榜 · 第 ${stats.cycle} 周目 · 完成 ${stats.voyages} 圈 · 击败 ${stats.bosses} · 无伤 ${stats.flawless}`;
   panel.append(caption);
   const grid=document.createElement('div');
   const add=(metric,value,unit)=>{
     const result=stats.ranks[metric];
     if(!result)return;
-    const format=n=>unit?n+' '+unit:league.lapTime(n);
+    const format=n=>metric==='cycle'?'第 '+n+' 周目':unit?bayNum(n)+' '+unit:league.lapTime(n);
     const button=resultButton(grid,league.metricLabels[metric]+' · '+format(value),
       ()=>window.PRBoard.open({...opts,period:'all',metric}));
     const rank=document.createElement('span');
@@ -49,6 +50,9 @@ function expeditionReceipt53(parent,stats,opts){
     button.classList.toggle('leagueBest',result.best);
     button.append(rank);
   };
+  add('cycle',stats.cycle,'周目');
+  if(stats.totalDamage)add('totalDamage',stats.totalDamage,'点');
+  if(stats.peakDamage)add('peakDamage',stats.peakDamage,'点/秒');
   if(stats.voyages)add('voyages',stats.voyages,'圈');
   if(stats.bosses)add('bosses',stats.bosses,'只');
   if(stats.flawless)add('flawless',stats.flawless,'次');
@@ -65,7 +69,7 @@ function onlineReceipt(copy){
   copy.insertBefore(card,$('points')?.nextSibling||null);
   const opts={group:s.group,mode:s.mode,player:s.id};
   if(!league.configured){
-    resultText(numbers,'V5.3 排行榜尚未开放，本局成绩保存在此设备。');
+    resultText(numbers,'V5.4 排行榜尚未开放，本局成绩保存在此设备。');
     return;
   }
   resultButton(buttons,league.offline?'前往官网':'查看榜单',()=>window.PRBoard.open(opts));
@@ -79,9 +83,14 @@ function onlineReceipt(copy){
     const data={
       score:G.score,seconds:Math.floor(G.elapsed),hits:G.hits,combo:G.longest,dodges:G.perfect,
       meters:Math.round(G.distance),bosses:s.mode==='endless'?G.bossCount:Number(champion),
-      ...(s.mode==='endless'?{voyages:G.voyages,flawless:G.flawless,times:{...G.times}}:{}),
+      ...(s.mode==='endless'?{
+        voyages:G.voyages,flawless:G.flawless,times:{...G.times},weaponLevel:G.level,
+        totalDamage:Math.round(G.totalDamage54),peakDamage:Math.round(G.peakDamage54)
+      }:{}),
       end:G.retired?'retire':champion?'win':s.mode!=='endless'&&!G.time?'timeout':'failure',
-      skills:R.order.map(id=>({id,level:R.levels[id]})),evolutions:[...R.evolved],
+      // 只提交原基础技能树和进化，不把觉醒计入选卡次数。
+      skills:R.order.filter(id=>Object.prototype.hasOwnProperty.call(league.skills,id)).map(id=>({id,level:R.levels[id]})),
+      evolutions:R.evolved.filter(id=>Object.prototype.hasOwnProperty.call(league.evolutions,id)),
       level:bayLevel(profile.xp),look:s.look,badges:BAY.achievements.filter(a=>profile.badges.includes(a.id)).map(a=>a.name)
     };
     s.receipt=s.ready.then(ticket=>{
@@ -104,15 +113,16 @@ function onlineReceipt(copy){
     resultText(numbers,'得分总榜 '+rank(res.all)+up+(res.survival?' · 生存总榜 '+rank(res.survival):''));
     if(now&&prev)resultText(numbers,`距 ${prev.name} 还差 ${bayNum(prev.score-now.score+1)} 分即可反超`);
     else if(now?.rank===1)resultText(numbers,'你目前是得分总榜第一名！');
-    if(res.expedition)expeditionReceipt53(numbers,res.expedition,opts);
+    if(res.expedition)expeditionReceipt54(numbers,res.expedition,opts);
     if(res.room){
       const status=res.roomEligible===false?'本局未达上榜条件 · ':res.room.me?.run===res.run?'本局上榜 · ':'沿用个人最佳 · ';
       resultText(numbers,`${s.room?.name||'好友房'} · ${league.metricLabels[res.roomMetric]} · ${status}${rank(res.room)}`);
       resultButton(buttons,'好友房',()=>window.PRBoard.open({...opts,room:s.room}));
     }else if(s.missedRoom)resultText(numbers,'开局时无法参加「'+s.missedRoom+'」，本局仅计入世界榜。');
     else if(s.room)resultText(numbers,'本局仅计入世界榜，好友房已结束或已退出。');
-    const extra=res.expedition?`完成 ${res.expedition.voyages} 圈，击败 ${res.expedition.bosses} 只首领。`:'';
-    resultButton(buttons,'分享战绩',()=>league.share(`我在《鹈鹕飞骑 V5.3》${s.group==='fair'?'公平':'成长'}组拿到 ${bayNum(res.score)} 分，骑行 ${timeLabel(res.seconds)}。${extra}来挑战我！`,league.playURL+'?player='+s.id));
+    const tour=res.expedition;
+    const extra=tour?`抵达第 ${tour.cycle} 周目，完成 ${tour.voyages} 圈，击败 ${tour.bosses} 只首领。总有效伤害 ${bayNum(tour.totalDamage)} 点，峰值 ${bayNum(tour.peakDamage)} 点/秒。`:'';
+    resultButton(buttons,'分享战绩',()=>league.share(`我在《鹈鹕飞骑 V5.4》${s.group==='fair'?'公平':'成长'}组拿到 ${bayNum(res.score)} 分，骑行 ${timeLabel(res.seconds)}。${extra}来挑战我！`,league.playURL+'?player='+s.id));
   }).catch(e=>{
     numbers.textContent=league.player?.id===s.id&&league.pending(s.run)?
       '成绩已留在本机，联网后会尝试补交。开局 24 小时后截止。':e.message;

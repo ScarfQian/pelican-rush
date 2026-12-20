@@ -12,7 +12,12 @@
     "黄金神庙"
   ],
   "risk": 2,
-  "advice": "跃过藤蔓，借跳台翻越峡谷",
+  "advice": "越藤墙，穿过青绿水幕解除中毒",
+  "course54": {
+    "lesson": "跳过带刺藤墙 · 绿幕解毒",
+    "washLead": 1.62,
+    "washWidth": 1.68
+  },
   "icon": "mountains",
   "shade": "#08765f",
   "tint": "#b5ec6c",

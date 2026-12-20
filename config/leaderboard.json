@@ -1,6 +1,6 @@
 {
-  "rules": "5.3",
-  "endpoint": "https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.3",
+  "rules": "5.4",
+  "endpoint": "https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.4",
   "playURL": "https://scarfqian.github.io/pelican-rush/play/",
   "pendingHours": 24
 }

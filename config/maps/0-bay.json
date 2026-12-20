@@ -12,7 +12,13 @@
     "赤潮海湾"
   ],
   "risk": 1,
-  "advice": "横闪、越浪与拦截水弹",
+  "advice": "跃过白浪，或沿青色缺口穿浪",
+  "course54": {
+    "lesson": "试跳白浪 · 看青色缺口",
+    "gapWidth": 1.43,
+    "waveHeight": 1.14,
+    "surfNitro": 14
+  },
   "icon": "waves",
   "shade": "#0f88c2",
   "tint": "#55e9dc",

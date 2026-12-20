@@ -1,0 +1,140 @@
+// 仅无限远征使用。战斗节拍以 B.phase 为准，选卡和暂停不会推进蓄力、援军或演出。
+const bossStorm54=(()=>{
+  const finisher=new Set(['tide','roll','whiteout','meltdown','maw','orbital','ghostfire','judgement','abyss','eclipse','rift','midnight']);
+  const heavy=new Set(['cross','tail','bite','breach','wall','breakIce','snowball','dive','inferno','meteor','sweep','ram','anchor','feather','echo','partner']);
+  function rules(spec){
+    const ultimate=spec.id==='time'&&B.cycle>=5;
+    const cuts=spec.id==='phoenix'?[65,30]:ultimate?[70,35,16]:[70,35];
+    const title=ultimate?'终极·时空吞噬者':spec.name.split('·').pop();
+    const salt=G.tourSeed+G.voyages*41+CONFIG.bosses.indexOf(spec)*7;
+    function phase(ratio,revived){
+      return revived?4:1+cuts.filter(limit=>ratio*100<=limit+1e-8).length;
+    }
+    // 第六周目起，只洗当前阶段已解锁的牌，不消耗出怪、遗物或子弹的随机流。
+    function deck(list,stage,round){
+      if(B.cycle<6)return list;
+      const next=list.slice();
+      let n=stream53(salt+B.cycle*71,stage*61+round);
+      for(let i=next.length-1;i>0;i--){
+        n=stream53(n,i);
+        const j=n%(i+1);
+        [next[i],next[j]]=[next[j],next[i]];
+      }
+      return next;
+    }
+    // 援军和环境各占一整个行动窗口，永不与主招同时下达指令。
+    function support(turn){
+      if(B.cycle>=4&&turn%8===1)return 'partner';
+      if(B.cycle>=3&&turn%8===3&&!G.flying)return 'elite';
+      if(B.cycle>=3&&turn%8===5)return 'weather';
+      return '';
+    }
+    function action(key,stage,turn){
+      const critical=finisher.has(key);
+      const cost54=critical?(B.band54>=8?3:2):heavy.has(key)?2:1;
+      const floor=tide54.warningSeconds[cost54]+.18;
+      const tempo=1.98-.18*G.pressure-.072*Math.min(4,B.cycle-1)-(G.variant===1?.07:0);
+      const wait=Math.max(floor,critical?tempo+.79:key==='bite'||key==='dive'?tempo+.42:tempo);
+      const family54='boss54/'+G.voyages+'/'+spec.id+'/'+turn;
+      const stagger=critical?Math.ceil((key==='roll'?6:7)*B.armor):0;
+      return {key,stage,cost54,family54,wait,stagger,hit:0};
+    }
+    return {title,cuts,ultimate,phase,deck,support,action};
+  }
+  function announce(spec,stage,ultimate){
+    const rage=stage>=3,word=spec.stages54[stage-1];
+    const head=stage===4?(ultimate?'终极形态':'空中决战'):rage?'狂暴':'转阶段';
+    warn(head+' · '+word,1.32,rage,rage?'fire':'waves');
+    const pitch=180+CONFIG.bosses.indexOf(spec)*17;
+    note(pitch*1.75,pitch*.57,.31,.055,'triangle');
+    note(pitch*.65,pitch*(rage?1.94:1.47),.36,.047,'triangle',.21);
+    if(!reduced)burst(boss.position.x,boss.position.y+3.4,boss.position.z,4.4,rage?0xff4452:0x6ffaff);
+  }
+
+  // 保留原始节点和 ID，所有附加节点在重开、换岛、回到冒险前移除。
+  let ui=null;
+  function unmount(){
+    if(!ui)return;
+    ui.panel.classList.remove('storm54','stormRage54','stormBreak54','stormRed54');
+    ui.panel.style.removeProperty('--storm-hue');
+    ui.panel.removeAttribute('data-cost54');
+    ui.name.textContent='';
+    ui.body.remove();ui.cuts.remove();
+    ui=null;
+  }
+  function mount(spec,s){
+    unmount();
+    const panel=$('bossPanel'),name=$('bossName'),bar=$('bossLife');
+    panel.classList.add('storm54');
+    panel.style.setProperty('--storm-hue',spec.tint54);
+    name.innerHTML='<strong></strong><span></span><b></b>';
+    const body=document.createElement('div'),cuts=document.createElement('span');
+    body.className='stormRead54';
+    body.innerHTML='<div class="stormPart54"><span></span><div><b></b></div></div>'+
+      '<div class="stormInfo54"><span></span><strong></strong></div>'+
+      '<div class="stormTrack54" aria-hidden="true"><b></b><b></b><b></b><b></b><em></em></div>';
+    cuts.className='stormCuts54';
+    for(const percent of s.cuts){
+      const mark=document.createElement('b');mark.style.left=percent+'%';cuts.appendChild(mark);
+    }
+    bar.parentNode.appendChild(cuts);panel.appendChild(body);
+    const [parts,info,track]=body.children;
+    ui={panel,name,bar,body,cuts,parts,info,track,marks:Array.from(track.children).slice(0,-1),
+      rider:track.lastElementChild,stage:0,spec};
+    name.firstElementChild.textContent=s.title;
+    draw(s);
+  }
+  function label(el,text){if(el.textContent!==text)el.textContent=text}
+  function width(el,n){
+    const value=(100*clamp(n,0,1)).toFixed(1)+'%';
+    if(el.style.width!==value)el.style.width=value;
+  }
+  function draw(s){
+    if(!ui)return;
+    const {panel,name,bar,cuts,parts,info,track,marks,rider,spec}=ui;
+    if(ui.stage!==s.stage){
+      ui.stage=s.stage;
+      label(name.children[1],spec.stages54[s.stage-1]);
+      panel.classList.toggle('stormRage54',s.stage>=3);
+      cuts.hidden=s.reborn;
+    }
+    label(name.lastElementChild,Math.ceil(s.life*100)+'%');
+    width(bar,s.life);
+    const cue=s.cue,breaking=cue?.breakable;
+    panel.classList.toggle('stormBreak54',!!breaking);
+    panel.classList.toggle('stormRed54',cue?.cost===3);
+    const cost=String(cue?.cost||0);
+    if(panel.dataset.cost54!==cost)panel.dataset.cost54=cost;
+    parts.hidden=!breaking&&!s.plate;
+    if(!parts.hidden){
+      label(parts.firstElementChild,breaking?'打断 '+Math.min(99,Math.floor(cue.stagger*100))+'%':s.plate);
+      width(parts.lastElementChild.firstElementChild,breaking?cue.stagger:s.armor);
+    }
+    label(info.firstElementChild,cue?.text||s.goal);
+    label(info.lastElementChild,cue?(cue.cost?cue.cost+'♥ ':'')+Math.max(0,cue.time).toFixed(1)+'s':'');
+    const show=!!cue?.lanes.length;
+    track.hidden=!show;
+    if(!show)return;
+    const limit=widthAt(0)-.69;
+    const pos=x=>clamp(.5+.5*x/limit,0,1);
+    rider.style.left=(100*pos(G.x)).toFixed(2)+'%';
+    for(let i=0;i<marks.length;i++){
+      const zone=cue.lanes[i],mark=marks[i];
+      mark.hidden=!zone;
+      if(!zone)continue;
+      const start=pos(zone.x-zone.r),end=pos(zone.x+zone.r);
+      mark.style.left=(100*start).toFixed(1)+'%';
+      width(mark,end-start);
+    }
+  }
+  function finish(){
+    if(!ui)return;
+    width(ui.bar,0);label(ui.name.lastElementChild,'0%');
+    ui.track.hidden=ui.parts.hidden=true;
+    label(ui.info.firstElementChild,'击破！');label(ui.info.lastElementChild,'');
+    ui.panel.classList.remove('stormRed54','stormBreak54');
+    note(270,108,.27,.054,'triangle');
+    note(660,990,.31,.045,'triangle',.13);
+  }
+  return {rules,announce,mount,unmount,draw,finish};
+})();

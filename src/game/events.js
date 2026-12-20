@@ -6,10 +6,7 @@ function spawn(kind,x,d,extra={}){
   if(endless){
     h.dx*=1+.54*G.pressure;
     h.dv*=1+.36*G.pressure;
-    if(h.hp>0&&['crab','shark','bird','ball'].includes(kind)){
-      const armor=kind==='ball'?.10:.17;
-      h.hp=h.max=hp*(1+armor*G.rank);
-    }
+    // 怪物由正式波次设置耐久，首领水弹由发射者按本圈装甲设置。
   }
   hazards.push(h);position(h);return h;
 }
@@ -69,6 +66,7 @@ function progress(dt,dz){
     return;
   }
   if(G.stage!==newStage)nextStage(newStage);
+  roadBeat54();
   G.narrow=approach(G.narrow,G.stage===2?1:0,1.72,dt);
   if(G.stage===3){bossStep(dt);return}
   if(!endless&&G.elapsed>=G.eventDue&&!G.event&&!raidRecovering()&&!hazards.some(h=>h.live&&h.elite&&!h.passed)&&(quick?G.time>6:G.elapsed<128)){
@@ -119,13 +117,18 @@ function progress(dt,dz){
       if(e.t>e.length){if(e.chute)retire(e.chute);eventOff()}
     }
   }
-  roadStream53('combat',()=>enemyWaves(dt*(endless&&G.variant===1?1.13:1)));
+  roadStream53('combat',()=>enemyWaves(dt));
   if(!endless&&G.elapsed>G.thiefDue){
     if(G.fish>0){spawn('bird',0,24);G.thiefDue+=range(29,37)}
     else G.thiefDue+=4;
   }
   G.nextWall-=dz;G.nextLoot-=dz;G.spawn-=dz;
   if(G.spawn<=0){spawnTarget(57);G.spawn+=range(18,24)-G.stage*.67-G.pressure*2.25}
+  if(!roadFree54()){
+    G.rampDue=Math.max(G.rampDue,travel+53);
+    G.forkDue=Math.max(G.forkDue,travel+64);
+    G.nextWall=Math.max(4,G.nextWall);
+  }
   if(travel+46>=G.rampDue){
     const d=G.rampDue-travel;
     const secret=G.paths++%2===0,x=pick([-2.72,2.72]);
@@ -163,7 +166,7 @@ function progress(dt,dz){
     }
     G.nextLoot+=range(15,21);
   }
-  if(G.nextWall<=0&&!raidRecovering()){
+  if(G.nextWall<=0&&!raidRecovering()&&roadFree54()){
     const d=48,stage=G.stage;
     if(!(hazards.some(h=>['portal','ramp'].includes(h.kind)&&abs(h.d-d)<16)||split(d)||rainbowH(d)||abs(G.rampDue-travel-d)<13)){
       const levelPools=[
@@ -172,12 +175,19 @@ function progress(dt,dz){
         ['gap','tire','crab','rail','gap','van','barrel','crate','sign']
       ];
       const pool=endless&&rand()<G.pressure*.75?levelPools[2]:levelPools[stage];
-      const k=pick(endless&&G.map?pool.filter(o=>o!=='crab'&&o!=='van'):pool),x=pick([-3.02,0,3.02]),j=G.obIdx++;
+      const safePool=endless?pool.filter(o=>{
+        if(o==='crab'||(G.map&&o==='van'))return false;
+        const span=Math.max(14,G.v*1.15);
+        if(o==='gap'||o==='sign')return !hazards.some(h=>h.live&&!h.passed&&abs(h.d-d)<span);
+        return !hazards.some(h=>h.live&&!h.passed&&abs(h.d-d)<span&&['gap','sign','wave'].includes(h.kind));
+      }):pool;
+      if(!safePool.length){G.nextWall=12;return}
+      const k=pick(safePool),x=pick([-3.02,0,3.02]),j=G.obIdx++;
       if(k==='gap'){
         spawn(k,0,d);for(let i=0;i<4;i++)loot('fish',G.x*.36,d-4+i*2,2.75+.58*sin(i));
       }else{
         spawn(k,x,d,{dx:k==='crab'||k==='tire'?(x>=0?-1:1)*range(1.12,2.89):0,dv:k==='van'?1.42:0});
-        if(!(endless?eventDanger53():raidEventBusy())&&((stage&&j%3===1)||(endless&&rand()<G.pressure*.52))&&!['sign','rail','van'].includes(k))spawn('crate',x===0?-3.1:0,d+.44);
+        if((!endless||band54()>1)&&!(endless?eventDanger53():raidEventBusy())&&((stage&&j%3===1)||(endless&&rand()<G.pressure*.52))&&!['sign','rail','van'].includes(k))spawn('crate',x===0?-3.1:0,d+.44);
       }
     }
     G.nextWall=Math.max(13.6,range(18,26)-stage*2.23-G.pressure*4.68);
@@ -282,7 +292,7 @@ function actorStep(dt,dz){
       const exit=h.d<=-1.45?crossing(h,previousD,-1.45):null;
       if(Math.min(startY,exit?exit.y:G.air)<.25){
         h.passed=true;
-        if(hurt(impactCost(h),'断桥落水',true)&&G.state==='race'){
+        if(hurt(impactCost(h),'断桥落水',true,h.family54)&&G.state==='race'){
           resetAir();G.saved=1.2;G.air=0;
         }
       }else if(exit){
@@ -314,8 +324,9 @@ function actorStep(dt,dz){
         if(k!=='sign')cleanJump(h);
       }else if(!h.monsterId||!monsterHit53(h)){
         const labels={cone:'撞上路锥',crate:'撞上木箱',drop:'撞上货箱',van:'货车重撞',wave:'巨浪冲击',slap:'触手重击',sign:'撞到广告牌',peel:'踩中香蕉皮',tire:'轮胎撞击',crab:'被蟹钳夹住',rail:'撞到护栏',shark:'鲨鱼突袭',ball:'水球命中',barrel:'水桶爆炸',bird:'海鸥俯冲'};
-        const hit=hurt(impactCost(h),labels[k]||seaNames[k]||'怪物撞击',k==='wave'||k==='sign');
+        const hit=hurt(impactCost(h),labels[k]||seaNames[k]||'怪物撞击',k==='wave'||k==='sign',h.family54);
         if(hit&&G.state==='race'){
+          if(endless&&h.monsterId)afterContact54(h);
           if(k==='bird'){
             h.stolen=Math.min(3,G.fish);G.fish-=h.stolen;G.energy=Math.max(0,G.energy-h.stolen*3);
             if(h.stolen)pop('海鸥偷鱼 ×'+h.stolen,'#ffe893',.36);

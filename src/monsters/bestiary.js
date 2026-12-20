@@ -565,3 +565,88 @@ const monsterMoves53={
   thunderEagle:{action:'dive',shot:'shock',wind:.74,flight:1.24,dash:4.82,hint:'拦雷羽再横闪'},
   stormLord:{shot:'gust',lanes:[0,1,0],gap:.47,wind:1.18,flight:1.51,hint:'三旋风 · 走空道'}
 };
+
+// 强化招式只覆盖变化项，原动作、模型关节和基础弹型继续共用。弧线和摆幅仅影响锁道前的移动。
+// zone 是末发命中半径，slam 是冲撞落点半径。只有一次车头判定，离开热区或跳过即可躲避。
+const advancedFoes54={
+  crab:{action:'scuttle',sway:1.28,tempo:4.2,dash:3.5,expose:1.37},
+  squid:{lanes:[0,0],gap:.49,arc:1.24,orbit:.75},
+  shark:{dash:2.76,tilt:.21,expose:1.43},
+  bird:{sway:2.25,tempo:3.6,dash:2.09,tilt:.43},
+  goldCrab:{action:'feint',slam:1.38,dash:6.24,expose:1.7},
+  crownSquid:{lanes:[0,0,1],gap:.48,orbit:1.2,arc:2.35},
+
+  boar:{action:'feint',dash:5.4,slam:1.23},
+  monkey:{lanes:[0,1],gap:.66,arc:3.58,orbit:.54},
+  flytrap:{sway:.62,tempo:4.65,slam:1.31,tilt:.4},
+  hornet:{lanes:[0,0,0],gap:.33,orbit:1.34,arc:.42},
+  queenBee:{lanes:[0,1,0],gap:.56,zone:1.08,orbit:1.56},
+  boarKing:{sway:1.84,tempo:7.55,dash:7.12,slam:1.66,crusher:true},
+
+  penguin:{sway:1.78,tempo:6.52,dash:3.58,tilt:.28},
+  seal:{lanes:[0,1],gap:.63,arc:.11,flight:1.46},
+  polarBear:{zone:1.26,arc:3.42,wind:1.42},
+  iceBat:{sway:2.54,tempo:4.28,lift:.68,dash:4.97,tilt:.36},
+  iceBear:{sway:.82,tempo:3.32,slam:1.73,crusher:true},
+  penguinChief:{lanes:[0,0],gap:.47,arc:2.14,dash:4.33},
+
+  lavaLizard:{sway:1.41,tempo:8.1,slam:1.23,tilt:.19},
+  fireOrb:{blast:1.94,sway:.65,tempo:3.25,lift:.22},
+  stoneGiant:{slam:1.52,dash:2.34,tilt:.33},
+  fireDrake:{lanes:[0,1],zone:1.16,orbit:1.76,arc:.74},
+  lavaKnight:{slam:1.51,dash:7.15,sway:1.4,tempo:3.8,crusher:true},
+  blastGolem:{zone:1.28,both:true,arc:3.78,gap:.48,heavyZone:true},
+
+  scorpion:{sway:1.59,tempo:5.93,slam:1.18,dash:3.88},
+  cactus:{lanes:[0,0,1],gap:.34,arc:.37},
+  sandLarva:{sway:1.92,tempo:6.23,slam:1.33,dash:3.35},
+  mummy:{sway:1.34,tempo:3.76,tilt:.25,slam:1.12},
+  goldScorpion:{lanes:[0,0],gap:.48,dash:4.86,slam:1.44},
+  ruinGuard:{slam:1.79,dash:3.56,tilt:.29,crusher:true},
+
+  hound:{sway:1.95,tempo:8.8,dash:6.52,lift:.29},
+  patrolDrone:{lanes:[0,0],gap:.72,track:.48,orbit:1.63},
+  laserTurret:{lanes:[0,1],gap:.52,flight:1.01,wind:1.33},
+  rocketBot:{lanes:[0,0,0],gap:.47,track:.46,arc:.94},
+  heavyMech:{lanes:[0,0],gap:.61,slam:1.56,dash:5.59,crusher:true},
+  railSniper:{lanes:[0,0,0],gap:.39,wind:1.47,flight:.98},
+
+  spectralSailor:{sway:1.26,tempo:3.88,tilt:.34,slam:1.29},
+  skeletonPirate:{lanes:[0,0],gap:.61,orbit:.66,arc:1.81},
+  wispJelly:{lanes:[0,1],gap:.73,orbit:1.53,arc:1.05},
+  bombFish:{blast:1.98,sway:1.48,tempo:4.68,lift:.36},
+  ghostCaptain:{lanes:[-2,2,-2],gap:.47,orbit:.94},
+  cursedKnight:{slam:1.48,sway:2.38,tempo:6.1,dash:6.74,crusher:true},
+
+  thunderBird:{sway:1.71,tempo:5.65,lift:.87,slam:1.21,tilt:.38},
+  cloudSprite:{lanes:[0,0],gap:.7,orbit:1.82,arc:1.62},
+  stormFalcon:{sway:2.48,tempo:3.25,dash:7.46,lift:.56,tilt:.6},
+  skyGuard:{lanes:[0,1,0],gap:.39,arc:1.11},
+  thunderEagle:{lanes:[0,0],gap:.61,slam:1.44,lift:.64,dash:6,crusher:true},
+  stormLord:{lanes:[0,1,0],gap:.54,zone:1.33,orbit:1.45,heavyZone:true}
+};
+
+// 仅用原模型的活动部件，虚影和弱点由 HUD 叠画，复用池中不挂额外网格。
+function approachFoe54(h,t,step){
+  const m=h.move;
+  if(!endless||h.locked||h.fired)return;
+  const phase=t*(m.tempo||3.7),s=h.side;
+  if(m.sway||h.traits54.includes('幻影')){
+    const width=(m.sway||0)+(h.traits54.includes('幻影')?1.52:0);
+    const offset=s*width*sin(phase);
+    const x=m.action==='snap'||m.action==='cross'||m.action==='swoop'?h.x0:G.x;
+    h.x=approach(h.x,clamp(x+offset,-3.88,3.88),8.7,step);
+  }
+  if(m.tilt)h.o.rotation.z=s*m.tilt*cos(phase);
+  if(m.lift)h.y=h.spec.y+m.lift*sin(phase);
+}
+function orbitFoe54(h,t){
+  const m=h.move;
+  if(!endless||h.volleyEnd!==undefined)return;
+  const offset=(m.orbit||0)+(h.traits54.includes('幻影')?1.1:0);
+  if(offset){
+    h.x=clamp(h.x0-h.side*offset*(1-cos(t*2.81)),-3.82,3.82);
+    h.o.rotation.z=-h.side*.19*sin(t*2.81);
+  }
+  if(m.lift)h.y=h.spec.y+m.lift*cos(t*3.43);
+}

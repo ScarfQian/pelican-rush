@@ -20,6 +20,7 @@ function renderRules(){
   syncBayRecords();
 }
 function showBayHome(){
+  G.cosmetic54=profile.cosmetic54;
   reduced=profile.still;
   document.body.classList.toggle('calm',reduced);
   renderRules();
@@ -89,6 +90,12 @@ function gotoPort(tab,previewSkin){
 function portProgress(value,max){
   return `<div class="bayMeter"><i style="width:${Math.min(100,value/Math.max(1,max)*100)}%"></i></div>`;
 }
+function wardrobe54(){
+  const list=CONFIG.power.forms;
+  return `<details class="costumes54"><summary>形态收藏 · ${profile.cosmetic54?list[profile.cosmetic54].name:'随战斗变化'}　${list.filter(f=>f.bosses<=profile.maxVoyages54).length}/${list.length}</summary>
+    <p>在一次无限远征中通过指定圈数，即可永久穿戴对应外观。外观不改变当前战斗力，公平组和成长组均可用。</p>
+    <div>${list.map((f,i)=>`<button data-outfit="${i}" aria-pressed="${i===profile.cosmetic54}" ${f.bosses>profile.maxVoyages54?'disabled':''}>${i?f.name:'随战斗变化'}<small>${i?f.bosses+' 圈':'默认'}</small></button>`).join('')}</div></details>`;
+}
 function portSummary(){
   const lv=bayLevel(profile.xp),atMax=lv===BAY.xp.maxLevel;
   const done=profile.xp-xpFor(lv),need=xpFor(lv+1)-xpFor(lv);
@@ -99,6 +106,7 @@ function portSummary(){
     <div class="bayFlex"><small>骑手经验</small><b>${atMax?'已满级':done+' / '+need}</b></div></div>
     <div class="portRules">${portBtn('growth','成长',!fairRide?'selected':'')}${portBtn('fair','公平挑战',fairRide?'selected':'')}</div>
     ${bayHall.shortcut()}
+    ${wardrobe54()}
     <div class="portTiles">
       ${[['tune','永久强化','lightning',totalTuning(profile)+' / '+bayItems.length*BAY.prices.length+' 级'],
          ['shop','骑手和涂装','bird',ownedCount(profile)+' / '+bayParts.reduce((n,k)=>n+BAY.shop[k].length,0)+' 件'],
@@ -173,12 +181,12 @@ function saveView(){
     <tbody>${bayModes.map((k,i)=>`<tr><th>${['无限','冒险','挑战','生存'][i]}</th>`+['growth','fair','legacy'].map(key=>{
       const n=profile.records[key][k];return `<td>${k==='seconds'?timeLabel(n):bayNum(n)}</td>`;
     }).join('')+'</tr>').join('')}</tbody></table>
-    <p class="portTip">V5.3 首次打开时继承本浏览器的旧版养成，之后独立保存。V5、V5.1 和 V5.2 备份可以导入，旧版成绩留在原版。V4 栏只供回顾。</p>
-    <p class="portTip">V5.3 备份包含远征图鉴、限定皮肤和随机起点设置。导入会覆盖本机存档，在线成绩不受影响。换浏览器、迁移到离线版或清理网站数据前请先导出。</p>
+    <p class="portTip">V5.4 首次打开时继承本浏览器的旧版养成，之后独立保存。可以导入 V5 至 V5.3 备份。V5.3 图鉴、限定皮肤和随机起点可继承，比赛纪录与首领用时留在原版。V4 栏只供回顾。</p>
+    <p class="portTip">V5.4 备份包含远征图鉴、限定皮肤和随机起点设置。导入会覆盖本机存档，在线成绩不受影响。换浏览器、迁移到离线版或清理网站数据前请先导出。</p>
     <p class="portTip">${bayHall.summary(profile.expedition)}</p>
     <div class="bayPair">${portBtn('export',icon('arrow-up')+'导出存档','sunBtn')}${portBtn('import','导入存档')}</div>
     <div class="bayRow optionRow"><span>减少动态效果</span>${portBtn('still',profile.still?'已开启':'已关闭')}</div>
-    <div class="bayRow optionRow"><span>重置 V5.3 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
+    <div class="bayRow optionRow"><span>重置 V5.4 进度</span>${portBtn('reset','重置','redBtn')}</div>`;
 }
 function showPortLook(){
   const entry=portTab==='hall'?bayHall.exhibit():null;
@@ -269,7 +277,7 @@ function equipBay(){
 function exportBay(){
   const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
   const link=document.createElement('a');link.href=URL.createObjectURL(file);
-  link.download='Pelican-Rush-V5.3-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
+  link.download='Pelican-Rush-V5.4-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.json';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
@@ -284,16 +292,16 @@ $('bayFile').onchange=async e=>{
   try{
     if(file.size>128*1024)throw new Error('size');
     const data=JSON.parse(await file.text()),next=readBay(data);
-    const notice=data.rules===next.rules?bayHall.summary(next.expedition)+'\n':'导入旧版仅继承养成。V5.3 两组本机纪录、远征图鉴、限定皮肤和起点设置都会重置。\n';
+    const notice=data.rules===next.rules?bayHall.summary(next.expedition)+'\n':data.rules==='5.3'?'保留养成、图鉴和限定皮肤。V5.4 本机纪录、首领用时和形态收藏重置。\n':'旧版仅继承养成。V5.4 的比赛纪录、远征图鉴、限定皮肤、形态和起点设置将重置。\n';
     if(!bayOpen)return;
-    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.3 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
+    askBay('预览导入存档',`${notice}骑手 Lv.${bayLevel(next.xp)} · ${bayNum(next.coins)} 金币\n已拥有 ${ownedCount(next)} 件 · 强化 ${totalTuning(next)} 级 · ${next.badges.length} 枚勋章\n\n导入会替换本机 V5.4 的 ${bayNum(profile.coins)} 枚金币及全部进度。建议先导出当前存档。`,'替换存档',()=>replaceBay(next));
   }catch{showPortNote('无法导入，请选择有效的 V5 游戏存档。当前进度未改动。')}
 };
 const bayActions={
   ride:()=>start(),equip:equipBay,export:exportBay,import:()=>$('bayFile').click(),
   growth:()=>switchRules(false),fair:()=>switchRules(true),
   still:()=>commitPort({...profile,still:!profile.still},profile.still?'已恢复动态效果':'已减少动态效果'),
-  reset:()=>askBay('清空所有 V5.3 进度？','金币、等级、强化、收藏、勋章、远征图鉴、限定皮肤和 V5.3 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
+  reset:()=>askBay('清空所有 V5.4 进度？','金币、等级、强化、收藏、勋章、远征图鉴、限定皮肤和 V5.4 本机纪录都会清空。旧版存档和云端成绩保留。此操作无法撤销，建议先导出。','确认清空',()=>{
     const next=cleanBay();next.records.legacy={...profile.records.legacy};replaceBay(next);
   })
 };
@@ -308,6 +316,12 @@ $('portPanel').addEventListener('click',e=>{
     portFirst=portKind==='gun';portAngle=0;$('portBody').scrollTop=0;renderPort();return;
   }
   if(d.preview!==undefined&&portTab==='shop'&&BAY.shop[portKind][+d.preview]){portLook[portKind]=+d.preview;renderPort();$('portBody').scrollTop=0;return}
+  if(d.outfit!==undefined){
+    const idx=Number(d.outfit),f=CONFIG.power.forms[idx];
+    refreshBay();
+    if(f&&f.bosses<=profile.maxVoyages54)commitPort({...profile,cosmetic54:idx},idx?'已穿戴 · '+f.name:'已恢复随战斗变化');
+    return;
+  }
   if(d.upgrade){upgradeBay(d.upgrade);return}
   if(d.action?.startsWith('mode-')){modeSelect(d.action.slice(5));renderPort();return}
   if(d.action)bayActions[d.action]?.();

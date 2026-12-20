@@ -38,7 +38,9 @@ function equipRelic53(r,replace){
 }
 function relicCard53(r,action,next){
   const [shade,tint]=relicPaint53[r.rarity];
-  return {tag:r.rarity+' · '+regions[r.map].name,shade,tint,icon:r.icon,name:r.name,desc:r.desc,action,next};
+  const style=awakeKit54.relicStyles(r.id);
+  const desc=r.desc+(style?'　搭配当前觉醒「'+style+'」。':'');
+  return {tag:r.rarity+' · '+regions[r.map].name,shade,tint,icon:r.icon,name:r.name,desc,action,next};
 }
 function offerRelics53(){
   const held=Object.keys(G.runRelics);

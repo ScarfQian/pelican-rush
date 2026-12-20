@@ -12,7 +12,13 @@
     "超频电网"
   ],
   "risk": 4,
-  "advice": "提高车速充能，拦截导弹",
+  "advice": "高速蓄满电磁脉冲，清除敌弹并击晕机械怪",
+  "course54": {
+    "lesson": "加速充电 · 满电自动释放 EMP",
+    "chargeRate": 22,
+    "stunSeconds": 1.85,
+    "stunElite": 0.85
+  },
   "icon": "lightning",
   "shade": "#5623ac",
   "tint": "#ff80cc",

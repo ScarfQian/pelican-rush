@@ -1,7 +1,7 @@
 <section class="atlas53 wrap" aria-labelledby="islandHeading">
   <div class="islandIntro">
     <div><span class="eyebrow">FIELD GUIDE &nbsp; / &nbsp; 01 — 08</span><h2 id="islandHeading">下一圈，去哪座岛？</h2></div>
-    <p>在冰原上刹车漂移，在火山里找降温带。成长组每圈结束后可以选路，公平组每周一换航线。走完七座岛，就飞往天空之城。</p>
+    <p>冰原刹车漂移可增伤，穿过火山蓝色水幕能降温、加快射击。成长组每圈结束后可以选路，公平组每周一换航线。走完七座岛，就飞往天空之城。</p>
   </div>
   <div id="islandList" aria-label="选择一座岛查看攻略" role="group" hidden>
   {% for island in site.data.islands %}
@@ -51,12 +51,12 @@
         </svg>
       </div>
       <div class="islandInfo">
-        <span class="eyebrow">首领战 &nbsp; / &nbsp; {{ island.risk }} 星航线</span>
+        <span class="eyebrow">首领战 &nbsp; / &nbsp; {{ island.risk }} 星地形</span>
         <h3>{{ island.boss.name }}</h3>
         <p>{{ island.boss.weakness }}</p>
         <dl><dt>赛道</dt><dd>{{ island.advice }}</dd><dt>精英</dt><dd>{{ island.foes[4] }}、{{ island.foes[5] }}</dd>
         <dt>变体</dt><dd>{{ island.variants | join: "、" }}</dd></dl>
-        <a class="link" href="./design.html">隐藏航线和遗物指南 →</a>
+        <a class="link" href="./design.html">首领与觉醒攻略 →</a>
       </div>
     </article>
   {% endfor %}

@@ -13,11 +13,11 @@ ASSETS = ROOT / 'assets'
 CONFIG = ROOT / 'config'
 MODULES = (
     'render/scene', 'render/rider', 'render/coast', 'render/track', 'render/cockpit',
-    'combat/targets', 'roguelike/build', 'game/state', 'game/impact', 'game/jump', 'bay/profile', 'render/models', 'game/events',
+    'combat/targets', 'roguelike/build', 'game/state', 'game/tide', 'game/impact', 'game/jump', 'combat/power', 'bay/profile', 'render/models', 'game/events',
     'combat/boss', 'render/camera', 'combat/weapons', 'render/effects',
-    'roguelike/combat', 'render/skills', 'render/garage', 'ui/controls', 'ui/hud', 'ui/selection',
-    'expedition/journey', 'expedition/choice', 'roguelike/relics',
-    'maps/scenery', 'maps/hazards', 'monsters/bestiary', 'bosses/titans',
+    'roguelike/combat', 'roguelike/awaken', 'render/skills', 'render/garage', 'ui/controls', 'ui/hud', 'ui/selection',
+    'expedition/journey', 'expedition/choice', 'expedition/review', 'roguelike/relics',
+    'maps/scenery', 'maps/hazards', 'monsters/bestiary', 'bosses/storm', 'bosses/titans',
     'combat/encounters', 'game/contracts', 'bay/hall', 'bay/base', 'online/game', 'game/loop',
 )
 
@@ -29,7 +29,7 @@ def read(path):
 def load_rules():
     data = {key: json.loads(read(CONFIG / (key + '.json')))
             for key in ('progression', 'skills', 'evolutions', 'bay', 'encounters', 'expedition',
-                        'monsters', 'bosses', 'events', 'relics')}
+                        'monsters', 'bosses', 'events', 'relics', 'power', 'awaken')}
     data['maps'] = [json.loads(read(p)) for p in sorted((CONFIG / 'maps').glob('*.json'))]
     return data
 
@@ -115,7 +115,7 @@ def assemble(data, league):
     font = base64.b64encode((ASSETS / 'lilita-one.woff2').read_bytes()).decode('ascii')
     css = read(SOURCE / 'ui/base.css').replace('{{FONT}}', font) + '\n' + read(SOURCE / 'ui/draft.css') + '\n' + read(SOURCE / 'bay/base.css')
     css += '\n' + read(SOURCE / 'online/board.css') + '\n' + read(SOURCE / 'online/game.css')
-    css += '\n' + read(SOURCE / 'ui/contracts.css')
+    css += '\n' + read(SOURCE / 'ui/contracts.css') + '\n' + read(SOURCE / 'bosses/storm.css')
     css += '\n' + read(SOURCE / 'expedition/choice.css') + '\n' + read(SOURCE / 'bay/hall.css')
     js = '\n\n'.join('// --- ' + part + '.js ---\n' + read(SOURCE / (part + '.js'))
                      for part in MODULES)
@@ -130,11 +130,11 @@ def assemble(data, league):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.3.2，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.4.0，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
     parser.add_argument('--publish-files', action='store_true', help='同时更新网站游戏和排行榜资源')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-群岛远征-V5.3.2.html')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-深海狂潮-V5.4.0.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:
@@ -153,7 +153,7 @@ def main():
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
     html = assemble(rules, league)
-    folder = ROOT / 'releases' / 'V5.3'
+    folder = ROOT / 'releases' / 'V5.4'
     folder.mkdir(exist_ok=True, parents=True)
     output = folder / args.name
     with output.open('x', encoding='utf-8') as stream:

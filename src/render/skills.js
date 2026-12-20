@@ -63,3 +63,34 @@ function drawSkillFX(){
   }
   ctx.restore();
 }
+
+// 与积分飘字分开，向准星两侧展开。伤害记录按目标和类型合并，渲染只读其时间戳。
+const damageInk54={
+  normal:['','#fffef6'],crit:['暴击 ','#ffda42'],weak:['弱点 ','#ff9782'],
+  ice:['冰 ','#91ffff'],bolt:['雷 ','#dfb6ff'],tide:['潮 ','#78ffc0']
+};
+function drawDamage54(){
+  const tags=powerClock54.labels;
+  if(!endless||!tags.length||G.state==='home')return;
+  const now=G.elapsed,life=.66;
+  while(tags.length&&now-tags[0].at>=life)tags.shift();
+  if(!tags.length)return;
+  const base=clamp(Math.min(W,H)*.026,14,25);
+  ctx.save();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  ctx.strokeStyle='#082742';ctx.lineWidth=base*.21;
+  for(const tag of tags){
+    const [prefix,color]=damageInk54[tag.kind];
+    const t=clamp((now-tag.at)/life,0,1),side=tag.slot%2?1:-1;
+    const emph=tag.kind==='crit'||tag.kind==='weak';
+    const size=base*(emph?1.15:1)*(reduced?1:1+.13*sin(Math.min(1,t*3)*PI));
+    const x=clamp(tag.u*W+side*base*(3.25+(reduced?0:t*1.05)),3.25*base,W-3.25*base);
+    const y=clamp(tag.v*H+base*(.95+1.37*Math.floor(tag.slot/2)-(reduced?0:t*1.7)),base,H-base);
+    const n=tag.amount<.05?'<0.1':tag.amount<10?tag.amount.toFixed(1):Math.round(tag.amount);
+    const value=prefix+n;
+    ctx.globalAlpha=Math.min(1,(1-t)*2.8);
+    ctx.font='900 '+Math.round(size)+'px sans-serif';ctx.fillStyle=color;
+    ctx.strokeText(value,x,y,base*6.2);ctx.fillText(value,x,y,base*6.2);
+  }
+  ctx.restore();
+}

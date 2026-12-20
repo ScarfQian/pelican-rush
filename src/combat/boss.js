@@ -19,7 +19,7 @@ function makeOctopus53(){
     egg(eye,flat(0xffed85),0,0,.688,.239,.235,.085);
     box(eye,0x2d143d,0,.657,.574,2.174,.355,.376).rotation.z=s*.32;
     // 两颗眼共用生命，追踪鱼雷仍须记住开火时选中的那颗。
-    eyes.push({eye,light,iris:group(eye,0,0,.61),get life(){return B.eye},get max(){return 70*B.armor}});
+    eyes.push({eye,light,iris:group(eye,0,0,.61),get life(){return B.eye},get max(){return B.eyeMax54||70*B.armor}});
     rod(head,steel,[s*2.83,.069,0],[s*3.57,.069,0],.847);
     rod(head,gold,[s*3.57,.069,0],[s*3.67,.069,0],.594);
   }
@@ -99,13 +99,18 @@ function bossModel(id){
 }
 function resetBoss(){
   if(B.titan)B.titan.free();
+  bossStorm54.unmount();
   if(G.flying){G.air=G.vy=G.flightLift=0;G.flying=G.gliding=G.glided=false}
   inkSplash53.visible=inkTag53.visible=false;
   G.bossWon=false;
   boss.visible=false;boss.position.set(0,0,0);boss.rotation.set(0,0,0);
   octopus53.root.visible=true;
   Object.assign(B,{id:'octopus',titan:null,cycle:1,armor:1,next:2.6,attacks:0,eye:70,dead:false,
-    bossWon:false,phase:0,charge:0,stagger:0,opening:0,ice:0,damage:0,chillUntil:0,ink:null});
+    bossWon:false,phase:0,charge:0,stagger:0,opening:0,ice:0,damage:0,chillUntil:0,ink:null,
+    eyeMax54:0,family54:'',band54:1});
+  octopus53.root.rotation.set(0,0,0);
+  octopus53.head.rotation.y=0;
+  octopus53.root.scale.setScalar(1);
   for(const eye of eyes)eye.chillUntil=0;
   for(const a of tentacles){a.life=8;a.joint.visible=true;a.chillUntil=0}
 }
@@ -114,14 +119,17 @@ function startBoss(){
   if(B.titan||boss.visible||B.dead)resetBoss();
   const spec=endless?(CONFIG.bosses.find(b=>b.id===G.secret)||CONFIG.bosses[G.map]):null;
   B.id=spec?.id||'octopus';
-  B.cycle=endless?Math.max(1,G.cycle||1):1;
-  B.armor=1+.22*G.pressure+(endless?baseRules.bossRankFactor*G.rank+baseRules.bossLapFactor*G.voyages:0);
-  B.lapTempo=endless?Math.min(.36,.09*G.voyages):0;
+  B.cycle=endless?world54():1;
+  B.band54=endless?band54():1;
+  // tune54 已含圈次及周目系数。冒险的机械章鱼仍沿用其原有的赛程压力。
+  B.armor=endless?tune54().boss:1+.22*G.pressure;
+  B.lapTempo=0;
   B.phase=0;B.bossWon=G.bossWon=B.dead=false;
   boss.visible=true;G.event=null;musicNext=0;sound('go');
   octopus53.root.visible=B.id==='octopus';
-  if(B.id!=='octopus'){
+  if(endless){
     B.titan=titans53.create(spec);
+    bossStorm54.mount(spec,B.titan.status());
     return;
   }
   B.eye=70*B.armor;B.next=2.7;
@@ -140,9 +148,7 @@ function bossTargets53(arr){
 }
 function bossHud53(){
   if(B.titan){
-    const {name,life}=B.titan.status();
-    $('bossName').textContent=name;
-    $('bossLife').style.width=clamp(life*100,0,100)+'%';
+    if(!B.dead)bossStorm54.draw(B.titan.status());
     return;
   }
   const parts=tentacles.slice(0,4),num=parts.filter(a=>a.life>0).length;
@@ -279,7 +285,7 @@ function strikeBoss(q,damage){
 function defeatBoss53(){
   if(B.dead)return;
   B.dead=B.bossWon=G.bossWon=true;
-  if(B.titan)B.titan.free();
+  if(B.titan){B.titan.free();bossStorm54.finish()}
   inkSplash53.visible=inkTag53.visible=false;B.ink=null;
   for(const h of hazards)if(h.titanShot||h.titanCrew||h.kind==='slap'||h.kind==='wave')h.live=false;
   boss.visible=false;points(5000);

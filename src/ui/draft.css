@@ -98,3 +98,43 @@
  #atlasBody .recipe{font-size:12px}
 }
 @media(max-height:430px){#deckBar{display:none}.deckActions{margin-top:6px}#draft{align-items:flex-start}#choicePanel{margin-block:auto}.cardArt{padding:6px 9px}.cardMain{padding:6px 9px}#slots .token{font-size:10px}}
+
+/* 青色标识觉醒，珊瑚红提示唯一一次分支替换。 */
+#wakeTabs54{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:12px auto 0;font-size:clamp(12px,1.75vmin,16px);line-height:1.5;color:#e5fcff}
+#wakeTabs54 b{color:#80fff1}
+#wakeTabs54 button{font-size:inherit;padding:.44em .9em;min-height:2.55em;border-radius:24px;background:#083453;color:white;border:2px solid #97f7ff}
+#wakeTabs54 button[aria-pressed=true]{background:#89fff1;color:#06344f;border-color:#dfffff;box-shadow:0 2px #0a193e}
+#wakeTabs54 button:focus-visible{outline:3px solid white;outline-offset:2px}
+#wakeTabs54:not([hidden])+#cards{margin-top:14px}
+.pick.wakeCard54{--accent:#006663;--tint:#cafdf1;--hi:#4de6dc;box-shadow:0 5px #052b43,0 0 0 2px #7cfff0,0 0 24px #63fff054}
+.pick.rewake54{--accent:#a83237;--tint:#ffede4;--hi:#ff937b;box-shadow:0 5px #512436,0 0 0 2px #ffb689}
+.wakeCard54 .cardArt small{max-width:calc(100% - 46px);line-height:1.28}
+.wakeCard54 .cardBottom{gap:.25em}
+.slotPair.wakePair54{background:#073d53;border-color:#80ffeb;color:#84ffee}
+.bound .token.wakeToken54,.token.wakeToken54{background:#83f7e9;color:#043851}
+.wakeSummary54{display:grid;gap:6px;color:#123c55;background:#edfffc;border-radius:13px;border:1px solid #93dbd2;margin:12px 0;padding:10px 12px;text-align:left;font-size:14px;line-height:1.52}
+.wakeSummary54>span{font-size:13px}
+.wakeEntry54,.wakePath54{display:flex;align-items:baseline;gap:3px 9px;flex-wrap:wrap;border-top:1px solid #12898740;padding-top:7px;font-size:13px;line-height:1.5}
+.wakeEntry54 b,.wakePath54 b,#copy .wakeSummary54 b{color:#006564;font-weight:950}
+.wakeEntry54 small,.wakePath54 small{font-size:12px;color:#2d5d72;font-weight:700}
+.wakeEntry54 span,.wakePath54 span{flex-basis:100%;font-weight:650}
+.wakePath54{margin-top:9px}
+.wakePath54 .ico{margin-right:.32em;vertical-align:-.15em}
+.wakePath54.selected54{padding:7px 9px;border:1px solid #4ac6bd;background:#dcfff6;border-radius:9px}
+@media(max-width:650px){
+ #wakeTabs54{gap:5px;margin-top:7px}
+ #wakeTabs54 button{min-height:32px;padding:5px 8px}
+ #wakeTabs54 span{flex-basis:100%}
+ .wakeCard54 .cardArt small{max-width:100%;padding-inline:2px;font-size:10px}
+ .wakeCard54 .cardArt{padding-top:33px}
+ .wakeCard54 .cardBottom{gap:2px}
+ .wakeSummary54{font-size:13px;padding:9px}
+ .wakePath54,.wakeEntry54{gap:2px 6px}
+}
+@media(max-height:540px) and (min-width:651px){
+ #wakeTabs54{margin-top:5px;font-size:12px}
+ #wakeTabs54:not([hidden])+#cards{margin-top:9px}
+ .wakeCard54 .cardArt small{max-width:76px;top:8px;right:7px;text-align:right}
+ .wakeCard54 .cardArt .seal{width:39px;font-size:21px}
+ .wakeCard54 .cardBottom{min-height:3.45em}
+}

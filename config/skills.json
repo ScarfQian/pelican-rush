@@ -272,7 +272,7 @@
     {
       "id": "hunter",
       "name": "深海猎手",
-      "description": "对机械章鱼和关节的伤害加成",
+      "description": "对首领和可击破部件的伤害加成",
       "parameter": "bossBonusPct",
       "limitPct": 60,
       "halfAt": 10,

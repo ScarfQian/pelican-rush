@@ -1,5 +1,8 @@
 const impactRules=CONFIG.progression.impact;
-const impactCost=h=>h.elite||impactRules.heavy.includes(h.kind)?2:1;
+function impactCost(h){
+  const base=h.cost54||h.damage54||(h.elite||impactRules.heavy.includes(h.kind)?2:1);
+  return clamp(base,1,endless&&lap54()>=8?3:2);
+}
 function impactNote(text,kind,life=1.05){
   // 紧邻的保护提示不能盖掉上一击的伤害和来源。
   if(kind==='safe'&&G.impact&&G.impact.until>sim&&G.impact.kind!=='safe')return;
@@ -22,8 +25,15 @@ function guardName(){
   return '';
 }
 // 扣血、盾、免伤与致命一击只在这里结算。出怪节奏不影响已经抵达的攻击。
-function hurt(amount,msg,force=false){
+function hurt(amount,msg,force=false,family=''){
   if(G.state!=='race'||!G.hp||G.bossWon)return false;
+  amount=clamp(amount,1,endless&&lap54()>=8?3:2);
+  if(endless&&family){
+    // 同一轮弹幕或爆炸至多结算一次，盾也按整轮处理。
+    if(G.families54.has(family))return false;
+    G.families54.set(family,sim+2.75);
+  }
+  if(endless&&amount===3&&(G.frozen54||G.stun))return false;
   const guard=guardName()||(!force&&G.dodge?'横闪避开':'');
   if(guard){
     impactNote(guard+' · 未受伤','safe',.58);
@@ -33,7 +43,7 @@ function hurt(amount,msg,force=false){
     G.shield=0;G.blocks++;R.shieldTime=0;
     G.ifr=impactRules.shieldProtection;
     impactNote('护盾破裂 · 挡下 '+amount+' ♥','shield');
-    sound('glass');mirrorVolley();
+    sound('glass');mirrorVolley();if(endless)awakeGuard54('shield');
     return false;
   }
   if(relicSave53(amount))return false;
@@ -51,6 +61,7 @@ function hurt(amount,msg,force=false){
     G.healed+=G.hp;
     impactNote('凤凰涅槃  +'+G.hp+' ♥','heal',1.6);
   }
+  if(G.hp&&endless)awakeGuard54('hit');
   drawHud();
   if(!G.hp)endGame('体力耗尽');
   return true;

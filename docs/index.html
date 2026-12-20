@@ -1,21 +1,21 @@
 ---
 layout: bay
 key: home
-title: V5.3.2 群岛远征
-description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈鹕飞骑 V5.3 支持第一与第三人称、无限远征、独立公开排行和单文件离线游玩。
+title: V5.4.0 深海狂潮
+description: 骑车穿越八座岛屿，突破十级水炮，用觉醒技能迎战雷霆凤凰。鹈鹕飞骑 V5.4 支持第一与第三人称、无限远征、独立公开排行和单文件离线游玩。
 ---
-<section class="hero" aria-label="鹈鹕飞骑 · 群岛远征">
+<section class="hero" aria-label="鹈鹕飞骑 · 深海狂潮">
   <img class="coast" src="./media/hero.jpg" width="1440" height="810" fetchpriority="high" alt="戴头盔、系红围巾的鹈鹕骑着装有水炮的红色自行车，驶过海边的灯塔">
   <div class="bill">
     <h1>{% include logotype.svg %}</h1>
-    <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 一圈一座岛，飞上天空之城！</p>
+    <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 骑过八座岛，觉醒你的水炮！</p>
     <div class="actions">
-      <a class="button yellow" href="./play/?v=5.3.2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
+      <a class="button yellow" href="./play/?v=5.4.0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
       <a class="button" href="#glory"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v2h4v3c0 3.6-2.3 6-6 6.5A6 6 0 0 1 13 16v3h4v2H7v-2h4v-3a6 6 0 0 1-3-1.5C4.3 14 2 11.6 2 8V5h4zm0 4H4v1q0 3 2.6 4Q6 10 6 7zm12 0q0 3-.6 5Q20 11 20 8V7z"/></svg>本周前三 ↓</a>
     </div>
     <div class="heroTools">
-      <a class="download" href="./play/?v=5.3.2&amp;lite=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>流畅画质</a>
-      <a class="download" href="./play/index.html?v=5.3.2" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
+      <a class="download" href="./play/?v=5.4.0&amp;lite=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>流畅画质</a>
+      <a class="download" href="./play/index.html?v=5.4.0" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
       <button class="download" id="share" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12l10-6M8 12l10 6" stroke="currentColor" stroke-width="2.4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg><span aria-live="polite">分享游戏</span></button>
     </div>
     <input id="manual" aria-label="请手动复制游戏地址" readonly hidden>
@@ -24,7 +24,7 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
 {% include islands.html %}
 <section id="glory" aria-labelledby="glory-title"><div class="wrap">
   <div class="gloryHead">
-    <div><span class="eyebrow">ISLAND EXPEDITION · {{ site.release }}</span><h2 id="glory-title">群岛远征榜</h2></div>
+    <div><span class="eyebrow">ABYSS RISING · {{ site.release }}</span><h2 id="glory-title">深海狂潮榜</h2></div>
     <dl class="gloryStats">
       <div><dt>全组累计参赛人数</dt><dd id="glory-count">—</dd></div>
       <div><dt><span id="glory-season"></span>赛季倒计时</dt><dd id="glory-clock">—</dd></div>
@@ -67,7 +67,7 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
     <a class="button yellow" id="glory-world" href="./leaderboard/?tab=world&amp;group=growth&amp;period=week">去排行榜 <span aria-hidden="true">→</span></a>
     <a class="button" id="glory-rooms" href="./leaderboard/?tab=rooms">发起好友赛</a>
   </div>
-  <p class="gloryPrivacy">V5.3 需单独登记昵称。旧版恢复码请在原版使用。<a href="./leaderboard-v5.2/">查看 V5.2 排行榜</a> · <a href="./leaderboard-v5.1/">查看 V5.1 排行榜</a>。首次在线游玩时，可<a id="glory-identity" href="./leaderboard/?tab=identity">设置昵称</a>参加排名，也可跳过，先玩单机。<strong>上榜后，昵称和成绩将公开显示。</strong></p>
+  <p class="gloryPrivacy">新榜增加最高周目、单局总有效伤害和峰值每秒伤害。V5.4 与 V5.3 共用骑手证，成绩和好友赛分开。<a href="./leaderboard-v5.3/">查看 V5.3 排行榜</a> · <a href="./leaderboard-v5.2/">查看 V5.2 排行榜</a> · <a href="./leaderboard-v5.1/">查看 V5.1 排行榜</a>。首次在线游玩时，可<a id="glory-identity" href="./leaderboard/?tab=identity">设置昵称</a>参加排名，也可跳过，先玩单机。<strong>上榜后，昵称和成绩将公开显示。</strong></p>
   <noscript>查看在线成绩需要启用 JavaScript。</noscript>
 </div></section>
 <section class="bayNews" id="guide"><div class="wrap">
@@ -84,8 +84,8 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
     <span class="eyebrow">HOW TO PLAY</span>
     <h2>一只鹈鹕，两只车轮，<br>一门水炮。</h2>
     <p>自行车沿着海岸自动前进，刚出发就有追击蟹扑过来。远处的怪物还会发射水弹。被蟹撞上或被水弹打中都会扣血，看准时机按 <kbd>Q</kbd> 或 <kbd>E</kbd> 向两侧闪避。</p>
-    <p>开局先击破两只怪物，完成第一份委托。看到岔道提示，缺血就往左骑，想抢分就往右骑，接下来 5 秒伤害翻倍。</p>
-    <p>金冠乌贼会连射两发，金甲蟹会锁定车道突进。击破它们能拿到武器核心，满级后集齐 3 枚可以超载。按 <kbd>C</kbd> 切换视角。</p>
+    <p>照着屏幕上方的目标完成委托。看到岔道提示，缺血就往左骑，想抢分就往右骑，接下来 5 秒伤害翻倍。</p>
+    <p>金色精英会掉落核心。打赢第一位主线首领后，五级炮攒够 5 枚核心可打出穿透脉冲。第八圈后，十级潮汐炮能用蓄力弹轰击一整群怪物。按 <kbd>C</kbd> 切换视角。</p>
   </div>
   <figure id="gallery">
     <small class="shotOrigin">画面来自 V4 实机 · {{ site.release }} 延续骑行与选卡玩法</small>
@@ -102,7 +102,7 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
 <div>
 <span class="eyebrow">CHOOSE A RIDE</span><h2>这次骑多远？</h2>
 <p>第一次玩可以先来一局 60 秒挑战。想试试技能搭配，就选默认的无限模式。</p>
-<a class="button yellow" href="./play/?v=5.3.2">去选模式 <span aria-hidden="true">→</span></a>
+<a class="button yellow" href="./play/?v=5.4.0">去选模式 <span aria-hidden="true">→</span></a>
 </div>
 <div class="routes">
   <div><strong>∞</strong><div><h3>无限远征</h3><p>开局、每过 30 秒、每次打赢首领都能三选一。三段公路各骑 40 秒，击败首领再选一件遗物。收齐三枚符文，还能去深海遗迹挑战远古海龙。</p></div></div>
@@ -112,8 +112,8 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
 <section class="wrap tips">
   <div><span class="eyebrow">LEVEL UP</span><h2>试着凑出「极地雷暴」</h2>
   <p>在无限模式里拿到雷云线圈和冰晶弹仓，分别升到 2 级。两张卡都还没配对时，就会自动进化。下次放电能引爆冰霜标记，波及周围目标。</p>
-  <p>12 种技能，每局最多带 6 种，单项最高 5 级。每项技能只能和一个搭档进化，最多凑成 3 对。暂停时可以打开图鉴，看看下一张该拿什么。</p>
-  <a class="link" href="./design.html">查看进化配方与设计方案 →</a>
+  <p>12 种技能，每局最多带 6 种，单项最高 5 级。每项技能只能和一个搭档进化，最多凑成 3 对。通关 4 圈且两项技能满级后，可以选「永冻领域」冻住周围敌人，也可以选「雷神降临」优先劈向首领。</p>
+  <a class="link" href="./design.html">查看 24 条觉醒路线 →</a>
   </div>
   <div class="keys"><h3>操作速查</h3>
     <dl>
@@ -129,15 +129,16 @@ description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈�
 </section>
 <section class="news"><div class="wrap">
   <div><span class="eyebrow">FROM THE BAY</span><h2>海湾开发手记</h2>
-  <p>{{ site.release }}「{{ site.version_name }}」调整了扣血与跳跃。撞上路锥损失 1 心，货车重撞损失 2 心。看准星下方的提示，就知道这次是受伤、破盾还是受到保护。靠近护栏再起跳，滑翔时收翼可以更快落地。</p>
+  <p>{{ site.release }}「{{ site.version_name }}」把每圈 120 秒的公路分成七段。遇到精英后有一段补给时间，最后 8 秒预告首领。第八圈起要小心标着三颗心的重招。暂停可看主炮数据和各类伤害，打完八岛还有周目战报。</p>
+  <a class="link" href="./v5.3/">玩 V5.3 群岛远征 →</a>　<a class="link" href="./leaderboard-v5.3/">V5.3 排行榜 →</a><br>
   <a class="link" href="./v5.2/">玩 V5.2 潮汐试炼 →</a>　<a class="link" href="./leaderboard-v5.2/">V5.2 排行榜 →</a><br>
   <a class="link" href="./v5.1/">玩 V5.1 海湾荣耀 →</a>　<a class="link" href="./leaderboard-v5.1/">V5.1 排行榜 →</a><br>
   <a class="link" href="./v5/">玩 V5 海湾传奇 →</a>　<a class="link" href="./v4/">玩原版 V4 →</a>　<a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a></div>
   <nav aria-label="开发文档">
-    <a href="./devlog.html"><b>开发日志</b>为什么撞上障碍却没掉血 <span>↗</span></a>
-    <a href="./changes.html"><b>版本更新</b>V5.3.2 受伤与跳跃调整 <span>↗</span></a>
+    <a href="./devlog.html"><b>开发日志</b>让后几圈有新打法 <span>↗</span></a>
+    <a href="./changes.html"><b>版本更新</b>V5.4.0 深海狂潮 <span>↗</span></a>
     <a href="./roadmap.html"><b>更新计划</b>目标日期与 GitHub 进度 <span>↗</span></a>
-    <a href="./design.html"><b>设计方案</b>首领弱点、隐藏航线与遗物 <span>↗</span></a>
+    <a href="./design.html"><b>设计方案</b>十级炮、七种形态与技能觉醒 <span>↗</span></a>
   </nav>
 </div></section>
 <div class="note wrap">游戏需要支持 WebGL 的浏览器。下载的 HTML 文件在本地打开时仅支持单机游玩。养成进度保存在当前浏览器，换设备或清理网站数据前，请在海湾基地导出存档。</div>

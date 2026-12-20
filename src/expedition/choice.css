@@ -33,6 +33,18 @@
  .voyageCard{font-size:12px;flex-basis:144px;border-radius:18px;gap:.4em;padding:10px}
  .voyageEmblem{font-size:.88em}.voyageCard p{line-height:1.45}
 }
+#review54{margin:0 auto 1.2em;max-width:805px;padding:1em;background:#062b50ed;border:1px solid #8aeaf455;border-radius:1.35em;text-align:left;font-size:clamp(12px,1.72vmin,16px)}
+.reviewStats54,.reviewDetail54{display:grid;gap:1em;grid-template-columns:repeat(4,1fr)}
+.reviewStats54>div{display:grid;gap:.26em;text-align:center}
+.reviewStats54 small{color:#acf3f6}.reviewStats54 strong{color:#ffdb59;font:1.55em var(--round)}
+.reviewDetail54{margin-top:1em;padding-top:1em;border-top:1px solid #85cbef40;grid-template-columns:1fr 1fr}
+.reviewDetail54 p{color:#c9edf8;margin:.3em 0 .7em;line-height:1.6}
+.reviewBar54{display:grid;grid-template-columns:6.3em 1fr 3.2em;align-items:center;gap:.38em;margin:.45em 0}
+.reviewBar54 span{text-align:right}.reviewBar54 i,.reviewBar54 em{display:block;height:.54em;border-radius:2em;background:#184d73}
+.reviewBar54 em{background:#54ece8;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){body:not(.calm) .reviewBar54 em{animation:waveBar54 .6s both}}
+@keyframes waveBar54{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:600px){.reviewStats54{gap:.22em}.reviewDetail54{grid-template-columns:1fr}.reviewStats54 strong{font-size:1.12em}}
 @media(max-width:510px){
  .voyageCard{max-width:none;flex-basis:100%;display:grid;grid-template-columns:1fr auto;gap:.34em .7em;text-align:left;padding:12px 15px}
  .voyageEmblem{grid-column:2;grid-row:1/3}.voyageCard p{grid-column:1 / -1;margin:0}

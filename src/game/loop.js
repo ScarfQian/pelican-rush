@@ -21,6 +21,8 @@ function drive(frameDt,visualDt=frameDt){
   G.toast-=dt;G.comboLife-=dt;if(G.comboLife<=0)G.combo=0;
   G.wait=Math.max(0,G.wait-dt*G.cadence);G.flash=Math.max(0,G.flash-dt*1.82);
   G.hit=Math.max(0,G.hit-dt);G.recoil*=Math.exp(-18*dt);
+  tickTide54(dt);
+  if(G.state!=='race')return;
   G.prevX=G.x;G.prevAir=G.air;
   moveRider(dt);
   if(G.state!=='race')return;
@@ -46,6 +48,12 @@ function drive(frameDt,visualDt=frameDt){
   if(G.state!=='race')return;
   if(draw)roadFrame();
   if(G.chase)updateSun();
+  if(endless){
+    powerTick54(dt);
+    if(G.state!=='race')return;
+    awakeTick54(dt);
+  }
+  if(G.state!=='race')return;
   weaponTick(dt,dz);
   if(G.state!=='race')return;
   abilityFrame(dt,dz);
@@ -96,7 +104,7 @@ function resumeFrames(){
 function interrupt(message){
   const link=$('recover');
   const url=new URL(location.href);
-  url.searchParams.delete('go');url.searchParams.set('v','5.3.2');url.searchParams.set('lite','1');
+  url.searchParams.delete('go');url.searchParams.set('v','5.4.0');url.searchParams.set('lite','1');
   link.href=url.href;
   if(lightStart)link.textContent='重新打开游戏';
   link.hidden=false;
@@ -104,7 +112,7 @@ function interrupt(message){
   $('boot').hidden=false;
 }
 function stopFrame(error){
-  console.error('Pelican Rush V5.3.2',error);
+  console.error('Pelican Rush V5.4.0',error);
   stopped=true;
   G.state='interrupted';release();
   interrupt('画面更新中断，本局已停止。重新打开会返回主菜单，已保存的进度会保留。');

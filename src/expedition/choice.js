@@ -1,5 +1,6 @@
 let optionLock53=0;
 function expeditionPanel53(title,subtitle,items,small=false){
+  $('review54')?.remove();
   release();G.state='expedition';
   $('hud').inert=$('tools').inert=$('home').inert=true;
   $('draft').hidden=true;
@@ -47,12 +48,13 @@ function regionChoice53(){
   if(G.voyages%8===0){
     G.cycle=Math.floor(G.voyages/8)+1;
     G.remaining=worldDeck53();G.routeHistory=[];
+    resetSummary54();
   }
   const pool=G.remaining.length?tourShuffle53(G.remaining):[7];
-  const candidates=pool.slice(0,fairRide?1:2);
+  const candidates=pool.slice(0,fairRide?1:2),nextLap=G.voyages+1;
   const cards=candidates.map(i=>{
     const m=regions[i],v=variantFor53(i,G.cycle);
-    return {tag:'难度 '+('★'.repeat(m.risk))+' · '+(v?'变体 '+v:'常规'),icon:m.icon,shade:m.shade,tint:m.tint,
+    return {tag:'第 '+nextLap+' 圈 '+('★'.repeat([1,2,2,3,3,4,5,5][Math.min(8,nextLap)-1]))+' · '+(v?'变体 '+v:'常规'),icon:m.icon,shade:m.shade,tint:m.tint,
       name:v?m.variants[v-1]:m.name,
       desc:`${m.stages.join(' › ')}<br>${m.advice}<br>首领 · ${CONFIG.bosses[i].name}`+(v?'<br>'+tourRules.variantRules[v]:''),
       action:`金币 +${m.coins}%`+(m.heal?' · 回 1 心':m.risk>=4?' · 传说机会提升':' · 启程'),
@@ -74,7 +76,7 @@ function offerGate53(){
     gold:['黄金宝藏岛','coins','20 秒限时金币、宝箱和核心。无人阻拦，计入生存时间。'],
     dragon:['深海遗迹','waves','三枚符文已集齐。击败远古海龙，至少一件传说遗物进入候选。'],
     shadow:['镜像世界','crosshair','暗影鹈鹕会模仿你的武器和技能。'],
-    time:['时空裂缝','timer','时空吞噬者将扭曲时间，混合不同地图的攻击。']
+    time:['时空裂缝','timer',world54()>=5?'终极时空吞噬者 · 击破时标，抢在回放前出手。':'时空吞噬者将扭曲时间，混合不同地图的攻击。']
   }[key];
   expeditionPanel53('发现隐藏航线',G.lastPrize!==undefined?'黄金岛 +'+G.lastPrize+' 金币':'可以跳过 · 隐藏首领不增加已完成圈数',[
     {name,tag:'可选探索',icon:symbol,shade:'#642b9d',tint:'#ffdf64',desc:info,action:key==='gold'?'进入宝藏岛':'接受挑战',next:()=>enterPassage53(key)},
@@ -86,7 +88,7 @@ function tourHud53(){
   bar.hidden=!endless;
   if(!endless)return;
   const text=G.secret==='gold'?'黄金岛 · '+Math.ceil(G.secretTime)+'s':
-    G.secret?'隐藏首领':G.flying?(touch?'摇杆上下升降':'飞行 · W/S 升降'):regionName53()+' · '+G.cycle+'周目';
+    G.secret?'隐藏首领':G.flying?(touch?'摇杆上下升降':'飞行 · W/S 升降'):regionName53()+' · 第'+lap54()+'圈';
   htmlIf(bar,icon(region53().icon)+text);
   if(G.secret==='gold'){
     $('place').hidden=false;

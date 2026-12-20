@@ -52,7 +52,7 @@ function bindShare(buttonId, inputId, getUrl) {
     }
   };
 }
-bindShare('share', 'manual', () => new URL('./play/?v=5.3.2', location.href).href);
+bindShare('share', 'manual', () => new URL('./play/?v=5.4.0', location.href).href);
 
 const gallery = document.querySelector('#gallery');
 if (gallery) {
