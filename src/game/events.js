@@ -57,9 +57,10 @@ function nextStage(n){
       for(const e of items)e.live=false;
       for(const m of missiles){retire(m)}missiles.length=0;
     }
+    if(endless){resetHazards53();recordBossStart53()}
     startBoss();return;
   }
-  warn(stages[n],2.2,false,n===1?'anchor':'cloud-rain');
+  warn(endless?region53().stages[n]:stages[n],2.2,false,n===1?'anchor':'cloud-rain');
 }
 function progress(dt,dz){
   const newStage=endless?(G.stage===3||G.roadSeconds>=routeLength?3:Math.floor(G.roadSeconds/baseRules.stageSeconds)):quick?(G.elapsed<21?0:G.elapsed<41?1:2):Math.min(3,Math.floor(G.elapsed/45));
@@ -70,7 +71,7 @@ function progress(dt,dz){
   if(G.stage!==newStage)nextStage(newStage);
   G.narrow=approach(G.narrow,G.stage===2?1:0,1.72,dt);
   if(G.stage===3){bossStep(dt);return}
-  if(G.elapsed>=G.eventDue&&!G.event&&!raidRecovering()&&!hazards.some(h=>h.live&&h.elite&&!h.passed)&&(endless?G.roadSeconds<routeLength-10:quick?G.time>6:G.elapsed<128)){
+  if(!endless&&G.elapsed>=G.eventDue&&!G.event&&!raidRecovering()&&!hazards.some(h=>h.live&&h.elite&&!h.passed)&&(quick?G.time>6:G.elapsed<128)){
     chooseEvent();G.eventDue=G.elapsed+range(12.3,15.29)-G.pressure*3.82;
   }
   const e=G.event;
@@ -118,8 +119,8 @@ function progress(dt,dz){
       if(e.t>e.length){if(e.chute)retire(e.chute);eventOff()}
     }
   }
-  enemyWaves(dt);
-  if(G.elapsed>G.thiefDue){
+  roadStream53('combat',()=>enemyWaves(dt*(endless&&G.variant===1?1.13:1)));
+  if(!endless&&G.elapsed>G.thiefDue){
     if(G.fish>0){spawn('bird',0,24);G.thiefDue+=range(29,37)}
     else G.thiefDue+=4;
   }
@@ -170,12 +171,12 @@ function progress(dt,dz){
         ['gap','tire','crab','rail','gap','van','barrel','crate','sign']
       ];
       const pool=endless&&rand()<G.pressure*.75?levelPools[2]:levelPools[stage];
-      const k=pick(pool),x=pick([-3.02,0,3.02]),j=G.obIdx++;
+      const k=pick(endless&&G.map?pool.filter(o=>o!=='crab'&&o!=='van'):pool),x=pick([-3.02,0,3.02]),j=G.obIdx++;
       if(k==='gap'){
         spawn(k,0,d);for(let i=0;i<4;i++)loot('fish',G.x*.36,d-4+i*2,2.75+.58*sin(i));
       }else{
         spawn(k,x,d,{dx:k==='crab'||k==='tire'?(x>=0?-1:1)*range(1.12,2.89):0,dv:k==='van'?1.42:0});
-        if(!raidEventBusy()&&((stage&&j%3===1)||(endless&&rand()<G.pressure*.52))&&!['sign','rail','van'].includes(k))spawn('crate',x===0?-3.1:0,d+.44);
+        if(!(endless?eventDanger53():raidEventBusy())&&((stage&&j%3===1)||(endless&&rand()<G.pressure*.52))&&!['sign','rail','van'].includes(k))spawn('crate',x===0?-3.1:0,d+.44);
       }
     }
     G.nextWall=Math.max(13.6,range(18,26)-stage*2.23-G.pressure*4.68);
@@ -189,7 +190,7 @@ function spawnTarget(d){
   const t=targets.find(t=>!t.active);if(!t)return;
   const i=G.serial++;t.active=true;t.pivot.visible=true;t.d=d;t.x=i<3?[0,-2.5,2.48][i]:range(-3.75,3.75);
   t.y=i===0?2.65:range(1.85,4.02);t.bob=range(0,TAU);t.drift=i<2?.218:range(.34,.9);t.spin=range(.83,1.46)*(1+.63*G.pressure);
-  t.generation=(t.generation||0)+1;t.chillUntil=0;t.originalGold=i%5===4;t.ice=0;t.offset=0;t.phase=0;setGold(t,t.originalGold||eventIs(8));
+  t.generation=(t.generation||0)+1;t.chillUntil=0;t.originalGold=i%5===4;t.ice=0;t.offset=0;t.phase=0;t.rune=false;if(t.runic)t.runic.visible=false;setGold(t,t.originalGold||eventIs(8));return t;
 }
 function actorStep(dt,dz){
   for(const t of targets){
@@ -228,7 +229,7 @@ function actorStep(dt,dz){
     h.x+=h.dx*step;
     if(h.dx&&abs(h.x)>4.32&&h.dx*h.x>0)h.dx=-h.dx;
     h.o.rotation.y=yawAt(h.d);
-    if(h.raid)chase(h,step);
+    if(h.raid){chase(h,step);if(G.state!=='race')break;if(!h.live)continue}
     if(k==='drop')h.y=Math.max(0,h.fall-4.9*h.age*h.age);
     if(k==='crab')h.o.rotation.z=.12*sin(h.age*17);
     if(k==='van')h.x=clamp(h.x0+.89*sin(h.age*1.4),-3.28,3.28);
@@ -295,9 +296,10 @@ function actorStep(dt,dz){
       else if(G.super||G.inv){
         if(k!=='slap'){h.live=false;splash(poolPoint(h),true);points(100+defeatEnemy(h))}
       }else if(k==='sign'?G.air>.29:G.air<h.height+h.y-(k==='ball'?1.17:0)){
+        if(h.monsterId&&monsterHit53(h)){h.passed=true;continue}
         const labels={cone:'路锥减速',crate:'撞上木箱',drop:'撞上货箱',van:'紧急刹车',wave:'被巨浪冲走',slap:'触手重击',sign:'撞到广告牌',peel:'轮胎打滑',tire:'轮胎撞击',crab:'被蟹钳夹住',rail:'撞到护栏',shark:'鲨鱼突袭',ball:'水球命中',barrel:'水桶爆炸'};
-        const hard=['crab','tire','drop','crate','van','wave','slap','shark','ball','rail','barrel','sign'].includes(k);
-        const hit=hurt(hard?1:0,labels[k],k==='wave'||k==='sign');
+        const hard=!!h.monsterId||['crab','tire','drop','crate','van','wave','slap','shark','ball','rail','barrel','sign'].includes(k);
+        const hit=hurt(hard?1:0,labels[k]||seaNames[k]||'怪物撞击',k==='wave'||k==='sign');
         if(hit){
           if(k==='peel')G.slip=1.3;
           if(k==='tire'){G.dx=14*Math.sign(h.dx||1);G.x=clamp(G.x+Math.sign(h.dx||1)*.59,-4.43,4.43)}

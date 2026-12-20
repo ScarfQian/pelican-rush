@@ -16,7 +16,9 @@ MODULES = (
     'combat/targets', 'roguelike/build', 'game/state', 'bay/profile', 'render/models', 'game/events',
     'combat/boss', 'render/camera', 'combat/weapons', 'render/effects',
     'roguelike/combat', 'render/skills', 'render/garage', 'ui/controls', 'ui/hud', 'ui/selection',
-    'bay/base', 'combat/encounters', 'game/contracts', 'online/game', 'game/loop',
+    'expedition/journey', 'expedition/choice', 'roguelike/relics',
+    'maps/scenery', 'maps/hazards', 'monsters/bestiary', 'bosses/titans',
+    'combat/encounters', 'game/contracts', 'bay/hall', 'bay/base', 'online/game', 'game/loop',
 )
 
 
@@ -25,8 +27,11 @@ def read(path):
 
 
 def load_rules():
-    return {key: json.loads(read(CONFIG / (key + '.json')))
-            for key in ('progression', 'skills', 'evolutions', 'bay', 'encounters')}
+    data = {key: json.loads(read(CONFIG / (key + '.json')))
+            for key in ('progression', 'skills', 'evolutions', 'bay', 'encounters', 'expedition',
+                        'monsters', 'bosses', 'events', 'relics')}
+    data['maps'] = [json.loads(read(p)) for p in sorted((CONFIG / 'maps').glob('*.json'))]
+    return data
 
 
 def check_rules(data):
@@ -69,6 +74,7 @@ def league_bundle(data):
     """游戏、官网和排行榜共用一份骑手模型、排行规则与联网界面。"""
     online = SOURCE / 'online'
     cfg = json.loads(read(CONFIG / 'leaderboard.json'))
+    cfg['bossNames'] = [b['name'] for b in data['bosses']]
     cfg['catalog'] = data['bay']['shop']
     cfg['skills'] = {s['id']: s['name'] for s in data['skills']['skills']}
     cfg['evolutions'] = {s['id']: s['name'] for s in data['evolutions']}
@@ -86,7 +92,17 @@ def league_bundle(data):
                          read(online / 'api.js'), podium, read(online / 'board.js')))
 
 
-def web_resources(league):
+def web_resources(league, rules):
+    # 官网航线手册与游戏使用同一份地图顺序、敌人名录和首领提示。
+    atlas = []
+    for m in rules['maps']:
+        island = m['id']
+        atlas.append({**m, 'boss': rules['bosses'][island],
+                      'foes': [v['name'] for v in rules['monsters'] if v['map'] == island],
+                      'events': [v['name'] for v in rules['events'][island]]})
+    folder = ROOT / 'docs' / '_data'
+    folder.mkdir(exist_ok=True)
+    (folder / 'islands.json').write_text(json.dumps(atlas, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     media = ROOT / 'docs' / 'media'
     media.mkdir(exist_ok=True, parents=True)
     engine = read(ASSETS / 'three.r160.min.js')
@@ -100,6 +116,7 @@ def assemble(data, league):
     css = read(SOURCE / 'ui/base.css').replace('{{FONT}}', font) + '\n' + read(SOURCE / 'ui/draft.css') + '\n' + read(SOURCE / 'bay/base.css')
     css += '\n' + read(SOURCE / 'online/board.css') + '\n' + read(SOURCE / 'online/game.css')
     css += '\n' + read(SOURCE / 'ui/contracts.css')
+    css += '\n' + read(SOURCE / 'expedition/choice.css') + '\n' + read(SOURCE / 'bay/hall.css')
     js = '\n\n'.join('// --- ' + part + '.js ---\n' + read(SOURCE / (part + '.js'))
                      for part in MODULES)
     chunks = {
@@ -113,11 +130,11 @@ def assemble(data, league):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.2，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.3，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
     parser.add_argument('--publish-files', action='store_true', help='同时更新网站游戏和排行榜资源')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-潮汐试炼-V5.2.html')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-群岛远征-V5.3.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:
@@ -127,7 +144,7 @@ def main():
         return
     league = league_bundle(rules)
     if args.web:
-        web_resources(league)
+        web_resources(league, rules)
         output = ROOT / 'docs' / 'play' / 'index.html'
         output.parent.mkdir(exist_ok=True, parents=True)
         output.write_text(assemble(rules, league), encoding='utf-8')
@@ -136,13 +153,13 @@ def main():
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
     html = assemble(rules, league)
-    folder = ROOT / 'releases' / 'V5.2'
+    folder = ROOT / 'releases' / 'V5.3'
     folder.mkdir(exist_ok=True, parents=True)
     output = folder / args.name
     with output.open('x', encoding='utf-8') as stream:
         stream.write(html)
     if args.publish_files:
-        web_resources(league)
+        web_resources(league, rules)
         (ROOT / 'docs' / 'play' / 'index.html').write_text(html, encoding='utf-8')
     print(output)
 

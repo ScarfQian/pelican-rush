@@ -1,4 +1,4 @@
-// 海湾委托只读比赛现有计数。金币和经验由 bayRewards 按完成数统一结算。
+// 冒险和快速挑战沿用海湾委托。远征每个赛段单独计数，金币和经验仍由 bayRewards 结算。
 const bayJobs={
   defeated:['击败怪物','crosshair',2,2],
   caught:['收集小鱼','fish',6,3],
@@ -7,6 +7,20 @@ const bayJobs={
   perfect:['极限闪避','wind',1,1]
 };
 const bayRotation=['defeated','caught','targetHits','combo','perfect'];
+// 每项依次为计数、名称、图标和目标值。时间目标按有效骑行秒数向下取整。
+const expeditionJobs53=[
+  [['crabs','击败追击蟹','crosshair',3],['caught','收集小鱼','fish',6],['targetHits','击破飞靶','target',4]],
+  [['jumps','起跳','feather',3],['series','连续空翻','feather',3],['intercepts','射断毒箭','target',2]],
+  [['drifts','刹车漂移','wind',2],['passes','穿越冰隙','snowflake',2],['dodged','避开冰锥','snowflake',2]],
+  [['temperate','持续不过热','fire',20],['chilled','穿过水幕','waves',2],['intercepts','击碎陨石','target',2]],
+  [['clearSand','避开流沙','wind',2],['blasted','炸桶杀敌','fire',3],['passes','穿过石门','sun',2]],
+  [['fast','时速 47+','lightning',7],['flips','空翻落地','feather',2],['rockets','拦截导弹','target',5]],
+  [['revealed','揭露幽灵','anchor',4],['dodged','避开船锚','anchor',2],['beacons','穿过灯标','star',2]],
+  [['passes','越过云台','wind',2],['airShots','空中命中','target',3],['glide','累计滑翔','feather',12]]
+];
+const timedJobs53=new Set(['temperate','fast','glide']);
+const limitedJobs53=new Set(['crabs','series','flips','intercepts','passes','dodged','chilled',
+  'clearSand','blasted','rockets','revealed','beacons']);
 const bayTotals={};
 let bayJob=null,baySupply=null,bayMarks=null;
 
@@ -18,15 +32,20 @@ function rememberBayTotals(){
 }
 function beginContract(){
   const stage=G.stage,lap=G.voyages;
-  const key=endless?bayRotation[(lap*3+stage)%bayRotation.length]:
-    (quick?['defeated','targetHits','perfect']:['defeated','caught','combo'])[stage];
+  if(stage===3||G.secret){bayJob=null;return}
+  if(endless){
+    const [key,label,symbol,goal]=expeditionJobs53[G.map][stage];
+    bayJob={stage,lap,key,label,symbol,goal,base:bayTotals[key]||0,value:0,done:false,
+      unit:timedJobs53.has(key)?'s':'',limited:limitedJobs53.has(key)};
+    return;
+  }
+  const key=(quick?['defeated','targetHits','perfect']:['defeated','caught','combo'])[stage];
   const [label,symbol,normal,short]=bayJobs[key];
-  const extra=endless&&key!=='perfect'?Math.min(2,lap):0;
-  bayJob={stage,lap,key,label,symbol,goal:(quick?short:normal)+extra,
+  bayJob={stage,lap,key,label,symbol,goal:quick?short:normal,
     base:bayTotals[key],value:0,done:false};
 }
 function resetContracts(){
-  G.contractsDone=G.targetHits=0;
+  if(!endless||G.voyages===0)G.contractsDone=G.targetHits=0;
   baySupply=null;
   if(bayMarks)bayMarks.visible=false;
   rememberBayTotals();
@@ -81,6 +100,7 @@ function showBayMarks(d){
 }
 function bayBlocked(){
   const near=Math.max(4,G.v*.6);
+  if(endless&&eventDanger53())return true;
   if(G.saved||G.lockedLane||G.slip||G.claw||split(0)||split(near))return true;
   return hazards.some(h=>h.live&&!h.passed&&h.kind!=='bird'&&h.kind!=='ramp'&&h.kind!=='portal'&&
     h.d>-.7&&h.d<near+Math.max(0,h.dv)*.6+(h.kind==='van'?2:0));
@@ -108,8 +128,10 @@ function stepBaySupply(dt,dz){
   }
 }
 function finishContract(){
+  if(!bayJob||bayJob.done)return;
   bayJob.done=true;
   G.contractsDone++;
+  if(endless)countTask53(true);
   if(baySupply)takeBaySupply(baySupply.side);
   pop('委托达成 · '+BAY.earn.contract+' 金币 + '+BAY.earn.contractXp+' 经验','#ffea78',.39);
   sound('gold');
@@ -119,20 +141,63 @@ function finishContract(){
   else stepBaySupply(0,0);
 }
 
+function closeContract53(){
+  if(!bayJob)return;
+  if(endless&&!bayJob.done)countTask53(false);
+  bayJob=null;
+}
+// 选卡结束可能直接进入首领。此时只结算一次末段委托，隐藏航线与车库不改变连胜。
+function endRoadContracts53(){
+  if(!G.secret&&G.stage===3&&G.state==='race'){
+    closeContract53();
+    if(baySupply)takeBaySupply(baySupply.side);
+  }else bayJob=null;
+  baySupply=null;
+  if(bayMarks)bayMarks.visible=false;
+}
+function expeditionProgress53(job){
+  const key=job.key;
+  const value=key==='caught'||key==='targetHits'?G[key]-job.base:routeHazards53.value(key);
+  job.value=clamp(Math.floor(value),0,job.goal);
+  if(job.value===job.goal)return true;
+  // 仅在实际出现的机会不足时补发金靶。仍可按原委托完成，二者共用一次奖励。
+  const left=(job.stage+1)*baseRules.stageSeconds-G.roadSeconds;
+  if(job.limited&&left<=10&&left>1.5&&job.altBase===undefined&&routeHazards53.chances(key)<job.goal){
+    job.altBase=G.targetHits;
+    job.extraDue=G.roadSeconds;
+    say('本段机会不足 · 额外击破 1 个飞靶也可完成委托',3.2);
+  }
+  if(job.altBase!==undefined){
+    if(G.targetHits>job.altBase){job.value=job.goal;return true}
+    if(G.roadSeconds>=job.extraDue&&left>1.42){
+      roadStream53('events',()=>{if(routeHazards53.extraTarget())job.extraDue=G.roadSeconds+2.92});
+    }
+  }
+  return false;
+}
 function contractStep(dt,dz){
-  if(G.state!=='race')return;
+  if(G.state!=='race'||G.secret)return;
   stepBaySupply(dt,dz);
   if(G.stage===3){
-    bayJob=null;
+    closeContract53();
     return;
+  }
+  if(endless){
+    routeHazards53.afterCombat();
+    if(G.state!=='race')return;
   }
   // 普通换段用上一帧末的基数，保留新段首帧的拾取和击破。换圈排除首领战。
   if(!bayJob||bayJob.lap!==G.voyages){
     rememberBayTotals();
     beginContract();
-  }else if(bayJob.stage!==G.stage)beginContract();
+  }else if(bayJob.stage!==G.stage){
+    closeContract53();
+    beginContract();
+  }
   const job=bayJob;
-  if(!job.done){
+  if(endless){
+    if(!job.done&&expeditionProgress53(job))finishContract();
+  }else if(!job.done){
     if(job.key==='combo'&&(G.combo<bayTotals.combo||bayTotals.comboLife<=dt||
         G.damage>bayTotals.damage||G.bumpGuard>bayTotals.bumpGuard))job.base=0;
     job.value=clamp(G[job.key]-job.base,0,job.goal);
@@ -143,31 +208,36 @@ function contractStep(dt,dz){
 
 function drawContract(){
   const el=$('place'),job=bayJob,s=baySupply;
-  const hide=G.stage===3||!job||(!endless&&G.time<=0);
+  const hide=G.stage===3||!job||(!endless&&G.time<=0)||!!G.secret;
   if(el.hidden!==hide)el.hidden=hide;
   if(hide)return;
   if(!el.classList.contains('bay-contract'))el.classList.add('bay-contract');
+  const course=endless?routeHazards53.display():'';
+  const route=course?'live':endless?'tour':'bay';
+  if(el.dataset.course!==route)el.dataset.course=route;
   if(s){
     const full=G.hp>=G.maxHp;
     const hint=s.blocked?'先避障 · 补给等候':(s.side?'过线领取':'骑向一侧')+' · '+(Math.ceil(s.left*10)/10).toFixed(1)+'s';
     const left=icon(full?'shield':'heart')+(full?'护盾':'+1');
     htmlIf(el,'<div class="bc-head">'+hint+'</div>'+
       '<div class="bc-lanes"><b>←'+left+'</b><b>'+icon('fire')+'×2 →</b></div>'+
-      '<div class="bc-meter"><i></i></div>');
+      '<div class="bc-meter"><i></i></div>'+course);
     const lane=s.blocked?'hold':s.side<0?'left':s.side>0?'right':'center';
     if(el.dataset.lane!==lane)el.dataset.lane=lane;
     el.style.setProperty('--bc-fill',s.left/s.duration);
     return;
   }
-  const name=rainbowH(0)>.21?'彩虹海桥':stages[G.stage];
+  const name=endless?region53().stages[G.stage]:rainbowH(0)>.21?'彩虹海桥':stages[G.stage];
   const lane=job.done?'done':'job';
-  if(el.dataset.lane===lane&&job.shown===job.value&&job.place===name)return;
-  job.shown=job.value;job.place=name;
+  if(el.dataset.lane===lane&&job.shown===job.value&&job.place===name&&
+    job.course===course&&job.altShown===job.altBase)return;
+  job.shown=job.value;job.place=name;job.course=course;job.altShown=job.altBase;
   const lap=endless?'<span>'+(G.voyages+1)+'圈</span>':'';
-  const title='<div class="bc-head">'+name+lap+'<span class="bc-title"><span>海湾</span>委托</span></div>';
+  const title='<div class="bc-head">'+name+lap+'<span class="bc-title">'+(endless?'远征':'海湾')+'委托</span></div>';
   const line=job.done?icon('trophy')+'达成 '+icon('coins')+BAY.earn.contract+' · '+BAY.earn.contractXp+' XP':
-    icon(job.symbol)+job.label+'<b>'+job.value+'/'+job.goal+'</b>';
+    icon(job.symbol)+job.label+'<b>'+job.value+'/'+job.goal+(job.unit||'')+'</b>';
+  const alt=!job.done&&job.altBase!==undefined?'<div class="bc-alt">或再击破 1 个飞靶</div>':'';
   el.dataset.lane=lane;
-  htmlIf(el,title+'<div class="bc-goal">'+line+'</div><div class="bc-meter"><i></i></div>');
+  htmlIf(el,title+'<div class="bc-goal">'+line+'</div>'+alt+'<div class="bc-meter"><i></i></div>'+course);
   el.style.setProperty('--bc-fill',job.value/job.goal);
 }

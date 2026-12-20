@@ -334,6 +334,77 @@
         "price": 800,
         "color": "#4b2392",
         "trim": "#4dffeb"
+      },
+      {
+        "name": "深海骑士",
+        "unlock": "boss",
+        "boss": 0,
+        "color": "#134484",
+        "trim": "#4af5df",
+        "description": "深蓝潜航服缀着黄铜舷窗，一颗海珠藏在窗里。"
+      },
+      {
+        "name": "丛林探险家",
+        "unlock": "boss",
+        "boss": 1,
+        "color": "#167553",
+        "trim": "#ffad36",
+        "description": "雨林绿与橘黄相间，羽翼上别着成对的新叶。"
+      },
+      {
+        "name": "极地探险家",
+        "unlock": "boss",
+        "boss": 2,
+        "color": "#c9f6ff",
+        "trim": "#5753cb",
+        "description": "冰蓝羽衣配极光紫围巾，六角雪花在背后闪光。"
+      },
+      {
+        "name": "熔岩战神",
+        "unlock": "boss",
+        "boss": 3,
+        "color": "#51243b",
+        "trim": "#ff6024",
+        "description": "黑曜石色的羽甲上，三簇熔火护着一粒金色火种。"
+      },
+      {
+        "name": "黄金法老",
+        "unlock": "boss",
+        "boss": 4,
+        "color": "#d99128",
+        "trim": "#073f64",
+        "description": "琥珀金搭配青金石蓝，翼章中央嵌着沙漠之眼。"
+      },
+      {
+        "name": "赛博鹈鹕",
+        "unlock": "boss",
+        "boss": 5,
+        "color": "#302568",
+        "trim": "#fa47ac",
+        "description": "深紫夜行衣配霓虹粉飘带，电路板亮起蓝色脉冲。"
+      },
+      {
+        "name": "幽灵船长",
+        "unlock": "boss",
+        "boss": 6,
+        "color": "#273748",
+        "trim": "#89ffae",
+        "description": "夜雾色的羽衣上，幽绿船锚为归航的水手引路。"
+      },
+      {
+        "name": "天空之神",
+        "unlock": "boss",
+        "boss": 7,
+        "color": "#509cf0",
+        "trim": "#fff1a5",
+        "description": "云蓝羽衣衬着金色风翼，双翼间升起一轮太阳。"
+      },
+      {
+        "name": "黄金传说鹈鹕",
+        "unlock": "perfect",
+        "color": "#ffcc36",
+        "trim": "#a41d39",
+        "description": "八枚金色星芒环绕红宝石，每一枚都纪念一场无伤胜利。"
       }
     ],
     "bike": [

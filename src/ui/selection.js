@@ -107,6 +107,7 @@ function submitCard(index){
   $('draft').hidden=true;hideDialog();clearInput();G.state='race';
   if(source!=='start')G.ifr=Math.max(G.ifr,offerRules.resumeProtectionSeconds);
   G.rankFx=0;
+  if(afterDraft53()){R.notice='';return}
   if(R.waitForBoss){R.waitForBoss=false;nextStage(3)}
   if(R.notice){pop('进化 · '+R.notice,'#ffe35a',.426);R.notice=''}
   else if(source!=='start')pop(s.name+' '+(s.halfAt?'×'+R.masteries[s.id]:'Lv.'+level(s.id)),'#faffd3');
@@ -120,6 +121,7 @@ function inspectBuild(origin){
   $('atlasHeading').textContent=(origin==='help'?'技能':origin==='draft'?'进化':'本局')+'图鉴';
   const playing=origin!=='help';
   let html=playing?'<div class="own">'+(inventory()||'还没有获得技能')+'</div>':'';
+  if(playing&&G.runRelics)html+=relicList53();
   if(playing&&R.order.length){
     html+='<h3>本局技能</h3>'+R.order.map(id=>'<p><b>'+ownName(id)+'</b>　'+cardText(spec(id),level(id))+'</p>').join('');
     html+=masteryList.filter(s=>R.masteries[s.id]).map(s=>'<p>'+s.name+'　'+s.description+' '+renderValues(s,R.masteries[s.id])+'</p>').join('');

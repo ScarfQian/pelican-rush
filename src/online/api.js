@@ -1,10 +1,26 @@
 ;(function(){
 'use strict';
-const config=window.PRLeagueConfig,root='pelican.rush.online.51.',inflight=new Map();
-const offline=location.origin!==new URL(config.playURL).origin||!location.pathname.startsWith('/pelican-rush/');
-// 骑手证与跳过登记的选择沿用。好友房、补交记录按计分版本拆分。
-const storageKey=k=>(k==='account'||k==='skip'?root:'pelican.rush.online.'+config.rules+'.')+k;
+const config=window.PRLeagueConfig,inflight=new Map();
+// V5.3 使用独立站点和数据库。地址未配置时绝不回退到旧站或向当前页面发送请求。
+function leagueEndpoint(){
+  if(config.rules!=='5.3'||!config.endpoint)return null;
+  try{
+    const url=new URL(config.endpoint);
+    if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||
+        url.pathname.replace(/\/$/,'')!=='/api/5.3')return null;
+    return url;
+  }catch{return null}
+}
+const endpoint=leagueEndpoint();
+const offline=!endpoint||location.origin!==new URL(config.playURL).origin||!location.pathname.startsWith('/pelican-rush/');
+// 身份、跳过选项、好友房、待补交对局共用这一前缀，换站时也不会误用同编号的另一位骑手。
+const root='pelican.rush.online.5.3.'+(endpoint?.host||'unconfigured')+'.';
+const storageKey=k=>root+k;
 const local={};
+const bossNames=config.bossNames;
+const metricLabels={score:'得分',time:'生存时间',voyages:'世界远征',bosses:'首领猎手',flawless:'完美挑战'};
+bossNames.forEach((name,id)=>{metricLabels['speed:'+id]='极速 · '+name});
+const lapTime=ms=>Math.floor(ms/1000)+'.'+String(ms%1000).padStart(3,'0')+'s';
 function get(k,otherwise=null){
   try{return JSON.parse(localStorage.getItem(storageKey(k)))??local[k]??otherwise}catch{return local[k]??otherwise}
 }
@@ -12,15 +28,22 @@ function put(k,v){
   local[k]=v;
   try{localStorage.setItem(storageKey(k),JSON.stringify(v));return true}catch{return false}
 }
-let account=get('account');
+const validCode=code=>/^PR53-[a-f0-9]{48}$/i.test(code);
+function readAccount(){
+  const saved=!offline&&get('account');
+  return saved?.player?.id&&validCode(saved.recovery)&&/^[a-f0-9]{64}$/.test(saved.key)?saved:null;
+}
+let account=readAccount();
 function remember(value){
   account=value;put('account',value);
   window.dispatchEvent(new Event('pr-identity'));
 }
 function failure(s,status=0){return Object.assign(new Error(s),{status})}
 async function api(path,body){
+  if(!endpoint)throw failure('V5.3 排行榜服务尚未配置，当前仅保存本机成绩。');
   if(offline)throw failure('请在官网打开在线排行榜');
-  const identity=account,send=body!==undefined||!!identity?.key;
+  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 PR53- 开头的新版恢复码。旧码仅适用于旧站。');
+  const identity=path==='/recover'?null:account,send=body!==undefined||!!identity?.key;
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),13000);
   let response,result;
   try{
@@ -29,7 +52,7 @@ async function api(path,body){
       options.method='POST';options.headers={'Content-Type':'text/plain;charset=UTF-8'};
       options.body=JSON.stringify({...body,deviceKey:identity?.key,readOnly:body===undefined});
     }
-    response=await fetch(config.endpoint+path,options);
+    response=await fetch(endpoint.origin+'/api/5.3'+path,options);
     result=await response.json();
   }catch{throw failure('暂时无法连接排行榜，请检查网络后重试。')}
   finally{clearTimeout(timer)}
@@ -40,21 +63,24 @@ async function api(path,body){
   return result;
 }
 async function identify(path,values){
-  if(!put('skip',true))throw failure('浏览器不允许保存骑手证，请先开启本地存储。');
+  if(path==='/recover')values={code:String(values.code||'').replace(/\s/g,'')};
+  if(!put('skip',!!get('skip')))throw failure('浏览器不允许保存骑手证，请先开启本地存储。');
   const result=await api(path,values);
-  remember(result);
+  put('skip',true);remember(result);
+  if(pendingFor(result.player.id).length)restore();
   return result.player;
 }
 function queueKey(id){return 'queue.'+id}
 function pendingFor(id){
   const data=get(queueKey(id),[]);
-  return Array.isArray(data)?data.filter(x=>x?.data?.run&&x.until>Date.now()):[];
+  return Array.isArray(data)?data.filter(x=>x?.data?.run&&x.rules===config.rules&&x.until>Date.now()):[];
 }
 function drop(id,run){
   put(queueKey(id),pendingFor(id).filter(x=>x.data.run!==run));
 }
 function sendOne(id,record){
   const {data}=record;
+  if(record.rules!==config.rules||account?.player.id!==id)throw failure('请使用本局的 V5.3 骑手证补交。',409);
   if(inflight.has(data.run))return inflight.get(data.run);
   const order=api('/finish',data).then(result=>{
     drop(id,data.run);
@@ -71,22 +97,31 @@ function sendOne(id,record){
 }
 async function finish(id,ticket,data){
   if(id!==account?.player.id)throw failure('骑手已切换，本局不提交。',409);
-  const record={started:ticket.started,until:(ticket.localStart||Date.now())+config.pendingHours*3600000,data:{...data,run:ticket.run}};
-  put(queueKey(id),[...pendingFor(id).filter(x=>x.data.run!==ticket.run),record].slice(-40));
+  const record={rules:config.rules,started:ticket.started,until:(ticket.localStart||Date.now())+config.pendingHours*3600000,
+    data:{...data,run:ticket.run,week53:ticket.week53}};
+  put(queueKey(id),[...pendingFor(id).filter(x=>x.data.run!==ticket.run),record]);
   return sendOne(id,record);
 }
 async function retry(){
   const id=account?.player.id;
-  if(!id||offline)return;
+  const counts={accepted:0,review:0,rejected:0};
+  if(!id||offline)return counts;
   const records=pendingFor(id);put(queueKey(id),records);
   for(const row of records){
-    if(account?.player.id!==id)return;
-    try{await sendOne(id,row)}catch(e){if(!e.status||e.status>=500||e.status===429)throw e}
+    if(account?.player.id!==id)break;
+    try{
+      const result=await sendOne(id,row);
+      if(result.status==='accepted')counts.accepted++;else counts.review++;
+    }catch(e){
+      if(![400,404,410,413].includes(e.status))throw e;
+      counts.rejected++;
+    }
   }
+  return counts;
 }
 async function share(text,url){
   if(navigator.share){
-    try{await navigator.share({title:'鹈鹕飞骑 · 潮汐试炼',text,url});return}
+    try{await navigator.share({title:'鹈鹕飞骑 · 群岛远征',text,url});return}
     catch(e){if(e.name==='AbortError')return}
   }
   const s=text+'\n'+url;
@@ -103,13 +138,16 @@ function play({group='growth',mode='endless',room=null}={}){
   location.assign(url);
 }
 const cloud=window.PRCloud={
-  offline,api,finish,play,share,retry,playURL:config.playURL,rules:config.rules,
-  skills:config.skills,evolutions:config.evolutions,catalog:config.catalog,
+  offline,configured:!!endpoint,api,finish,play,share,retry,playURL:config.playURL,rules:config.rules,
+  skills:config.skills,evolutions:config.evolutions,catalog:config.catalog,bossNames,metricLabels,lapTime,
   get player(){return account?.player||null},
   get skipped(){return !!get('skip')},
   get room(){const r=account&&get('room.'+account.player.id);return r?.endsAt>Date.now()?r:null},
   setRoom:r=>{if(account)put('room.'+account.player.id,r||null)},
-  pending:()=>account?pendingFor(account.player.id).length:0,
+  pending:run=>{
+    const records=account?pendingFor(account.player.id):[];
+    return run?records.some(x=>x.data.run===run):records.length;
+  },
   register:name=>identify('/register',{name,look:cloud.outfit?.()}),
   recover:code=>identify('/recover',{code}),
   recovery:()=>account?.recovery||'',
@@ -126,8 +164,8 @@ window.PRQR=(el,url)=>{
   el.firstElementChild.setAttribute('aria-label','扫码打开分享链接');
 };
 window.addEventListener('storage',e=>{
-  if(e.key===root+'account'||!e.key){
-    delete local.account;account=get('account');window.dispatchEvent(new Event('pr-identity'));
+  if(!offline&&(e.key===storageKey('account')||!e.key)){
+    delete local.account;account=readAccount();window.dispatchEvent(new Event('pr-identity'));
   }
 });
 const restore=()=>retry().catch(()=>{});

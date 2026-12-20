@@ -1,0 +1,31 @@
+{
+  "cycleNames": [
+    "群岛初航",
+    "狂暴世界",
+    "灾变世界",
+    "深渊世界",
+    "极限世界"
+  ],
+  "runeMaps": [
+    1,
+    4,
+    6
+  ],
+  "runeSeconds": [
+    7,
+    47,
+    87
+  ],
+  "goldSeconds": 20,
+  "goldChance": 0.65,
+  "shadowChance": 0.34,
+  "riftChance": 0.45,
+  "riftCycle": 3,
+  "relicSlots": 8,
+  "maxRelicLevel": 3,
+  "variantRules": [
+    "基础赛道",
+    "疾风 · 波次加快，氮气恢复提高",
+    "暗流 · 精英增强，击破额外充能"
+  ]
+}

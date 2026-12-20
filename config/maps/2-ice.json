@@ -1,0 +1,21 @@
+{
+  "id": 2,
+  "slug": "ice",
+  "name": "极地冰原",
+  "stages": [
+    "冰封海岸",
+    "冰川裂谷",
+    "极光雪山"
+  ],
+  "variants": [
+    "白夜冰川",
+    "极光风暴"
+  ],
+  "risk": 3,
+  "advice": "冰面转向有惯性，刹车漂移蓄能",
+  "icon": "snowflake",
+  "shade": "#495bba",
+  "tint": "#8fe9ff",
+  "coins": 15,
+  "heal": 0
+}

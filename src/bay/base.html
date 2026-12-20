@@ -1,8 +1,12 @@
 <section id="bay" aria-label="海湾基地" hidden>
-  <div id="showroom">
-    <div id="swivel" aria-label="左右拖动旋转自行车"></div>
-    <div id="lookLabel"></div>
-    <div id="viewTools">
+  <div id="showroom" role="group" aria-label="3D 展台">
+    <div id="swivel" aria-hidden="true"></div>
+    <div id="lookRibbon">
+      <button type="button" id="prevExhibit" aria-label="上一件展品" hidden></button>
+      <div id="lookLabel" aria-live="polite" aria-atomic="true"></div>
+      <button type="button" id="nextExhibit" aria-label="下一件展品" hidden></button>
+    </div>
+    <div id="viewTools" role="group" aria-label="左右拖动或用按钮旋转模型">
       <button type="button" id="turnLeft" aria-label="向左旋转">↶</button>
       <button type="button" id="garageCam"></button>
       <button type="button" id="turnRight" aria-label="向右旋转">↷</button>
@@ -11,11 +15,11 @@
   <div id="portPanel">
     <header class="pierHead">
       <button id="exitPort" title="返回主菜单" aria-label="返回主菜单"></button>
-      <div><small>BAY LEGENDS · V5</small><h2>海湾基地</h2></div>
-      <button id="portMoney" aria-label="骑手经验和金币"></button>
+      <div><small>ISLAND EXPEDITION · V5.3</small><h2 id="portTitle">海湾基地</h2></div>
+      <button id="portMoney" title="查看骑手经验和金币"></button>
     </header>
     <nav id="portNav" aria-label="基地功能"></nav>
-    <div id="portBody" tabindex="-1"></div>
+    <div id="portBody" tabindex="-1" role="region" aria-labelledby="portTitle"></div>
     <div id="portNotice" role="status" hidden></div>
     <div id="portActions"></div>
   </div>

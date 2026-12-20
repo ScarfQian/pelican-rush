@@ -42,10 +42,7 @@ function shootables(){
     arr.push({type:'target',ref:t,p:t.pivot.position.clone().add(t.disc.position),r:.842});
   }
   for(const h of hazards)if(h.live&&h.hp>0&&h.d>0)arr.push({type:'object',ref:h,p:poolPoint(h),r:h.kind==='shark'?1.74:h.kind==='ball'?.751:h.w+.1});
-  if(boss.visible&&!B.dead){
-    for(const a of tentacles)if(a.j<4&&a.life>0)arr.push({type:'boss',part:a,p:boss.position.clone().add(a.joint.position),r:1.14});
-    for(const eye of eyes)arr.push({type:'boss',p:boss.position.clone().add(eye.eye.position),r:1.26});
-  }
+  bossTargets53(arr);
   return arr;
 }
 function cast(x,y,choices,width=0){
@@ -65,27 +62,36 @@ function burst(x,y,z,r,c){
   for(const child of o.children[0].children)if(child.material)child.material=flat(c);
   ringFX.push({o,t:0,r,live:true});
 }
-function alive(q){return q.type==='target'?q.ref.active:q.type==='boss'?boss.visible&&(!q.part||q.part.life>0):q.ref.live}
+function alive(q){return q.type==='target'?q.ref.active:q.type==='boss'?boss.visible&&!B.dead&&(!q.part||q.part.life>0):q.ref.live}
 // 射击、技能和变身撞击共用击破奖励，调用前先将目标从存活集合移除。
 function defeatEnemy(t){
-  if(!seaNames[t.kind])return 0;
-  G.defeated++;gain(4);
+  if(!t.monsterId&&!seaNames[t.kind])return 0;
+  recordMonster53(t);
+  G.defeated++;gain(4+relicPower53('coil'));
   if(!t.elite)return 0;
-  G.elites++;
+  G.elites++;G.overdrive=Math.max(G.overdrive,relicPower53('sun'));
   raiseLevel();
   pop('精英击破 · 核心 +1 · 金币 +'+BAY.earn.elite,'#ffdf56',.32);
   return 500;
 }
 function damage(q,power,source='gun'){
   if(!alive(q)||G.state!=='race')return false;
+  let critical=false;
+  if(endless&&G.hp<=Math.ceil(G.maxHp/3))power*=1+relicPower53('rage')/100;
+  if(q.type==='object'&&q.ref.monsterId)power*=monsterScale53(q.ref);
   power*=G.strength*(G.overdrive?2:1)*(isRider(1)&&G.combo>=5?1.12:1);
   if(source==='gun'||source==='riderCopy'){
     power*=1+boostOf('pump')/100;
     const crit=perk('crit'),critPower=perk('critPower');
-    if((crit||critPower)&&rand()<.04+boostOf('crit')/100)power*=1.5+boostOf('critPower');
+    const chance=((crit||critPower) ? .04+boostOf('crit')/100:0)+relicPower53('thunder')/100;
+    if(chance>0&&rand()<chance){critical=true;power*=1.5+boostOf('critPower')}
+    if(source==='gun'){
+      if(q.type==='object'&&q.ref.monsterId&&q.ref.hp===q.ref.max||q.part&&q.part.life===(q.part.max??8*B.armor))power*=1+relicPower53('fang')/100;
+      if(G.gliding)power*=1+relicPower53('wind')/100;
+    }
     if(source==='gun'&&isRider(2)){
       if(q.type==='boss')power*=1.08;
-      else if(q.type==='target'||q.ref.dx||q.ref.dv||['crab','squid','bird','shark','ball','drop'].includes(q.ref.kind)){
+      else if(q.type==='target'||q.ref.raid||q.ref.dx||q.ref.dv||['crab','squid','bird','shark','ball','drop'].includes(q.ref.kind)){
         q.ref.ice=Math.max(q.ref.ice||0,.65);
       }
     }
@@ -102,7 +108,7 @@ function damage(q,power,source='gun'){
     if(source==='duck'&&!q.part&&!exposed())power*=.37;
     strikeBoss(q,power);n=13;gain(.42);
   }else if(q.type==='target'){
-    t.active=false;t.pivot.visible=false;G.targetHits++;big=true;n=t.isGold?250:100;
+    t.active=false;t.pivot.visible=false;G.targetHits++;collectRune53(t);big=true;n=t.isGold?250:100;
   }else{
     t.hp-=power;
     if(t.hp<=0){
@@ -117,6 +123,7 @@ function damage(q,power,source='gun'){
     }
   }
   if(big||q.type==='boss'&&source==='gun'&&sim-G.lastFire>.38){combo();G.lastFire=sim}
+  if(source==='gun')relicImpact53(q,critical);
   splash(p,big);G.hit=.155;
   if(n){
     const score=points(n*(G.air>.2&&!G.super?2:1),true);
@@ -140,7 +147,7 @@ function spray(charged=false){
   const [x,y]=cross(),level=G.super?5:G.level,style=G.super?'ocean':G.special?G.fxMode:level===5?'ocean':'water';
   const heavy=charged||style==='ocean';
   G.wait=charged?.34:style==='laser'?.083:style==='fishgun'?.265:style==='ocean'?.154:[.185,.156,.14,.096][level-1]||.16;
-  G.wait/=1+boostOf('rapid')/100;
+  G.wait/=(1+boostOf('rapid')/100)*(1+relicPower53('chip')/100);
   G.recoil=heavy?1.25:.83;G.shots++;sound(heavy?'boom':'spray');
   if(style==='laser')note(769,213,.091,.019,'triangle');
   const gunPoint=G.chase?gun:fpGun;
@@ -155,7 +162,7 @@ function spray(charged=false){
 function fireWeaponVolley(shot,origin,copyFrom=null){
   const {x,y,level,style,charged,heavy}=shot,list=shootables();
   const nozzle=boostOf('nozzle'),width=(heavy?.49:style==='laser'?.312:.024)+nozzle;
-  const radiusScale=heavy?1+boostOf('boom')/100:1;
+  const radiusScale=heavy?(1+boostOf('boom')/100)*(1+relicPower53('worm')/100):1;
   const specialPower=specials.includes(style)?1+boostOf('magazine')/100:1;
   const power=(charged?6:style==='ocean'?3.75:level>=4?1.57:1)*specialPower;
   const source=copyFrom?'riderCopy':'gun';

@@ -1,0 +1,1409 @@
+// 群岛远征 · 图鉴只建独立骨架。战场上的准星、弹口和破坏件随各自关节运动。
+const titans53=(()=>{
+  const signs=[-1,1],bone=0xffedbf,night=0x172240,brass=metal(0xe5a13c);
+  const sunlit=flat(0xffef8a),aether=flat(0x53f9ed),plasma=flat(0xff5844);
+  const ring=(p,c,x,y,z,r,t=.07,n=28)=>torus(p,c,x,y,z,r,t,'z',n,6);
+  const spike=(p,c,a,b,r,n=7)=>rod(p,c,a,b,r,.015,n);
+  function bead(p,c,x,y,z,r){return egg(p,c,x,y,z,r,r,r,12)}
+  function gemstone(p,c,x,y,z,r,h){
+    const n=group(p,x,y,z);
+    rod(n,c,[0,-h*.46,0],[0,h*.15,0],r*.56,r,6);
+    spike(n,c,[0,h*.15,0],[0,h*.54,0],r,6);
+    return n;
+  }
+  function gaze(p,s,x,y,z,r,c,tilt=.29){
+    const g=group(p,x*s,y,z);g.rotation.z=s*tilt;
+    egg(g,night,0,0,0,r*1.19,r*.96,r*.58);
+    egg(g,c,0,0,.3*r,r,r*.7,r*.54);
+    egg(g,ink,-s*.14*r,0,r*.79,r*.2,r*.56,r*.135);
+    bead(g,snow,-s*.24*r,r*.29,r*.93,r*.095);
+  }
+  // 展翼用独立的正反面，转到背面时仍有正确的光照。
+  function membrane(parent,color,edge){
+    const vertices=[],indices=[];
+    for(const sign of signs){
+      const k=vertices.length/3;
+      for(const v of edge)vertices.push(...v);
+      for(let j=1;j<edge.length-1;j++)
+        indices.push(k,k+j+(sign<0?1:0),k+j+(sign<0?0:1));
+    }
+    return surface(parent,color,vertices,indices);
+  }
+  function rig(){
+    const root=new T.Group(),body=group(root),ports={},parts=[],motions=[];
+    const socket=(name,p,x,y,z)=>ports[name]=group(p,x,y,z);
+    // 灯环只包住可命中的体积。受击闪烁换用缓存材质，不改变别的模型。
+    function target(key,p,x,y,z,r,c,hp=0){
+      const node=socket(key,p,x,y,z),lamp=flat(c);
+      const rim=ring(node,lamp,0,0,0,r*.87,Math.max(.047,.076*r));
+      const ticks=group(node);
+      for(let i=0;i<4;i++){
+        const a=i*PI/2+PI/4;
+        box(ticks,lamp,r*.98*cos(a),r*.98*sin(a),0,r*.25,r*.094,.08).rotation.z=a;
+      }
+      batch(ticks);
+      const hit={key,node,r,rim,lamp,hp,life:hp||Infinity,flash:0,object:p};
+      if(hp)parts.push(hit);else ports.focus=hit;
+      motions.push((t,m)=>{
+        ticks.rotation.z=t*(m.open?1.87:.45);
+        rim.material=hit.flash>t?flat(0xffffff):m.open&&!hp?aether:hp&&hit.life<hit.max*.34?plasma:lamp;
+        rim.scale.setScalar(1+.036*sin(t*6.8));
+      });
+      return hit;
+    }
+    return {root,body,ports,parts,motions,socket,target,
+      pose(t,m){for(const f of motions)f(t,m)}};
+  }
+  function crocodile(a){
+    const {body:g,root,target,motions}=a;
+    const hide=0x26794e,moss=0x76be56,belly=0xf3d17a,scale=0x12533e;
+    // 肩甲、尾鳍和四趾蹼分层。上下颚绕同一耳后铰链张开，咽喉留在转轴上。
+    loft(g,hide,[[-5,0,2,.34,.32],[-2.2,0,2,2.5,1.87],[.3,0,2.73,2.73,1.87],[2,0,3.1,1.83,1.48],[2.4,0,3.23,.1,.1]]);
+    egg(g,belly,0,1.62,.63,2.16,1.07,1.73);
+    for(const s of signs){
+      for(let j=0;j<2;j++){
+        const z=.75-3.6*j,leg=group(g,s*(2.19-j*.51),1.85,z);
+        rod(leg,hide,[0,0,0],[1.33*s,-.45,-.28],.86,.64);
+        rod(leg,moss,[1.33*s,-.45,-.28],[1.44*s,-1.48,.61],.57,.44);
+        egg(leg,hide,1.44*s,-1.5,.72,.78,.34,.91);
+        for(let k=-1;k<=1;k++)spike(leg,bone,[1.44*s+k*.42,-1.47,1.13],[1.44*s+k*.58,-1.61,1.97],.195);
+      }
+      for(let j=0;j<5;j++){
+        rock(g,j%2?moss:scale,s*(1.36+j*.21),4.36-j*.39,.64-j*.82,.54,.57,.83);
+        spike(g,brass,[s*1.96,3.56,1-j*.6],[s*(2.89+j*.1),4.12-j*.2,.72-j*.6],.32);
+      }
+    }
+    const tail=group(root,0,2.11,-3.21);
+    loft(tail,hide,[[-7,4.9,2.4,.01,.01],[-6,4.42,1.31,.45,.61],[-4,3,.48,.84,.9],[-2,1.34,.05,1.19,1.25],[0,0,0,1.57,1.39]]);
+    for(let i=0;i<6;i++)spike(tail,scale,[i*.77,1,-i-1],[i*.85,2.15,-i-1.42],.38);
+    const upper=group(root,0,3.36,1.53),lower=group(root,0,3.36,1.53);
+    egg(upper,hide,0,.89,.11,2.73,1.42,1.47);
+    loft(upper,moss,[[-.6,0,.63,1.87,.72],[.78,0,.68,2.32,.84],[2.58,0,.36,1.87,.45],[3.61,0,.54,1.91,.68],[4.26,0,.48,.12,.13]]);
+    egg(lower,belly,0,-.44,1.78,2.13,.6,2.33);
+    egg(lower,0x942744,0,-.15,1.96,1.95,.36,2.03);
+    egg(lower,0xf06364,0,.03,1.92,1.16,.28,1.53);
+    for(const s of signs){
+      egg(upper,scale,1.53*s,1.73,.95,1.02,.87,.95);
+      gaze(upper,s,1.45,1.68,1.7,.62,sunlit,.47);
+      egg(upper,scale,s*.99,.93,3.85,.42,.29,.2);
+      egg(upper,night,s*.99,.98,4,.26,.14,.11);
+      for(let j=0;j<8;j++){
+        const x=s*(j<5?1.92-.04*j:1.7-.49*(j-4)),z=.65+Math.min(j,5)*.59+(j>5?.23:0);
+        spike(upper,bone,[x,.19,z],[x,-(j===4?.91:.51),z+.07],.214);
+        spike(lower,bone,[x*.95,-.24,z-.22],[x*.93,.28,z-.15],.184);
+      }
+    }
+    egg(g,0x571e3d,0,3.36,2.12,1.7,1.12,.6);
+    egg(g,plasma,0,3.35,2.71,.74,.72,.28);
+    const throat=target('core',root,0,3.35,3.08,1.02,0xffdb43);
+    // 合口时瞄准鼻梁的金印，张口后金印收起，命中点切到咽喉。
+    const seal=group(upper,0,.87,3.82);
+    rock(seal,brass,0,0,.2,.83,.83,.29);
+    rock(seal,plasma,0,0,.4,.45,.45,.17);
+    const brow=a.socket('brow',upper,0,.87,4.37);
+    batch(g);batch(tail);batch(upper);batch(lower);
+    motions.push((t,m)=>{
+      const f=m.jaw;
+      upper.rotation.x=-.075-f*.59;
+      lower.rotation.x=.07+f*.62;
+      tail.rotation.y=.27*sin(2.7*t)+m.sweep*1.22;
+      seal.visible=f<.49;
+      const pivot=seal.visible?brow:root;
+      if(throat.node.parent!==pivot)pivot.add(throat.node);
+      throat.node.position.set(0,seal.visible?0:3.35,seal.visible?0:3.08);
+    });
+  }
+
+  function whale(a){
+    const {body:g,root,target,motions}=a;
+    const cobalt=0x225ca9,shale=0x163878,frost=0xabeff9,ice=slick(0x26b6ef);
+    loft(g,cobalt,[[-6,0,3,.21,.18],[-4,0,3.15,1.22,.92],[-1,0,3.17,3.05,2.03],[1.2,0,3.32,3.57,2.5],[3.3,0,3.31,3.14,2.11],[4.23,0,3.26,.06,.09]]);
+    egg(g,frost,0,2.21,1.7,3.24,1.41,2.62);
+    for(let i=-4;i<=4;i++){
+      const x=.64*i,z=4.31-.11*x*x;
+      curve(g,0x62becf,[[x*.65,1,2.51],[x*.91,1.47,z-.47],[x,2.37,z]],.055,8,5);
+    }
+    curve(g,shale,[[-3,2.83,3.14],[-1.62,2.55,4.02],[0,2.45,4.33],[1.62,2.55,4.02],[3,2.83,3.14]],.113);
+    const fluke=group(root,0,3.1,-4.63);
+    for(const s of signs){
+      gaze(g,s,2.62,3.22,3.16,.41,aether);
+      curve(g,frost,[[s*2.78,3.94,2.93],[s*3.5,3.68,1.64],[s*3.07,3.57,-.71],[s*1.7,3.77,-3]],.17);
+      for(let i=0;i<5;i++)bead(g,aether,s*(3.43-i*.14),2.99+.21*sin(i*1.42),1.31-i*.62,.15-i*.016);
+      const fin=group(root,s*2.82,2.95,.55);
+      egg(fin,shale,1.95*s,0,-.72,2.79,.52,1.22).rotation.y=.47*s;
+      egg(fin,frost,2.45*s,-.05,-.7,2.17,.36,.72).rotation.y=.48*s;
+      for(let k=0;k<3;k++)rock(fin,ice,s*(1.4+k*.77),.22,-.78-k*.42,.52,.61,.44);
+      batch(fin);
+      motions.push(t=>fin.rotation.z=s*(-.21+.27*sin(t*2.15)));
+      egg(fluke,cobalt,s*1.39,.97,-.46,2.23,.47,1.15).rotation.z=s*.51;
+      egg(fluke,ice,s*1.5,.88,-.16,1.82,.28,.94).rotation.z=s*.51;
+    }
+    batch(fluke);motions.push(t=>fluke.rotation.x=.25+.55*sin(t*1.9));
+    for(let i=-1;i<=1;i++){
+      const c=group(root,i*2.37,i?5.63:6.42,1.44);
+      const crystals=group(c);crystals.rotation.z=-i*.31;
+      rock(crystals,shale,0,-.85,0,1.07,.67,1.2);
+      gemstone(crystals,ice,0,0,0,.9,3.45);
+      for(const s of signs)gemstone(crystals,frost,s*.68,-.32,.1,.41,1.98).rotation.z=-s*.47;
+      gemstone(crystals,aether,0,.17,.69,.38,1.61);
+      batch(crystals);
+      target('ice'+(i+1),c,0,.1,1.07,1.09,0xe6ffff,8);
+    }
+    rock(g,shale,0,4.04,3.76,1.29,1.2,.59);
+    gemstone(g,sunlit,0,4.07,4.33,.5,1.49);
+    target('core',root,0,4.03,4.71,1.07,0xffcb36);
+    batch(g);
+  }
+  function wyvern(a){
+    const {body:g,root,target,motions}=a;
+    const basalt=0x3e283e,scale=0x942838,flame=0xff6325;
+    loft(g,basalt,[[.4,0,-1.72,.28,.33],[1.92,0,-1.3,1.25,1.33],[3.39,0,-.17,2.12,1.96],[4.8,0,.25,1.13,1.14],[6,0,1.13,.91,.99]],'y');
+    for(let i=0;i<5;i++)rock(g,i%2?flame:scale,0,1.28+i*.71,.44+i*.22,1.17,.66,.61);
+    egg(g,scale,0,5.89,1.45,1.82,1.25,1.44);
+    rock(g,basalt,0,5.67,2.72,1.27,.72,.89,1);
+    const jaw=group(root,0,5.61,1.96);
+    egg(jaw,scale,0,-.45,.69,1.18,.36,.92);
+    egg(jaw,plasma,0,-.2,.89,.85,.18,.79);
+    a.socket('snout',jaw,0,-.12,1.67);
+    for(const s of signs){
+      gaze(g,s,1.08,6.1,2.52,.61,sunlit,.46);
+      spike(g,bone,[s*1.07,6.69,1.49],[s*2.62,8.58,.02],.59);
+      spike(g,flame,[s*1.32,6.68,1.1],[s*3.61,7.43,-.02],.36);
+      for(let k=0;k<3;k++){
+        spike(g,scale,[s*1.38,6.23-k*.55,1.24],[s*(2.93-.36*k),6.66-k*.66,.92],.44);
+        spike(g,bone,[s*(.91-k*.32),5.41,3.04+k*.08],[s*(.89-k*.31),4.97,3.15+k*.08],.141);
+        spike(g,bone,[s*(1.21+.29*k),1.41,.71],[s*(1.05+.45*k),.64,1.24],.19);
+      }
+      rod(g,scale,[1.33*s,3.15,-.57],[1.82*s,1.42,.18],.79,.57);
+      rock(g,basalt,1.55*s,1.39,.44,.75,.57,.7);
+      const wing=group(root,s*1.44,4.16,-.62);
+      const elbow=[s*3.16,3.07,-1.23],ribs=[[0,0,0],[s*1.77,-2.15,-1.92],[s*3.48,-1.58,-1.58],[s*5.45,-.46,-1.19],[s*7.28,1.33,-.33]];
+      for(let j=0;j<ribs.length-1;j++){
+        const u=ribs[j],v=ribs[j+1],seam=[(u[0]+v[0])*.5,(u[1]+v[1])*.5+.78,(u[2]+v[2])*.5-.21];
+        membrane(wing,j%2?0xd44829:0xb52c2a,[elbow,u,seam,v]);
+        rod(wing,plasma,u,seam,.077,.042);rod(wing,plasma,seam,v,.042,.077);
+      }
+      for(const v of ribs)rod(wing,basalt,elbow,v,.24,.09);
+      spike(wing,bone,elbow,[s*3.81,4.05,-1.6],.29);
+      rod(wing,flame,elbow,ribs[0],.36,.43);batch(wing);
+      motions.push((t,m)=>wing.rotation.z=s*(.27*sin(t*(m.rage?4.1:2.9))-.52*m.lunge));
+    }
+    ring(g,night,0,3.42,1.95,1.18,.24,9);
+    ring(g,plasma,0,3.42,2,1.21,.1,9);
+    const coal=rock(root,sunlit,0,3.42,2.01,.79,.82,.73);
+    target('core',root,0,3.42,2.69,1.11,0xff8525);
+    motions.push((t,m)=>{
+      coal.rotation.set(t*.47,t*1.31,0);
+      coal.scale.setScalar((m.open?1:.75)+.07*sin(t*8));
+      jaw.rotation.x=.14+.62*m.jaw;
+    });
+    batch(g);
+  }
+  function worm(a){
+    const {root,body:g,target,motions}=a;
+    const ochre=0xc07528,sienna=0x773736;
+    // 一节节升起的甲壳勾出 S 形。齿瓣分两圈反向扭转，中央留出可击中的口腔。
+    for(let j=0;j<6;j++){
+      const segment=group(root,0,.67+j*.63,-2.54+j*.62),r=1.86+j*.16;
+      rock(segment,sienna,0,0,0,r,.92,r*.83,1);
+      torus(segment,j%2?brass:ochre,0,.12,0,r*.93,.22,'y',14,6);
+      for(const s of signs)spike(segment,bone,[s*r*.85,.23,0],[s*(r+.74),1.15,-.36],.32);
+      batch(segment);
+      motions.push((t,m)=>{
+        segment.position.x=(1-j/5)*2.56*sin(t*1.7-j*.73);
+        segment.rotation.z=.29*cos(t*1.7-j*.73)+.15*m.sweep;
+      });
+    }
+    const maw=group(root,0,4.28,1.38);
+    egg(maw,0x3a1b3b,0,0,0,2.97,2.93,1.62);
+    ring(maw,ochre,0,0,.96,2.47,.59,16);
+    ring(maw,plasma,0,0,1.4,1.67,.082,20);
+    egg(maw,plasma,0,0,1.45,.8,.83,.35);
+    for(let j=0;j<14;j++){
+      const u=j*TAU/14;
+      spike(maw,0xffbc62,[1.74*cos(u),1.74*sin(u),1.32],[1.21*cos(u+.17),1.21*sin(u+.17),1.97],.18);
+    }
+    batch(maw);
+    const rim=group(root,0,4.28,1.38);
+    for(let j=0;j<10;j++){
+      const petal=group(rim);petal.rotation.z=j*TAU/10;
+      const fang=group(petal,0,2.43,.81);
+      rock(fang,j%2?ochre:brass,0,.18,.2,.95,.89,1.04);
+      spike(fang,sienna,[0,.44,.09],[0,1.67,-.74],.53);
+      spike(fang,bone,[0,.14,.66],[0,-1.24,1.88],.45);
+      bead(fang,aether,0,.42,1.12,.152);
+      batch(fang);
+      motions.push((t,m)=>fang.rotation.x=-m.jaw*.69+.077*sin(4*t+j));
+    }
+    target('core',root,0,4.28,3.58,1.04,0xffdd59);
+    motions.push(t=>{rim.rotation.z=.26*t;maw.rotation.z=-.38*t});
+    batch(g);
+  }
+
+  function tank(a){
+    const {root,body:g,target,motions}=a;
+    const steel=metal(0x515478),carbon=metal(0x23243f),pink=flat(0xff35b8);
+    box(g,carbon,0,1.75,-.39,6.3,1.65,5.97);
+    box(g,steel,0,2.91,-.11,6.81,1.24,5.37);
+    box(g,0x464475,0,3.77,-1.41,3.31,1.31,2.51);
+    box(g,0x192254,0,3.79,-.16,3.17,.74,.62).rotation.x=-.27;
+    box(g,pink,0,3.76,.25,2.75,.16,.12);
+    for(const s of signs){
+      const rim=group(root,3.43*s,1.44,1.64);
+      for(let i=0;i<2;i++){
+        const wheel=i?group(g,s*3.37,1.42,-2.07):group(rim);
+        rod(wheel,tyre,[-.87,0,0],[.87,0,0],1.34,1.34,20);
+        rod(wheel,steel,[.86*s,0,0],[.95*s,0,0],1.04,1.04);
+        torus(wheel,pink,1*s,0,0,.76,.09,'x',12,5);
+        for(let j=0;j<14;j++){
+          const u=j*TAU/14;
+          box(wheel,0x34385a,0,1.31*cos(u),1.31*sin(u),1.85,.21,.33).rotation.x=u;
+        }
+        batch(wheel);
+        if(!i)motions.push(t=>wheel.rotation.x=t*4);
+      }
+      box(rim,carbon,0,.12,1.44,1.82,1.72,.52);
+      ring(rim,brass,0,.15,1.74,.72,.14,8);
+      egg(rim,pink,0,.15,1.75,.51,.51,.18);
+      target('wheel'+s,rim,0,.15,1.98,.88,0xffcd37,6);
+      box(g,steel,3.2*s,3.09,1.5,2.62,.58,3.36).rotation.z=-.15*s;
+      for(let i=0;i<3;i++){
+        box(g,aether,s*(2.06+i*.58),3.12,3.19,.44,.21,.14).rotation.z=s*.22;
+        box(g,night,s*1.74,1.83+i*.29,2.71,.63,.16,.12);
+      }
+    }
+    // 左侧蜂巢弹仓与右侧转炮是不同的武器，各有独立火控灯。
+    const pod=group(root,-2.51,4.58,.57),gun=group(root,2.51,4.58,.79);
+    box(pod,carbon,0,0,0,2.65,2.05,2.76);
+    for(const s of signs)for(let i=-1;i<=1;i++){
+      const x=i*.77,y=.42*s;
+      rod(pod,steel,[x,y,1.35],[x,y,1.63],.38,.35,6);
+      spike(pod,tomato,[x,y,1.61],[x,y,2.11],.28,8);
+    }
+    batch(pod);
+    target('rack',pod,0,0,2.22,1.23,0xff9b28,9);
+    egg(gun,steel,0,0,0,1.31,1.21,1.56);
+    const rotor=group(gun,0,0,1.13);
+    for(let i=0;i<6;i++){
+      const u=i*TAU/6,x=.69*cos(u),y=.69*sin(u);
+      rod(rotor,carbon,[x,y,0],[x,y,1.54],.32);
+      ring(rotor,pink,x,y,1.52,.24,.056,12);
+    }
+    batch(rotor);
+    target('gun',gun,0,0,2.89,1.04,0xffaf30,10);
+    motions.push(t=>rotor.rotation.z=3.93*t);
+    ring(g,carbon,0,2.15,2.92,1.29,.36,8);
+    ring(g,pink,0,2.15,3.18,1.04,.083,8);
+    rock(g,sunlit,0,2.15,3.06,.79,.78,.63);
+    target('core',root,0,2.15,3.77,1.07,0xff5a42);
+    const shield=group(root,0,2.15,3.89);
+    egg(shield,0x174fba,0,0,0,1.68,1.61,.38);
+    ring(shield,aether,0,0,.19,1.52,.076,6);
+    for(let i=0;i<6;i++){
+      const u=i*TAU/6;
+      ring(shield,flat(0x2989fa),.82*cos(u),.82*sin(u),.39,.45,.045,6);
+    }
+    batch(shield);
+    target('shield',shield,0,0,.51,1.45,0x67faff,15);
+    motions.push(t=>shield.rotation.z=.32*t);
+    batch(g);
+  }
+  function anchor(p,x,y,z,c){
+    const o=group(p,x,y,z);
+    ring(o,c,0,1.11,0,.33,.116,14);
+    cyl(o,c,0,0,0,.147,1.94);
+    rod(o,c,[-.62,.55,0],[.62,.55,0],.108);
+    for(const s of signs){
+      rod(o,c,[0,-.92,0],[s*.89,-.5,0],.163,.126);
+      spike(o,c,[s*.85,-.5,0],[s*1.09,.04,0],.292);
+    }
+    batch(o);return o;
+  }
+  function flagship(a){
+    const {root,body:g,target,motions}=a;
+    const hull=0x392b53,timber=0x715576,copper=metal(0x339d92),ghost=flat(0x68ffb9);
+    // 船首正对镜头，两列炮眼向外错开。帆脚锯齿与断桅在背光下保留轮廓。
+    loft(g,hull,[[-3.95,0,2,.37,1.29],[-2.75,0,1.9,4.77,1.92],[.2,0,1.91,4.58,1.84],[2.91,0,1.91,2.44,1.57],[4.14,0,2.3,.27,1.52]]);
+    for(let j=0;j<3;j++){
+      const i=j-1,x=i*3.47,h=i?7.42:9.65,w=i?1.66:2.4,z=i?.12:-1.42;
+      cyl(g,timber,x,h*.5,z,.18,h,.106);
+      rod(g,brass,[x-w,h-.71,z],[x+w,h-.71,z],.089);
+      spike(g,copper,[x,h-.31,z],[x+.38,h+.86,z],.33);
+      membrane(g,i?0x2c4362:0x235366,[[x-w,h-.78,z],[x+w,h-.78,z],[x+w*.89,h-3.11,z+.61],[x-w*.89,h-3.11,z+.61]]);
+      for(let n=0;n<7;n++){
+        const left=x+w*(-.89+.254*n);
+        membrane(g,i?0x35908d:0x36ae97,[[left,h-3.09,z+.59],[left+.26*w,h-3.09,z+.59],[left+.08*w,h-3.44-n%3*.26,z+.52]]);
+      }
+      for(const s of signs)rod(g,copper,[x,h-.32,z],[x+s*1.85,3.12,1.36],.043);
+    }
+    egg(g,bone,0,7.24,-.64,.89,.92,.28);
+    box(g,bone,0,6.47,-.56,1.13,.55,.257);
+    for(const s of signs){
+      egg(g,night,s*.35,7.17,-.35,.26,.28,.11);
+      bead(g,ghost,s*.36,7.18,-.24,.116);
+      for(let j=0;j<3;j++){
+        const y=1.04+j*1.23;
+        curve(g,j===1?ghost:brass,[[s*4.71,y,-1.74],[s*4.59,y,.54],[s*2.74,y,2.96],[0,y+.25,4.16]],.094);
+        const x=(1.91+j*1.28)*s,z=3.42-j*.87;
+        rod(g,metal(0x31465b),[x,2.46,z-1],[x,2.46,z+.65],.53,.43);
+        ring(g,copper,x,2.46,z+.7,.42,.074,14);
+        bead(g,ghost,x,2.46,z+.67,.252);
+        if(j===1)a.socket('gun'+s,root,x,2.46,z+.99);
+        bead(g,ghost,x,3.61,z-.22,.145);
+      }
+      const hook=anchor(root,4.51*s,1.72,1.51,copper);
+      motions.push(t=>hook.rotation.z=s*.28*sin(t*1.72));
+      curve(g,brass,[[0,3.03,4.16],[s*1.24,3.72,3.47],[s*1.36,4.57,3.2]],.157);
+      spike(g,ghost,[s*1.33,4.06,3.2],[s*1.89,4.96,3.44],.26);
+    }
+    const fire=group(root,0,3.06,4.34);
+    egg(fire,ghost,0,0,0,.74,.93,.74);
+    spike(fire,ghost,[0,.42,0],[.26,1.77,0],.52);
+    egg(fire,flat(0xf3ffe1),0,-.11,.51,.45,.56,.33);
+    target('core',root,0,3.05,5.15,1.11,0x5affc5);
+    motions.push(t=>fire.scale.y=1+.16*sin(t*6));
+    batch(g);
+  }
+
+  function phoenix(a){
+    const {root,body:g,target,motions}=a;
+    const saffron=0xffa21f,redwing=0xd73848,blue=flat(0x60efff),quill=0xffde53;
+    // 三层不同长度的飞羽共用肩关节。主羽从腕部放射，尾羽随涅槃向两边展开。
+    function plume(p,c,x,y,z,w,h,roll){
+      const vane=group(p,x,y,z);vane.rotation.z=roll;
+      loft(vane,c,[[0,0,0,.03,.02],[.27*h,0,-.17,w,.19],[h*.81,.09,-.36,w*.55,.13],[h,.21,-.41,.006,.005]],'y',2,8);
+      spike(vane,c===sunlit?saffron:sunlit,[0,.11,.04],[.12,h*.8,-.203],.056,5);
+    }
+    egg(g,redwing,0,4.24,0,1.81,2.01,1.57);
+    for(let j=-3;j<=3;j++)plume(g,j%2?saffron:quill,j*.38,4.05,1.32,.41,1.91,-j*.21);
+    egg(g,quill,0,6.02,1.06,1.35,1.32,1.17);
+    for(let i=-2;i<=2;i++)plume(g,i%2?redwing:saffron,.35*i,6.56,.86,.42,2.76-.41*abs(i),-.31*i);
+    spike(g,brass,[0,5.95,2.06],[0,5.48,3.2],.55,6);
+    spike(g,brass,[0,5.57,3],[0,5.13,3.02],.21);
+    for(const s of signs){
+      gaze(g,s,.7,6.21,1.96,.45,blue,.39);
+      const wing=group(root,1.24*s,4.39,-.05);
+      const bonePoints=[[0,0,0],[s*2.81,1.61,-.38],[s*5.03,1.26,-1.07]];
+      curve(wing,redwing,bonePoints,.56,10,7);
+      for(let j=0;j<9;j++){
+        const f=j/8;
+        plume(wing,j%2?redwing:saffron,s*(.8+2.26*f),.99,-.42,.62,3.18+f*2.93,s*(-2.94+f*2.16));
+      }
+      for(let j=0;j<7;j++)plume(wing,j%2?saffron:quill,s*(.18+.42*j),.81,.03,.43,2.51+j*.35,s*(-2.58+.27*j));
+      for(let j=0;j<4;j++)plume(wing,sunlit,s*(.24+.61*j),.84,.35,.39,1.81+j*.33,s*(-2.27+.34*j));
+      batch(wing);
+      motions.push((t,m)=>wing.rotation.z=s*(.32*sin(t*(m.rage?4.36:2.74))+.13*m.open-.49*m.lunge));
+      for(let j=0;j<3;j++)spike(g,brass,[s*.89,3.01,0],[s*(.72+j*.24),2.09,.83-.15*j],.195);
+    }
+    for(let i=-3;i<=3;i++){
+      const tail=group(root,.28*i,3.51,-.58);
+      plume(tail,i%2?blue:saffron,0,0,0,.44,4.42-.29*abs(i),PI);
+      batch(tail);motions.push((t,m)=>tail.rotation.z=(m.rage?.48:.27)*i+.14*sin(3*t+i*.44));
+    }
+    const halo=group(root,0,5.39,-1.6);
+    ring(halo,sunlit,0,0,0,3.08,.094);
+    for(let i=0;i<20;i++){
+      const u=TAU*i/20;
+      spike(halo,i%2?blue:sunlit,[3.08*cos(u),3.08*sin(u),0],[(i%2?3.42:3.88)*cos(u),(i%2?3.42:3.88)*sin(u),0],.14,5);
+    }
+    batch(halo);motions.push(t=>halo.rotation.z=t*.36);
+    ring(g,brass,0,4.04,1.62,1.04,.23,8);
+    rock(g,blue,0,4.04,1.79,.83,.83,.47,1);
+    rock(g,sunlit,0,4.04,2.19,.49,.49,.25);
+    target('core',root,0,4.04,2.49,1.12,0xffeb35);
+    batch(g);
+  }
+  function dragon(a){
+    const {body:g,root,target,motions}=a;
+    const azure=0x117b96,jade=0x16bcaa,kelp=0x183f64;
+    // 海龙盘身伏在浪后，双角和龙须从颧骨延伸到两颗独立的潮汐宝珠。
+    for(let j=0;j<13;j++){
+      const f=j/12,segment=group(root),r=.39+f*1.09;
+      egg(segment,j%2?azure:jade,0,0,0,r,r,r*1.11,14);
+      egg(segment,bone,0,-.21*r,.62*r,.72*r,.79*r,.47*r,12);
+      spike(segment,brass,[0,r*.62,0],[0,r*1.92,-.46],.24);
+      batch(segment);
+      motions.push(t=>{
+        const u=f*TAU+.51;
+        segment.position.set((1-f*.8)*6.52*sin(u+t*.96*(1-f)),2.1+1.6*cos(u*1.75+t*(1-f))+f,-4.1+4.24*f);
+      });
+    }
+    egg(g,azure,0,5.13,.51,2.46,1.86,1.88);
+    egg(g,jade,0,4.99,1.69,2.03,1.23,1.65);
+    egg(g,kelp,0,4.82,2.88,1.56,.69,.67);
+    egg(g,bone,0,4.12,1.85,1.63,.49,1.16);
+    for(const s of signs){
+      for(let i=0;i<5;i++){
+        const y=6.39-i*.71;
+        spike(g,i%2?jade:kelp,[s*1.44,y,.5],[s*(3.1+.91*sin(i*.75)),y+.95-i*.34,-.79],.61);
+      }
+      const fork=[s*2.13,7.61,.52];
+      rod(g,brass,[s*1.49,6.19,.79],fork,.45,.27);
+      spike(g,bone,fork,[s*3.51,8.57,-.16],.28);
+      spike(g,bone,fork,[s*2.06,8.9,.46],.22);
+      spike(g,brass,[s*1.81,7, .5],[s*3.46,7.4,.41],.24);
+      gaze(g,s,1.42,5.76,1.97,.59,sunlit,.31);
+      egg(g,night,.71*s,4.98,3.48,.21,.17,.12);
+      spike(g,bone,[s*1.3,4.65,2.28],[s*1.28,3.57,2.81],.25);
+      const whisker=group(root,s*1.05,4.87,3.15);
+      curve(whisker,brass,[[0,0,0],[s*1.42,.18,.61],[s*2.66,1.04,.11],[s*4.08,.71,-.39],[s*3.59,-.14,-.6]],.089);
+      const orb=group(whisker,3.59*s,-.72,-.6);
+      bead(orb,0x215585,0,0,0,.95);
+      bead(orb,aether,0,0,.31,.74);
+      ring(orb,brass,0,0,0,1.02,.096).rotation.x=.66;
+      target('pearl'+s,orb,0,0,1.02,1.04,0x7affff,10);
+      motions.push(t=>whisker.rotation.z=s*.164*sin(2.43*t+s));
+    }
+    ring(g,brass,0,3.38,2.6,.93,.145);
+    bead(g,sunlit,0,3.38,2.67,.81);
+    target('core',root,0,3.38,3.53,1.08,0xff8132);
+    batch(g);
+  }
+  function shadowRider(a){
+    const {root,body:g,motions,target}=a;
+    const graphite=0x27203b,indigo=0x443586,lilac=0xaa6df6,violet=flat(0xc082ff);
+    const wheels=[];
+    // 骑手身体侧倾，车轮沿车架的纵轴排列。镜影骑手也使用这套坐姿。
+    const bike=group(root);bike.rotation.y=-.52;
+    for(const s of signs){
+      const z=2.13*s,w=group(bike,0,1.34,z);
+      torus(w,tyre,0,0,0,1.21,.232,'x',24,8);
+      torus(w,violet,0,0,0,1.08,.064,'x',24,5);
+      for(let i=0;i<9;i++)rod(w,alloy,[0,0,0],[0,1.07*sin(i*TAU/9),1.07*cos(i*TAU/9)],.041);
+      rod(w,indigo,[-.28,0,0],[.28,0,0],.22);
+      batch(w);wheels.push(w);
+      rod(g,brass,[s*.44,3.14,-.55],[s*1.01,2.09,.05],.25);
+      egg(g,lilac,s*.98,1.95,.41,.59,.25,.86);
+      rod(bike,lilac,[.22*s,1.33,z],[.22*s,3.19,s*1.19],.111);
+      rod(bike,indigo,[.22*s,1.33,z],[0,1.5,0],.133);
+    }
+    rod(bike,violet,[0,3.09,-1.22],[0,3.18,1.19],.145);
+    rod(bike,indigo,[0,1.5,0],[0,3.18,1.19],.192);
+    rod(bike,graphite,[0,3.18,1.19],[0,3.76,1.61],.143);
+    rod(bike,violet,[-1.34,3.76,1.61],[1.34,3.76,1.61],.095);
+    egg(g,graphite,0,3.89,0,1.77,1.58,1.37);
+    egg(g,indigo,0,6,.22,1.57,1.51,1.43);
+    egg(g,graphite,0,6.68,.15,1.66,1.02,1.42);
+    for(const s of signs){
+      const wing=egg(g,indigo,1.37*s,4.09,.19,.8,.7,1.42);
+      wing.rotation.y=-s*.35;
+      for(let j=0;j<3;j++)spike(g,j%2?graphite:lilac,[s*1.55,4.34-j*.25,-.03],[s*(2.96-j*.42),4.72-j*.56,-1.52],.34);
+      gaze(g,s,.86,6.34,1.43,.55,violet,.35);
+      rod(g,graphite,[s*1.58,3.74,.48],[s*2.48,3.74,1.24],.28);
+      rod(g,indigo,[s*2.33,3.74,.51],[s*2.33,3.74,2.13],.54,.42);
+      ring(g,violet,s*2.33,3.74,2.13,.4,.089,14);
+      a.socket('gun'+s,root,2.33*s,3.74,2.16);
+    }
+    loft(g,0xf27e3e,[[1,0,5.69,.74,.31],[2.1,0,5.47,1.31,.57],[3.45,0,5.44,1.05,.39],[4.19,0,5.56,.02,.04]]);
+    loft(g,0xfec355,[[1.19,0,5.73,.77,.14],[2,0,5.8,1.33,.19],[3.64,0,5.64,1.06,.12],[4.31,0,5.53,.02,.02]]);
+    curve(g,violet,[[-1.44,7.03,1],[0,7.28,1.32],[1.44,7.03,1]],.12);
+    ring(g,brass,0,3.92,1.33,.88,.16,6);
+    rock(g,violet,0,3.92,1.42,.71,.76,.41);
+    target('core',root,0,3.92,1.91,1.04,0xffde68);
+    batch(g);
+    motions.push(t=>{for(const w of wheels)w.rotation.x=-6*t;bike.rotation.y=-.56+.17*sin(t*2.4)});
+  }
+
+  function timeEater(a){
+    const {root,body:g,motions,target}=a;
+    const eclipse=metal(0x373354),iris=flat(0xfb68ff),face=0x251951;
+    // 钟壳像咬合的上下颚，两枚时标沿偏心轨道反向运行。
+    rod(g,eclipse,[0,4.52,-1.22],[0,4.52,.72],3.59,3.36,32);
+    rod(g,face,[0,4.52,.72],[0,4.52,.82],3.1,3.1,36);
+    ring(g,brass,0,4.52,.89,3.3,.17,36);
+    ring(g,iris,0,4.52,.87,2.29,.045);
+    for(let i=0;i<48;i++){
+      const u=i*TAU/48,x=2.84*sin(u),y=2.84*cos(u);
+      box(g,i%4?alloy:sunlit,x,4.52+y,.94,.088,i%4?.22:.54,.15).rotation.z=-u;
+      if(i%4===0)spike(g,bone,[3.14*sin(u),4.52+3.14*cos(u),.52],[2.58*sin(u),4.52+2.58*cos(u),1.67],.22);
+    }
+    const gears=group(root,0,4.52,-.7);
+    ring(gears,brass,0,0,0,3.86,.33,24);
+    for(let i=0;i<18;i++){
+      const u=i*TAU/18;
+      box(gears,brass,4.12*sin(u),4.12*cos(u),0,.62,.81,.63).rotation.z=-u;
+    }
+    batch(gears);
+    motions.push((t,m)=>gears.rotation.z=t*(m.rage?-.53:-.17));
+    for(const s of signs){
+      const hand=group(root,0,4.52,1.31);
+      spike(hand,s<0?iris:aether,[0,.52,0],[0,s<0?1.92:2.58,0],.175);
+      motions.push(t=>hand.rotation.z=-t*(s<0?.48:1.36));
+      const track=ring(g,s<0?iris:aether,0,4.52,0,5.17,.041,48);track.scale.y=.54;track.rotation.z=.22*s;
+      const dial=group(root);
+      ring(dial,brass,0,0,0,1.06,.122,12);
+      rod(dial,face,[0,0,-.37],[0,0,.04],1.06,1.06,12);
+      for(const q of signs)spike(dial,s<0?iris:aether,[0,q*.66,.13],[0,0,.13],.49,4);
+      target('dial'+s,dial,0,0,.55,1.08,0xffd93e,9);
+      motions.push(t=>{
+        const angle=.78*sin(.87*t+.42*s);
+        dial.position.set(s*5.17*cos(angle),4.52+2.81*sin(angle)+1.06*cos(angle),2.14+.35*cos(t));
+        dial.rotation.z=.34*s*sin(t);
+      });
+    }
+    egg(g,night,0,4.52,1.54,1.82,1.34,.62);
+    egg(g,iris,0,4.52,1.95,1.39,1.03,.42);
+    egg(g,face,0,4.52,2.32,.56,.94,.21);
+    rock(g,sunlit,0,4.52,2.54,.27,.63,.18);
+    target('core',root,0,4.52,2.75,1.17,0xe9b7ff);
+    batch(g);
+  }
+  const builders={crocodile,whale,wyvern,worm,tank,flagship,phoenix,dragon,shadow:shadowRider,time:timeEater};
+  const stance=()=>({jaw:0,sweep:0,lunge:0,open:false,rage:false,veil:false});
+  function sculpt(id){
+    const a=rig();
+    builders[id](a);
+    a.pose(.53,{...stance(),jaw:.67});
+    return a;
+  }
+  function model(id){return sculpt(id).root}
+  function discard(root){
+    root.removeFromParent();
+    const cached=new Set(shapes.values()),unique=new Set();
+    root.traverse(o=>{
+      if(o.isInstancedMesh)unique.add(o);
+      if(o.geometry&&!cached.has(o.geometry))unique.add(o.geometry);
+    });
+    for(const item of unique)item.dispose();
+  }
+  // 所有弹道交给现有 ball 更新。世界空间中的枪口先换算为沿弯道路面的相对位置。
+  function launchBall(node,x,seconds){
+    const p=node.getWorldPosition(new V()),d=Math.max(3,-p.z);
+    const y=p.y-levelY(d);
+    return spawn('ball',p.x-deltaX(d),d,{startY:y,y,toX:clamp(x,-4.36,4.36),duration:seconds,titanShot:true});
+  }
+
+  // 招式的预警、移动和判定共用车道中心、半宽和到达时刻。腾空时另有高度区间。
+  const danger={
+    tail:'巨鳄甩尾',bite:'巨鳄吞咬',breach:'破水突袭',geyser:'冰冻水柱',wall:'冰墙',shard:'冰锥',
+    breakIce:'碎冰带',flame:'熔岩吐息',shock:'振翅冲击波',dive:'熔龙俯冲',sand:'沙脊突袭',
+    sweep:'沙虫横扫',maw:'沙虫吞噬',ram:'装甲侧撞',anchor:'幽灵船锚',lightning:'落雷',
+    wind:'风柱',feather:'雷羽阵',wave:'龙浪',eddy:'深海漩涡',spout:'龙须水柱',echo:'时空回放'
+  };
+  function sculptStrike(p,kind,r,lo,hi){
+    const ocean=0x15b8f6,pale=flat(0xb2fbff),violet=flat(0xcf74ff);
+    if(kind==='wall'||kind==='breakIce'||kind==='shard'){
+      const count=kind==='shard'?3:Math.ceil(r*1.85);
+      for(let j=0;j<count;j++){
+        const x=r*((2*j+1)/count-1),h=kind==='shard'?3:kind==='wall'?4.26+.54*cos(2*j):1.42+.15*sin(3*j);
+        gemstone(p,j%2?pale:0x35cafa,x,h*.49,.27*sin(j),r/count*1.16,h).rotation.z=.17*sin(j*1.71);
+      }
+    }else if(kind==='tail'||kind==='sweep'){
+      const c=kind==='tail'?0x38a060:0xb96524;
+      for(let j=-5;j<=5;j++){
+        const x=j*r*.18;
+        rock(p,c,x,.62,.15*cos(j),.95,.67,.74);
+        spike(p,bone,[x,.79,0],[x+.32,1.48,-.1],.26);
+      }
+    }else if(kind==='wave'||kind==='shock'){
+      const c=kind==='wave'?ocean:0xe94223,top=kind==='wave'?pale:sunlit;
+      for(let i=-5;i<=5;i++){
+        const x=i*r*.18,y=.67+.16*sin(i*1.7);
+        egg(p,c,x,y-.27,0,1.12,.76,.56,10);
+        egg(p,top,x,y+.37,.31,.92,.32,.32,10);
+      }
+    }else if(kind==='anchor'){
+      const hook=anchor(p,0,1.63,0,metal(0x48669c));hook.scale.setScalar(1.24);
+      for(let i=0;i<8;i++)ring(p,aether,0,3.26+i*.51,0,.29,.079,10).rotation.y=i%2*.97;
+    }else if(kind==='ram'||kind==='dive'){
+      for(const s of signs){
+        rod(p,sunlit,[0,.27,0],[s*r,.27,0],.11);
+        for(let j=0;j<3;j++)spike(p,plasma,[s*(.25+j*.54),.16,0],[s*(.46+j*.58),1.41,-1.24],.29);
+      }
+    }else if(kind==='lightning'||kind==='echo'){
+      for(const s of signs){
+        let u=[0,0,0];
+        for(let j=1;j<8;j++){
+          const v=[s*r*(.56+.31*sin(2.5*j)),1.68*j,.13*cos(j)];
+          rod(p,kind==='echo'?violet:sunlit,u,v,.122);u=v;
+        }
+      }
+      cyl(p,pale,0,5.8,0,.135,11.6,.29);
+    }else if(kind==='feather'){
+      const span=hi-lo;
+      for(let k=-6;k<=6;k++){
+        const x=k*r*.152;
+        const feather=group(p,x,1.46+lo+span*.5,.34*cos(k*3));feather.rotation.z=.26;
+        rock(feather,k%2?0xfa7823:0xfdbe27,0,0,0,.53,span*.63,.34);
+        rod(feather,sunlit,[0,-span*.52,.16],[0,span*.52,.16],.069);
+      }
+    }else if(kind==='flame'){
+      for(let i=-3;i<=3;i++){
+        const x=i*r*.26,y=2.76+1.35*cos(i*1.76);
+        spike(p,i%2?0xe1381e:plasma,[x,0,0],[x+.42,y+1,-.36],r*.334);
+        spike(p,sunlit,[x,0,.44],[x-.12,y*.63,0],r*.196);
+      }
+    }else if(kind==='bite'||kind==='maw'){
+      const c=kind==='maw'?0xcb7a27:0x318445;
+      for(const s of signs){
+        box(p,c,0,1.77+s*1.57,0,r*2,.51,1.21);
+        for(let i=-3;i<=3;i++){
+          const x=i*r*.27;
+          spike(p,bone,[x,1.77+s*1.44,0],[x,1.71+s*.33,.37],r*.125);
+        }
+      }
+    }else if(kind==='slow'||kind==='eddy'||kind==='wind'){
+      const c=kind==='slow'?violet:kind==='wind'?sunlit:aether;
+      for(let i=0;i<9;i++){
+        torus(p,c,0,i*(kind==='wind'?1.17:.37)+.16,0,r*(.41+.061*i),.055,'y',18,5).rotation.z=.245*sin(i*1.42);
+      }
+    }else{
+      const c=kind==='sand'?0xee9c39:kind==='geyser'?pale:aether;
+      for(let i=-2;i<=2;i++){
+        const x=i*.34*r;
+        spike(p,c,[x,0,0],[x*1.25,5.65+.82*cos(i*1.65),-.22],.36*r);
+        bead(p,i%2?bone:c,x,6.85+.55*cos(i),0,.27);
+      }
+    }
+    batch(p);
+  }
+  function zoneGraphic(parent,z){
+    const {kind,r,lo,hi}=z,root=group(parent),mark=group(root),impact=group(root);
+    const hue=kind==='slow'?flat(0xd775ff):kind==='light'?sunlit:plasma;
+    const tag=torus(mark,hue,0,.14,0,1,.06,'y',24,5);
+    tag.scale.set(r,1.76,1);
+    for(const s of signs){
+      box(mark,hue,r*s,.143,0,.096,.092,4.8);
+      for(let i=0;i<3;i++){
+        const zz=1.42-i*1.59;
+        rod(mark,hue,[s*r*.72,.15,zz-.63],[0,.15,zz+.11],.075);
+      }
+    }
+    if(kind==='light'){
+      for(const s of signs)rod(mark,sunlit,[s*r,.17,1.34],[s*r*.81,6,-4],.065);
+    }
+    const tell=group(mark);
+    if(kind==='breach'||kind==='geyser'||kind==='spout'||kind==='sand'){
+      for(let i=0;i<3;i++)torus(tell,kind==='sand'?sunlit:aether,0,.18+i*.044,0,r*(.54+.17*i),.049,'y',24,5);
+    }
+    if(kind!=='light')sculptStrike(impact,kind,r,lo,hi);
+    impact.visible=false;
+    return {root,impact,mark,tell};
+  }
+  const sweepTypes=new Set(['tail','sweep','shock','wave','wall','breakIce','flame','wind','feather','sand']);
+  const falling=new Set(['anchor','shard']);
+  function onRoad(o,x,y,d){
+    o.position.set(deltaX(d)+x,levelY(d)+y,-d);
+    o.rotation.y=yawAt(d);
+  }
+  function zoneFrame(z,now){
+    const {root,impact,mark,tell,kind,x}=z,rem=z.at-now,lead=1-clamp(rem/z.wait,0,1);
+    if(now<z.start){root.visible=false;return}
+    root.visible=true;
+    const flying=G.flying,d=1.12+Math.max(rem,0)*9.6;
+    if(flying)root.position.set(x,0,-3.6);else onRoad(root,x,0,3.12);
+    mark.visible=kind!=='feather'&&kind!=='lightning'||!flying;
+    mark.scale.z=1+.13*sin(13*now);
+    tell.scale.setScalar(.68+.39*lead+.16*sin(now*12));
+    if(kind==='light')return;
+    // 把行进中的障碍物独立放在弯道上，地面箭头留在受击车道。
+    if(sweepTypes.has(kind)){
+      impact.visible=true;
+      if(flying)impact.position.set(x,0,-d);
+      else onRoad(impact,x,0,d);
+      if(kind==='wind')impact.rotation.y=now*6;
+      impact.scale.y=kind==='sand'?.16+.84*ease((lead-.71)/.29):1;
+      if(kind==='flame')impact.scale.y*=.93+.07*sin(25*now);
+    }else if(falling.has(kind)){
+      impact.visible=true;
+      impact.position.y=9*(1-lead*lead);
+    }else if(kind==='slow'||kind==='eddy'){
+      impact.visible=true;impact.rotation.y=now*4;
+      impact.scale.y=rem>0?.1+.31*lead:1;
+    }else if(flying&&kind==='lightning'){
+      impact.visible=true;
+      impact.scale.x=impact.scale.z=.14+.86*ease((lead-.81)/.19);
+    }else{
+      impact.visible=rem<.31;
+      impact.scale.y=.047+.953*ease(1-rem/.31);
+    }
+  }
+  function ghostHull(parent){
+    const p=group(parent),sail=0x49537a,fog=flat(0x8cffe6);
+    loft(p,sail,[[-2,0,2,.3,.3],[0,0,1.92,4.65,1.67],[2.72,0,1.9,2.43,1.52],[4.15,0,2.3,.28,1.57]]);
+    for(let i=-1;i<=1;i++){
+      const x=i*3.12,h=i?7.37:9.6;
+      cyl(p,0x273b56,x,h/2,0,.098,h);
+      membrane(p,sail,[[x-1.63,h-.55,0],[x+1.63,h-.55,0],[x+1.34,h-3,.59],[x-1.34,h-3,.59]]);
+      ring(p,fog,x,h-1.85,.52,.52,.07,6);
+    }
+    for(const s of signs)for(let j=0;j<3;j++)bead(p,fog,s*(1.89+j*1.18),2.62,3.84-j*.82,.26);
+    ring(p,fog,0,3.05,5.15,1.04,.073,18);
+    bead(p,fog,0,3.05,4.98,.56);
+    batch(p);return p;
+  }
+  function barrel(parent){
+    const p=group(parent);
+    cyl(p,0xbc3325,0,0,0,.82,2.07,.82,12);
+    for(const s of signs){
+      torus(p,brass,0,s*.72,0,.81,.12,'y',18,6);
+      box(p,bone,0,0,.87,.14,1.24,.1).rotation.z=.83*s;
+    }
+    rod(p,tyre,[0,.89,0],[.46,1.49,0],.077);
+    bead(p,plasma,.47,1.51,0,.19);
+    batch(p);return p;
+  }
+
+  // 生命和部件耐久在入场时确定。后续周目改变连招，不压缩至无法横闪的反应时间。
+  const profiles={
+    crocodile:[163,'射鼻梁 · 张口蓄力'],
+    whale:[146,'击碎背部冰晶'],
+    wyvern:[183,'俯冲落地 · 攻击熔核'],
+    worm:[185,'瞄准口腔 · 寻找炸药桶'],
+    tank:[139,'破蓝盾 · 拆两侧武装'],
+    flagship:[173,'追打船首幽火'],
+    phoenix:[151,'瞄准胸口太阳石'],
+    dragon:[183,'击碎宝珠 · 攻击下颌'],
+    shadow:[171,'击破分身 · 追打胸徽'],
+    time:[202,'击破时标 · 阻断回放']
+  };
+  function create(spec){
+    const id=spec.id,[base,hint]=profiles[id],a=sculpt(id),{root,ports,parts}=a;
+    const arena=group(actors),zones=[],queue=[],extras=[],m=stance();
+    const max=base*B.armor,rebirth=id==='phoenix'?.48*max:0;
+    // 只把必须破坏的冰甲、蓝盾与涅槃生命计入总血条。可跳过的零件单独反馈。
+    const armor=parts.filter(p=>p.key==='shield'||p.key.startsWith('ice'));
+    const total=max+rebirth+armor.reduce((n,p)=>n+p.hp*B.armor,0);
+    const power=Math.min(4,B.cycle-1),has=k=>parts.some(p=>p.key===k&&p.life>0);
+    const left=key=>parts.filter(p=>p.life>0&&p.key.startsWith(key)).length;
+    const vulnerable=()=>B.phase<B.opening;
+    const exposed=()=>!(id==='whale'&&left('ice')||id==='tank'&&has('shield')||m.veil);
+    const active=key=>action?.key===key;
+    const riderX=()=>clamp(G.x,-3.66,3.66);
+    const arenaSide=()=>G.x>=0?1:-1;
+    const gearShield=parts.find(p=>p.key==='shield');
+    const coreBlocked=()=>gearShield?.life>0||id==='whale'&&left('ice')>0&&B.eye<=max*.36;
+    let stage=1,cursor=0,action=null,revived=false,rebornUntil=0,veilUntil=0,litUntil=0,revealUntil=0;
+    let blinkX=0,copyIndex=0,previousLock=0,lastWound=G.wounds,submerged=false,ended=false;
+    let apparition=null,mirror=null,aimMark=null;
+    for(const p of parts)p.max=p.life=p.hp*B.armor;
+    boss.add(root);B.eye=max;B.next=1.76;
+    if(id==='flagship'){
+      apparition=ghostHull(arena);apparition.visible=false;
+      G.lit=0;
+    }
+    // 延时动作只读战斗时钟。选卡、暂停、离开首领战均不会遗留定时回调。
+    function later(delay,fn){queue.push({at:B.phase+delay,fn})}
+    function zone(kind,x,r,wait,options={}){
+      const start=B.phase+(options.delay||0);
+      const z={kind,x,r,start,wait,at:start+wait,until:start+wait+(options.hold??.18),
+        lo:0,hi:10,spent:false,...options};
+      Object.assign(z,zoneGraphic(arena,z));
+      if(sweepTypes.has(kind))arena.add(z.impact);
+      zones.push(z);return z;
+    }
+    function dropZone(z){
+      if(z.impact.parent!==z.root)discard(z.impact);
+      discard(z.root);
+    }
+    function temporary(key,object,node,r,hp,duration){
+      const p={key,object,node,r,max:hp*B.armor,life:hp*B.armor,until:B.phase+duration};
+      extras.push(p);return p;
+    }
+    function removeExtra(p){
+      p.life=0;discard(p.object);
+      extras.splice(extras.indexOf(p),1);
+      if(p===mirror)mirror=null;
+    }
+    function clearAction(clearShots){
+      if(action?.pet?.parent)discard(action.pet);
+      action=null;queue.length=0;
+      for(const z of zones)dropZone(z);
+      zones.length=0;
+      while(extras.length)removeExtra(extras[extras.length-1]);
+      if(aimMark){discard(aimMark);aimMark=null}
+      if(apparition)apparition.visible=false;
+      if(clearShots)for(const h of hazards)if(h.titanShot||h.titanCrew)h.live=false;
+      veilUntil=revealUntil=0;submerged=m.veil=false;root.visible=true;
+    }
+    function opening(duration,label,interrupt=false){
+      if(interrupt)clearAction(true);
+      B.opening=B.phase+duration;
+      B.next=Math.max(B.next,B.opening+.33);
+      warn(label+' · 易伤 '+duration.toFixed(1)+' 秒',duration,false,'crosshair');
+      sound('gold');
+    }
+    function reveal(seconds,beam){
+      revealUntil=B.phase+seconds;
+      if(beam){
+        litUntil=revealUntil;
+        B.opening=Math.max(B.opening,litUntil);
+      }
+      if(apparition)apparition.visible=false;
+      if(mirror)mirror.object.visible=false;
+      m.veil=false;root.visible=true;
+    }
+    function targets(arr){
+      if(ended||B.phase<rebornUntil)return;
+      for(const p of extras){
+        if(p.life>0&&p.object.visible)arr.push({type:'boss',part:p,p:p.node.getWorldPosition(new V()),r:p.r});
+      }
+      if(submerged)return;
+      for(const p of parts){
+        if(p.life<=0||!p.object.visible)continue;
+        arr.push({type:'boss',part:p,p:p.node.getWorldPosition(new V()),r:p.r});
+      }
+      if(coreBlocked())return;
+      const core=ports.focus,p=core.node.getWorldPosition(new V());
+      if(G.flying||p.y>levelY(-p.z))arr.push({type:'boss',p,r:core.r});
+    }
+    const flightHint=()=>touch?'摇杆上下':'W/S';
+    function flightDirection(rise){
+      if(touch)return rise?'摇杆上推升高':'摇杆下拉降低';
+      return rise?'按 W 上升':'按 S 下降';
+    }
+    function revive(){
+      clearAction(true);
+      revived=G.flying=true;G.air=2.83;G.vy=G.flightLift=0;
+      G.trick=G.glided=false;G.gliding=true;
+      B.eye=rebirth;B.opening=0;B.next=B.phase+2.55;rebornUntil=B.phase+1.26;
+      stage=3;cursor=0;G.ifr=Math.max(G.ifr,1.62);
+      burst(boss.position.x,boss.position.y+4,boss.position.z,7.6,0xffc132);
+      warn('涅槃 · '+flightHint()+' 升降，左右移动，跳跃升高',2.55,false,'feather');sound('go');
+    }
+    function breakPiece(p,at){
+      p.object.visible=false;
+      burst(at.x,at.y,at.z,2.15,0xffc64e);
+      if(p.key==='decoy'){
+        reveal(1,false);say('击破幻影 · 追打幽火',1.52);return;
+      }
+      sound('glass');combo();gain(6);
+      if(p.key==='barrel'){
+        B.eye=Math.max(0,B.eye-max*.175);
+        burst(at.x,at.y,at.z,5.1,0xff8d32);
+        opening(2.34,'引爆炸药桶 · 沙虫眩晕',true);return;
+      }
+      if(p.key==='clone'){say('分身消散 · 追击胸徽',1.48);return}
+      if(p.key==='turret'){say('拦下自动炮台',1.42);return}
+      points(420,true);
+      if(p.key.startsWith('ice')){
+        if(!left('ice'))opening(2.15,'冰甲瓦解 · 集火额头',true);
+        else say('剩余冰晶 × '+left('ice'),1.46);
+      }else if(p.key.startsWith('dial')){
+        if(!left('dial'))opening(2.12,'时钟停摆 · 取消回放',true);
+        else say('还剩一枚时标',1.42);
+      }else if(p.key.startsWith('pearl')){
+        if(!left('pearl'))opening(2.12,'回流中断 · 攻击龙珠',true);
+        else say('一侧龙须停止连射',1.54);
+      }else if(p.key==='shield')opening(1.89,'护盾击破 · 车头核心暴露');
+      else if(p.key==='rack'){
+        if(active('track'))clearAction(false);
+        say('导弹仓瘫痪',1.53);
+      }else if(p.key==='gun'){
+        if(active('deploy'))clearAction(false);
+        say('停止部署炮台',1.53);
+      }else if(p.key.startsWith('wheel')){
+        if(active('ram'))clearAction(false);
+        say(left('wheel')?'轮胎破损 · 侧撞减弱':'传动失效 · 侧撞停止',1.54);
+      }
+    }
+    function hit(q,amount){
+      if(ended||B.phase<rebornUntil)return;
+      const p=q.part;
+      if(p){
+        if(!p.life||!p.object.visible)return;
+        p.flash=B.phase+.104;
+        p.life=Math.max(0,p.life-amount);
+        if(!p.life)breakPiece(p,q.p);
+        return;
+      }
+      if(submerged||coreBlocked())return;
+      ports.focus.flash=B.phase+.11;
+      let factor=vulnerable()?1.87:1;
+      if(id==='whale'&&left('ice'))factor=.19;
+      if(id==='time'&&left('dial'))factor=.73;
+      if(id==='dragon'&&left('pearl'))factor=.76;
+      if(m.veil){
+        reveal(1.68,false);factor=.78;
+        say('真身显现 · 射击幽火',1.48);
+      }
+      if(id==='crocodile'&&m.jaw>=.49){
+        // chargeEnd 在同步结算整轮射击后才清零 charge，松开时才可打断。
+        if(active('bite')&&B.phase<action.at&&!G.charging&&G.charge>=.57){
+          factor=3.6;opening(2.26,'蓄力贯喉 · 吞咬中断',true);
+          burst(q.p.x,q.p.y,q.p.z,3.3,0xffd554);
+        }else factor=Math.max(factor,1.48);
+      }
+      B.eye=Math.max(id==='whale'&&left('ice')?max*.36:0,B.eye-factor*amount);
+      if(B.eye===0&&id==='phoenix'&&!revived)revive();
+    }
+
+    // 每个阶段有自己的起手和循环。破坏部件后直接从仍可用的招式中选，不空等一轮。
+    function phase(){
+      const ratio=B.eye/max;
+      if(id==='phoenix')return revived?3:ratio<.6?2:1;
+      if(id==='whale')return !left('ice')?3:left('ice')<3||ratio<.86?2:1;
+      if(id==='tank')return has('shield')?1:ratio>.43?2:3;
+      if(id==='shadow')return ratio>.5?1:ratio>.23?2:3;
+      return ratio>.69?1:ratio>.36?2:3;
+    }
+    const sequences={
+      crocodile:[['tail','spray'],['breach','tail'],['bite','breach','bite','tail']],
+      whale:[['geyser','wall'],['wall','geyser'],['shard','breakIce','geyser','wall']],
+      wyvern:[['flame','shock'],['dive','shock','flame'],['inferno','dive','shock']],
+      worm:[['sand','sweep'],['sweep','sand'],['maw','sweep','sand']],
+      tank:[['track','deploy','ram'],['ram','track','deploy'],['deploy','ram','track']],
+      flagship:[['broadside','crew'],['ghost','anchor','crew'],['anchor','ghost','broadside','crew']],
+      phoenix:[['lightning','spray'],['wind','fan','lightning'],['feather','lightning','feather','wind']],
+      dragon:[['spout','return'],['return','wave','eddy'],['eddy','spout','wave','return']],
+      shadow:[['copy','clone'],['blink','clone','copy'],['clone','blink','copy']],
+      time:[['slow','wall','lightning'],['flame','slow','lightning','wall'],['lightning','wall','flame','slow']]
+    };
+    function chooseAttack(){
+      const next=phase();
+      if(next!==stage){stage=next;cursor=0}
+      const deck=sequences[id][stage-1];
+      for(let j=0;j<deck.length;j++){
+        const k=deck[cursor++%deck.length];
+        if(k==='track'&&!has('rack')||k==='deploy'&&!has('gun')||k==='ram'&&!left('wheel'))continue;
+        if(k==='return'&&!left('pearl'))continue;
+        return k;
+      }
+      return id==='dragon'?'wave':'vent';
+    }
+    function salvo(port,x,count,flight,spacing=2.42){
+      for(let j=0;j<count;j++){
+        const lane=x+(j%2?1:-1)*Math.ceil(j/2)*spacing;
+        launchBall(port,lane,flight+.19*j);
+      }
+    }
+    function kegs(x,wait){
+      const prop=barrel(arena),node=group(prop,0,0,1.02);
+      ring(node,sunlit,0,0,0,1.13,.104,16);
+      const p=temporary('barrel',prop,node,1.13,3.15,wait+.48);
+      p.x=clamp(x,-3.68,3.68);
+      p.start=B.phase;
+      onRoad(prop,p.x,1.48,14);
+    }
+    function deploy(side){
+      const o=group(arena),base=group(o);
+      cyl(base,night,0,.44,0,.89,.78,.65,8);
+      torus(base,aether,0,.73,0,.72,.071,'y',14,6);
+      rock(base,metal(0x665598),0,1.25,0,.95,.83,.83,1);
+      rod(base,ink,[0,1.28,.26],[0,1.28,1.44],.34);
+      ring(base,plasma,0,1.28,1.49,.32,.089,14);
+      batch(base);
+      const port=group(o,0,1.28,1.53);
+      ring(port,sunlit,0,0,0,1.06,.061,14);
+      const p=temporary('turret',o,port,1.06,4.35,2.56);
+      p.x=3.44*side;
+      onRoad(o,p.x,0,13.62);
+      later(1.31,()=>{
+        if(p.life>0&&has('gun'))launchBall(port,riderX(),1.59);
+      });
+      if(power>=2)later(2.06,()=>{
+        if(p.life>0&&has('gun'))launchBall(port,riderX(),1.53);
+      });
+    }
+    function ghostFleet(side){
+      const phantom=ghostHull(arena);
+      const node=group(phantom,0,3.05,5.15);
+      mirror=temporary('decoy',phantom,node,1.11,1.25,3.4);
+      mirror.side=side;veilUntil=B.phase+3.28;
+      // 真船与幻影显示相同的幽火。普通命中即可辨认真身，驶入灯带另有易伤。
+      zone('light',-side*2.86,1.36,.11,{hold:3.15});
+    }
+    function shadowCopy(side,clone){
+      const frost=ability('frost')||G.special&&G.fxMode==='ice';
+      const spark=ability('spark')||G.special&&G.fxMode==='bolt';
+      const companion=ability('duck')||G.pet;
+      const count=G.level>=3||ability('split')?3:G.level;
+      const gun=ports['gun'+side];
+      if(clone){
+        const double=sculpt('shadow'),o=double.root;
+        arena.add(o);o.scale.setScalar(.69);
+        const p=temporary('clone',o,double.ports.core,.87,6,2.66);
+        p.rig=double;
+        later(1.77,()=>{
+          if(p.life<=0)return;
+          salvo(double.ports['gun'+(-side)],riderX(),count,1.54);
+          say('镜像开火 · 横闪或拦截',1.49);
+        });
+        return '击破分身 · 阻止镜像射击';
+      }
+      const skills=[];
+      if(frost)skills.push('geyser');
+      if(spark)skills.push('lightning');
+      if(companion)skills.push('pet');
+      const mimic=skills.length?skills[copyIndex++%skills.length]:'gun';
+      if(mimic==='geyser'||mimic==='lightning'){
+        zone(mimic,riderX(),1.53,action.wait);
+        return mimic==='lightning'?'复制落雷 · 离开锁道':'复制冰冻 · 避开水柱';
+      }
+      salvo(gun,riderX(),count,1.83);
+      if(mimic==='pet'){
+        const pet=group(arena),s=-side;
+        egg(pet,0x7351c9,0,0,0,.61,.56,.77);
+        bead(pet,0x4a3185,0,.58,.36,.46);
+        spike(pet,gold,[0,.55,.51],[0,.55,1.36],.28);
+        for(const dir of signs)bead(pet,aether,dir*.21,.73,.73,.083);
+        batch(pet);
+        pet.position.set(s*4,3.2,-12);
+        later(.68,()=>{launchBall(pet,riderX(),1.66);discard(pet)});
+        action.pet=pet;
+        return '复制伙伴 · 留意侧面追射';
+      }
+      return count===3?'镜像霰射 · 从弹间穿过':'复制水枪 · 侧移或拦截';
+    }
+    function tracking(){
+      aimMark=group(arena);
+      for(const s of signs){
+        box(aimMark,plasma,.85*s,0,0,.08,.1,4.3);
+        box(aimMark,sunlit,0,0,1.85*s,1.79,.1,.1);
+      }
+      batch(aimMark);
+      later(.78,()=>{
+        const lock=riderX();
+        if(aimMark){discard(aimMark);aimMark=null}
+        if(!has('rack'))return;
+        launchBall(ports.rack,lock,1.57);
+        if(power>=1)later(.41,()=>{if(has('rack'))launchBall(ports.rack,lock,1.61)});
+        warn('导弹已锁定 · 横闪或拦截',1.51,true,'crosshair');
+      });
+    }
+
+    function begin(){
+      const key=chooseAttack(),now=B.phase,x=riderX(),s=arenaSide();
+      const delay=Math.max(1.46,1.99-.19*G.pressure-.073*power-(G.variant===1?.09:0));
+      const wait=key==='bite'||key==='maw'?delay+.58:key==='dive'?delay+.31:delay;
+      const side=B.attacks++%2?-1:1;
+      action={key,start:now,at:now+wait,wait,x,side};
+      B.next=now+wait+Math.max(1.17,1.93-.11*power-.16*(stage-1)-.16*G.pressure);
+      const dodgeSide=s>0?'左':'右';
+      let label;
+      switch(key){
+        case 'tail':
+        case 'sweep':
+        case 'shock':
+        case 'wave':
+        case 'breakIce':{
+          const text={tail:'甩尾',sweep:'横穿',shock:'冲击波',wave:'巨浪',breakIce:'碎冰带'};
+          label=text[key]+' · 看准抵达时机起跳';
+          zone(key,0,5.63,wait,{hi:1.16,hold:.14});
+          if(key==='wave'||power>=1&&key==='shock'){
+            const gap=power>=3?1.42:1.68;
+            zone(key,0,5.63,wait,{delay:gap,hi:1.16,hold:.14});
+            later(gap,()=>warn('第二道'+text[key]+' · 再次起跳',wait,true,'waves'));
+            B.next+=gap;
+          }
+          break;
+        }
+        case 'breach':
+        case 'spout':
+          label='潜入水下 · 避开涟漪';
+          zone(key,x,1.73,wait);
+          if(power>=1)zone('spout',x>0?x-3.61:x+3.61,1.14,wait,{delay:.38});
+          break;
+        case 'bite':
+          label='向两侧骑 · 蓄力射咽喉打断';
+          zone(key,0,2.09,wait);action.x=0;break;
+        case 'spray':
+          label='拦截水弹 · 或左右横闪';
+          salvo(ports.core,x,power?3:2,wait);break;
+        case 'geyser':
+          label='冰冻水柱 · 横移避开';
+          zone(key,x,1.47,wait);
+          if(power>0)zone(key,-s*3.14,1.17,wait,{delay:.52});
+          break;
+        case 'wall':{
+          // 明确留出 3.2 米宽的缺口，二连墙在同一警告中交替开门。
+          const double=id==='whale'&&(stage>1||power>0);
+          label='冰墙 · 走'+dodgeSide+'侧缺口';
+          zone('wall',s*1.75,3.36,wait);
+          if(double){
+            const gap=1.73;
+            zone('wall',-s*1.75,3.36,wait,{delay:gap});
+            later(wait+.1,()=>warn('第二道冰墙 · 换到'+(s>0?'右':'左')+'侧',gap-.1,true));
+            B.next+=gap;
+          }
+          break;
+        }
+        case 'shard':
+          label='冰锥雨 · '+dodgeSide+'侧留空';
+          for(let i=0;i<(power>=2?4:3);i++)zone('shard',i%2?0:s*3.14,1.42,wait,{delay:i*.41});
+          B.next+=.83;break;
+        case 'flame':
+        case 'inferno':
+          label=(key==='inferno'?'狂暴连喷':'扇形喷火')+' · 去'+dodgeSide+'侧';
+          zone('flame',s*1.74,3.33,wait,{hold:.33});
+          if(key==='inferno'){
+            zone('flame',-s*1.74,3.33,wait,{delay:1.97,hold:.31});
+            later(wait+.25,()=>warn('回扫 · 换到'+(s>0?'右':'左')+'侧',1.7,true));
+            B.next+=1.97;
+          }
+          break;
+        case 'dive':
+          label='俯冲 · 横闪后瞄准熔核';
+          zone('dive',x,1.89,wait);
+          later(wait+.15,()=>opening(2.24,'熔核过载'));
+          break;
+        case 'sand':
+          label='沙脊逼近 · 射爆金环桶';
+          zone('sand',x,1.71,wait);
+          if(power>=1)zone('sand',-s*3.44,1.09,wait,{delay:.48});
+          kegs(x>0?-2.61:2.61,wait);break;
+        case 'maw':
+          label='吸扯 · 射桶打断或向外骑';
+          action.x=0;zone('maw',0,2.23,wait);
+          kegs(side*3.04,wait);break;
+        case 'track':
+          label='追踪中 · 锁定后再横闪';
+          tracking();break;
+        case 'deploy':
+          label='自动炮台 · 开火抢先拆掉';
+          deploy(side);break;
+        case 'ram':
+          label='战车侧撞 · 去'+dodgeSide+'侧';
+          action.x=s*1.88;
+          zone('ram',action.x,left('wheel')===2?3.24:1.97,wait);break;
+        case 'vent':
+          label='车头泄压 · 起跳过冲击波';
+          zone('shock',0,5.61,wait,{hi:1.09});break;
+        case 'broadside':
+          label='舷炮齐射 · 拦截或横闪';
+          for(const dir of signs)launchBall(ports['gun'+dir],x+dir*1.29,wait);
+          later(.64,()=>launchBall(ports['gun'+side],x,wait));
+          if(power>=1)later(.91,()=>launchBall(ports['gun'+(-side)],-x,wait));
+          break;
+        case 'crew':{
+          label='水手登船 · 射击幽光或横闪';
+          const d=Math.max(22,(G.v+3)*1.84);
+          const leader=monster('spectralSailor',x,d,{titanCrew:true});
+          if(power>=2)monster('spectralSailor',-s*2.87,d+2,{lead:leader,delay:1.1,titanCrew:true});
+          B.next+=power>=2?1.72:.56;break;
+        }
+        case 'ghost':
+          label='追打幽火或驶入金色灯带';
+          ghostFleet(side);
+          B.next=Math.max(B.next,now+3.65);break;
+        case 'anchor':
+          label='抛锚封路 · 向空道转向';
+          zone('anchor',x,1.44,wait,{hold:1.61});
+          if(stage===3)zone('anchor',-s*3.22,1.14,wait,{delay:.18,hold:1.22});
+          B.next+=.61;break;
+        case 'lightning':
+          label=revived?'带电空域 · 左右移动':'落雷 · 离开标记车道';
+          zone('lightning',x,1.45,wait);
+          if(power>=1||revived)zone('lightning',-s*2.99,1.21,wait,{delay:.41});
+          break;
+        case 'wind':
+          label='风柱 · 从两柱间穿过';
+          for(const dir of signs)zone('wind',s*.64+dir*3.13,1.65,wait);
+          break;
+        case 'fan':
+          label='雷羽扩散 · 拦截或起跳';
+          for(const dir of signs)launchBall(ports.core,dir*3.16,wait);
+          launchBall(ports.core,0,wait+.29);
+          break;
+        case 'feather':{
+          // 上下通路均覆盖骑手可达高度，不要求同时横闪或特定技能。
+          const rise=G.air<=3.31;
+          label=(rise?'低空雷羽 · ':'高空雷羽 · ')+flightDirection(rise);
+          zone(key,0,5.63,wait,{lo:rise?0:3.22,hi:rise?3.41:6.71,hold:.16});
+          if(power>=2){
+            zone(key,0,5.63,wait,{delay:1.86,lo:rise?3.22:0,hi:rise?6.71:3.41,hold:.16});
+            later(wait+.16,()=>warn('第二阵 · '+flightDirection(!rise),1.64,true,'feather'));
+            B.next+=1.86;
+          }
+          break;
+        }
+        case 'return':
+          label='回流连射 · 瞄准潮汐宝珠';
+          for(const dir of signs){
+            const k='pearl'+dir;
+            if(!has(k))continue;
+            launchBall(ports[k],-dir*2.64,wait);
+            later(.69,()=>{if(has(k))launchBall(ports[k],x+dir*.72,wait-.11)});
+          }
+          break;
+        case 'eddy':
+          label='深海漩涡 · 向外骑出涡心';
+          zone('eddy',x,1.95,wait,{hold:.81});break;
+        case 'copy':
+        case 'clone':
+          label=shadowCopy(side,key==='clone');
+          if(key==='clone')B.next+=.78;
+          break;
+        case 'blink':
+          label='暗影闪身 · 横移后打胸徽';
+          blinkX=-s*3.63;
+          later(.53,()=>{
+            salvo(ports['gun'+s],x,power>=1?3:2,wait);
+            opening(1.63,'闪身停顿');
+          });
+          break;
+        case 'slow':
+          label='紫色时域 · 驶出后避开落雷';
+          zone('slow',x,1.74,.23,{hold:wait+.47});
+          zone('lightning',x,1.27,wait+.54);
+          break;
+      }
+      if(id==='time'){
+        const replayX=previousLock;
+        previousLock=x;
+        if(stage===3&&left('dial')&&B.attacks>1){
+          const delay=wait+(key==='slow'?.74:.33);
+          later(delay,()=>{
+            if(!left('dial'))return;
+            zone('echo',replayX,1.56,1.56);
+            warn('回放上一处锁定 · 离开紫电',1.56,true);
+          });
+          B.next=Math.max(B.next,now+delay+2.52);
+        }
+      }
+      if(power>=3&&['breach','sand','sweep','broadside','spout','blink','geyser'].includes(key)){
+        // 深渊周目追射记住起手时的车道，不会追踪到横闪终点。
+        later(wait+.21,()=>{
+          if(!submerged&&!raidRecovering()){
+            const port=id==='flagship'?ports['gun'+side]:id==='shadow'?ports['gun'+(-side)]:ports.core;
+            launchBall(port,x,1.71);
+          }
+        });
+        B.next+=1.43;
+      }
+      warn(label,Math.min(B.next-now,wait+.27),key!=='ghost',key==='ghost'?'anchor':'seal-warning');
+    }
+
+    function positionBoss(t){
+      const age=action?t-action.start:0,eta=action?action.at-t:99;
+      const rise=ease(age/.45),release=ease((eta+.74)/.74);
+      const charge=ease(1-eta/.67)*release;
+      const dive=active('breach')||active('breakIce')||active('spout')||active('sand');
+      const dip=dive?rise*ease((eta-.06)/.74):0;
+      submerged=dip>.48;
+      const fly=id==='phoenix'||id==='wyvern';
+      const rush=active('ram')||active('dive')||active('bite')||active('maw')||dive;
+      const windup=active('bite')||active('maw')||active('flame')||active('inferno');
+      m.jaw=windup?rise*ease((eta+.14)/.38):.12+.068*sin(t*3.69);
+      if(id==='crocodile'&&vulnerable())m.jaw=.87;
+      m.lunge=rush?charge:0;m.open=vulnerable();m.rage=stage===3;
+      m.sweep=active('tail')||active('sweep')?action.side*sin(PI*clamp(1-eta/.89,0,1)+PI/2)*charge:0;
+      m.veil=!!(mirror?.life&&t<veilUntil&&t>=revealUntil);
+      const d=20.69+10*(1-ease(t/1.7))+(aspect<.63?2.7:0)-m.lunge*6.85;
+      let x=.36*G.x+(fly?2.37:1.11)*sin(t*(fly?.92:.66));
+      let lift=fly?.63+.53*sin(t*2.28):.16*sin(2.06*t);
+      if(id==='shadow'){
+        x=.64*G.x+.92*sin(t*1.73);
+        if(active('clone'))x=-action.side*2.87;
+        if(active('blink'))x=mix(x,blinkX,ease(age/.47)*ease((2.79-age)/.82));
+      }
+      if(m.veil)x=-mirror.side*4.04;
+      if(active('dive'))lift+=rise*ease((eta+.06)/.85)*3.54;
+      if(active('ram'))x=mix(x,-action.x,rise*ease((eta-.05)/.63));
+      if(rush)x=mix(x,action.x,m.lunge);
+      if(active('sweep'))x+=action.side*5.84*sin(PI*clamp(eta/.85,-.5,.5))*rise*release;
+      if(revived)lift+=G.air*.49;
+      const bob=id==='tank'||id==='shadow'?0:lift;
+      boss.position.set(x+(revived?0:deltaX(d)*.61),bob+(revived?0:levelY(d))-dip*10,-d);
+      root.visible=!m.veil&&!submerged;
+      root.rotation.set((active('dive')?.36:0)*charge-.063*m.open,
+        -.072*sin(1.7*t)+m.sweep*.65,fly?-.13*cos(t*.92):.032*sin(1.62*t));
+      root.scale.setScalar(revived?.13+.87*ease(1-(rebornUntil-t)/1.26):1);
+      ports.core.visible=!coreBlocked()&&t>=rebornUntil;
+      a.pose(t,m);
+      if(aimMark)onRoad(aimMark,riderX(),.11,4);
+      if(apparition){
+        apparition.visible=m.veil;
+        apparition.position.copy(boss.position);
+        apparition.rotation.copy(root.rotation);
+        G.lit=Math.max(0,litUntil-t);
+      }
+      for(let i=extras.length-1;i>=0;i--){
+        const p=extras[i];
+        if(p.life<=0||t>=p.until){removeExtra(p);continue}
+        if(p.key==='decoy'){
+          p.object.visible=m.veil;
+          p.object.position.copy(boss.position);
+          p.object.position.x+=p.side*8.08;
+          p.object.rotation.copy(root.rotation);
+        }else if(p.key==='barrel'){
+          onRoad(p.object,p.x,1.45+.15*sin(t*4),14.12-2.73*(t-p.start));
+        }else if(p.key==='turret'){
+          onRoad(p.object,p.x,0,13.62);
+        }else if(p.key==='clone'){
+          p.object.position.set(boss.position.x+action.side*6.23,boss.position.y+1.18,boss.position.z+2);
+          p.rig.pose(t,m);
+        }
+      }
+    }
+    function processZones(dt){
+      const t=B.phase;
+      // 吸力小于最低骑速下的横移速度，闪避期间不更改玩家位置。
+      if(action&&t<action.at&&!G.dodge&&!G.inv&&!G.super&&
+          (active('maw')||active('bite')||active('eddy'))){
+        const pull=active('maw')?2.18:active('eddy')?1.89:1.65;
+        const limit=widthAt(0)-.69;
+        G.x=clamp(G.x+clamp(action.x-G.x,-1,1)*pull*dt,-limit,limit);
+      }
+      for(let i=zones.length-1;i>=0;i--){
+        const z=zones[i];
+        if(t>z.until){dropZone(z);zones.splice(i,1);continue}
+        zoneFrame(z,t);
+        if(z.spent||t<z.at||abs(G.x-z.x)>z.r||G.air<z.lo||G.air>=z.hi)continue;
+        if(z.kind==='slow'){
+          if(!G.inv&&!G.super&&!G.dodge)G.slow=Math.max(G.slow,.17);
+          continue;
+        }
+        z.spent=true;
+        if(z.kind==='light'){
+          reveal(2.61,true);say('灯塔照明 · 幽火易伤',2.35);sound('gold');
+          continue;
+        }
+        if(!raidRecovering()&&hurt(1,danger[z.kind])){
+          if(G.state!=='race')return;
+          if(z.kind==='geyser'||z.kind==='shard')G.slip=Math.max(G.slip,1.24);
+        }
+      }
+    }
+    function step(dt){
+      if(ended)return;
+      if(lastWound!==G.wounds){
+        lastWound=G.wounds;clearAction(true);
+        B.next=Math.max(B.next,B.phase+1.74);
+      }
+      if(B.phase>=B.next&&!raidRecovering()&&B.phase>=rebornUntil)begin();
+      positionBoss(B.phase);
+      // 先从队列取出到期动作。回调可以安全取消同一轮余下的连招。
+      for(let i=0;i<queue.length;){
+        if(queue[i].at>B.phase){i++;continue}
+        const [next]=queue.splice(i,1);
+        next.fn();
+      }
+      processZones(dt);
+    }
+    function status(){
+      const t=B.phase;
+      const spare=!revived?rebirth:0;
+      const life=ended?0:(B.eye+spare+armor.reduce((n,p)=>n+p.life,0))/total;
+      let goal;
+      if(t<1.86)goal=spec.name;
+      else if(t<rebornUntil)goal='涅槃 · '+flightHint()+' 升降';
+      else if(vulnerable())goal='易伤 · '+(B.opening-t).toFixed(1)+' s';
+      else if(submerged)goal=active('sand')?'射击金环炸药桶':'潜行 · 避开波纹';
+      else if(id==='whale')goal=left('ice')?'击碎冰晶 × '+left('ice'):'追击额头';
+      else if(id==='tank')goal=has('shield')?'蓝盾 '+Math.ceil(gearShield.life/gearShield.max*100)+'%':'攻击能源核心';
+      else if(id==='crocodile')goal=m.jaw>=.49?'松开蓄力 · 射咽喉':'瞄准金印';
+      else if(id==='flagship')goal=m.veil?'射幽火 · 进灯带':'攻击船首幽火';
+      else if(id==='time'&&left('dial'))goal='时标 × '+left('dial');
+      else if(id==='dragon'&&left('pearl'))goal='潮汐宝珠 × '+left('pearl');
+      else if(id==='phoenix'&&revived)goal=flightHint()+' 升降';
+      else if(extras.some(p=>p.life>0&&p.key==='clone'))goal='击破镜像';
+      else goal=({worm:'攻击口腔',wyvern:'攻击熔核',dragon:'攻击龙珠',time:'攻击钟眼',shadow:'追击胸徽',phoenix:'瞄准太阳石'})[id];
+      return {name:t<1.86?goal:spec.name.split('·').pop()+' · '+goal,life};
+    }
+    function free(){
+      if(ended)return;
+      ended=true;clearAction(true);
+      discard(root);discard(arena);
+      if(id==='flagship')G.lit=0;
+      if(G.flying){
+        G.flying=G.gliding=G.glided=false;
+        G.air=G.vy=G.flightLift=0;
+      }
+    }
+    positionBoss(0);
+    warn(hint,1.76,false,'crosshair');
+    return {targets,status,exposed,step,hit,free};
+  }
+  return {model,create,launchBall};
+})();

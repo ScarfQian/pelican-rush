@@ -7,5 +7,13 @@
 #copy .leagueReceipt p{margin:.2em 0;color:#effcff;line-height:1.45;text-align:center}
 .leagueReceipt>div+div{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap;margin-top:.5em}
 .leagueReceipt button{padding:.55em .8em;border-radius:18px;background:#ffda43;color:#132e46;font-size:1em;font-weight:900}
+.leagueJourney{margin:.6em 0;padding:.2em .42em;background:#092946;border:1px solid #317295;border-radius:12px}
+.leagueJourney summary{cursor:pointer;padding:.55em .1em;color:#75f2de;font-weight:900}
+.leagueJourney>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:.4em;margin:.5em 0}
+.leagueJourney button{display:block;color:#fff;background:#195075;font-size:.92em;line-height:1.4;border-radius:10px;white-space:normal;overflow-wrap:anywhere;text-align:left;font-variant-numeric:tabular-nums}
+.leagueJourney button span{display:block;margin-top:.18em;color:#c5e9fa;font-size:.93em;font-weight:600}
+.leagueJourney button.leagueBest span{color:#ffe688}
+.leagueJourney button:is(:hover,:focus-visible) span{color:inherit}
+.leagueJourney button:hover,.leagueJourney button:focus-visible{color:#132e46;background:#ffdc57}
 @media(max-width:680px){#home #rankEntry span{display:inline;font-size:11px}#home #rankEntry #runBest{display:none}#home #rankEntry b{max-width:15vw;overflow:hidden;text-overflow:ellipsis}#home #wallet b{display:none}}
 @media(max-width:390px){#home #rankEntry .ico{display:none}#home #rankEntry{padding-inline:8px}#home #wallet{max-width:23vw;overflow:hidden}}

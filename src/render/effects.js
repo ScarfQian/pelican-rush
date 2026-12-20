@@ -42,13 +42,14 @@ const dustMat=new T.MeshBasicMaterial({transparent:true,color:0xf6ffff,opacity:.
 for(let i=0;i<7;i++)brakeSmoke.push(egg(bike,dustMat,0,.34,1.25,.14,.148,.19,8));
 function pose(dt,menu=false){
   const active=!menu,win=active&&G.faceWin,superOn=active&&G.super>0;
-  const wing=win?1.95:superOn?1.6:active&&G.gliding?1.51:active&&G.brake?.882:0;
+  const flying=active&&endless&&G.flying;
+  const wing=win?1.95:flying?1.75:superOn?1.6:active&&G.gliding?1.51:active&&G.brake?.882:0;
   const t=menu?homeT:sim;
   for(const {flipper,s} of flippers){
     const factor=menu?0:approach(flipper.userData.spread||0,wing,13,dt);
     flipper.userData.spread=factor;
     flipper.rotation.order='YZX';flipper.rotation.y=-s*factor*.964;
-    flipper.rotation.z=s*factor*(win?.691+.138*sin(t*10):.244+.106*sin(t*5.78));
+    flipper.rotation.z=s*factor*(win?.691+.138*sin(t*10):flying?.218+(reduced?0:.212*sin(t*7.5)):.244+.106*sin(t*5.78));
     flipper.scale.z=1+.36*factor;
   }
   for(const o of spirals){o.visible=active&&G.dizzy>0;o.rotation.z=sim*7}
@@ -58,7 +59,8 @@ function pose(dt,menu=false){
   if(active){
     bike.rotation.x=G.trick?ease(G.spin/G.spinTotal)*TAU:clamp(G.vy*.024,-.156,.22)-(G.brake?.293*sin(G.brake/.67*PI):0);
     bike.position.y=G.air+abs(sin(bike.rotation.x))*.268+Math.max(0,-sin(bike.rotation.x))*.63;
-    bike.rotation.y=-G.lean*.031+yawAt(0)*.37+(G.slip?.298*sin(sim*7):0);
+    bike.rotation.y=-G.lean*.031+(flying?0:yawAt(0)*.37)+(G.slip?.298*sin(sim*7):0);
+    groundShadow.visible=G.chase&&!flying;
     bike.position.x=groundShadow.position.x=G.x;
     groundShadow.scale.setScalar(1-.074*Math.min(G.air,4));
     if(G.dodge){
@@ -76,13 +78,13 @@ function pose(dt,menu=false){
   engines.forEach(o=>o.visible=superOn);
   plumes.forEach((o,i)=>o.scale.z=(superOn?1:.64)*(.91+.216*sin(t*31+i)));
   brakeSmoke.forEach((o,i)=>{
-    o.visible=active&&G.brake>0;
+    o.visible=active&&!flying&&G.brake>0;
     const f=(t*2.7+i*.147)%1;
     o.position.set(.135*sin(i*3.22),.149+.51*f,1.16+1.339*f);o.scale.setScalar(.094+f*.274);
   });
   duck.visible=active&&(G.pet||ability('duck'));
   secondTurret.visible=G.pet&&ability('duck');
-  duck.position.set(G.x+(G.x>2?-1.28:1.28),.043+.048*sin(t*9.4)+G.air*.64,G.chase?.66:-2.69);
+  duck.position.set(G.x+(G.x>2?-1.28:1.28),.043+.048*sin(t*9.4)+G.air*(flying?1:.64),G.chase?.66:-2.69);
   duck.rotation.z=sin(t*7)*.062;
   if(menu)for(const update of attachments)update();
 }
@@ -90,12 +92,18 @@ const originalSky=sky.material;
 const stormSky=new T.MeshBasicMaterial({side:T.BackSide,fog:false,depthWrite:false,color:0x435a79});
 const rainColor=new T.Color(0x70869d),sunColor=new T.Color(0xb5ebf8);
 function stageFx(dt){
+  // 天气在镜头与海岸更新前切换，换段无需等新一圈的 setRegion53。
+  if(endless&&G.state!=='home'){
+    archipelago53.weather(dt);
+    return;
+  }
   const w=G.state==='home'?0:storm();
   G.weather=G.state==='home'?0:approach(G.weather||0,w,2.06,dt);
   const f=G.weather;
   scene.fog.color.copy(sunColor).lerp(rainColor,f);
   scene.fog.density=.0092+.0178*f;
   sky.material=f>.43?stormSky:originalSky;
+  sun.color.setHex(0xfff0d6);
   sun.intensity=2.18-f*1.39+(G.boltFlash?2:0);
   if(f>.51&&!reduced&&rand()<dt*.18)G.boltFlash=.102;
 }

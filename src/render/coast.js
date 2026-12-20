@@ -7,24 +7,59 @@ const skyMap=texture(8,1024,(g,w,h)=>{
 const sky=mesh(scene,new T.SphereGeometry(293,52,48),new T.MeshBasicMaterial({map:skyMap,side:T.BackSide,depthWrite:false,fog:false}));
 sky.renderOrder=-3;
 const seaMaterial=new T.ShaderMaterial({
-  uniforms:{clock:{value:0},progress:{value:0}},
+  uniforms:{clock:{value:0},progress:{value:0},bed:{value:0},spark:{value:new V(.96,1,1)},
+    reef:{value:new V(.035,.89,.845)},deep:{value:new V(.015,.54,.841)},horizon:{value:new V(.68,.91,1)}},
   vertexShader:'varying vec3 surfacePos;void main(){vec4 p=modelMatrix*vec4(position,1.);surfacePos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
   fragmentShader:[
     'varying vec3 surfacePos;uniform float clock;uniform float progress;',
+    'uniform vec3 reef,deep,horizon,spark;uniform float bed;',
     'float hash(vec2 p){return fract(sin(dot(p,vec2(18.17,83.13)))*4731.24);}',
     'void main(){',
     'vec3 line=surfacePos-cameraPosition;float dist=length(line);vec2 p=surfacePos.xz;',
     'p.y-=progress;float t=clock;float f=sin(p.x*.59+p.y*.81+t*.7)+sin(p.x*1.11-p.y*.41-t*.55);',
-    'vec3 col=mix(vec3(.035,.89,.845),vec3(.015,.54,.841),smoothstep(5.,60.,dist+f*3.5));',
-    'col+=.035*f;vec2 d=normalize(line.xz);vec2 q=vec2(dot(p,vec2(-d.y,d.x)),dist+.14*f);',
-    'q.x=dot(p,vec2(.59,.81));q*=vec2(.55,3.3);q.x+=.32*sin(f+t);',
-    'vec2 h=fract(q)-.5;float seed=hash(floor(q));float ray=1.-smoothstep(.04,.22,abs(h.y)+h.x*h.x*1.35);',
-    'float shine=ray*smoothstep(.67,.79,seed)*(.57+.43*sin(t*2.+seed*73.));',
-    'col=mix(col,vec3(.96,1.,1.),(1.-smoothstep(35.,90.,dist))*shine);',
-    'gl_FragColor=vec4(mix(col,vec3(.68,.91,1.),smoothstep(65.,220.,dist)),1.);}'
+    'vec3 col=mix(reef,deep,smoothstep(5.,60.,dist+f*3.5));',
+    // 赛道下方的整片地面只绘制一次。bed 从 0 到 5 依次为海水、岩浆、沙丘、城市、云海和镜面。
+    'if(bed<.5){',
+    '  col+=.035*f;vec2 q=vec2(dot(p,vec2(.59,.81)),dist+.14*f);',
+    '  q*=vec2(.55,3.3);q.x+=.32*sin(f+t);',
+    '  vec2 h=fract(q)-.5;float seed=hash(floor(q));float ray=1.-smoothstep(.04,.22,abs(h.y)+h.x*h.x*1.35);',
+    '  float shine=ray*smoothstep(.67,.79,seed)*(.57+.43*sin(t*2.+seed*73.));',
+    '  col=mix(col,spark,(1.-smoothstep(35.,90.,dist))*shine);',
+    '}else if(bed<1.5){',
+    '  float fissure=abs(sin(p.x*.42+.73*f)+cos(p.y*.48-t*.6));',
+    '  col=mix(deep,reef,smoothstep(.1,.35,fissure));',
+    '  col=mix(spark,col,smoothstep(.025,.13,fissure));',
+    '}else if(bed<2.5){',
+    '  float dune=sin(p.x*.42+sin(p.y*.31)*1.8+p.y*.39);',
+    '  col=mix(reef,deep,.48+.34*dune+.075*sin(23.*dune));',
+    '}else if(bed<3.5){',
+    '  vec2 cityGrid=abs(fract(p*.087)-.5);',
+    '  col=mix(deep,reef,hash(floor(p*.087)));',
+    '  col=mix(col,spark,(1.-smoothstep(.003,.025,min(cityGrid.x,cityGrid.y)))*.54);',
+    '}else if(bed<4.5){',
+    '  float c=sin(p.x*.096+sin(p.y*.047)+t*.1)+cos(p.y*.078+.22*f);',
+    '  col=mix(deep,reef,smoothstep(-1.45,1.1,c));',
+    '  col=mix(col,spark,smoothstep(1.12,1.89,c)*.57);',
+    '}else{',
+    '  float arc=abs(fract(length(p*vec2(.3,.09))-.4*t)-.5);',
+    '  col=mix(deep,reef,.24+.12*f)+spark*.48*(1.-smoothstep(.0,.025,arc));',
+    '}',
+    'gl_FragColor=vec4(mix(col,horizon,smoothstep(65.,220.,dist)),1.);}'
   ].join('\n')
 });
 const water=mesh(scene,new T.PlaneGeometry(510,510),seaMaterial,0,-.75,0);water.rotation.x=-PI/2;
+// 自定义海面着色器直接输出屏幕颜色，调色板也按屏幕 RGB 传入。
+function setSea53(bed,reef,deep,horizon,spark){
+  const u=seaMaterial.uniforms;
+  if(bed===undefined){
+    u.bed.value=0;
+    u.reef.value.set(.035,.89,.845);u.deep.value.set(.015,.54,.841);
+    u.horizon.value.set(.68,.91,1);u.spark.value.set(.96,1,1);return;
+  }
+  const rgb=(entry,c)=>entry.value.set((c>>16)/255,((c>>8)&255)/255,(c&255)/255);
+  u.bed.value=bed;
+  rgb(u.reef,reef);rgb(u.deep,deep);rgb(u.horizon,horizon);rgb(u.spark,spark);
+}
 const clouds=group(scene);
 const cloudWhite=new T.MeshBasicMaterial({color:0xfffefa,fog:false}),cloudSoft=new T.MeshBasicMaterial({color:0xddf6ff,fog:false});
 function cloud(x,y,z,s,turn){
@@ -43,6 +78,8 @@ for(let j=0;j<26;j++){
 cloud(-86,21,18,1.22,-1.35);cloud(-64,19,85,1.36,-.6);
 batch(clouds);
 const islands=group(scene), gameCoast=group(scene), menuCoast=group(scene);
+// 赛道仍由 gameCoast 管理。换岛时只隐藏沿岸布景，保留同一套道路切片。
+const bayBackdrop=group(gameCoast);
 function island(p,x,z,r,h){
   const g=group(p,x,-.72,z);
   rock(g,0xffdc95,0,0,0,r,.83,r*.84,1);
@@ -89,7 +126,7 @@ function lighthouse(p){
   cyl(g,tomato,1.66,2.235,-.31,1.381,.77,.23,4).rotation.y=PI/4;
   batch(g);return g;
 }
-const beacon=lighthouse(menuCoast),seaBeacon=lighthouse(gameCoast);
+const beacon=lighthouse(menuCoast),seaBeacon=lighthouse(bayBackdrop);
 seaBeacon.position.set(-25,0,-45);seaBeacon.scale.setScalar(1.5);
 const sailcloth=new Map();
 function sailBoat(p,x,z,s,c){
@@ -108,4 +145,4 @@ yacht.rotation.y=-1.24;
 sailBoat(menuCoast,-38,46,1.12,0xffb51a).rotation.y=-1;
 sailBoat(menuCoast,-39,-4,.89,0x0bbfce).rotation.y=-1;
 const boats=[];
-for(let j=0;j<6;j++)boats.push(sailBoat(gameCoast,-range(14,42),-j*28,range(.7,1.42),pick([tomato,gold,sea])));
+for(let j=0;j<6;j++)boats.push(sailBoat(bayBackdrop,-range(14,42),-j*28,range(.7,1.42),pick([tomato,gold,sea])));

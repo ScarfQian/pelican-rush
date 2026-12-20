@@ -82,9 +82,11 @@ function boardOptions(href) {
   if (['identity', 'rooms', 'profile'].includes(tab)) return {tab, group};
   const period = query.get('period');
   const mode = ['adventure', 'quick'].includes(query.get('mode')) ? query.get('mode') : 'endless';
-  const metric = mode === 'endless' && query.get('metric') === 'time' ? 'time' : 'score';
+  const requested = query.get('metric') || 'score';
+  const allowed = window.PRCloud?.metricLabels || {score: '得分', time: '时间'};
+  const metric = mode === 'endless' && Object.prototype.hasOwnProperty.call(allowed, requested) ? requested : 'score';
   const options = {tab: 'world', group, mode, metric};
-  if (['week', 'season', 'all'].includes(period) || /^\d{4}-(0[1-9]|1[0-2])$/.test(period)) options.period = period;
+  if (['week', 'season', 'all'].includes(period) || (group === 'fair' && mode === 'endless' && /^week:\d{1,6}$/.test(period)) || /^\d{4}-(0[1-9]|1[0-2])$/.test(period)) options.period = period;
   return options;
 }
 
@@ -110,6 +112,19 @@ if (document.body.dataset.prPage === 'board') {
   return;
 }
 
+const islandList = byId('islandList');
+if (islandList) {
+  const buttons = [...islandList.querySelectorAll('button')];
+  const selectIsland = target => {
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(target === button));
+      byId(button.getAttribute('aria-controls')).hidden = target !== button;
+    }
+  };
+  for (const button of buttons) button.onclick = () => selectIsland(button);
+  islandList.hidden = false;
+  selectIsland(buttons[0]);
+}
 const glory = byId('glory');
 if (!glory) return;
 const initial = boardOptions(location.href);
@@ -130,11 +145,11 @@ function selectBoard() {
   for (const button of periods) button.setAttribute('aria-pressed', String(button.dataset.period === period));
   byId('glory-rule').textContent = group === 'growth'
     ? '带上骑手被动和永久强化，挑战更高分。'
-    : '保留外观，关闭骑手被动和永久强化，用基础属性比一场。';
+    : '每周一更换统一航线。保留外观，使用基础属性比一场。';
   byId('glory-scope').textContent = period === 'week'
-    ? '无限进化 · 个人本周最高分，按达成时间从近到远排列'
-    : '无限进化 · 个人历史最高分，按达成时间从近到远排列';
-  world.href = './leaderboard/?tab=world&group=' + group + '&period=week';
+    ? '无限远征 · 个人本周最高分，按达成时间从近到远排列'
+    : '无限远征 · 个人历史最高分，按达成时间从近到远排列';
+  world.href = './leaderboard/?tab=world&group=' + group + '&period=' + period;
   byId('glory-rooms').href = './leaderboard/?tab=rooms&group=' + group;
   byId('glory-identity').href = './leaderboard/?tab=identity&group=' + group;
   byId('board-address').hidden = true;

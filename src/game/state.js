@@ -45,7 +45,7 @@ function grow(dt){
     quick?baseRules.quickPressure*Math.min(1,G.elapsed/60):
       baseRules.adventurePressure*Math.min(1,G.elapsed/135);
   if(!endless)return;
-  if(G.stage!==3)G.roadSeconds+=dt;
+  if(G.stage!==3&&!G.secret)G.roadSeconds+=dt;
   const n=Math.floor(G.elapsed/unitTime);
   if(n<=G.rank)return;
   const levels=Math.floor(n*unitTime/baseRules.autoWeaponSeconds)-Math.floor(G.rank*unitTime/baseRules.autoWeaponSeconds);
@@ -60,31 +60,6 @@ function grow(dt){
   $('rankFlash').innerHTML=icon('lightning')+'第 '+(n+1)+' 阶 · '+(G.level>previous?guns[G.level-1]:'伤害 +'+rankDamage(n)+'%');
   if(previous+levels>baseRules.weaponCap)gain(baseRules.energyAtAutoCap*(previous+levels-baseRules.weaponCap));
   sound('gold');
-}
-function nextVoyage(){
-  // 在一帧的射击结算完成后清场，避免鱼雷、触手或先前的出生位置延续到新赛道。
-  cleanBattle();
-  R.rolls=Math.min(offerRules.rerollCap,R.rolls+offerRules.rerollRewardPerBoss);
-  queueReward('boss',offerRules.perBossDefeated);
-  G.voyages++;
-  eventOff();
-  for(const arr of [hazards,items,missiles]){
-    for(const e of arr)retire(e);
-    arr.length=0;
-  }
-  G.stage=0;G.roadSeconds=0;G.bossWon=false;G.fork=-9999;G.skyStart=-9999;
-  G.rampDue=travel+71;G.forkDue=travel+142;
-  G.spawn=11;G.nextWall=6;G.nextLoot=3;G.eventDue=G.elapsed+8;G.thiefDue=G.elapsed+24;
-  G.inked=G.claw=G.slip=0;G.ifr=2.5;G.shield=baseRules.afterBoss.shield;G.hp=Math.min(G.maxHp,G.hp+baseRules.afterBoss.heal);R.shieldTime=0;
-  G.nitro=Math.min(G.maxNitro,baseRules.afterBoss.nitro+boostOf("tank"));gain(baseRules.afterBoss.addEnergy);G.bossDrop=0;
-  resetBoss();musicNext=0;
-  G.waveIn=1.7;
-  for(const d of [21,45])spawnTarget(d);
-  loot('gem',G.x,10);loot('core',G.x,16);loot('box',G.x,22);
-  warn('击败第 '+G.voyages+' 只章鱼 · 护盾已补满',2.9,false,'trophy');
-  say('第 '+(G.voyages+1)+' 圈 · 阳光海岸',5);
-  sound('finish');
-  rememberRun();
 }
 const timerKeys=['overdrive','rankFx','bumpGuard','dodgeCD','dodge','nitroLock','ifr','slow','slip','claw','inv','mag','special','super','drift','dizzy','inked','notice','ultFlash','skid','saved','tumble','tailwind','boltFlash','stun','slomo','stunt','brake','jolt','skyHint','damage','champ'];
 function initRun(){
@@ -106,7 +81,7 @@ function initRun(){
   for(const arr of [particles,streaks,floaters,rays,fireworks])arr.length=0;
   for(const t of targets){t.active=false;t.pivot.visible=false}
   for(const p of particlePools)p.count=0;
-  resetBoss();stageFx(0);G.alertTime=0;resetContracts();
+  resetBoss();resetJourney53();stageFx(0);G.alertTime=0;resetContracts();
 }
 function pop(msg,color='#fff1a3',y=.48){addText(msg,color,.5,y,.92)}
 function warn(msg,seconds=2,bad=false,symbol='seal-warning'){
@@ -117,7 +92,7 @@ function warn(msg,seconds=2,bad=false,symbol='seal-warning'){
 function gain(n){if(!G.super)G.energy=Math.min(100,G.energy+n*(1+mastery("charge"))*(isRider(7)?1.25:1))}
 function multiplier(){return G.combo>=40?8:G.combo>=20?5:G.combo>=10?3:G.combo>=5?2:1}
 function combo(){
-  G.combo++;G.comboLife=isRider(1)?4.2:3.2;G.longest=Math.max(G.longest,G.combo);
+  G.combo++;G.comboLife=(isRider(1)?4.2:3.2)+relicPower53('lantern');G.longest=Math.max(G.longest,G.combo);
   gain(1.75+Math.min(2,G.combo*.072));
 }
 function points(n,withCombo=false){
@@ -160,7 +135,13 @@ function take(kind){
   if(bayCoinKinds[kind]){
     const n=bayCoinKinds[kind];G.spoils+=n;pop('+'+n+' 金币','#ffe04e',.37);return;
   }
-  if(kind==='fish'){fishCredit();G.fish++;G.caught++;gain(6+boostOf('feast'));points(35);G.nitro=Math.min(G.maxNitro,G.nitro+6);return}
+  if(kind==='fish'){fishCredit();G.fish++;G.caught++;gain(6+boostOf('feast'));points(35);
+    G.nitro=Math.min(G.maxNitro,G.nitro+6+relicPower53('surge'));
+    if(relicPower53('nectar')&&++G.relicFish>=relicPower53('nectar')){
+      G.relicFish=0;G.hp=Math.min(G.maxHp,G.hp+1);pop('翡翠花蜜 · 回复','#82ffbd');
+    }
+    return;
+  }
   if(kind==='box')return take(pick(premium));
   if(kind==='feather'){
     if(G.super){pop('彩虹羽毛 +'+points(300),'#ffe676');return}
@@ -186,6 +167,7 @@ function hurt(amount,msg,force=false){
   if(!amount&&G.bumpGuard)return false;
   if(amount&&G.shield){G.shield=0;R.shieldTime=0;mirrorVolley();G.ifr=1.25;pop('护盾抵挡','#69f5ff');sound('glass');return false}
   if(G.state!=='race')return false;
+  if(relicSave53(amount))return false;
   if(amount>0){R.shieldTime=0;G.wounds+=amount;G.lastWound=msg;G.lastHitTime=G.elapsed}
   G.hp=Math.max(0,G.hp-amount);G.combo=G.comboLife=0;
   if(amount)G.ifr=1.22+boostOf('tough');else G.bumpGuard=.55;
@@ -193,11 +175,12 @@ function hurt(amount,msg,force=false){
   G.slow=(amount?.85:.45)*(1+boostOf('shocks')/100);
   G.damage=amount?.62:.31;G.flash=amount?.6:.34;G.jolt=.39;pop(amount?msg+'  −'+amount+' ♥':msg,amount?'#ff6361':'#ffbf60',.56);sound('bump');
   if(amount)drawHud();
-  if(!G.hp)endGame('体力耗尽');
+  if(!G.hp&&!revive53())endGame('体力耗尽');
   return true;
 }
 function jump(power=0){
   if(G.state!=='race'||G.super||G.saved)return;
+  if(G.flying){G.flightLift=.4;return}
   if(G.air>.03&&!power){
     if(!G.glided&&!G.trick){
       G.glided=G.gliding=true;G.vy=Math.max(G.vy,-.68);sound('wing');
@@ -215,14 +198,21 @@ function jump(power=0){
 }
 function dodge(s){
   if(G.state!=='race'||G.dodgeCD||G.saved)return;
-  G.dodge=.275;G.dodgeCD=dodgeCooldown();G.dodgeDir=s;G.dodgeX=G.x;
+  G.dodge=.275;G.dodgeCD=dodgeCooldown()*(1-relicPower53('edge')/100);G.dodgeDir=s;G.dodgeX=G.x;
   G.slip=G.claw=G.inked=0;G.dodgeFrom=G.x;G.dodgeTo=clamp(G.x+3.18*s,-widthAt(0)+.68,widthAt(0)-.68);
-  let near=hazards.some(h=>h.live&&!h.passed&&h.d>.17&&h.d<1.23+G.v*.32&&abs(h.x-G.x)<h.w+.48&&
-    !['ramp','gap','portal','wave','bird','squid'].includes(h.kind)&&h.height>G.air);
+  const near=hazards.some(h=>{
+    if(!h.live||h.passed||h.d<=.17||h.ice>0)return false;
+    if(h.bolt53||h.kind==='ball'){
+      const top=h.bolt53?boltTypes53[h.bolt53].y+h.height:1.45;
+      return h.duration-h.age<=.32&&abs(h.toX-G.x)<h.w+.48&&G.air<top;
+    }
+    return h.d<1.23+G.v*.32&&abs(h.x-G.x)<h.w+.48&&
+      !['ramp','gap','portal','wave','bird','squid','crownSquid'].includes(h.kind)&&h.height>G.air;
+  });
   const perfect=near&&abs(G.dodgeTo-G.dodgeFrom)>1.7;
   startDash(perfect);
   if(perfect){
-    G.slomo=.55;G.nitro=Math.min(G.maxNitro,G.nitro+36);gain(15);combo();G.perfect++;points(400,true);
+    G.ifr=Math.max(G.ifr,relicPower53('cloak'));G.slomo=.55;G.nitro=Math.min(G.maxNitro,G.nitro+36);gain(15);combo();G.perfect++;points(400,true);
     G.overdrive=Math.max(G.overdrive,baseRules.dodgeBoostSeconds);
     pop('极限闪避 · 双倍反击','#91ffff');sound('gold');
   }else sound('wing');
@@ -233,7 +223,7 @@ function moveRider(dt){
   const throttle=clamp(key('KeyW','ArrowUp')-key('KeyS','ArrowDown')+G.throttle,-1,1);
   if(throttle<-.68&&G.v>7&&!G.brake&&!G.boosting)G.brake=.67;
   G.boosting=(keys.has('ShiftLeft')||keys.has('ShiftRight')||G.touchBoost)&&!G.nitroLock&&G.nitro>0&&!G.claw;
-  G.nitro=clamp(G.nitro+dt*(G.boosting?-31:9.5+G.pressure*4.5+boostOf('hub')),0,G.maxNitro);
+  G.nitro=clamp(G.nitro+dt*(G.boosting?-31:9.5+G.pressure*4.5+(endless&&G.variant===1?3:0)+boostOf('hub')),0,G.maxNitro);
   if(!G.nitro)G.nitroLock=1.54;
   const targetV=G.saved?4.5:G.claw?2:G.slow?4.1:G.boosting?17.8+boostOf('turbo'):G.super?14:8.1+3.34*G.pressure+throttle*4.04+(G.tailwind?3.3:0);
   G.v=approach(G.v,targetV,throttle<0?5*(1+boostOf('brake')/100):3.76*(1+boostOf('pedal')/100),dt);
@@ -248,7 +238,8 @@ function moveRider(dt){
     G.x=G.lockedLane*clamp(G.x*G.lockedLane,forkWidth+.35,limit);
   }else G.lockedLane=0;
   G.lean=approach(G.lean,clamp((G.x-before)/Math.max(.001,dt),-10,10),10,dt);
-  if(G.saved>0){
+  if(G.flying)flight53(dt,throttle);
+  else if(G.saved>0){
     const rescue=1-G.saved/1.2;
     G.air=rescue<.36?-.92*sin(PI*rescue/.36):1.46*sin(PI*(rescue-.36)/.64);
     G.vy=0;
@@ -265,11 +256,12 @@ function moveRider(dt){
         pop(G.trick?'空翻落地！':'完美落地！','#ffea66',.38);sound('gold');
       }
       if(G.trick){
-        G.flips++;burst(G.x,.19,0,6.33,0x6ffbff);blast(new V(G.x,.56,0),6.33,5);
+        G.flips++;if(relicPower53('totem'))forwardPulse(relicPower53('totem'),350,0x88ff62,false);burst(G.x,.19,0,6.33,0x6ffbff);blast(new V(G.x,.56,0),6.33,5);
       }
       G.air=G.vy=0;G.gliding=G.trick=G.glided=false;G.land=.18;
     }
   }
+  if(endless&&!G.secret&&G.stage!==3)hazardRide53(dt);
   G.land=Math.max(0,G.land-dt);
-  if(G.charging)G.charge=Math.min(1,G.charge+dt*G.cadence*(1+boostOf('chargeSpeed')/100)/.94);
+  if(G.charging)G.charge=Math.min(1,G.charge+dt*G.cadence*(1+boostOf('chargeSpeed')/100)*(1+relicPower53('blast')/100)/.94);
 }

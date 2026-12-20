@@ -1,0 +1,64 @@
+<section class="atlas53 wrap" aria-labelledby="islandHeading">
+  <div class="islandIntro">
+    <div><span class="eyebrow">FIELD GUIDE &nbsp; / &nbsp; 01 — 08</span><h2 id="islandHeading">下一圈，去哪座岛？</h2></div>
+    <p>在冰原上刹车漂移，在火山里找降温带。成长组每圈结束后可以选路，公平组每周一换航线。走完七座岛，就飞往天空之城。</p>
+  </div>
+  <div id="islandList" aria-label="选择一座岛查看攻略" role="group" hidden>
+  {% for island in site.data.islands %}
+    <button type="button" data-island="{{ island.id }}" aria-controls="atlas-{{ island.id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><small>0{{ forloop.index }}</small> {{ island.name }}</button>
+  {% endfor %}
+  </div>
+  <div class="islandPages" aria-live="polite">
+  {% for island in site.data.islands %}
+    <article id="atlas-{{ island.id }}" class="islandCard" style="--sky:{{ island.shade }};--glow:{{ island.tint }}">
+      <div class="islandArt">
+        <span>0{{ forloop.index }} / 08 &nbsp; · &nbsp; {{ island.slug | upcase }}</span>
+        <h3>{{ island.name }}</h3>
+        <p>{{ island.stages | join: "　›　" }}</p>
+        <svg viewBox="0 0 400 146" aria-hidden="true" focusable="false">
+          <circle cx="304" cy="66" r="55" fill="#ffed95"/>
+          <path d="M0 118Q74 32 150 102T290 95L383 46L400 58V146H0" fill="currentColor" opacity=".55"/>
+          <g fill="#122f52">
+          {% case island.slug %}
+            {% when 'bay' %}
+              <path d="M74 120L86 38H114L126 120M80 37V31H120V37M82 16L100 2L118 16M86 16H114V31H86M220 114L248 78V114M252 114V68L280 114M207 118H287L273 130H220"/>
+              <path fill="#ff7049" d="M83 57H117L120 75H80M78 94H122L125 110H75"/><path fill="#fff6a0" d="M91 20H109V28H91Z"/>
+            {% when 'jungle' %}
+              <path d="M0 63H60V52H85V42H129L186 72H209V101L272 104V146H0M260 131L274 64Q224 83 221 62Q252 38 272 54Q241 33 265 17Q284 23 284 50Q325 25 342 53Q316 51 293 64Q328 63 322 92L286 69L280 131"/>
+              <path fill="#9fefd9" d="M60 64H103L118 126H51M116 60H124L155 123H137"/>
+            {% when 'ice' %}
+              <path fill="#d1faff" d="M0 116L78 50L92 70L148 4L231 99L259 65L282 86L333 42L400 113V146H0"/>
+              <path d="M18 132L98 84L122 101L149 24L174 74L168 65L142 129L223 102L260 78L248 112L330 57L312 125L401 88V146H0"/>
+            {% when 'lava' %}
+              <path d="M0 133L60 106L134 35H193L270 108L337 77L400 116V146H0"/>
+              <path fill="#ff9962" d="M134 35H193L214 55L192 49L209 91L172 49L171 67L126 125L148 69L153 46L103 77M147 24L125 2L157 14L168 3L171 21L198 8L180 28"/>
+            {% when 'sand' %}
+              <path d="M0 134L113 19L211 134M155 134L234 52L315 134M313 128L316 81L323 73L330 81L334 128M347 129V99H372V129"/>
+              <path fill="#ffcd71" d="M113 19L130 112L206 127M234 52L237 101L294 121"/>
+            {% when 'neon' %}
+              <path d="M0 130V84H33V42H74V105H92V61H116V85H144V28L160 9L175 28V73H194V35H224V91H260V56H296V102H324V82H357V45H400V146H0"/>
+              <path d="M40 56H65M40 66H65M158 32V103M205 53V69M268 65H288M268 78H288M370 64V113" fill="none" stroke="#79ffee" stroke-width="5"/>
+            {% when 'ghost' %}
+              <path d="M50 89Q162 115 282 78L250 127H94M85 77L137 22V87M144 87V18Q190 43 203 76M213 79V34L259 69M135 9H143V109H135M207 27H214V93H207M143 10L176 14L143 23M314 117L324 51H338L348 117M318 48L331 34L344 48"/>
+              <path fill="#89fbd5" d="M109 105H123V111H109M156 105H170V111H156M203 105H217V111H203"/>
+            {% when 'sky' %}
+              <path d="M66 75H251L213 106H177L163 128L146 107L101 100M102 75V49L119 34L137 49V75M153 75V24L166 4L179 24V75M193 75V46L207 29L221 46V75M274 73L336 34L314 64L342 59L304 82L290 108Z"/>
+              <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M34 55H90M238 26H302M235 108H303"/>
+          {% endcase %}
+          <path d="M0 111Q43 97 100 117T210 122T310 121T400 107V146H0" />
+          </g>
+          <path d="M0 125Q78 113 135 133T287 134T400 128V146H0" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="islandInfo">
+        <span class="eyebrow">首领战 &nbsp; / &nbsp; {{ island.risk }} 星航线</span>
+        <h3>{{ island.boss.name }}</h3>
+        <p>{{ island.boss.weakness }}</p>
+        <dl><dt>赛道</dt><dd>{{ island.advice }}</dd><dt>精英</dt><dd>{{ island.foes[4] }}、{{ island.foes[5] }}</dd>
+        <dt>变体</dt><dd>{{ island.variants | join: "、" }}</dd></dl>
+        <a class="link" href="./design.html">隐藏航线和遗物指南 →</a>
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</section>

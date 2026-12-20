@@ -1,17 +1,27 @@
 # 鹈鹕飞骑 · Pelican Rush
 
-[**立即开玩 V5.2**](https://scarfqian.github.io/pelican-rush/play/)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[V5.1 旧版](https://scarfqian.github.io/pelican-rush/v5.1/)　·　[V5.1 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
+[**立即开玩 V5.3**](https://scarfqian.github.io/pelican-rush/play/)　·　[在线排行榜](https://scarfqian.github.io/pelican-rush/leaderboard/)　·　[V5.2 潮汐试炼](https://scarfqian.github.io/pelican-rush/v5.2/)　·　[V5.2 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.2/)　·　[V5.1 旧版](https://scarfqian.github.io/pelican-rush/v5.1/)　·　[V5.1 榜](https://scarfqian.github.io/pelican-rush/leaderboard-v5.1/)　·　[原版 V5](https://scarfqian.github.io/pelican-rush/v5/)　·　[游戏首页与操作指南](https://scarfqian.github.io/pelican-rush/)　·　[原版 V4](https://scarfqian.github.io/pelican-rush/v4/)　·　[下载离线版](https://github.com/ScarfQian/pelican-rush/releases/latest)　·　[提交反馈](https://github.com/ScarfQian/pelican-rush/issues/new)
 
-一只戴头盔的鹈鹕，一辆自行车，一门水炮。沿着海滨公路自动骑行，打靶连击，跳过巨浪，闪开蟹群，最后迎战机械章鱼。可以贴着车把瞄准，也可以切到车后看路。
+一只戴头盔的鹈鹕，一辆自行车，一门水炮。从阳光海湾出发，穿过雨林峡谷和霓虹立交，躲开冰墙、追踪弹与落雷，最后在云层上迎战雷霆凤凰。可以贴着车把瞄准，也可以切到车后看路。
 
 [![鹈鹕骑着装有水炮的自行车经过灯塔](docs/media/hero.jpg)](https://scarfqian.github.io/pelican-rush/play/)
+
+## V5.3.0 群岛远征
+
+- **每一圈换一座岛**　八座岛，24 个赛段，16 个变体。成长组可选下一站，公平组每周更换统一航线。前七座不重复，第八座迎来天空决战。
+- **因地制宜**　在极地冰原刹车漂移，在熔岩火山穿过水幕降温，在幽灵海域借灯塔看清真身。共有 40 种事件、48 种怪物、8 位主线首领。凤凰涅槃后用 W / S 或上下推动摇杆升降。
+- **隐藏航线与遗物**　黄金宝藏岛、深海遗迹、镜像世界和时空裂缝提供额外收获。另有 3 位隐藏首领。每次战胜首领可从三件遗物里挑一件，24 件遗物最多携带 8 件，可强化至 3 级。
+- **远征大厅**　查看 3D 图鉴、击破次数、无伤记录和最快时间。每位主线首领对应一套限定装扮，分别无伤击败八位可再获黄金传说鹈鹕。
+- **独立新榜**　得分、生存、圈数、首领击破、无伤和单首领极速六类排名。V5.3 使用独立的骑手证，首次参加需登记昵称。请分别保管各版本恢复码，旧码仍在原版使用。
+
+[航线与首领攻略](https://scarfqian.github.io/pelican-rush/design.html)　·　[下载 V5.3.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.3.0)　·　[反馈排期](https://github.com/ScarfQian/pelican-rush/milestone/8)
 
 ## V5.2.0 潮汐试炼
 
 - **海湾委托**　每段公路有一个目标。完成后左转补血或拿盾，右转获得 5 秒双倍伤害。委托和精英都会在结算时增加金币与经验。
 - **精英与首领**　金冠乌贼锁道双发，金甲蟹蓄力突进。极限闪避后抓紧反击。首领破甲后，集中攻击双眼可以打断怒潮。
 - **成长**　水炮升级需要 1、2、3、4 枚核心，满级后每 3 枚触发一次超载。无限升阶的伤害分段增加，低血量时选卡更偏向防护。每项永久强化从 40 金币起，升满 800 金币。
-- **独立排名**　旧版和新版沿用同一骑手编号。世界榜、好友房、赛季名次与待补交对局按版本分开。[下载 V5.2.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.2.0)
+- **独立排名**　V5.1 和 V5.2 沿用同一骑手编号。世界榜、好友房、赛季名次与待补交对局按版本分开。[下载 V5.2.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.2.0)
 
 ## V5.1.0 海湾荣耀引入的战斗与联赛
 
@@ -30,15 +40,15 @@
 
 - **成长组与公平挑战**　三个赛程均可切换。成长组启用永久强化和骑手被动，公平组保留外观与局内技能。两个组别分开记录成绩。
 - **3 条强化线**　训练场、车库、水炮工坊各有 8 项强化，每项最高 5 级。
-- **收藏**　8 位骑手、10 款骑手皮肤、8 款自行车涂装、6 款水炮外观，均含默认款。
+- **收藏**　8 位骑手、19 款骑手皮肤（含 9 套远征限定）、8 款自行车涂装、6 款水炮外观，均含默认款。
 - **骑手档案**　100 级经验与 12 枚成就勋章。有效对局自动结算，主动返航需骑满 10 秒。刷新或关闭页面会放弃未完成的对局。
-- **本地存档**　V5.2 首次打开会复制同站点本机的 V5 / V5.1 养成。旧版和新版随后独立保存，本机纪录分开。换设备前从海湾基地导出 JSON。导入会替换 V5.2 进度，导入旧备份时新版两组本机成绩清零。
+- **本地存档**　V5.3 首次打开会优先继承同站点本机的 V5.2 养成，也兼容 V5 / V5.1。旧版和新版随后独立保存，本机纪录分开。换设备前从海湾基地导出 JSON。导入会替换 V5.3 进度，导入旧备份时新版两组本机成绩、远征记录和限定装扮重置。
 
 [全部玩法与数值](https://scarfqian.github.io/pelican-rush/design.html)　·　[下载 V5.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v5.0.0)　·　[下载 V4.0.0](https://github.com/ScarfQian/pelican-rush/releases/tag/v4.0.0)
 
 ## 三种赛程
 
-- **无限模式**　开局、每生存 30 秒、每次击败首领都可以三选一。12 种技能，每局携带 6 种，重复叠到 5 级。两项未配对的搭档各到 2 级自动进化，每局最多 3 对。过圈保留，新局重置。
+- **无限远征**　开局、每生存 30 秒、每次击败首领都可以三选一。12 种技能，每局携带 6 种，重复叠到 5 级。两项未配对的搭档各到 2 级自动进化，每局最多 3 对。过圈保留，新局重置。
 - **海湾冒险**　初始 180 秒，冲过三段公路，先击破机械章鱼的四处关节，再集中火力打双眼。
 - **限时挑战**　初始 60 秒，瞄准金靶、保持连击，争取打破自己的最高分。
 
@@ -64,11 +74,13 @@
 | [更新计划](docs/roadmap.md) | 目标日期、阶段任务与验收条件 | [阅读](https://scarfqian.github.io/pelican-rush/roadmap.html) |
 | [游戏设计](docs/design.md) | 怪物攻击、排名、养成与技能进化 | [阅读](https://scarfqian.github.io/pelican-rush/design.html) |
 
-[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。[V5.2 跟进事项](https://github.com/ScarfQian/pelican-rush/issues/8)记录委托、升级节奏与精英战的反馈计划。本次没有运行游戏测试，兼容性和数值平衡仍待反馈。
+[里程碑](https://github.com/ScarfQian/pelican-rush/milestones)和[议题](https://github.com/ScarfQian/pelican-rush/issues)记录实际进度。V5.3 按照[航线与首领](https://github.com/ScarfQian/pelican-rush/issues/9)和[远征记录与排行](https://github.com/ScarfQian/pelican-rush/issues/10)分别跟进。[V5.2 跟进事项](https://github.com/ScarfQian/pelican-rush/issues/8)记录委托、升级节奏与精英战的反馈计划。本次没有运行游戏测试，兼容性和数值平衡仍待反馈。
 
 ## 维护游戏
 
-[海湾委托](src/game/contracts.js)控制赛段目标和补给选择。[敌人波次](config/encounters.json)控制出现时机、耐久和得分，[敌人行为](src/combat/encounters.js)与原有碰撞、武器和伤害机制共用。[在线模块](src/online/)由游戏、首页与[独立榜单](docs/leaderboard/index.html)共用。云端代码需要[单独发布](server/README.md)。
+[航线与周目](src/expedition/)使用[八岛配置](config/maps/)和[远征规则](config/expedition.json)。[场景和突发事件](src/maps/)、[怪物](src/monsters/)、[首领](src/bosses/)和[遗物](src/roguelike/relics.js)分别维护。地图编号、首领顺序、怪物和遗物顺序涉及既有存档与线上排名，新增条目时注意迁移。
+
+[赛段委托](src/game/contracts.js)控制赛段目标和补给选择。[敌人波次](config/encounters.json)控制出现时机、耐久和得分，[敌人行为](src/combat/encounters.js)与原有碰撞、武器和伤害机制共用。[在线模块](src/online/)由游戏、首页与[独立榜单](docs/leaderboard/index.html)共用。云端代码需要[单独发布](server/README.md)。
 
 [养成配置](config/bay.json) 管理金币、经验、升级、商店与勋章。[基地模块](src/bay/) 负责结算、存档和交互，[3D 试装](src/render/garage.js) 负责两种视角的外观同步。商店索引写入存档，扩充时在末尾追加，调整顺序需同步迁移。
 
@@ -81,7 +93,7 @@ python3 tools/build.py --check-config
 python3 tools/build.py --web
 ```
 
-第二条命令会核对配置，更新官网排行榜资源，并重新生成 [docs/play/index.html](docs/play/index.html)，这是在线游戏和单文件下载共用的产物。提交时将它和修改过的源码、配置一起提交。需要单独保留一个候选包时，执行 `python3 tools/build.py --name Pelican-Rush-preview.html`，输出到本机 `releases/V5.2/`，同名文件不会覆盖。发行时可用 `python3 tools/build.py --publish-files --name Pelican-Rush-v5.2.0.html` 同时写出网站和离线包。[V5.1](docs/v5.1/index.html)、[V5.1 榜](docs/leaderboard-v5.1/)、[V5](docs/v5/index.html) 和 [V4](docs/v4/index.html) 固定保留，不随新版打包更新。
+第二条命令会核对配置，更新官网排行榜资源，并重新生成 [docs/play/index.html](docs/play/index.html)，这是在线游戏和单文件下载共用的产物。提交时将它和修改过的源码、配置一起提交。需要单独保留一个候选包时，执行 `python3 tools/build.py --name Pelican-Rush-preview.html`，输出到本机 `releases/V5.3/`，同名文件不会覆盖。发行时可用 `python3 tools/build.py --publish-files --name Pelican-Rush-v5.3.0.html` 同时写出网站、航线手册数据和离线包。[V5.2](docs/v5.2/index.html)、[V5.2 榜](docs/leaderboard-v5.2/)、[V5.1](docs/v5.1/index.html)、[V5.1 榜](docs/leaderboard-v5.1/)、[V5](docs/v5/index.html) 和 [V4](docs/v4/index.html) 固定保留，不随新版打包更新。
 
 ## 维护网站与发行
 

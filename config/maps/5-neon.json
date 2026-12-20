@@ -1,0 +1,21 @@
+{
+  "id": 5,
+  "slug": "neon",
+  "name": "霓虹都市",
+  "stages": [
+    "霓虹街区",
+    "高速立交",
+    "能源核心"
+  ],
+  "variants": [
+    "熄灯城区",
+    "超频电网"
+  ],
+  "risk": 4,
+  "advice": "提高车速充能，拦截导弹",
+  "icon": "lightning",
+  "shade": "#5623ac",
+  "tint": "#ff80cc",
+  "coins": 25,
+  "heal": 0
+}

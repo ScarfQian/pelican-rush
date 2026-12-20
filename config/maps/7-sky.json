@@ -1,0 +1,21 @@
+{
+  "id": 7,
+  "slug": "sky",
+  "name": "天空之城",
+  "stages": [
+    "云端公路",
+    "雷暴空域",
+    "天空神殿"
+  ],
+  "variants": [
+    "风暴之眼",
+    "日蚀云巅"
+  ],
+  "risk": 5,
+  "advice": "滑翔避雷，迎战涅槃凤凰",
+  "icon": "feather",
+  "shade": "#3760a5",
+  "tint": "#ffe288",
+  "coins": 30,
+  "heal": 0
+}

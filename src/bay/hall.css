@@ -1,0 +1,184 @@
+/* 海图、图鉴与限定衣橱共用基地的纸色和深蓝轮廓。 */
+.portAtlas,.hallStats{
+  color:white;border:2px solid var(--ink);border-radius:18px;
+  background:radial-gradient(circle at 84% 110%,#2dc4d344 0 20%,transparent 20.4% 27%,#2dc4d32e 27.4% 28%,transparent 28.4%),
+    linear-gradient(115deg,#103759,#006b80);box-shadow:0 3px #08233f;
+}
+.portAtlas{width:100%;margin:0 0 .94em;padding:.84em 1.08em;gap:.8em;text-align:left;white-space:normal;justify-content:flex-start}
+.portAtlas>.ico:first-child{font-size:1.85em;color:#86fff0}
+.portAtlas>.ico:last-child{margin-left:auto;color:var(--yellow);font-size:1.28em}
+.portAtlas span{font-size:1.15em}
+.portAtlas small{display:block;font-size:.78em;margin-top:.22em;color:#c3ffff}
+.bayHall{--lagoon:#006678;--muted:#426277;--line:#bbd8df;line-height:1.4;container-type:inline-size}
+.bayHall button{min-width:0}
+.bayHall button:focus-visible,.portAtlas:focus-visible,.portTrack:focus-visible{outline:3px solid #087f96;outline-offset:2px}
+.bayHall .portRules button:focus-visible{outline-color:#4af7ff;outline-offset:-2px}
+.bayHall h4{font-size:1.04em;margin:1.14em 0 .58em}
+.bayHall p{margin:.36em 0 0;font-weight:660;font-size:.95em;line-height:1.55}
+.bayHall small{font-size:.88em}
+.bayHall .portTip{margin-top:1em}
+.bayHall>.portRules{margin:0 0 .92em}
+.bayHall>.portRules button{padding:.76em .3em}
+.hallStats{padding:.93em 1.1em 1.02em}
+.hallStats>.bayFlex{padding-bottom:.62em;border-bottom:1px dashed #98e6ed70}
+.hallStats>.bayFlex strong{color:#ffe275;font-size:1.07em}
+.hallStats>div+div,.hallFigures{display:flex;align-items:stretch;margin-top:.8em;font-variant-numeric:tabular-nums}
+.hallStats>div+div>div,.hallFigures>div{flex:1;text-align:center;min-width:0}
+.hallStats>div+div>div+div{border-left:1px solid #9cdbeb55}
+.hallStats small,.hallFigures small{display:block}
+.hallStats small{color:#bef9ff}
+.hallStats b{font:400 1.52em/1.2 var(--round)}
+.hallStart{display:flex;align-items:center;justify-content:space-between;gap:.7em;margin:1.15em 0 1em}
+.hallStart p{margin-top:.12em;font-size:.89em;color:var(--muted)}
+.hallStart button{flex:none;border:2px solid var(--line);border-radius:2em;font-size:.91em;gap:.36em;min-height:2.6em;padding:.48em .77em;background:#e2eef3;color:#395366}
+.hallStart button::before{content:"";width:.7em;height:.7em;border-radius:50%;background:#7a9eac}
+.hallStart button[aria-checked=true]{border-color:#078391;background:#d1fcf2;color:#005762}
+.hallStart button[aria-checked=true]::before{background:#008b78}
+.hallStart button:disabled{opacity:1;border-style:dashed;color:#5a7583;background:#f3f5ee}
+.hallStart button:disabled::before{display:none}
+.hallIslands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.58em .48em}
+.hallIslands button{
+  flex-direction:column;gap:.27em;padding:.6em .12em .5em;
+  border:2px solid var(--line);border-radius:15px;background:white;box-shadow:0 2px #d6e6e8;
+}
+.hallIslands i,.hallGrid i{border-radius:50%;display:grid;place-items:center;flex:none}
+.hallIslands i{
+  width:2.55em;aspect-ratio:1;background:var(--island);color:#fff;box-shadow:inset 0 -3px #071c413d;
+  outline:2px solid var(--reef);outline-offset:-1px;margin-bottom:.18em;
+}
+.hallIslands i .ico{font-size:1.32em;filter:drop-shadow(0 1px 1px #00214e4f)}
+.hallIslands b{font-size:.95em}
+.hallIslands small{color:var(--muted);font-size:.8em}
+.hallIslands .charted{border-color:var(--island)}
+.hallIslands .charted small{color:var(--lagoon)}
+.hallIslands [aria-pressed=true]{
+  border-color:var(--ink);background:linear-gradient(155deg,var(--island),var(--ink));
+  color:white;box-shadow:0 3px var(--ink);
+}
+.hallIslands [aria-pressed=true] small{color:#fff}
+.hallIslands [aria-pressed=true] i{background:var(--reef);color:var(--ink);outline-color:white}
+.hallRegion,.hallSpecimen{
+  border:2px solid var(--line);border-radius:18px;background:#fff;overflow-wrap:anywhere;
+  padding:1em 1.1em;box-shadow:0 3px #dbecef;
+}
+.hallRegion{margin-top:1em;padding-top:0;scroll-margin-block:1em}
+.hallRegion>.bayFlex{
+  margin:0 -1.1em .8em;padding:.76em 1.1em;color:white;gap:.54em;
+  background:linear-gradient(115deg,var(--island),var(--ink));
+}
+.hallRegion strong{font-size:1.2em}
+.hallRegion small{color:var(--yellow);letter-spacing:.14em}
+.hallStages{display:flex;gap:.36em;flex-wrap:wrap;margin-bottom:.68em}
+.hallStages span{padding:.3em .48em;border-radius:.52em;color:#103759;background:#e0f4f9;font-size:.88em}
+.hallRegion p{color:#37586a}
+.hallRegion p b{color:var(--ink)}
+.hallEvents{margin-top:.76em;border-block:1px dashed var(--line);font-size:.93em}
+.hallEvents summary{padding:.66em 0;cursor:pointer;color:var(--lagoon)}
+.hallEvents summary:focus-visible{outline:2px solid #007381;outline-offset:1px}
+.hallEvents>div{display:flex;gap:.51em;align-items:baseline;color:#37586a;font-weight:640;margin-bottom:.64em}
+.hallEvents b{color:var(--ink)}
+.hallEvents small{padding:.09em .48em;border-radius:.48em;background:#ffdeda;color:#943224;font-weight:800;flex:none}
+.hallEvents [data-event=trial] small{background:#fff0b1;color:#72430c}
+.hallEvents [data-event=reward] small{background:#cbf8ee;color:#006156}
+.hallPassages{display:grid;gap:.5em}
+.hallPassages>div,.hallPassages button{
+  justify-content:flex-start;display:flex;align-items:center;background:#f0f6fb;border:1px solid var(--line);
+  border-radius:14px;gap:.66em;text-align:left;white-space:normal;line-height:1.35;padding:.7em .82em;
+}
+.hallPassages>div{background:#fff4cf;border-color:#efd083}
+.hallPassages>div .ico{color:#a7620a}
+.hallPassages button>.ico:first-child{color:#6551c0}
+.hallPassages .ico:last-child{margin-left:auto;color:var(--lagoon)}
+.hallPassages small{display:block;color:var(--muted);margin-top:.22em;font-weight:650}
+
+/* 先看当前展品的战斗提示和纪录，再从下方选择下一件。 */
+.hallSwitcher,.hallLinks{display:flex;align-items:center;gap:.48em}
+.hallSwitcher{justify-content:space-between;margin-bottom:.81em}
+.hallSwitcher strong{font-size:1.1em}
+.hallSwitcher button,.hallLinks button,.hallRelicGroup>.bayFlex button{
+  border-radius:2em;background:#e3f5f7;color:#005b70;border:1px solid #9bcfd6;
+  font-size:.92em;min-height:2.68em;padding:.42em .88em;gap:.35em;line-height:1.32;white-space:normal;
+}
+.hallLinks{flex-wrap:wrap;margin-top:.87em}
+.hallLinks button{flex:1 1 auto}
+.hallLinks [data-hall=fitting],.hallLinks [data-hall=skins]{background:#ffed98;color:#5a3b0f;border-color:#deb252}
+.hallSpecimen{background:linear-gradient(160deg,#e2f8fa,white 64%)}
+.hallSpecimen>small{color:var(--lagoon);display:block}
+.hallSpecimen>small:last-child{color:var(--muted);margin-top:.79em;font-weight:660}
+.hallSpecimen h3{display:flex;align-items:center;gap:.42em;margin:.18em 0 .42em;font-size:1.36em;line-height:1.27}
+.hallSpecimen p b{display:inline-block;margin-right:.68em;color:var(--lagoon);font-weight:900}
+.hallSpecimen .bayMeter{height:.58em}
+.hallFigures{background:#eef8fe;border:1px solid #c2dee5;border-radius:13px;padding:.58em .28em;margin:.7em 0}
+.hallFigures small{color:var(--muted);font-weight:720}
+.hallFigures>div+div{border-left:1px solid var(--line)}
+.hallFigures>div:last-child:nth-child(3){flex:1.6}
+.hallFigures b{display:block;color:var(--ink);font-size:1.18em;line-height:1.42}
+.hallGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.57em}
+.hallSpecimen+.hallGrid{margin-top:1em}
+.hallGrid button{
+  text-align:left;justify-content:flex-start;white-space:normal;overflow-wrap:anywhere;line-height:1.3;
+  padding:.68em .77em;gap:.58em;min-height:3.5em;border:2px solid var(--line);
+  border-radius:14px;background:white;box-shadow:0 2px #dcebf1;
+}
+.hallGrid button>span{min-width:0}
+.hallGrid button>.ico{color:#017582;font-size:1.21em}
+.hallGrid button>.ico:has(use[href="#ic-trophy"]){color:#b76b07}
+.hallGrid small{display:block;color:var(--muted);font-size:.83em;font-weight:700;margin-top:.21em}
+.hallGrid i{width:2.36em;aspect-ratio:1;border:2px solid var(--ink);background:linear-gradient(135deg,var(--paint) 57%,var(--trim) 57%);box-shadow:inset 0 -3px #18243538}
+.hallGrid button[aria-pressed=true]{border-color:#007381;color:#004d60;background:#d5faf4;box-shadow:0 2px #007381}
+.hallGrid button[aria-pressed=true] small{color:#225c62}
+.bayHall [data-tier="传说"]{--rarity:#995008;--tint:#fff1c5}
+.bayHall [data-tier="史诗"]{--rarity:#6336a5;--tint:#f2eaff}
+.bayHall [data-tier="稀有"]{--rarity:#136597;--tint:#ddf5ff}
+.hallSpecimen[data-tier]{background:linear-gradient(155deg,var(--tint),white 83%)}
+.hallSpecimen[data-tier]>small:first-child,.hallSpecimen h3 .ico{color:var(--rarity)}
+.hallRelicGroup{margin-top:1em}
+.hallRelicGroup>.bayFlex{border-left:.34em solid var(--island);padding-left:.59em;margin-bottom:.45em}
+.hallRelicGroup>.bayFlex button{color:var(--lagoon);background:transparent;border:0;font-size:.88em;min-height:2.24em;padding-right:.28em}
+.hallRelicGroup .hallGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hallRelicGroup .hallGrid button{padding:.7em .28em;justify-content:center;text-align:center;font-size:.95em}
+.hallGrid [data-tier] .ico{margin:0 auto .31em;font-size:1.4em;color:var(--rarity)}
+.hallGrid [data-tier] small{color:var(--rarity)}
+
+/* 实际可用宽度取决于展台是并排还是上下排列。 */
+@container (min-width:520px){
+  .hallGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hallGrid button{padding-inline:.62em}
+  .hallIslands button{padding-block:.83em}
+}
+@container (max-width:360px){
+  .hallStats,.hallSpecimen{padding:.76em .72em}
+  .hallStats>div+div{margin-inline:-.42em}
+  .hallStats small{font-size:.81em}
+  .hallStats b{font-size:1.36em}
+  .hallStart{gap:.49em}
+  .hallStart button{padding-inline:.63em}
+  .hallGrid button{gap:.39em;padding:.64em .45em;font-size:.94em}
+  .hallGrid i{width:1.97em}
+  .hallGrid button>.ico{font-size:1.05em}
+  .hallLinks button,.hallSwitcher button{font-size:.9em;padding-inline:.65em}
+  .hallRegion{padding-inline:.72em}
+  .hallRegion>.bayFlex{margin-inline:-.72em;padding-inline:.72em}
+  .hallStages span{font-size:.83em;padding-inline:.37em}
+  .hallIslands{gap:.51em .29em}
+  .hallIslands b,.hallRelicGroup .hallGrid button{font-size:.88em}
+  .hallIslands i{width:2.28em}
+  .hallFigures b{font-size:1.07em}
+}
+@container (max-width:260px){
+  .hallIslands{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hallGrid,.hallRelicGroup .hallGrid{grid-template-columns:minmax(0,1fr)}
+  .hallStats>div+div{display:grid;grid-template-columns:1fr 1fr;row-gap:.4em}
+  .hallStats>div+div>div:nth-child(3){border-left:0}
+  .hallSwitcher button .ico{display:none}
+  .hallStart{align-items:flex-start;flex-direction:column}
+  .hallLinks button{flex-basis:100%}
+  .hallRelicGroup .hallGrid .ico{display:inline-block;margin:0 .3em 0 0;vertical-align:middle}
+}
+@media (min-height:630px) and (min-aspect-ratio:1/1),(min-height:870px) and (max-aspect-ratio:999/1000){
+  .bayHall>.portRules{position:sticky;top:0;z-index:1;box-shadow:0 3px 0 var(--paper)}
+  .bayHall button,.hallRegion{scroll-margin-top:4em}
+}
+@media (prefers-reduced-motion:reduce){
+  .portAtlas,.bayHall button,#lookRibbon button{transition:none}
+}

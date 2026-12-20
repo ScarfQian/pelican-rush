@@ -28,7 +28,7 @@
 #exitPort{color:var(--ink);background:var(--paper);border-radius:50%;width:2.6em;aspect-ratio:1}
 #exitPort .ico{font-size:1.35em}
 #portNav{background:var(--ink);padding:0 1.1em .85em;gap:.2em}
-#portNav button{flex:1;color:#cef4ff;padding:.76em .42em;border-radius:25px;font-size:.97em}
+#portNav button{flex:1;color:#cef4ff;padding:.76em .32em;border-radius:25px;font-size:.97em;gap:.35em}
 #portBody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;padding:1em 1.35em 1.35em;outline:none}
 #portBody *{touch-action:pan-y}
 #portBody button:hover{transform:translateY(-1px)}
@@ -42,11 +42,15 @@
 #showroom{position:absolute;inset:0 0 0 47.5%}
 #swivel{position:absolute;inset:0;touch-action:none;cursor:grab}
 #swivel:active{cursor:grabbing}
-#viewTools,#lookLabel{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#viewTools,#lookRibbon{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
 #viewTools{bottom:5%;font-size:1.07em;background:#102e4cf5}
 #viewTools button:not(#garageCam){background:#fffdf1;color:var(--ink);font-size:1.28em;padding:.35em .62em}
-#lookLabel{top:4.8%;gap:.6em;padding:.55em 1.11em;background:var(--ink);color:white;border-radius:32px;font-size:1.18em;pointer-events:none;box-shadow:0 3px #071b36}
+#lookRibbon{top:4.8%;display:flex;align-items:center;justify-content:center;gap:.48em;font-size:1.18em;pointer-events:none;width:max-content;max-width:96%}
+#lookLabel{gap:.6em;padding:.55em 1.11em;background:var(--ink);color:white;border-radius:32px;box-shadow:0 3px #071b36;line-height:1.2;white-space:normal;text-align:center}
 #lookLabel span{color:#ffde47}
+#lookRibbon button{pointer-events:auto;flex:none;width:max(2.45em,34px);aspect-ratio:1;color:var(--ink);border:2px solid var(--ink);border-radius:50%;background:var(--paper);box-shadow:0 3px var(--deep)}
+#lookRibbon button:hover{background:var(--yellow)}
+#lookLabel span,.baySwatch i{flex:none}
 .bayIntro{padding:1.15em 1.28em;background:linear-gradient(115deg,#caf8f2,#bfeeff);border:2px solid #89dbe1;border-radius:18px}
 .bayIntro h3,.bayIntro p,.bayOffer p{margin:.23em 0}
 .bayIntro h3{font-size:1.65em}
@@ -83,6 +87,18 @@
 .bayOffer{background:#dff7fb;border-radius:16px;padding:.95em 1.15em;margin-bottom:1em}
 .bayOffer .sunBtn{margin:.65em .48em .28em 0;font-size:.95em}
 .bayOffer strong{font-size:1.2em}
+.bayOffer .portUnlock{display:flex;gap:.4em;align-items:center;color:#634416}
+.portUnlock .ico{color:#b8710e}
+.portTrack{border:1px solid #81bec8;background:#fff;border-radius:2em;padding:.72em .85em;color:#005b72;font-size:.94em}
+#portActions .portTrack{margin-left:auto;font-size:.86em}
+#portActions .portTrack+.sunBtn{min-width:0;padding-inline:1em}
+#portPanel .bayOffer .sunBtn:disabled{opacity:1;color:#42616c;background:#d1e6eb;box-shadow:none;border-color:#9abfc7;transform:none!important}
+.bayOffer .portTrack{margin-top:.48em}
+.rackHeading{margin:.25em 0 .72em;gap:.5em}
+.rackHeading .portTrack{padding:.6em .75em}
+.rackHeading strong{font-size:.97em;color:#825015}
+.baySwatch>span,.portTiles button>span{white-space:normal;line-height:1.28;min-width:0}
+.baySwatch small{flex-wrap:wrap}
 .baySwatch{font-size:.99em;padding:.68em .72em}
 .baySwatch[aria-pressed=true]{border-color:#036d7c;box-shadow:0 3px #036d7c;background:#dafaf4}
 .baySwatch i{display:grid;place-items:center;font-size:1.24em;width:2.49em;flex:none;aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;background:linear-gradient(135deg,var(--paint) 57%,var(--trim) 57%);color:white;text-shadow:0 1px var(--ink)}
@@ -148,7 +164,7 @@
  #portBody{padding:.64em .82em}
  #portBody .minor{margin-bottom:.65em}
  .bayRow{padding:.64em 0}
- #viewTools,#lookLabel{font-size:.95em}
+ #viewTools,#lookRibbon{font-size:.95em}
 }
 @media (max-aspect-ratio:999/1000){
  #home #intro{inset:0;transform:none;display:block;width:100%;height:100%;--base:max(2vh,env(safe-area-inset-bottom))}
@@ -181,7 +197,7 @@
  #portActions .sunBtn{font-size:1.1em;min-height:2.57em}
  .portRules.minor button{padding-inline:.25em}
  #viewTools{font-size:.95em;bottom:4.2%}
- #lookLabel{font-size:.98em;top:max(3.2%,env(safe-area-inset-top))}
+ #lookRibbon{font-size:.98em;top:max(3.2%,env(safe-area-inset-top))}
  .baySwatch,.portTiles button{gap:.6em;padding:.7em;min-height:4.8em}
 }
 @media (max-width:560px){
@@ -202,4 +218,22 @@
  #portPanel{font-size:11px}
  .portTiles button,.baySwatch{padding:.45em;font-size:.95em}
  #home #modePick button{font-size:10px}
+}
+@media (min-aspect-ratio:1/1) and (max-width:1160px){
+ #portNav button .ico{display:none}
+}
+@media (min-aspect-ratio:1/1) and (max-width:700px),(max-width:370px){
+ #marinaDock button{padding-inline:.52em}
+ #portActions{font-size:.94em;padding-inline:.65em;gap:.45em}
+ #portActions .portTrack{padding-inline:.63em}
+ .baySwatch i{width:2.12em}
+ #lookRibbon{gap:.32em}
+ #lookLabel{gap:.44em;padding:.55em .79em}
+}
+@media (min-aspect-ratio:1/1) and (max-width:490px){
+ #marinaDock button .ico,#portActions .portTrack+.sunBtn .ico{display:none}
+ #portNav{gap:0;padding-inline:.2em}
+ #portNav button{padding-inline:.08em}
+ .paintRack,.portTiles{grid-template-columns:minmax(0,1fr)}
+ #portActions{flex-wrap:wrap}
 }

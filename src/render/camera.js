@@ -79,14 +79,22 @@ function cameraRace(dt){
     view.position.set(game.x+.019*steer,2.92+bob,-.544);
     view.rotation.set(-.062+game.pitch+.0018*game.recoil,game.yaw-.009*steer,sway*(-.0068*steer+.0021*sin(pedalPhase)),'YXZ');
   }
-  view.position.y+=G.air*(G.chase?.82:.96)-G.land*.504-(G.saved>.93?.57:0);
-  view.rotation.x+=-.029*G.air+(G.chase?-.023:-.031)+sway*(G.jolt*.042*sin(sim*74)+.015*G.recoil);
-  view.rotation.y+=yawAt(1)*.51;
+  // 飞行时保持地平线稳定，升高相机不会把准星压向已经消失的路面。
+  const flight=endless&&G.flying;
+  if(flight){
+    // 决战时把视野留给上、下两个方向的敌弹，第一人称和跟车视角同速升降。
+    F+=aspect<1?3:5;
+    if(game.chase)view.position.z+=.45;
+  }
+  view.position.y+=flight?G.air:G.air*(G.chase?.82:.96)-G.land*.504-(G.saved>.93?.57:0);
+  view.rotation.x+=(flight?(G.chase?.118:.025):-.029*G.air+(G.chase?-.023:-.031))+sway*(G.jolt*.042*sin(sim*74)+.015*G.recoil);
+  if(!flight)view.rotation.y+=yawAt(1)*.51;
   view.rotation.z+=sway*(G.dodge?-.051*G.dodgeDir:G.slip?.071*sin(sim*8):0);
   view.fov=F+sway*(boost*2.46+(G.boosting?6:0)+(G.super?4:0));view.aspect=aspect;view.updateProjectionMatrix();view.updateMatrixWorld(true);
   firstCam.aspect=aspect;firstCam.fov=aspect<1?76:64;firstCam.updateProjectionMatrix();
   const k=clamp(aspect/.995,.448,1);
-  hands.position.set((-.026*steer+game.yaw*.39)*k,-.009+sin(pedalPhase*2)*.009*sway-game.pitch*.19,.016*game.recoil);
+  const handleBob=flight?.006*sin(sim*7.5):.009*sin(pedalPhase*2);
+  hands.position.set((-.026*steer+game.yaw*.39)*k,-.009+handleBob*sway-game.pitch*.19,.016*game.recoil);
   hands.scale.set(k,1,1);
   hands.rotation.z=.026*steer;
   fpBill.scale.x=clamp(aspect,.63,1);fpBill.position.set(.012*sin(pedalPhase)*sway,-.031+game.recoil*.006,0);
@@ -98,14 +106,16 @@ function cameraRace(dt){
 }
 function coast(dz,dt,preview){
   if(preview)travel+=dz;
+  sky.position.copy(view.position);
   const tick=preview?homeT:sim;
-  const offset=travel%4;
-  stripes.position.z=rails.position.z=menuStripe.position.z=offset;
-  roadTex.offset.y=-(travel%11.2)/11.2;
   seaMaterial.uniforms.progress.value=preview?travel*.12:travel;
   seaMaterial.uniforms.clock.value=tick;
-  sky.position.copy(view.position);
   clouds.rotation.y=.008*sin(tick*.16)+.012*tick;
+  if(!preview&&!bayBackdrop.visible)return;
+  if(preview){
+    stripes.position.z=rails.position.z=menuStripe.position.z=travel%4;
+    roadTex.offset.y=-(travel%11.2)/11.2;
+  }
   if(!preview){
     arch.position.z=13-((51-travel)%80+80)%80;
     seaBeacon.position.z=34-((94-.495*travel)%157+157)%157;

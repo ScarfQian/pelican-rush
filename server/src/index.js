@@ -25,10 +25,9 @@ const many=async(db,sql,...args)=>(await q(db,sql,...args).all()).results;
 function publicPlayer(p){
   return {id:p.id+1000,name:p.name,level:p.level,look:JSON.parse(p.look),badges:JSON.parse(p.badges),renamedAt:p.renamed};
 }
-function raceRule(v){
-  const group=choice(v.group,GROUPS),mode=choice(v.mode,MODES);
-  return {group,mode,metric:choice(v.metric||'score',mode==='endless'?['score','time']:['score'])};
-}
+const bossKeys=Array.from({length:11},(_,i)=>'speed:'+i);
+const expeditionCounts=['voyages','bosses','flawless'];
+const weekOf=now=>Math.floor((now+ZONE+3*DAY)/(7*DAY));
 function calendar(now){
   const t=new Date(now+ZONE),year=t.getUTCFullYear(),month=t.getUTCMonth();
   const monday=Date.UTC(year,month,t.getUTCDate()-(t.getUTCDay()+6)%7)-ZONE;
@@ -38,8 +37,16 @@ function roomCode(code){
   const s=String(code||'').trim().toUpperCase();
   need(/^BAY-[A-F0-9]{10}$/.test(s),'请输入完整的 BAY 房间码');return s;
 }
-// 每个版本有固定入口，使用各自的计分规则。身份共用，榜单、参赛房间及成绩分开。
+// V5.3 在独立站点使用独立 DB。旧版兼容入口仍保留原有的规则编号与路径。
 function makeLeague(RULES,prefix){
+const expedition=RULES==='5.3';
+// 即使请求走到兼容入口，新站的设备凭据也只对 V5.3 有效。
+const deviceHash=key=>digest(expedition?'5.3|'+key:key);
+const metrics=expedition?['score','time',...expeditionCounts,...bossKeys]:['score','time'];
+function raceRule(v){
+  const group=choice(v.group,GROUPS),mode=choice(v.mode,MODES);
+  return {group,mode,metric:choice(v.metric||'score',mode==='endless'?metrics:['score'])};
+}
 const roomCols=`SELECT r.code,r.name,r.owner+1000 AS owner,r.division AS "group",r.mode,r.metric,
  r.ends AS endsAt,r.capacity,(SELECT COUNT(*) FROM room_members m WHERE m.code=r.code) AS count FROM rooms r`;
 async function roomInfo(db,code,member){
@@ -57,11 +64,11 @@ async function limit(db,key,now,max,windowMs){
 }
 function lookOf(input){
   const l=input||emptyLook;
-  return {hero:int(l.hero,0,7),skin:int(l.skin,0,9),bike:int(l.bike,0,7),gun:int(l.gun,0,5)};
+  return {hero:int(l.hero,0,7),skin:int(l.skin,0,expedition?18:9),bike:int(l.bike,0,7),gun:int(l.gun,0,5)};
 }
 function snapshot(v,mode){
   need(Array.isArray(v.skills)&&v.skills.length<=6&&Array.isArray(v.evolutions)&&v.evolutions.length<=3);
-  const skills=v.skills.map(x=>({id:choice(x.id,seq),level:int(x.level,1,5)}));
+  const skills=v.skills.map(x=>({id:choice(x?.id,seq),level:int(x.level,1,5)}));
   const levels=new Map(skills.map(x=>[x.id,x.level]));
   need(levels.size===skills.length&&(mode==='endless'||!skills.length));
   const bound=new Set();
@@ -75,59 +82,84 @@ function snapshot(v,mode){
   return {skills,evolutions,look:lookOf(v.look),level:int(v.level,1,100),
     badges:medals.filter(x=>Array.isArray(v.badges)&&v.badges.includes(x))};
 }
-const bestSort=m=>m==='time'?'seconds DESC,score DESC,finished ASC,run ASC':
- 'score DESC,bosses DESC,combo DESC,finished ASC,run ASC';
-// 先取每人的最佳一局，再计算榜位。筛选条件和排序字段只取自服务端限定集合。
-function standings(filter,metric){
-  const order=bestSort(metric);
-  return `WITH eligible AS (SELECT s.*,ROW_NUMBER() OVER(PARTITION BY s.player ORDER BY ${order}) AS personal
-    FROM scores s WHERE s.status='accepted' AND s.rules=? AND ${filter}),
-    ranked AS (SELECT *,ROW_NUMBER() OVER(ORDER BY ${order}) AS place FROM eligible WHERE personal=1) `;
+// 个人纪录、房间、世界榜和赛季奖牌使用同一套排序。每个数据库独立归档。
+const families=['score','time',...expeditionCounts,'speed'];
+function standings(filter,metric,bySeason=false){
+  const boss=bossKeys.indexOf(metric);
+  const timed=metric==='speed'||boss>=0;
+  const count=expeditionCounts.includes(metric);
+  need(timed||count||metric==='score'||metric==='time','不支持该排行规则');
+  const primary=timed?'milliseconds ASC':count?`${metric} DESC`:metric==='time'?'seconds DESC':'';
+  const order=(primary?primary+',':'')+'score DESC,'+(metric==='score'?'bosses DESC,combo DESC,':'')+'finished ASC,run ASC';
+  const partition=(bySeason?'season,':'')+'rules,division,mode,category';
+  // 计时总类一次计算 11 个独立分榜。没有对应击杀记录的对局不进入该榜。
+  const category=timed?"'speed:'||t.boss":`'${metric}'`;
+  const join=timed?'JOIN boss_times t ON t.run=s.run'+(boss>=0?' AND t.boss='+boss:''):'';
+  return `WITH entries AS (
+      SELECT s.*,${category} AS category${timed?',t.milliseconds':''}
+      FROM scores s ${join} WHERE s.status='accepted' AND ${filter}
+        ${metric==='score'?'':"AND s.mode='endless'"}
+        ${count||timed?"AND s.rules='5.3'":''} ${count?`AND s.${metric}>0`:''}),
+    eligible AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY ${partition},player ORDER BY ${order}) AS personal
+      FROM entries),
+    ranked AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY ${partition} ORDER BY ${order}) AS place
+      FROM eligible WHERE personal=1) `;
 }
 const projection=`SELECT a.run,a.player+1000 AS id,p.name,a.place AS rank,a.division AS "group",a.mode,
   a.score,a.seconds,a.combo,a.bosses,a.hits,a.dodges,a.meters,a.finished AS finishedAt,
-  l.level,l.look,l.skills,l.evolutions,l.badges FROM ranked a
+  ${expedition?`a.voyages,a.flawless,a.week53,
+    (SELECT json_group_object(boss,milliseconds) FROM boss_times WHERE run=a.run) AS times,`:''}
+  a.category AS metric,l.level,l.look,l.skills,l.evolutions,l.badges FROM ranked a
   JOIN players p ON p.id=a.player JOIN loadouts l ON l.run=a.run `;
 function unpack(row){
   if(!row)return null;
   const r={...row};
   for(const k of ['look','skills','evolutions','badges'])r[k]=JSON.parse(r[k]);
+  if(expedition){
+    r.times=JSON.parse(r.times||'{}');
+    const boss=bossKeys.indexOf(r.metric);
+    if(boss>=0){r.boss=boss;r.milliseconds=r.times[boss]}
+  }
   return r;
 }
 async function archiveSeasons(db,now){
-  const season=await one(db,'SELECT id FROM seasons WHERE archived=0 AND ends<=? ORDER BY ends LIMIT 1',now);
-  if(!season)return;
-  const requests=['score','time'].map(metric=>{
-    const order=bestSort(metric);
-    return q(db,`INSERT OR IGNORE INTO season_results(season,rules,division,mode,metric,player,run,place)
-      WITH games AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY rules,division,mode,player ORDER BY ${order}) AS own
-       FROM scores WHERE status='accepted' AND season=? ${metric==='time'?"AND mode='endless'":''})
-      SELECT season,rules,division,mode,?,player,run,ROW_NUMBER() OVER(PARTITION BY rules,division,mode ORDER BY ${order})
-      FROM games WHERE own=1`,season.id,metric);
-  });
-  requests.push(q(db,'UPDATE seasons SET archived=1 WHERE id=?',season.id));
+  const due='SELECT id FROM seasons WHERE archived=0 AND ends<=?';
+  if(!await one(db,due+' LIMIT 1',now))return;
+  // 若几个月都没人打开榜单，一次处理所有到期月份，名次逐月重新计算。
+  const requests=families.map(metric=>q(db,
+    standings('s.season IN ('+due+')',metric,true)+`INSERT OR IGNORE INTO season_results(season,rules,division,mode,metric,player,run,place)
+      SELECT season,rules,division,mode,category,player,run,place FROM ranked`,now));
+  requests.push(q(db,'UPDATE seasons SET archived=1 WHERE archived=0 AND ends<=?',now));
   await db.batch(requests);
 }
 async function board(db,query,p,now,light=false){
   const {season,seasonEnd,monday}=calendar(now);
-  let {group,mode,metric}=raceRule(query);
+  let room=null;
+  if(query.room){
+    need(p,'请先登记骑手',401);
+    room=await roomInfo(db,query.room,p.id);
+  }
+  const {group,mode,metric}=raceRule(room||query);
+  const fairTour=expedition&&group==='fair'&&mode==='endless';
+  const currentWeek=weekOf(now);
+  let week=currentWeek;
   const page=int(Number(query.page||1),1,1000000),size=int(Number(query.size||20),1,100);
   const subject=query.player?int(Number(query.player),1001)-1000:0;
   let conditions='s.division=? AND s.mode=?',args=[RULES,group,mode];
-  if(query.room){
-    need(p,'请先登记骑手',401);
-    const room=await roomInfo(db,query.room,p.id);
-    group=room.group;mode=room.mode;metric=room.metric;
-    conditions='s.room=?';args=[RULES,room.code];
+  if(room){
+    conditions+=' AND s.room=?';args.push(room.code);
   }else{
     const period=query.period||'week';
-    if(period==='week'){conditions+=' AND s.finished>=?';args.push(monday)}
+    if(fairTour&&(period==='week'||/^week:\d{1,6}$/.test(period))){
+      if(period!=='week')week=int(Number(period.slice(5)),0,currentWeek);
+      conditions+=' AND s.week53=?';args.push(week);
+    }else if(period==='week'){conditions+=' AND s.finished>=?';args.push(monday)}
     else if(period!=='all'){
       need(period==='season'||/^\d{4}-(0[1-9]|1[0-2])$/.test(period));
       conditions+=' AND s.season=?';args.push(period==='season'?season:period);
     }
   }
-  const base=standings(conditions,metric),me=p?.id||0;
+  const base=standings('s.rules=? AND '+conditions,metric),me=p?.id||0;
   const mine=base+projection+'WHERE a.place BETWEEN (SELECT place-1 FROM ranked WHERE player=?) AND (SELECT place FROM ranked WHERE player=?) ORDER BY a.place DESC';
   if(light){
     const rows=await many(db,mine,...args,me,me);return {me:unpack(rows[0]),above:unpack(rows[1])};
@@ -136,26 +168,69 @@ async function board(db,query,p,now,light=false){
     q(db,base+projection+'ORDER BY a.place LIMIT ? OFFSET ?',...args,size,(page-1)*size),
     q(db,base+'SELECT COUNT(*) AS n FROM ranked',...args),
     q(db,'SELECT COUNT(DISTINCT player) AS n FROM scores WHERE status=? AND rules=?','accepted',RULES),
-    q(db,"SELECT DISTINCT season AS id FROM scores WHERE rules=? AND status='accepted' ORDER BY id DESC LIMIT 24",RULES),
+    q(db,"SELECT DISTINCT season AS id FROM scores WHERE rules=? AND status='accepted' ORDER BY id DESC",RULES),
     q(db,base+projection+'ORDER BY a.finished DESC LIMIT 5',...args)
   ];
   if(me)jobs.push(q(db,mine,...args,me,me));
   if(subject)jobs.push(q(db,base+projection+'WHERE a.player=?',...args,subject));
   const data=(await db.batch(jobs)).map(x=>x.results);
   const own=me?data[5]:[];
-  return {rows:data[0].map(unpack),total:data[1][0].n,participants:data[2][0].n,
+  return {rules:RULES,group,mode,metric,room,rows:data[0].map(unpack),total:data[1][0].n,participants:data[2][0].n,
+    ...(fairTour?{week53:week,currentWeek,weekStart:monday+(week-currentWeek)*7*DAY,
+      weekEnd:monday+(week-currentWeek+1)*7*DAY}:{}),
     seasons:[...new Set([season,...data[3].map(x=>x.id)])],changes:data[4].map(unpack),
     me:unpack(own[0]),above:unpack(own[1]),found:subject?unpack(data.at(-1)[0]):null,season,seasonEnd,now};
+}
+async function seasonMedals(db,id,page=1){
+  const size=48,offset=(int(page,1,1000000)-1)*size;
+  const rows=await many(db,`SELECT season,division AS "group",mode,metric,place AS rank,COUNT(*) OVER() AS total
+    FROM season_results WHERE player=? AND rules=? AND place<=3
+    ORDER BY season DESC,place,division,mode,metric LIMIT ? OFFSET ?`,id,RULES,size,offset);
+  const honorCount=rows[0]?.total||0;
+  return {honors:rows.map(({total,...medal})=>medal),honorCount,
+    nextHonors:offset+rows.length<honorCount?page+1:null};
 }
 async function riderPage(db,id){
   const player=await one(db,'SELECT * FROM players WHERE id=?',id);
   need(player,'未找到这位骑手',404);
-  const sets=GROUPS.flatMap(group=>MODES.flatMap(mode=>(mode==='endless'?['score','time']:['score']).map(metric=>({group,mode,metric}))));
-  const best=await db.batch(sets.map(x=>q(db,standings('s.division=? AND s.mode=?',x.metric)+projection+'WHERE a.player=?',RULES,x.group,x.mode,id)));
-  const records=best.flatMap((res,i)=>res.results.map(row=>({...unpack(row),metric:sets[i].metric})));
-  const honors=await many(db,`SELECT season,division AS "group",mode,metric,place AS rank FROM season_results
-     WHERE player=? AND place<=3 AND rules=? ORDER BY season DESC,place LIMIT 48`,id,RULES);
-  return {player:publicPlayer(player),records,honors};
+  const best=await db.batch((expedition?families:metrics).map(metric=>
+    q(db,standings('s.rules=?',metric)+projection+'WHERE a.player=? ORDER BY a.division,a.mode,a.category',RULES,id)));
+  const records=best.flatMap(res=>res.results.map(unpack));
+  return {player:publicPlayer(player),records,...await seasonMedals(db,id)};
+}
+// 每局只存同一首领的最短一次用时。后续循环的重复击杀照常计入总数。
+function expeditionResult(v,seconds,bosses,week53,issues){
+  const voyages=int(v.voyages,0,1000),flawless=int(v.flawless,0,4000);
+  need(v.times&&typeof v.times==='object'&&!Array.isArray(v.times),'缺少首领用时');
+  let normal=0,hidden=0,sum=0;
+  const times=Object.entries(v.times).map(([key,value])=>{
+    need(/^(?:[0-9]|10)$/.test(key),'未知首领');
+    const ms=int(value,1,DAY);
+    if(Number(key)<8)normal++;else hidden++;
+    sum+=ms;
+    return [Number(key),ms];
+  });
+  const extra=bosses-voyages,seen=new Set(times.map(([id])=>id));
+  // 前七圈地图不重复，第八圈固定凤凰。每圈结束后才能进入其隐藏航线。
+  if(extra<0||flawless>bosses||normal!==Math.min(voyages,8)||seen.has(7)!==(voyages>=8)||
+      hidden>extra||extra>hidden*voyages)issues.push('expedition');
+  if((seen.has(8)&&![1,4,6].some(id=>seen.has(id)))||
+      (seen.has(9)&&voyages<9)||(seen.has(10)&&voyages<17))issues.push('hidden-route');
+  // 单局时间向下取整，每个最快用时单独四舍五入，且不含每圈的 120 秒赛道。
+  if(voyages*120000+sum>(seconds+1)*1000+times.length)issues.push('boss-time');
+  if(week53!==null&&((v.week53!==undefined&&v.week53!==week53)||(voyages&&!seen.has(0))))issues.push('fair-week');
+  return {voyages,flawless,times};
+}
+async function expeditionReceipt(db,saved){
+  const jobs=[...expeditionCounts,'speed'].map(metric=>
+    q(db,standings('s.rules=? AND s.division=?',metric)+
+      `SELECT category,place,run,${metric==='speed'?'milliseconds':metric} AS value
+       FROM ranked WHERE player=?`,RULES,saved.division,saved.player));
+  jobs.push(q(db,'SELECT boss,milliseconds FROM boss_times WHERE run=?',saved.run));
+  const rows=await db.batch(jobs);
+  const times=Object.fromEntries(rows.pop().results.map(t=>[t.boss,t.milliseconds]));
+  const ranks=Object.fromEntries(rows.flatMap(x=>x.results.map(t=>[t.category,{rank:t.place,value:t.value,best:t.run===saved.run}])));
+  return {voyages:saved.voyages,bosses:saved.bosses,flawless:saved.flawless,times,ranks,week53:saved.week53};
 }
 async function finish(db,v,p,now){
   need(typeof v.run==='string'&&/^[0-9a-f]{32}$/.test(v.run));
@@ -166,7 +241,9 @@ async function finish(db,v,p,now){
   if(r.state==='open'){
     const elapsed=(now-r.started)/1000;
     need(elapsed<=86400,'本局提交期限已过',410);
-    const score=int(v.score),seconds=int(v.seconds,0,86400),bosses=int(v.bosses,0,1000);
+    const explore=expedition&&mode==='endless';
+    const score=int(v.score,0,explore?Number.MAX_SAFE_INTEGER:1e9),seconds=int(v.seconds,0,86400);
+    const bosses=int(v.bosses,0,explore?4000:1000);
     const combo=int(v.combo),dodges=int(v.dodges),meters=int(v.meters),hits=int(v.hits);
     const build=snapshot(v,mode);
     const end=choice(v.end,['retire','failure','win','timeout']);
@@ -176,9 +253,13 @@ async function finish(db,v,p,now){
     if((end==='retire'&&seconds<10)||seconds<1)issues.push('duration');
     if(end==='win'&&(mode!=='adventure'||seconds<134||bosses!==1))issues.push('victory');
     if(end==='timeout'&&(mode==='endless'||seconds<(mode==='quick'?59:179)))issues.push('timeout');
-    if(bosses>(mode==='endless'?Math.floor((seconds+1)/120):mode==='quick'?0:1))issues.push('boss');
+    const week53=explore&&group==='fair'?weekOf(r.started):null;
+    const result=explore?expeditionResult(v,seconds,bosses,week53,issues):{voyages:0,flawless:0,times:[]};
+    const regular=explore?result.voyages:bosses;
+    if(regular>(mode==='endless'?Math.floor((seconds+1)/120):mode==='quick'?0:1))issues.push('boss');
     if(score>20000+seconds*65000||hits>seconds*30+8||combo>seconds*120+50||dodges>seconds*6+3||meters>seconds*25+70)issues.push('pace');
     const picks=build.skills.reduce((n,k)=>n+k.level,0);
+    // 每 30 秒一张，普通和隐藏首领各给一张，隐藏战不增加已完成圈数。
     if(picks>1+Math.floor((seconds+1)/30)+bosses)issues.push('cards');
     const state=issues.length?'review':'accepted';
     const {season,seasonEnd}=calendar(now);
@@ -187,12 +268,14 @@ async function finish(db,v,p,now){
     const [look,badges,skills,evolutions]=[build.look,build.badges,build.skills,build.evolutions].map(x=>JSON.stringify(x));
     await db.batch([
       q(db,'INSERT OR IGNORE INTO seasons(id,ends) VALUES(?,?)',season,seasonEnd),
-      q(db,`INSERT OR IGNORE INTO scores(run,player,division,mode,rules,season,room,finished,score,seconds,combo,bosses,dodges,meters,hits,status)
+      q(db,`INSERT OR IGNORE INTO scores(run,player,division,mode,rules,season,room,finished,score,seconds,combo,bosses,dodges,meters,hits,status,voyages,flawless,week53)
         SELECT id,player,division,mode,rules,?,CASE WHEN EXISTS(
           SELECT 1 FROM rooms z JOIN room_members m ON m.code=z.code
           WHERE z.code=runs.room AND z.rules=runs.rules AND m.player=runs.player AND m.joined<=runs.started AND z.ends>?
-        ) THEN room ELSE NULL END,?,?,?,?,?,?,?,?,? FROM runs WHERE id=? AND player=? AND state='open'`,
-        season,now,now,score,seconds,combo,bosses,dodges,meters,hits,state,r.id,p.id),
+        ) THEN room ELSE NULL END,?,?,?,?,?,?,?,?,?,?,?,? FROM runs WHERE id=? AND player=? AND state='open'`,
+        season,now,now,score,seconds,combo,bosses,dodges,meters,hits,state,result.voyages,result.flawless,week53,r.id,p.id),
+      ...result.times.map(([boss,ms])=>q(db,`INSERT INTO boss_times(run,boss,milliseconds)
+        SELECT id,?,? FROM runs WHERE id=? AND player=? AND state='open'`,boss,ms,r.id,p.id)),
       q(db,`INSERT OR IGNORE INTO loadouts(run,level,look,badges,skills,evolutions)
         SELECT id,?,?,?,?,? FROM runs WHERE id=? AND player=? AND state='open'`,build.level,look,badges,skills,evolutions,r.id,p.id),
       q(db,`UPDATE players SET level=?,look=?,badges=? WHERE id=? AND EXISTS(
@@ -205,12 +288,26 @@ async function finish(db,v,p,now){
   const saved=await one(db,'SELECT * FROM scores WHERE run=?',r.id);
   need(saved,'本局尚未入库，请稍后重试',503);
   if(saved.status!=='accepted')return {status:'review',run:r.id};
-  const payload={run:r.id,status:'accepted',old,score:saved.score,seconds:saved.seconds};
-  for(const period of ['all','week','season'])payload[period]=await board(db,{...who,period},p,now,true);
+  const payload={run:r.id,status:'accepted',old,score:saved.score,seconds:saved.seconds,seasonId:saved.season};
+  const previousWeek=expedition&&mode==='endless'&&group==='fair'&&saved.week53!==weekOf(now);
+  // 补交和重复领取回执时，固定使用已入库对局的公平周次和结算赛季。
+  for(const key of ['all','week','season']){
+    const period=key==='week'&&previousWeek?'week:'+saved.week53:key==='season'&&expedition?saved.season:key;
+    payload[key]=await board(db,{...who,period},p,now,true);
+  }
   if(mode==='endless')payload.survival=await board(db,{...who,metric:'time',period:'all'},p,now,true);
+  if(expedition&&mode==='endless'){
+    payload.expedition=await expeditionReceipt(db,saved);
+    payload.previousWeek=previousWeek;
+  }
   if(saved.room&&await one(db,'SELECT 1 AS ok FROM room_members WHERE code=? AND player=?',saved.room,p.id)){
     payload.room=await board(db,{...who,room:saved.room},p,now,true);
     payload.roomMetric=(await roomInfo(db,saved.room,p.id)).metric;
+    if(payload.expedition){
+      const metric=payload.roomMetric;
+      payload.roomEligible=expeditionCounts.includes(metric)?saved[metric]>0:
+        !bossKeys.includes(metric)||!!payload.expedition.times[bossKeys.indexOf(metric)];
+    }
   }
   return payload;
 }
@@ -227,27 +324,37 @@ async function serve(req,db,ctx,url){
   // 带身份的只读请求也可以走 POST，设备凭据不进入 URL 和访问日志。
   if(write&&v.readOnly===true)write=false;
   const device=v.deviceKey||req.headers.get('X-Rider-Key');
-  const p=device&&/^[a-f0-9]{64}$/.test(device)?await one(db,'SELECT * FROM players WHERE device_hash=?',await digest(device)):null;
+  const p=device&&/^[a-f0-9]{64}$/.test(device)?await one(db,'SELECT * FROM players WHERE device_hash=?',await deviceHash(device)):null;
   if(!write&&path==='/board'){
     ctx.waitUntil(archiveSeasons(db,now));
     return board(db,params,p,now);
   }
-  if(!write&&/^\/players\/\d+$/.test(path)){
+  const profilePath=!write&&path.match(/^\/players\/(\d+)(\/honors)?$/);
+  if(profilePath){
+    const id=int(Number(profilePath[1]),1001)-1000;
     await archiveSeasons(db,now);
-    return riderPage(db,int(Number(path.slice(9)),1001)-1000);
+    return profilePath[2]?seasonMedals(db,id,Number(params.page||1)):riderPage(db,id);
   }
-  if(!write&&path==='/invite')return {room:await roomInfo(db,params.code)};
+  if(!write&&path==='/invite'){
+    const room=await roomInfo(db,params.code);
+    const joined=!!p&&!!await one(db,'SELECT 1 FROM room_members WHERE code=? AND player=?',room.code,p.id);
+    return {room,joined};
+  }
   if(write&&(path==='/register'||path==='/recover')){
     await limit(db,'identity|'+(req.headers.get('CF-Connecting-IP')||'anonymous'),now,60,600000);
-    const key=random(32),recovery=random(24),a=await digest(key),b=await digest(recovery);
+    // 新站签发带版本标记的恢复码。旧站仍使用原格式，恢复时只接受当前版本。
+    const key=random(32),recovery=(expedition?'PR53-':'')+random(24);
+    const a=await deviceHash(key),b=await digest(recovery);
     let rider;
     if(path==='/register'){
       need(!p,'已有在线骑手，请直接使用或改名',409);
       rider=await one(db,'INSERT INTO players(name,device_hash,recovery_hash,look,created) VALUES(?,?,?,?,?) RETURNING *',
         label(v.name),a,b,JSON.stringify(lookOf(v.look)),now);
     }else{
-      const code=String(v.code||'').toLowerCase().replace(/[\s-]/g,'');
-      need(/^[a-f0-9]{48}$/.test(code),'恢复码格式不正确');
+      const raw=String(v.code||'').toLowerCase().replace(/\s/g,'');
+      if(expedition)need(/^pr53-[a-f0-9]{48}$/.test(raw),'请使用 PR53- 开头的 V5.3 恢复码');
+      const code=expedition?'PR53-'+raw.slice(5):raw.replace(/-/g,'');
+      need(expedition||/^[a-f0-9]{48}$/.test(code),'恢复码格式不正确');
       rider=await one(db,'UPDATE players SET device_hash=?,recovery_hash=? WHERE recovery_hash=? RETURNING *',a,b,await digest(code));
       need(rider,'恢复码无效或已经用过',403);
     }
@@ -279,7 +386,8 @@ async function serve(req,db,ctx,url){
     await q(db,`INSERT OR IGNORE INTO room_members(code,player,joined) SELECT code,?,? FROM rooms
       WHERE code=? AND rules=? AND ends>? AND (SELECT COUNT(*) FROM room_members m WHERE m.code=rooms.code)<capacity`,
       p.id,now,code,RULES,now).run();
-    need(await one(db,'SELECT 1 AS ok FROM room_members WHERE code=? AND player=?',code,p.id),'房间已满、已封榜或邀请码无效',409);
+    need(await one(db,`SELECT 1 FROM room_members m JOIN rooms r ON r.code=m.code
+      WHERE m.code=? AND m.player=? AND r.rules=?`,code,p.id,RULES),'房间已满、已封榜或邀请码无效',409);
     return {room:await roomInfo(db,code,p.id)};
   }
   if(write&&path==='/leave'){
@@ -290,6 +398,8 @@ async function serve(req,db,ctx,url){
   if(write&&path==='/start'){
     await limit(db,'run|'+p.id,now,90,600000);
     const {group,mode}=raceRule(v);need(v.rules===RULES,'请刷新游戏以使用当前规则',409);
+    const fairWeek=expedition&&group==='fair'&&mode==='endless';
+    if(fairWeek)need(v.week53===weekOf(now),'公平组周赛已更换或设备时间有误，请核对北京时间后重新出发。',422);
     const code=v.room?roomCode(v.room):null;
     if(code){
       const room=await roomInfo(db,code,p.id);
@@ -298,7 +408,7 @@ async function serve(req,db,ctx,url){
     const run=random(16);
     await q(db,'INSERT INTO runs(id,player,rules,division,mode,room,started) VALUES(?,?,?,?,?,?,?)',
        run,p.id,RULES,group,mode,code,now).run();
-    return {run,started:now};
+    return fairWeek?{run,started:now,week53:weekOf(now)}:{run,started:now};
   }
   if(write&&path==='/finish'){
     await limit(db,'finish|'+p.id,now,120,600000);
@@ -316,7 +426,7 @@ async function serve(req,db,ctx,url){
 }
 return serve;
 }
-const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2');
+const legacy=makeLeague('5.1','/api'),tide=makeLeague('5.2','/api/5.2'),islands=makeLeague('5.3','/api/5.3');
 const cors={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -334,7 +444,7 @@ async function handle(request,env,ctx){
     need(['GET','POST'].includes(request.method),'请求方法不支持',405);
     const origin=request.headers.get('Origin');
     need(!origin||origin===ORIGIN||origin===url.origin,'请从官方游戏页访问',403);
-    const route=url.pathname.startsWith('/api/5.2/')?tide:legacy;
+    const route=url.pathname.startsWith('/api/5.3/')?islands:url.pathname.startsWith('/api/5.2/')?tide:legacy;
     const data=await route(request,env.DB,ctx,url);
     return Response.json(data,{headers:cors});
   }catch(err){

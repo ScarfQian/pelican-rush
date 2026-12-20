@@ -1,0 +1,21 @@
+{
+  "id": 0,
+  "slug": "bay",
+  "name": "阳光海湾",
+  "stages": [
+    "阳光海岸",
+    "混乱港口",
+    "风暴栈桥"
+  ],
+  "variants": [
+    "暴风海湾",
+    "赤潮海湾"
+  ],
+  "risk": 1,
+  "advice": "横闪、越浪与拦截水弹",
+  "icon": "waves",
+  "shade": "#0f88c2",
+  "tint": "#55e9dc",
+  "coins": 0,
+  "heal": 1
+}

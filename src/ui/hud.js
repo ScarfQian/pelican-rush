@@ -19,13 +19,11 @@ function drawHud(){
   $('combo').textContent=word+' '+G.combo+' ×'+tier;
   $('tip').style.opacity=G.notice?0:clamp(G.toast*3.12,0,1);
   $('alert').hidden=!G.notice;
-  drawContract();
+  if(!G.secret)drawContract();
+  else $('place').hidden=G.secret!=='gold';
+  tourHud53();
   $('bossPanel').hidden=G.stage!==3;
-  if(G.stage===3){
-    const num=tentacles.slice(0,4).filter(a=>a.life>0).length;
-    $('bossName').textContent=num?(endless?'首领 '+(G.voyages+1)+' · 关节 × '+num:'关节 × '+num+' · 深海之王'):B.charge>0?'打断怒潮 '+Math.floor(100*B.stagger/(6*B.armor))+'% · '+B.charge.toFixed(1)+'s':B.phase<B.opening?'双眼易伤 · '+(B.opening-B.phase).toFixed(1)+'s':'攻击双眼';
-    $('bossLife').style.width=clamp((B.eye+tentacles.slice(0,4).reduce((r,a)=>r+a.life,0))*100/(102*B.armor),0,100)+'%';
-  }
+  if(G.stage===3)bossHud53();
   $('energy').style.width=(G.super?100*G.super/G.superDuration:G.energy)+'%';
   $('nitro').style.width=(100*G.nitro/G.maxNitro)+'%';
   $('percent').textContent=G.super?Math.ceil(G.super)+'s':Math.floor(G.energy)+'%';
@@ -45,7 +43,7 @@ function drawHud(){
   tag('coins',G.spoils);
   if(fairRide)tag('flag-checkered','公平');
   htmlIf($('buffs'),tags.join(''));
-  $('jump').lastChild.nodeValue=G.gliding?'滑翔中':G.air>.06?'展翼':'跳跃';
+  $('jump').lastChild.nodeValue=G.flying?'上升':G.gliding?'滑翔中':G.air>.06?'展翼':'跳跃';
   $('slideL').style.opacity=$('slideR').style.opacity=G.dodgeCD?.44:1;
 }
 function drawRays(dt){

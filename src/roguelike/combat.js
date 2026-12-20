@@ -12,7 +12,7 @@ function singleBossArea(choices){
   return choices.filter(q=>q.type!=='boss').concat(parts.slice(0,combatRules.maxSingleBossPartsPerArea));
 }
 function enemyOrder(q){
-  if(q.ref?.kind==='ball')return 0;
+  if(q.ref?.kind==='ball'||q.ref?.bolt53)return 0;
   if(q.type==='object')return q.ref.d<7?1:2;
   if(q.part)return 3;
   return 4;
@@ -105,7 +105,7 @@ function riderArcs(main){
   }
 }
 function primaryConnected(main){
-  G.hits++;
+  G.hits++;relicVolley53(main);
   if(G.state!=='race')return;
   if(isRider(3)&&G.hits%6===0)riderArcs(main);
   if(!endless||G.state!=='race')return;
@@ -233,7 +233,7 @@ function activeVortices(dt,dz){
     for(const q of shootables()){
       if(!q.ref||q.p.distanceTo(p)>v.radius+q.r)continue;
       const obj=q.ref;
-      if(q.type==='target'||['crab','squid','bird','shark'].includes(obj.kind)){
+      if(q.type==='target'||obj.monsterId||['crab','squid','bird','shark'].includes(obj.kind)){
         obj.x=clamp(approach(obj.x,p.x-deltaX(obj.d),5,dt),-4.25,4.25);
         obj.d=approach(obj.d,-p.z,4,dt);
         if(q.type==='target')obj.y=approach(obj.y,p.y-levelY(obj.d),4,dt);

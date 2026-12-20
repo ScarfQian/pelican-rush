@@ -1,9 +1,13 @@
 // 重复出现的模型回收后再次使用，变形部件保留各自的局部坐标。
 const bins=new Map();
+// 编号也用于图鉴和击杀记录。海湾精英单独入池，避免普通蟹继承金甲。
+const fieldGuide53=new Map(CONFIG.monsters.map(m=>[m.id,m]));
 function grab(kind){
   let b=bins.get(kind);if(!b)bins.set(kind,b=[]);
   const o=b.pop()||build(kind);o.visible=true;o.rotation.set(0,0,0);o.scale.setScalar(1);o.position.set(0,0,0);
-  o.userData.pool=kind;return o;
+  o.userData.pool=kind;
+  if(o.userData.pose53)o.userData.pose53(0,0,0,false);
+  return o;
 }
 function retire(e){
   if(!e.o)return;
@@ -17,6 +21,27 @@ const hazardTypes={
  squid:[1.08,0,4],crab:[.96,1.15,2],van:[1.27,3.23,0],sign:[1.85,0,0],barrel:[.62,1.55,1],ramp:[1.24,.56,0],portal:[1.31,.56,0],
  wave:[7,1.28,0],slap:[1.63,6.5,0],shark:[1.82,4,6],drop:[.71,1.55,1],ball:[.55,1.34,1],bird:[.74,3,2]
 };
+for(const m of CONFIG.monsters)if(!hazardTypes[m.id])hazardTypes[m.id]=[m.w,m.height,m.hp];
+// 独立弹型与普通水球共用回收池的接口。宽度是碰撞半径，高度从弹心向上算。
+// 弹体没有 monsterId，拦截不会冒充击杀发射者。
+const boltTypes53={
+  water:{name:'水弹',w:.55,r:.53,arc:1.98,y:1.16},
+  banana:{name:'香蕉皮',w:.57,r:.32,arc:2.4,y:.28},
+  sting:{name:'毒针',w:.38,r:.29,arc:.25,y:1.05},
+  ice:{name:'冰刺',w:.46,r:.32,arc:0,y:.46},
+  snow:{name:'雪球',w:.71,r:.69,arc:2.85,y:.75,hp:2},
+  fire:{name:'火焰',w:.54,r:.48,arc:.52,y:.92},
+  magma:{name:'熔岩石',w:.68,r:.6,arc:2.26,y:.67,hp:2},
+  spine:{name:'尖刺',w:.38,r:.31,arc:.1,y:.84},
+  rocket:{name:'导弹',w:.51,r:.41,arc:.22,y:1.02},
+  pulse:{name:'激光',w:.42,r:.25,arc:0,y:.99},
+  shock:{name:'电磁弹',w:.45,r:.32,arc:.04,y:1.07},
+  skull:{name:'骷髅弹',w:.54,r:.47,arc:1.33,y:.94},
+  ghost:{name:'幽火',w:.5,r:.43,arc:.52,y:.75},
+  gust:{name:'风球',w:.59,r:.46,arc:.29,y:.85},
+  spear:{name:'光矛',w:.42,r:.38,arc:.74,y:.95}
+};
+for(const [key,b] of Object.entries(boltTypes53))hazardTypes['bolt53:'+key]=[b.w,b.r,b.hp||1];
 const coinTex=new Map();
 function tokenFace(k,c){
   if(!coinTex.has(k)){
@@ -78,8 +103,39 @@ function makeCrab(g){
   }
 }
 const warningMat=new T.MeshBasicMaterial({color:0xff2b26,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide});
-function build(kind){
-  const o=group(actors),g=group(o);
+function monsterModel(id){
+  if(!fieldGuide53.has(id))throw new RangeError('未知怪物 '+id);
+  return build(id,null);
+}
+// 换岛时只释放闲置的异岛怪物。图鉴独立构建，公共几何、材质和在场对象不动。
+function trimMonsterPool53(map){
+  const shared=new Set(shapes.values());
+  for(const [id,spec] of fieldGuide53){
+    const pool=bins.get(id);
+    if(spec.map===map||!pool)continue;
+    while(pool.length){
+      const o=pool.pop();
+      o.removeFromParent();
+      o.traverse(part=>{
+        if(part.isInstancedMesh)part.dispose();
+        if(part.geometry&&!shared.has(part.geometry))part.geometry.dispose();
+      });
+    }
+  }
+}
+function build(kind,parent=actors){
+  const o=parent?group(parent):new T.Group(),g=group(o),entry=fieldGuide53.get(kind);
+  if(kind.startsWith('bolt53:')){
+    // 水弹沿用原来的蓝色模型，池键仍与首领的 ball 分开。
+    if(kind==='bolt53:water')kind='ball';
+    else{sculptBolt53(g,kind.slice(7));batch(g);return o;}
+  }
+  if(entry&&entry.map!==0){
+    sculptMonster53(o,g,entry);
+    batch(g);return o;
+  }
+  if(kind==='goldCrab')kind='crab';
+  if(kind==='crownSquid')kind='squid';
   if(kind.startsWith('item:')){
     const k=kind.slice(5),c=lootInfo[k][1];
     if(k==='fish')makeFish(g,slick(0xffc51b));
@@ -214,5 +270,6 @@ function build(kind){
     egg(g,flat(0xbefaff),0,1.84,.17,.41,.476,.656,10);egg(g,flat(0xafffff),0,2.961,-.298,.534,.506,.606,10);
   }
   if(!['gap','wave','slap','ring','squid','shark','ball','bird','heli','cyclone','ghost','torpedo','chute'].includes(kind))shadow(g,0,0,2.77,2.14,.5);
+  if(entry?.elite)seaRegalia53(o,g,kind);
   batch(g);return o;
 }

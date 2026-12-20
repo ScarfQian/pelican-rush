@@ -1,0 +1,21 @@
+{
+  "id": 6,
+  "slug": "ghost",
+  "name": "幽灵海域",
+  "stages": [
+    "迷雾码头",
+    "沉船墓地",
+    "月光幽海"
+  ],
+  "variants": [
+    "幽魂血月",
+    "深海迷雾"
+  ],
+  "risk": 5,
+  "advice": "穿行灯塔光区，辨别幽灵真身",
+  "icon": "anchor",
+  "shade": "#165264",
+  "tint": "#59ffbd",
+  "coins": 30,
+  "heal": 0
+}

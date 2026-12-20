@@ -1,5 +1,5 @@
 // 一次购买或结算只写一份完整存档。局内技能、临时状态和未完成的对局不入档。
-const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5.2', oldBayKey='pelican.rush.bay.v5', bayParts=Object.keys(BAY.shop);
+const BAY=CONFIG.bay, bayKey='pelican.rush.bay.v5.3', oldBayKey='pelican.rush.bay.v5.2', bayParts=Object.keys(BAY.shop);
 const bayItems=BAY.facilities.flatMap(f=>f.items);
 const bayStatKeys=['runs','hits','dodges','fish','combo','supers','bosses','wins','pairs','survival','meters','earned'];
 const bayModes=['endless','adventure','quick','seconds'];
@@ -9,8 +9,35 @@ const bayClone=x=>JSON.parse(JSON.stringify(x));
 const bayRunMode=()=>endless?'endless':quick?'quick':'adventure';
 const bayRules=()=>fairRide?'fair':'growth';
 let bayStorage='',bayFile=null;
+function emptyLog53(){
+  const filled=n=>Array(n).fill(0);
+  return {cycle:1,maps:filled(8),seen:filled(CONFIG.monsters.length),kills:filled(CONFIG.monsters.length),
+    bosses:filled(CONFIG.bosses.length),fastest:filled(CONFIG.bosses.length),perfect:filled(CONFIG.bosses.length),
+    relics:filled(CONFIG.relics.length),gold:0};
+}
+function expeditionSkins53(log){
+  const list=[];
+  for(let i=0;i<8;i++)if(log.bosses[i]>0)list.push(i+10);
+  if(log.perfect.slice(0,8).every(n=>n>0))list.push(18);
+  return list;
+}
+function mergeLog53(next,t){
+  t.skins=[];
+  if(!endless)return;
+  const db=next.expedition,run=G.tourLog;
+  db.cycle=Math.max(db.cycle,run.cycle);db.gold+=run.gold;
+  for(const k of ['maps','seen','kills','bosses','perfect','relics']){
+    run[k].forEach((n,i)=>db[k][i]+=n);
+  }
+  run.fastest.forEach((n,i)=>{if(n)db.fastest[i]=Math.min(n,db.fastest[i]||Infinity)});
+  for(const id of expeditionSkins53(db)){
+    if(!next.owned.skin.includes(id)){
+      next.owned.skin.push(id);t.skins.push(BAY.shop.skin[id].name);
+    }
+  }
+}
 function cleanBay(){
-  return {game:'pelican-rush',version:BAY.version,rules:'5.2',coins:0,xp:0,revision:0,
+  return {game:'pelican-rush',version:BAY.version,rules:'5.3',expedition:emptyLog53(),randomStart:false,coins:0,xp:0,revision:0,
     equipped:zeroes(bayParts),owned:Object.fromEntries(bayParts.map(k=>[k,[0]])),
     upgrades:zeroes(bayItems.map(u=>u.id)),stats:zeroes(bayStatKeys),badges:[],
     records:{growth:zeroes(bayModes),fair:zeroes(bayModes),legacy:zeroes(bayModes)},
@@ -30,7 +57,19 @@ function readBay(data){
   const p=cleanBay();
   const requireField=ok=>{if(!ok)throw new Error('存档格式、版本或数值无效')};
   const number=(n,max=1e12)=>{requireField(Number.isSafeInteger(n)&&n>=0&&n<=max);return n};
-  requireField(data?.game===p.game&&data.version===p.version&&[undefined,'5.1',p.rules].includes(data.rules));
+  requireField(data?.game===p.game&&data.version===p.version&&[undefined,'5.1','5.2',p.rules].includes(data.rules));
+  if(data.rules===p.rules){
+    const log=data.expedition;
+    requireField(log&&typeof data.randomStart==='boolean');
+    for(const [key,empty] of Object.entries(p.expedition)){
+      if(!Array.isArray(empty)){p.expedition[key]=number(log[key]);continue}
+      const a=log[key];
+      requireField(Array.isArray(a)&&a.length===empty.length);
+      p.expedition[key]=a.map(v=>number(v));
+    }
+    requireField(log.cycle>=1&&log.perfect.every((x,i)=>x<=log.bosses[i]));
+    p.randomStart=data.randomStart&&log.cycle>=2;
+  }
   for(const k of ['coins','revision'])p[k]=number(data[k]);
   p.xp=number(data.xp,xpFor(BAY.xp.maxLevel));
   for(const k of ['fair','still']){requireField(typeof data[k]==='boolean');p[k]=data[k]}
@@ -47,6 +86,8 @@ function readBay(data){
     p.equipped[k]=number(data.equipped[k],max);
     requireField(list.includes(p.equipped[k]));
   }
+  const available=expeditionSkins53(p.expedition);
+  requireField(p.owned.skin.every(i=>i<10||available.includes(i)));
   requireField(Array.isArray(data.badges)&&data.badges.length===new Set(data.badges).size);
   for(const id of data.badges){
     requireField(BAY.achievements.some(a=>a.id===id));p.badges.push(id);
@@ -62,7 +103,7 @@ function loadBay(){
       catch{bayStorage='存档异常，原数据已保留。请导入备份或重置，当前进度仅本次有效。';return fresh}
     }
     // 只在第一次打开新版时读取旧存档，之后两个版本各自保存。
-    const prior=localStorage.getItem(oldBayKey);
+    const prior=localStorage.getItem(oldBayKey)??localStorage.getItem('pelican.rush.bay.v5');
     if(prior!==null){
       try{return readBay(JSON.parse(prior))}
       catch{bayStorage='旧存档无法继承，原数据已保留。请导入备份或重置新版进度。';return fresh}
@@ -134,7 +175,7 @@ function beginBayRide(){
 }
 function bayRewards(){
   const e=BAY.earn,seconds=Math.floor(G.elapsed);
-  const bosses=endless?G.voyages:Number(champion);
+  const bosses=endless?G.bossCount:Number(champion);
   const won=champion||(quick&&!G.retired&&G.time<=0);
   const lines=[['出发',e.finish],['生存',Math.floor(seconds/e.timeStep)],
     ['命中',Math.min(Math.floor(G.hits/e.hitsStep),Math.floor(seconds/e.hitCapSeconds))],
@@ -145,6 +186,11 @@ function bayRewards(){
   }
   for(const [name,n] of [['委托',G.contractsDone*e.contract],['精英',G.elites*e.elite]]){
     if(n){lines.push([name,n]);coins+=n}
+  }
+  if(endless){
+    if(G.routeBonus){lines.push(['航线',G.routeBonus]);coins+=G.routeBonus}
+    const bounty=Math.floor(coins*relicPower53('cache')/100);
+    if(bounty){lines.push(['秘宝',bounty]);coins+=bounty}
   }
   const xp=10+seconds+Math.floor(G.hits/2)+bosses*50+G.contractsDone*e.contractXp+G.elites*e.eliteXp;
   return {lines,coins,bosses,seconds,xp};
@@ -159,6 +205,7 @@ function settleBay(){
     const award=(t.to-t.from)*BAY.earn.levelUp;
     t.lines.push(['升级',award]);t.coins+=award;
   }
+  mergeLog53(next,t);
   s.runs++;s.hits+=G.hits;s.dodges+=G.perfect;s.fish+=G.caught;s.combo=Math.max(s.combo,G.longest);
   s.supers+=G.ultCount;s.bosses+=t.bosses;s.wins+=Number(champion);s.meters+=Math.floor(G.distance);
   if(endless){s.pairs=Math.max(s.pairs,R.evolved.length);s.survival=Math.max(s.survival,t.seconds)}
@@ -180,6 +227,7 @@ function bayReceipt(){
   const t=settleBay();
   return '<section class="payout"><div>'+icon('coins')+'<strong>+'+bayNum(t.total)+'</strong> 金币　余额 '+bayNum(profile.coins)+'</div>'+
     '<div class="coinRows">'+t.lines.map(([label,n])=>'<span>'+label+' <b>+'+n+'</b></span>').join('')+'</div>'+
+    t.skins.map(name=>'<p>'+icon('feather')+' 解锁限定皮肤「'+name+'」</p>').join('')+
     t.badges.map(a=>'<p>'+icon(a.icon)+' 解锁「'+a.name+'」 +'+a.reward+' 金币</p>').join('')+
     '<p>骑手 Lv.'+t.from+(t.to>t.from?' → Lv.'+t.to:'')+'　'+(t.to===BAY.xp.maxLevel?'已满级':'经验 +'+t.xp+'　距下级 '+(xpFor(t.to+1)-profile.xp))+'</p>'+
     (bayStorage?'<small>'+bayStorage+'</small>':'')+'</section>';

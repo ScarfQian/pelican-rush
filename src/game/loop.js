@@ -23,9 +23,18 @@ function drive(frameDt,wallDt){
   G.hit=Math.max(0,G.hit-dt);G.recoil*=Math.exp(-18*dt);
   moveRider(dt);const dz=G.v*dt;
   G.distance+=dz;travel+=dz;
-  progress(dt,dz);stageFx(dt);
+  if(G.secret==='gold')goldStep53(wallDt,dz);
+  else{
+    roadStream53(G.stage===3?'titan':'road',()=>progress(dt,dz));
+    if(endless&&G.stage!==3&&!G.secret){
+      roadStream53('events',()=>hazardStep53(dt,dz));
+      roadStream53('road',expeditionRune53);
+    }
+  }
+  if(G.state!=='race')return;
+  stageFx(dt);
   pedal(dt,G.v*(G.boosting?1.161:1),sim,-G.lean*.034);
-  pose(dt);cameraRace(dt);coast(0,dt,false);
+  pose(dt);cameraRace(dt);coast(0,dt,false);sceneryStep(dt,dz);
   actorStep(dt,dz);
   if(G.state!=='race')return;
   roadFrame();
@@ -33,8 +42,11 @@ function drive(frameDt,wallDt){
   weaponTick(dt,dz);
   abilityFrame(dt,dz);
   if(G.state!=='race')return;
-  if(endless&&G.stage===3&&B.dead&&G.state==='race')nextVoyage();
-  contractStep(dt,dz);
+  if(endless)relicStep53(dt);
+  if(G.state!=='race')return;
+  if(endless&&G.stage===3&&B.dead){completeBoss53();return}
+  if(!G.secret)contractStep(dt,dz);
+  if(G.state!=='race')return;
   updateSplash(dt,dz);music();
   drawHud();drawEffects(dt);
   if(endless&&R.pending.length)startChoices();

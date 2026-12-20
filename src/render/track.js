@@ -35,7 +35,7 @@ batch(stripes);batch(rails);batch(verges);
 const menuStripe=group(menuCoast);
 for(let j=-20;j<7;j++)box(menuStripe,0xffd35a,.948,.007,j*4,.137,.008,2.56).receiveShadow=true;
 batch(menuStripe);
-const shore=group(gameCoast);
+const shore=group(bayBackdrop);
 box(shore,0xfce6ad,19,-.513,-74,25,1.01,220);
 box(shore,0x8acd5e,22,-.235,-74,24,.54,220);
 
@@ -105,7 +105,7 @@ for(let i=0;i<14;i++){
   }
 }
 chunks.forEach(batch);
-const arch=group(gameCoast);
+const arch=group(bayBackdrop);
 for(const x of [-5.267,5.267]){
   cyl(arch,0x038899,x,3.426,0,.173,6.848,.166,12);
   for(const y of [.3,1.29,5.45])cyl(arch,snow,x,y,0,.189,.488,.185,12);
@@ -129,7 +129,7 @@ for(let j=0;j<8;j++){
 
 // 将赛道按纵向距离切片。地形、碰撞和道具采用同一条中心线。
 const racingRoad=group(gameCoast);
-const harbor=group(gameCoast);
+const harbor=group(bayBackdrop);
 for(let j=0;j<5;j++){
   const c=group(harbor,8.7,0,-35*j);
   box(c,0x314862,0,4,0,.74,8,.74);box(c,gold,-2,8.12,0,7.6,.54,.58);
@@ -178,6 +178,93 @@ const roadPool=decks.map(m=>{
 const postPool=[0xfdf0ce,0x248d9e,0x674432,0xffd328].map(c=>{
   const o=new T.InstancedMesh(new T.BoxGeometry(1,1,1),paint(c),480);racingRoad.add(o);o.frustumCulled=false;return o;
 });
+const coastPosts53=postPool.map(p=>p.material);
+let routeDeck53=null;
+// 路面只换材质，仍共用主路的坡度、分岔、缺口、彩虹桥和两侧护栏实例。
+function trackFinish53(style,stage,base,trim,light){
+  if(routeDeck53){
+    for(let i=0;i<3;i++)roadPool[i].material=decks[i];
+    postPool.forEach((p,i)=>p.material=coastPosts53[i]);
+    routeDeck53.map.dispose();routeDeck53.dispose();routeDeck53=null;
+  }
+  if(!style)return;
+  const hex=n=>'#'+n.toString(16).padStart(6,'0');
+  const plank=style==='ghost'||(style==='jungle'&&stage===1)||(style==='bay'&&stage===2)||style==='gold';
+  const map=texture(768,144,(g,w,h)=>{
+    function path(c,width,...pts){
+      g.beginPath();g.strokeStyle=c;g.lineWidth=width;g.moveTo(pts[0],pts[1]);
+      for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);
+      g.stroke();
+    }
+    g.fillStyle=hex(base);g.fillRect(0,0,w,h);
+    if(plank){
+      for(let i=0;i<4;i++){
+        const y=i*36;
+        g.fillStyle=i%2?'#ffedb21a':'#25101f1a';g.fillRect(0,y,w,36);
+        g.fillStyle='#170e22a3';g.fillRect(0,y,w,3);
+        for(let j=0;j<6;j++){
+          const x=(j*132+i*81)%w;
+          path('#381c2538',2,x,y+8,x+45,y+10+i,x+91,y+7);
+        }
+        for(const x of [42,726]){
+          g.beginPath();g.arc(x,y+17,3,0,TAU);g.fill();
+        }
+      }
+    }else if(style==='ice'){
+      for(let i=0;i<7;i++){
+        const x=i*120+4;
+        path('#d4ffff70',2,x,0,x+44,39,x+21,56,x+120,h);
+        path('#ddfff945',1,x+43,39,x+80,25,x+90,35);
+        g.fillStyle=i%2?'#448ac313':'#baffff22';g.fillRect(x+2,0,33,h);
+      }
+    }else if(style==='lava'){
+      for(let i=0;i<8;i++){
+        const x=i*96;
+        path('#1c1929',5,x,0,x+38,41,x+28,93,x+96,h);
+        path('#fc7c3e66',2,x,0,x+38,41,x+20,63);
+        path('#191423a0',3,x+27,93,x-19,87,x-66,93);
+      }
+    }else if(['neon','time','shadow'].includes(style)){
+      g.fillStyle='#acb5ff26';g.fillRect(0,0,w,2);
+      for(let i=0;i<12;i++){
+        const x=i*64;
+        path('#7dacfd40',2,x,0,x,h);
+        path(hex(trim),2,x+43,0,x+43,45,x+18,67,x+18,93);
+        g.fillStyle=hex(trim);g.fillRect(x+15,91,6,6);
+      }
+    }else{
+      // 按赛段区分泥地、风蚀石板、神殿铺砖和浮空瓷砖。
+      const trail=stage===0&&(style==='sand'||style==='jungle');
+      if(!trail){
+        for(let i=0;i<2;i++){
+          const y=72*i;
+          path('#191f4055',3,0,y+2,w,y+2);
+          for(let x=i*64;x<w;x+=128)path('#14234852',3,x,y,x,y+72);
+        }
+      }
+      for(let i=0;i<560;i++){
+        g.fillStyle=i%2?'#fff8c31e':'#1d1c4b1d';
+        g.fillRect(i*137%w,(i*41+i*i*13)%h,trail?8:3,2);
+      }
+      if(trail)for(const x of [84,342,596]){
+        g.fillStyle='#58331f25';g.fillRect(x,0,13,h);g.fillRect(x+60,0,13,h);
+      }
+    }
+    // 保持三条车道可辨，发光嵌条只放在护栏一侧，留出瞄准和障碍预警空间。
+    for(const sign of [-1,1]){
+      const x=sign===1?0:w;
+      g.fillStyle=hex(trim);g.fillRect(x,0,sign*25,h);
+      g.fillStyle=hex(light);g.fillRect(x+sign*18,0,sign*5,h);
+      for(let y=0;y<h;y+=48)path(hex(light),5,x+sign*3,y+24,x+sign*13,y+13);
+      g.fillStyle='#fffce3ce';g.fillRect(w/2+sign*122-2,8,4,67);
+    }
+  });
+  map.anisotropy=4;
+  routeDeck53=new T.MeshStandardMaterial({map,roughness:style==='ice'?.26:.76,side:T.DoubleSide});
+  for(let i=0;i<3;i++)roadPool[i].material=routeDeck53;
+  postPool[0].material=flat(light);postPool[1].material=paint(trim);
+  postPool[2].material=paint(trim);postPool[3].material=flat(light);
+}
 const mark=new T.Object3D();
 function placeTile(pool,x,y,z,xs,ys,zs,angle,pitch=0){
   mark.position.set(x,y,z);mark.rotation.set(pitch,angle,0,'YXZ');mark.scale.set(xs,ys,zs);mark.updateMatrix();
@@ -199,8 +286,40 @@ function split(d){
   const x=travel+d-game.fork;
   return x<0||x>36?0:1.64*ease(x/10)*ease((36-x)/10);
 }
+function cableHeight53(d,steel){
+  const f=archipelago53.spanAt(d);
+  return deltaY(d)-rainbowH(0)+(steel?8.52:2.77)-(steel?17:7.76)*f*(1-f);
+}
+// 纵向结构也按 2 m 切片。两侧悬索和多层立交随同一条中心线弯曲，不跨过可通行车道。
+function roadside53(d,x,w,angle){
+  const base=deltaY(d)-rainbowH(0);
+  if(G.map===5){
+    const pitch=Math.atan((deltaY(d+1)-deltaY(d-1))*.5);
+    for(const s of [-1,1]){
+      const a=x+s*15,h=base+2.4+s*3.6;
+      placeTile(postPool[2],a,h,-d,7.88,1.31,2.08/cos(pitch),0,pitch);
+      const length=2.09/(cos(angle)*cos(pitch));
+      placeTile(postPool[0],a-s*3.96,h+.56,-d,.14,.21,length,angle,pitch);
+      placeTile(postPool[3],a+s*3.96,h+.56,-d,.14,.21,length,angle,pitch);
+    }
+    return;
+  }
+  const steel=G.map===0,u=steel?7.87:7.8;
+  const left=cableHeight53(d-1,steel),right=cableHeight53(d+1,steel);
+  const top=(left+right)*.5,pitch=Math.atan((right-left)*.5);
+  for(const s of [-1,1]){
+    placeTile(postPool[2],x+s*u,top,-d,.186,.186,2.14/(cos(angle)*cos(pitch)),angle,pitch);
+    if(steel){
+      placeTile(postPool[1],x+s*u,(base+top)*.5,-d,.078,top-base,.078,0);
+      placeTile(postPool[1],x+s*(u+w)*.5,base-.23,-d,u-w+.39,.52,.26,0);
+    }
+  }
+}
 function roadFrame(){
+  racingRoad.visible=!(endless&&G.flying);
+  if(!racingRoad.visible)return;
   const bridge=game.stage===2;
+  const spans=endless&&!G.secret&&((G.map===0&&bridge)||((G.map===1||G.map===5)&&G.stage===1));
   for(const p of [...roadPool,...postPool])p.count=0;
   const gaps=hazards.filter(h=>h.kind==='gap'&&h.live);
   for(let j=-6;j<67;j++){
@@ -208,6 +327,7 @@ function roadFrame(){
     const a=yawAt(d),pitch=Math.atan((levelY(d+1)-levelY(d-1))*.5);
     const section=rainbowH(d)>.001?3:bridge?2:game.stage===1?1:0;
     const len=2.046/(cos(a)*cos(pitch));
+    if(spans)roadside53(d,x,w,a);
     if(section!==3&&gaps.some(h=>abs(h.d-d)<1.98))continue;
     // 平路截面保持横向水平，相邻切片随坡度拼接。
     if(s>0){
@@ -225,8 +345,9 @@ function roadFrame(){
     }
   }
   for(const p of [...roadPool,...postPool])p.instanceMatrix.needsUpdate=true;
+  if(!bayBackdrop.visible)return;
   water.position.y=-2.21-hill(travel)-rainbowH(0);
-  shore.visible=!bridge&&game.stage!==3;
+  shore.visible=endless?game.stage===0:!bridge&&game.stage!==3;
   harbor.visible=game.stage===1;
   shore.position.y=-1.56-hill(travel)-rainbowH(0);
   for(let j=0;j<chunks.length;j++){
@@ -239,7 +360,7 @@ function roadFrame(){
   });
   const d=-arch.position.z;
   arch.position.x=deltaX(d);arch.position.y=levelY(d);arch.rotation.y=yawAt(d);
-  arch.visible=game.stage<2&&rainbowH(d)===0;
+  arch.visible=game.stage<(endless?1:2)&&rainbowH(d)===0;
   for(const o of boats)o.position.y=water.position.y+.09+.057*sin(sim*1.804+o.position.x);
   seaBeacon.position.y=islands.position.y=water.position.y+.75;
 }

@@ -2306,15 +2306,31 @@ var qrcode = function() {
 }));
 
 ;
-window.PRLeagueConfig={"rules":"5.2","endpoint":"https://pelican-rush-scarfqian.team-af85f1c-9302.chatgpt.site/api/5.2","playURL":"https://scarfqian.github.io/pelican-rush/play/","pendingHours":24,"catalog":{"hero":[{"name":"海湾新星","price":0,"color":"#008998","trim":"#ed3846","description":"无限模式开局多 1 次免费刷新。"},{"name":"赤焰骑士","price":500,"color":"#ed462d","trim":"#ffbd23","description":"连击窗口延长 1 秒，达到 5 连击后伤害提高 12%。"},{"name":"冰川旅者","price":800,"color":"#5acaff","trim":"#eef9ff","description":"主弹短暂冰冻移动目标，对首领主弹伤害提高 8%。"},{"name":"雷霆队长","price":1000,"color":"#2444a0","trim":"#ffdb22","description":"每 6 次主弹命中向附近至多两个目标放电。"},{"name":"钢铁胖胖","price":1200,"color":"#697e95","trim":"#26e0d7","description":"起始生命和最大生命各多 2 点。"},{"name":"幻影忍者","price":1500,"color":"#432879","trim":"#e67df9","description":"闪避留下分身，复制下一次射击。"},{"name":"海盗船长","price":2000,"color":"#202d44","trim":"#ffc756","description":"对局金币增加 15%，成就奖励单独结算。"},{"name":"黄金鹈鹕","price":3000,"color":"#ffbc18","trim":"#fff3a5","description":"变身能量获取提高 25%。"}],"skin":[{"name":"骑手原装","price":0,"color":"#008998","trim":"#ed3846"},{"name":"草莓汽水","price":150,"color":"#fa647c","trim":"#ffdfb9"},{"name":"薄荷海盐","price":180,"color":"#19c998","trim":"#fff5bd"},{"name":"落日橘","price":220,"color":"#fa7021","trim":"#722142"},{"name":"薰衣草","price":260,"color":"#ae83f2","trim":"#552daa"},{"name":"蓝莓奶盖","price":320,"color":"#435ec0","trim":"#e1fbff"},{"name":"礁石黑","price":400,"color":"#26354a","trim":"#e6edff"},{"name":"热带青柠","price":480,"color":"#9acb21","trim":"#154c45"},{"name":"珊瑚潜水员","price":560,"color":"#00717d","trim":"#ff7943"},{"name":"极光夜航","price":800,"color":"#4b2392","trim":"#4dffeb"}],"bike":[{"name":"海湾红","price":0,"color":"#ed3620","trim":"#fff6dd"},{"name":"青苹果","price":120,"color":"#84d01b","trim":"#eee840"},{"name":"晴空蓝","price":180,"color":"#168af5","trim":"#fcfbef"},{"name":"粉色泡泡","price":240,"color":"#ff72af","trim":"#8e3bb4"},{"name":"环岛黄","price":300,"color":"#ffc51a","trim":"#212330"},{"name":"松林绿","price":380,"color":"#107556","trim":"#fbba5d"},{"name":"暗夜紫","price":460,"color":"#42258b","trim":"#e89aff"},{"name":"熔岩橙","price":620,"color":"#ff5218","trim":"#111b34"}],"gun":[{"name":"潮汐原型","price":0,"color":"#03bbcb","trim":"#ff9e12"},{"name":"西瓜冰","price":150,"color":"#ff4853","trim":"#04a17c"},{"name":"白鲸","price":200,"color":"#e6f6ff","trim":"#3576aa"},{"name":"紫电","price":300,"color":"#7a31d5","trim":"#f8ed2a"},{"name":"深渊","price":420,"color":"#18223b","trim":"#00f2ea"},{"name":"日冕","price":650,"color":"#ffa30a","trim":"#ea3612"}]},"skills":{"split":"分流水弹","bank":"跳弹鳍片","spark":"雷云线圈","frost":"冰晶弹仓","eddy":"潮汐涡轮","fuse":"高压引信","stamp":"重锤踏板","sail":"滑翔羽翼","dash":"逐浪尾舵","duck":"鸭鸭僚机","shoal":"鱼群信标","shell":"贝壳护盾"},"evolutions":{"shoal_burst":"满潮弹幕","arc":"回旋电网","thunder":"极地雷暴","blizzard":"冰封风眼","depth":"深海奇点","quake":"破浪重炮","dive":"俯冲轰炸","wing":"双翼编队","fleet":"沙丁鱼舰队","pearl":"珍珠堡垒","mirror":"镜浪反击","phantom":"幻影骑手"}}
+window.PRLeagueConfig={"rules":"5.3","endpoint":"https://pelican-rush-expedition.qwj-1120.chatgpt.site/api/5.3","playURL":"https://scarfqian.github.io/pelican-rush/play/","pendingHours":24,"bossNames":["深海之王·机械章鱼","远古巨鳄","极寒暴君·冰川巨鲸","熔核巨龙","吞天沙虫","终极战车·RX-99","亡灵旗舰","天空之神·雷霆凤凰","远古海龙","暗影鹈鹕","时空吞噬者"],"catalog":{"hero":[{"name":"海湾新星","price":0,"color":"#008998","trim":"#ed3846","description":"无限模式开局多 1 次免费刷新。"},{"name":"赤焰骑士","price":500,"color":"#ed462d","trim":"#ffbd23","description":"连击窗口延长 1 秒，达到 5 连击后伤害提高 12%。"},{"name":"冰川旅者","price":800,"color":"#5acaff","trim":"#eef9ff","description":"主弹短暂冰冻移动目标，对首领主弹伤害提高 8%。"},{"name":"雷霆队长","price":1000,"color":"#2444a0","trim":"#ffdb22","description":"每 6 次主弹命中向附近至多两个目标放电。"},{"name":"钢铁胖胖","price":1200,"color":"#697e95","trim":"#26e0d7","description":"起始生命和最大生命各多 2 点。"},{"name":"幻影忍者","price":1500,"color":"#432879","trim":"#e67df9","description":"闪避留下分身，复制下一次射击。"},{"name":"海盗船长","price":2000,"color":"#202d44","trim":"#ffc756","description":"对局金币增加 15%，成就奖励单独结算。"},{"name":"黄金鹈鹕","price":3000,"color":"#ffbc18","trim":"#fff3a5","description":"变身能量获取提高 25%。"}],"skin":[{"name":"骑手原装","price":0,"color":"#008998","trim":"#ed3846"},{"name":"草莓汽水","price":150,"color":"#fa647c","trim":"#ffdfb9"},{"name":"薄荷海盐","price":180,"color":"#19c998","trim":"#fff5bd"},{"name":"落日橘","price":220,"color":"#fa7021","trim":"#722142"},{"name":"薰衣草","price":260,"color":"#ae83f2","trim":"#552daa"},{"name":"蓝莓奶盖","price":320,"color":"#435ec0","trim":"#e1fbff"},{"name":"礁石黑","price":400,"color":"#26354a","trim":"#e6edff"},{"name":"热带青柠","price":480,"color":"#9acb21","trim":"#154c45"},{"name":"珊瑚潜水员","price":560,"color":"#00717d","trim":"#ff7943"},{"name":"极光夜航","price":800,"color":"#4b2392","trim":"#4dffeb"},{"name":"深海骑士","unlock":"boss","boss":0,"color":"#134484","trim":"#4af5df","description":"深蓝潜航服缀着黄铜舷窗，一颗海珠藏在窗里。"},{"name":"丛林探险家","unlock":"boss","boss":1,"color":"#167553","trim":"#ffad36","description":"雨林绿与橘黄相间，羽翼上别着成对的新叶。"},{"name":"极地探险家","unlock":"boss","boss":2,"color":"#c9f6ff","trim":"#5753cb","description":"冰蓝羽衣配极光紫围巾，六角雪花在背后闪光。"},{"name":"熔岩战神","unlock":"boss","boss":3,"color":"#51243b","trim":"#ff6024","description":"黑曜石色的羽甲上，三簇熔火护着一粒金色火种。"},{"name":"黄金法老","unlock":"boss","boss":4,"color":"#d99128","trim":"#073f64","description":"琥珀金搭配青金石蓝，翼章中央嵌着沙漠之眼。"},{"name":"赛博鹈鹕","unlock":"boss","boss":5,"color":"#302568","trim":"#fa47ac","description":"深紫夜行衣配霓虹粉飘带，电路板亮起蓝色脉冲。"},{"name":"幽灵船长","unlock":"boss","boss":6,"color":"#273748","trim":"#89ffae","description":"夜雾色的羽衣上，幽绿船锚为归航的水手引路。"},{"name":"天空之神","unlock":"boss","boss":7,"color":"#509cf0","trim":"#fff1a5","description":"云蓝羽衣衬着金色风翼，双翼间升起一轮太阳。"},{"name":"黄金传说鹈鹕","unlock":"perfect","color":"#ffcc36","trim":"#a41d39","description":"八枚金色星芒环绕红宝石，每一枚都纪念一场无伤胜利。"}],"bike":[{"name":"海湾红","price":0,"color":"#ed3620","trim":"#fff6dd"},{"name":"青苹果","price":120,"color":"#84d01b","trim":"#eee840"},{"name":"晴空蓝","price":180,"color":"#168af5","trim":"#fcfbef"},{"name":"粉色泡泡","price":240,"color":"#ff72af","trim":"#8e3bb4"},{"name":"环岛黄","price":300,"color":"#ffc51a","trim":"#212330"},{"name":"松林绿","price":380,"color":"#107556","trim":"#fbba5d"},{"name":"暗夜紫","price":460,"color":"#42258b","trim":"#e89aff"},{"name":"熔岩橙","price":620,"color":"#ff5218","trim":"#111b34"}],"gun":[{"name":"潮汐原型","price":0,"color":"#03bbcb","trim":"#ff9e12"},{"name":"西瓜冰","price":150,"color":"#ff4853","trim":"#04a17c"},{"name":"白鲸","price":200,"color":"#e6f6ff","trim":"#3576aa"},{"name":"紫电","price":300,"color":"#7a31d5","trim":"#f8ed2a"},{"name":"深渊","price":420,"color":"#18223b","trim":"#00f2ea"},{"name":"日冕","price":650,"color":"#ffa30a","trim":"#ea3612"}]},"skills":{"split":"分流水弹","bank":"跳弹鳍片","spark":"雷云线圈","frost":"冰晶弹仓","eddy":"潮汐涡轮","fuse":"高压引信","stamp":"重锤踏板","sail":"滑翔羽翼","dash":"逐浪尾舵","duck":"鸭鸭僚机","shoal":"鱼群信标","shell":"贝壳护盾"},"evolutions":{"shoal_burst":"满潮弹幕","arc":"回旋电网","thunder":"极地雷暴","blizzard":"冰封风眼","depth":"深海奇点","quake":"破浪重炮","dive":"俯冲轰炸","wing":"双翼编队","fleet":"沙丁鱼舰队","pearl":"珍珠堡垒","mirror":"镜浪反击","phantom":"幻影骑手"}}
 ;
 ;(function(){
 'use strict';
-const config=window.PRLeagueConfig,root='pelican.rush.online.51.',inflight=new Map();
-const offline=location.origin!==new URL(config.playURL).origin||!location.pathname.startsWith('/pelican-rush/');
-// 骑手证与跳过登记的选择沿用。好友房、补交记录按计分版本拆分。
-const storageKey=k=>(k==='account'||k==='skip'?root:'pelican.rush.online.'+config.rules+'.')+k;
+const config=window.PRLeagueConfig,inflight=new Map();
+// V5.3 使用独立站点和数据库。地址未配置时绝不回退到旧站或向当前页面发送请求。
+function leagueEndpoint(){
+  if(config.rules!=='5.3'||!config.endpoint)return null;
+  try{
+    const url=new URL(config.endpoint);
+    if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||
+        url.pathname.replace(/\/$/,'')!=='/api/5.3')return null;
+    return url;
+  }catch{return null}
+}
+const endpoint=leagueEndpoint();
+const offline=!endpoint||location.origin!==new URL(config.playURL).origin||!location.pathname.startsWith('/pelican-rush/');
+// 身份、跳过选项、好友房、待补交对局共用这一前缀，换站时也不会误用同编号的另一位骑手。
+const root='pelican.rush.online.5.3.'+(endpoint?.host||'unconfigured')+'.';
+const storageKey=k=>root+k;
 const local={};
+const bossNames=config.bossNames;
+const metricLabels={score:'得分',time:'生存时间',voyages:'世界远征',bosses:'首领猎手',flawless:'完美挑战'};
+bossNames.forEach((name,id)=>{metricLabels['speed:'+id]='极速 · '+name});
+const lapTime=ms=>Math.floor(ms/1000)+'.'+String(ms%1000).padStart(3,'0')+'s';
 function get(k,otherwise=null){
   try{return JSON.parse(localStorage.getItem(storageKey(k)))??local[k]??otherwise}catch{return local[k]??otherwise}
 }
@@ -2322,15 +2338,22 @@ function put(k,v){
   local[k]=v;
   try{localStorage.setItem(storageKey(k),JSON.stringify(v));return true}catch{return false}
 }
-let account=get('account');
+const validCode=code=>/^PR53-[a-f0-9]{48}$/i.test(code);
+function readAccount(){
+  const saved=!offline&&get('account');
+  return saved?.player?.id&&validCode(saved.recovery)&&/^[a-f0-9]{64}$/.test(saved.key)?saved:null;
+}
+let account=readAccount();
 function remember(value){
   account=value;put('account',value);
   window.dispatchEvent(new Event('pr-identity'));
 }
 function failure(s,status=0){return Object.assign(new Error(s),{status})}
 async function api(path,body){
+  if(!endpoint)throw failure('V5.3 排行榜服务尚未配置，当前仅保存本机成绩。');
   if(offline)throw failure('请在官网打开在线排行榜');
-  const identity=account,send=body!==undefined||!!identity?.key;
+  if(path==='/recover'&&!validCode(body?.code))throw failure('请输入 PR53- 开头的新版恢复码。旧码仅适用于旧站。');
+  const identity=path==='/recover'?null:account,send=body!==undefined||!!identity?.key;
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),13000);
   let response,result;
   try{
@@ -2339,7 +2362,7 @@ async function api(path,body){
       options.method='POST';options.headers={'Content-Type':'text/plain;charset=UTF-8'};
       options.body=JSON.stringify({...body,deviceKey:identity?.key,readOnly:body===undefined});
     }
-    response=await fetch(config.endpoint+path,options);
+    response=await fetch(endpoint.origin+'/api/5.3'+path,options);
     result=await response.json();
   }catch{throw failure('暂时无法连接排行榜，请检查网络后重试。')}
   finally{clearTimeout(timer)}
@@ -2350,21 +2373,24 @@ async function api(path,body){
   return result;
 }
 async function identify(path,values){
-  if(!put('skip',true))throw failure('浏览器不允许保存骑手证，请先开启本地存储。');
+  if(path==='/recover')values={code:String(values.code||'').replace(/\s/g,'')};
+  if(!put('skip',!!get('skip')))throw failure('浏览器不允许保存骑手证，请先开启本地存储。');
   const result=await api(path,values);
-  remember(result);
+  put('skip',true);remember(result);
+  if(pendingFor(result.player.id).length)restore();
   return result.player;
 }
 function queueKey(id){return 'queue.'+id}
 function pendingFor(id){
   const data=get(queueKey(id),[]);
-  return Array.isArray(data)?data.filter(x=>x?.data?.run&&x.until>Date.now()):[];
+  return Array.isArray(data)?data.filter(x=>x?.data?.run&&x.rules===config.rules&&x.until>Date.now()):[];
 }
 function drop(id,run){
   put(queueKey(id),pendingFor(id).filter(x=>x.data.run!==run));
 }
 function sendOne(id,record){
   const {data}=record;
+  if(record.rules!==config.rules||account?.player.id!==id)throw failure('请使用本局的 V5.3 骑手证补交。',409);
   if(inflight.has(data.run))return inflight.get(data.run);
   const order=api('/finish',data).then(result=>{
     drop(id,data.run);
@@ -2381,22 +2407,31 @@ function sendOne(id,record){
 }
 async function finish(id,ticket,data){
   if(id!==account?.player.id)throw failure('骑手已切换，本局不提交。',409);
-  const record={started:ticket.started,until:(ticket.localStart||Date.now())+config.pendingHours*3600000,data:{...data,run:ticket.run}};
-  put(queueKey(id),[...pendingFor(id).filter(x=>x.data.run!==ticket.run),record].slice(-40));
+  const record={rules:config.rules,started:ticket.started,until:(ticket.localStart||Date.now())+config.pendingHours*3600000,
+    data:{...data,run:ticket.run,week53:ticket.week53}};
+  put(queueKey(id),[...pendingFor(id).filter(x=>x.data.run!==ticket.run),record]);
   return sendOne(id,record);
 }
 async function retry(){
   const id=account?.player.id;
-  if(!id||offline)return;
+  const counts={accepted:0,review:0,rejected:0};
+  if(!id||offline)return counts;
   const records=pendingFor(id);put(queueKey(id),records);
   for(const row of records){
-    if(account?.player.id!==id)return;
-    try{await sendOne(id,row)}catch(e){if(!e.status||e.status>=500||e.status===429)throw e}
+    if(account?.player.id!==id)break;
+    try{
+      const result=await sendOne(id,row);
+      if(result.status==='accepted')counts.accepted++;else counts.review++;
+    }catch(e){
+      if(![400,404,410,413].includes(e.status))throw e;
+      counts.rejected++;
+    }
   }
+  return counts;
 }
 async function share(text,url){
   if(navigator.share){
-    try{await navigator.share({title:'鹈鹕飞骑 · 潮汐试炼',text,url});return}
+    try{await navigator.share({title:'鹈鹕飞骑 · 群岛远征',text,url});return}
     catch(e){if(e.name==='AbortError')return}
   }
   const s=text+'\n'+url;
@@ -2413,13 +2448,16 @@ function play({group='growth',mode='endless',room=null}={}){
   location.assign(url);
 }
 const cloud=window.PRCloud={
-  offline,api,finish,play,share,retry,playURL:config.playURL,rules:config.rules,
-  skills:config.skills,evolutions:config.evolutions,catalog:config.catalog,
+  offline,configured:!!endpoint,api,finish,play,share,retry,playURL:config.playURL,rules:config.rules,
+  skills:config.skills,evolutions:config.evolutions,catalog:config.catalog,bossNames,metricLabels,lapTime,
   get player(){return account?.player||null},
   get skipped(){return !!get('skip')},
   get room(){const r=account&&get('room.'+account.player.id);return r?.endsAt>Date.now()?r:null},
   setRoom:r=>{if(account)put('room.'+account.player.id,r||null)},
-  pending:()=>account?pendingFor(account.player.id).length:0,
+  pending:run=>{
+    const records=account?pendingFor(account.player.id):[];
+    return run?records.some(x=>x.data.run===run):records.length;
+  },
   register:name=>identify('/register',{name,look:cloud.outfit?.()}),
   recover:code=>identify('/recover',{code}),
   recovery:()=>account?.recovery||'',
@@ -2436,8 +2474,8 @@ window.PRQR=(el,url)=>{
   el.firstElementChild.setAttribute('aria-label','扫码打开分享链接');
 };
 window.addEventListener('storage',e=>{
-  if(e.key===root+'account'||!e.key){
-    delete local.account;account=get('account');window.dispatchEvent(new Event('pr-identity'));
+  if(!offline&&(e.key===storageKey('account')||!e.key)){
+    delete local.account;account=readAccount();window.dispatchEvent(new Event('pr-identity'));
   }
 });
 const restore=()=>retry().catch(()=>{});
@@ -2998,11 +3036,93 @@ const garageColors=[riderPaint,cyclePaint,cannonPaint].flatMap(set=>
   Object.values(set).map(m=>[m,m.color.clone()]));
 let garageHero=0;
 
+// 这段和 paintGarage 一起用于官网领奖台，只依赖骑手模型、色板和几何封装。
+// 背章、翼章和近景腕章共用同一份几何和材质。
+const garageInsignia=new Map();
+let garageSuit=0;
+function garageMakeInsignia(id,suit){
+  const pieces=[],pin=new T.Group();
+  const rim=metal(0xffc456),base=slick(suit.color),thread=slick(suit.trim),light=flat(0xe5ffff);
+  const line=(c,x,y,u,v,r=.075,t=r)=>rod(pin,c,[x,y,.12],[u,v,.12],r,t,8);
+  const gem=(c,x,y,w,h)=>egg(pin,c,x,y,.16,w,h,.085,12);
+  cyl(pin,ink,0,0,0,1,.2,.94,28).rotation.x=PI/2;
+  cyl(pin,base,0,0,.095,.92,.045,.92,28).rotation.x=PI/2;
+  torus(pin,rim,0,0,.11,.91,.068,'z',28,6);
+  if(id===10){
+    torus(pin,thread,0,0,.137,.566,.102,'z',24,6);
+    for(let j=0;j<6;j++)gem(rim,.728*sin(j*PI/3),.728*cos(j*PI/3),.064,.064);
+    gem(light,0,0,.34,.34);
+  }else if(id===11){
+    line(rim,-.24,-.62,.13,.45,.067);
+    for(const s of [-1,1])gem(s===1?thread:0xccff68,s*.275,s*.16,.22,.49).rotation.z=-s*.77;
+  }else if(id===12){
+    for(let i=0;i<6;i++){
+      const a=i*PI/3,x=sin(a),y=cos(a);
+      line(thread,0,0,.77*x,.77*y);
+      for(const side of [-1,1])line(thread,.36*x,.36*y,.55*x+side*.19*y,.55*y-side*.19*x,.058);
+    }
+    gem(light,0,0,.145,.145);
+  }else if(id===13){
+    gem(thread,0,-.225,.555,.425);
+    for(const s of [-1,0,1])line(thread,.355*s,-.225,.594*s+.07,.734-.383*abs(s),.245,.018);
+    gem(rim,0,-.239,.24,.339);
+  }else if(id===14){
+    for(const s of [-1,1])for(const t of [-1,1])line(thread,.758*s,0,0,.488*t,.083);
+    gem(thread,0,0,.308,.342);gem(light,-.065,.053,.098,.127);
+  }else if(id===15){
+    for(let j=-1;j<=1;j++){
+      line(thread,-.464,j*.351,.464,j*.351,.076);
+      gem(flat(0x42faff),j===0?-.464:.464,j*.351,.142,.14);
+    }
+  }else if(id===16){
+    const anchor=mesh(pin,riderEmblem(6),thread,0,-.08,.132);
+    anchor.scale.set(.736,.62,.6);
+    torus(pin,thread,0,.541,.181,.17,.068,'z',16,6);
+  }else if(id===17){
+    for(const s of [-1,1])for(let j=0;j<3;j++){
+      line(light,s*.097,-.146*j-.123,s*(.666-.086*j),.345-.258*j,.118,.027);
+    }
+    gem(thread,0,.285,.26,.26);
+  }else{
+    for(let i=0;i<8;i++)line(rim,0,0,.815*sin(i*PI/4),.815*cos(i*PI/4),.218,.016);
+    gem(thread,0,0,.31,.373);gem(light,-.071,.132,.078,.11);
+  }
+  pin.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+  // 每件徽章只合批一次，切换骑手时不替换头饰、腕章或水炮。
+  batch(pin);
+  // 背章贴在尾羽下方，翼章转向外侧，避免被身体和翼根的羽毛覆盖。
+  pin.position.set(0,1.711,1.154);pin.rotation.x=.23;pin.scale.setScalar(.189);
+  body.add(pin);pieces.push(pin);
+  for(const {s,flipper} of flippers){
+    const small=pin.clone();
+    small.position.set(s*.201,-.038,-.024);small.rotation.set(0,s*1.32,0);
+    small.scale.setScalar(.138);flipper.add(small);pieces.push(small);
+  }
+  // 骑手的两处腕饰挂点排在最前。仅游戏会在其后追加近景挂点，领奖台不需要近景。
+  const left=riderWrists.slice(flippers.length).find(w=>w.position.x<0);
+  if(left){
+    const clasp=pin.clone();
+    clasp.position.set(.118,.056,-.018);clasp.rotation.set(-1.45,1.1,0);
+    clasp.scale.setScalar(.064);left.add(clasp);pieces.push(clasp);
+  }
+  return pieces;
+}
+function garageDressSkin(id,suit){
+  if(garageSuit===id)return;
+  for(const part of garageInsignia.get(garageSuit)||[])part.visible=false;
+  if(suit.unlock){
+    if(!garageInsignia.has(id))garageInsignia.set(id,garageMakeInsignia(id,suit));
+    for(const part of garageInsignia.get(id))part.visible=true;
+  }
+  garageSuit=id;
+}
+
 function paintGarage(look){
   const shop=CONFIG.bay.shop;
   const {hero=0,skin=0,bike:frame=0,gun:weapon=0}=look;
   const rider=shop.hero[hero],suit=skin?shop.skin[skin]:rider;
   const cycle=shop.bike[frame],cannon=shop.gun[weapon];
+  garageDressSkin(skin,suit);
   // 从原版颜色出发，避免连续试穿时混入上一件的颜色。
   for(const [m,color] of garageColors)m.color.copy(color);
   if(hero!==garageHero){
@@ -3026,6 +3146,10 @@ function paintGarage(look){
     r.shade.color.copy(r.down.color).multiplyScalar(.79);
     r.tip.color.lerp(r.shell.color,.48);
     r.fold.color.copy(r.scarf.color).multiplyScalar(.64);
+    if(suit.unlock){
+      r.tip.color.set(suit.trim);
+      r.shade.color.copy(r.down.color).lerp(r.fold.color,.29);
+    }
   }
   ribbons.forEach((o,i)=>{
     const map=o.material.map;
@@ -3398,14 +3522,27 @@ window.PRPodium=function PRPodium(el,row){
 })();
 
 ;
-// 鹈鹕飞骑 · 海湾排行榜。游戏与独立页共用。
+// 鹈鹕飞骑 · 群岛远征排行榜。游戏与独立页共用。
 ;(function () {
   'use strict';
 
   const cloud = window.PRCloud;
   const groups = {growth:'成长组', fair:'公平组'};
   const modes = {endless:'无限', adventure:'冒险 180s', quick:'挑战 60s'};
-  const metrics = {score:'得分', time:'生存时间'};
+  const metrics = cloud.metricLabels;
+  const categories = {score:'得分', time:'生存', voyages:'远征', bosses:'猎手', flawless:'完美', speed:'极速'};
+  const units = {score:' 分', time:' 秒', voyages:' 圈', bosses:' 只', flawless:' 次'};
+  const headings = {score:'得分', time:'生存时间', voyages:'完成圈数', bosses:'击败总数', flawless:'无伤次数', speed:'击杀用时'};
+  const speed = metric => metric.startsWith('speed:');
+  const family = metric => speed(metric) ? 'speed' : metric;
+  const guidance = {
+    score:'取单局最高得分。同分先比首领击杀数，再比最长连击。',
+    time:'按单局生存时间排名，同秒数时得分高者优先。',
+    voyages:'每击败一位地图首领完成一圈。隐藏首领不增加圈数。',
+    bosses:'单局击败的地图首领和隐藏首领都计入猎手榜。',
+    flawless:'从迎战到击败首领没有掉血，记一次无伤。按单局总次数排名。',
+    speed:'每位首领单独计时，取最快一次。用时越短越好，精确至毫秒。'
+  };
   const periods = {week:'本周', season:'本赛季', all:'总榜'};
   const outfits = {hero:'骑手', skin:'皮肤', bike:'自行车', gun:'水炮'};
   const size = 20;
@@ -3414,6 +3551,10 @@ window.PRPodium=function PRPodium(el,row){
   const num = n => Number(n).toLocaleString('zh-CN');
   const pad = n => String(n).padStart(2, '0');
   const month = s => /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+  const week = s => /^week:\d{1,6}$/.test(s);
+  const fairTour = v => v.group === 'fair' && v.mode === 'endless';
+  // 周次以北京时间的周一零时为界，显示日期也使用北京时间。
+  const monday = n => new Date(Number(n)*604800000-259200000).toISOString().slice(0,10);
   const playerId = input => {
     const id = Number(input?.id ?? input);
     return Number.isSafeInteger(id) && id >= 1001 ? id : null;
@@ -3428,9 +3569,23 @@ window.PRPodium=function PRPodium(el,row){
     const minutes = Math.floor(seconds / 60);
     return (minutes >= 60 ? Math.floor(minutes/60) + ':' + pad(minutes%60) : minutes) + ':' + pad(seconds%60);
   };
-  const mark = (row, metric) => metric === 'time' ? clock(row.seconds) : num(row.score);
+  function valueOfRun(row, metric) {
+    if (speed(metric)) return row.times?.[metric.slice(6)] ?? row.milliseconds;
+    return row[metric === 'time' ? 'seconds' : metric];
+  }
+  function mark(row, metric) {
+    const value = valueOfRun(row, metric);
+    if (speed(metric)) return cloud.lapTime(value);
+    return metric === 'time' ? clock(value) : num(value);
+  }
+  function gapLabel(me, above, metric) {
+    const a = valueOfRun(me, metric), b = valueOfRun(above, metric);
+    if (a === b) return '与上一名的' + headings[family(metric)] + '相同';
+    if (speed(metric)) return '比上一名慢 ' + num(a - b) + ' 毫秒';
+    return '距上一名还差 ' + num(b - a) + units[metric];
+  }
   const rules = item => [groups[item.group], modes[item.mode], metrics[item.metric]].join(' · ');
-  const periodName = value => periods[value] || value + ' 赛季';
+  const periodName = value => week(value) ? monday(value.slice(5)) + ' 周赛' : periods[value] || value + ' 赛季';
   const webPage = () => document.body.dataset.prPage === 'board';
   let ui = null;
 
@@ -3626,15 +3781,19 @@ window.PRPodium=function PRPodium(el,row){
     user.title = cloud.player ? '管理骑手证' : '注册或找回骑手证';
     if (view.tab === 'identity') user.setAttribute('aria-current', 'page');
     const brand = div('pb-brand', span('pb-emblem', icon('trophy')),
-      div('', span('', 'PELICAN RUSH'), el('h1', '', 'V5.2 海湾榜')));
+      div('', span('', 'PELICAN RUSH'), el('h1', '', 'V5.3 远征榜')));
     ui.head.replaceChildren(brand, nav, user,
       round(webPage() ? 'back' : 'close', webPage() ? '返回官网' : '关闭排行榜', exitBoard));
   }
   function pending() {
     if (!cloud.player || !cloud.pending()) return;
-    const b = button('重新同步', () => perform(b, () => cloud.retry(), () => {
+    const b = button('重新同步', () => perform(b, () => cloud.retry(), counts => {
       go(ui.view, true);
-      toast(cloud.pending() ? '仍有对局待同步，请稍后重试。' : '对局已同步。');
+      const result = ['已入榜 ' + counts.accepted + ' 局'];
+      if (counts.review) result.push('待复核 ' + counts.review + ' 局');
+      if (counts.rejected) result.push('未接收 ' + counts.rejected + ' 局');
+      if (cloud.pending()) result.push('待补交 ' + cloud.pending() + ' 局');
+      toast(result.join(' · '));
     }), '', 'refresh');
     ui.main.append(div('pb-sync', span('', num(cloud.pending()) + ' 局待同步'), b));
   }
@@ -3654,6 +3813,11 @@ window.PRPodium=function PRPodium(el,row){
     ui.scroll.scrollTop = 0;
     focus(ui.main);
     if (cloud.offline) {
+      if (!cloud.configured) {
+        ui.main.append(empty('V5.3 排行榜尚未开放', '在线服务地址待配置，当前只保存本机战绩。',
+          button(webPage() ? '返回官网' : '返回游戏', exitBoard)));
+        return;
+      }
       const link = el('a', 'pb-btn pb-primary', '打开官网游戏');
       link.href = cloud.playURL;
       link.target = '_blank';
@@ -3672,15 +3836,25 @@ window.PRPodium=function PRPodium(el,row){
   }
   function world(options = {}) {
     const mode = own(modes, options.mode) ? options.mode : 'endless';
-    const period = own(periods, options.period) || month(options.period) ? options.period : 'season';
+    const historical = mode === 'endless' && options.group === 'fair' && week(options.period);
+    const period = own(periods, options.period) || month(options.period) || historical ? options.period : 'season';
     return {tab:'world', group:options.group === 'fair' ? 'fair' : 'growth', mode,
-      metric:mode === 'endless' && options.metric === 'time' ? 'time' : 'score', period,
+      metric:mode === 'endless' && own(metrics, options.metric) ? options.metric : 'score', period,
       player:playerId(options.player), page:1};
   }
   function roomView(room, player) {
     return {...world({...room, period:'all', player}), tab:'rooms', room};
   }
   function open(options = {}) {
+    // 独立榜单页的旧导航只传得分或生存，保留分享链接中的分榜、首领编号和周次。
+    if (!ui && webPage() && !options.invite && !options.room) {
+      const q = new URLSearchParams(location.search);
+      if (own(metrics, q.get('metric')) && (!q.has('tab') || q.get('tab') === 'world')) {
+        options = {...options, tab:'world', group:q.get('group') || options.group,
+          mode:q.get('mode') || options.mode, metric:q.get('metric'),
+          period:q.get('period') || options.period, player:q.get('player') || options.player};
+      }
+    }
     if (!ui) {
       const root = el('dialog');
       root.id = 'prBoard';
@@ -3764,15 +3938,16 @@ window.PRPodium=function PRPodium(el,row){
       return;
     }
     const area = selectable(code, '我的恢复码');
-    sheet('我的恢复码', el('p', 'pb-warning', '持有恢复码的人可以找回你的身份。请私下保存，不要截图转发。'),
+    sheet('V5.3 骑手恢复码', el('p', 'pb-warning', '仅适用于群岛远征。请私下保存完整恢复码，持码者可以接管你的骑手证。'),
       area, actions(copyButton(code, '复制恢复码', area), button('隐藏并关闭', hideSheet, 'pb-primary')));
   }
   function renderIdentity(host, view) {
     const me = cloud.player;
     const after = view.after || ui.world;
     const panel = div('pb-card pb-pass pb-stack',
-      span('pb-kicker', icon('lock'), 'PELICAN RUSH  /  骑手证'),
-      title(me ? me.name + ' · #' + me.id : '给你的骑手取个名字'),
+      span('pb-kicker', icon('lock'), '群岛远征  /  V5.3 骑手证'),
+      title(me ? me.name + ' · #' + me.id : '登记你的远征骑手'),
+      el('p', 'pb-edition', 'V5.3 独立登记。V5.1 和 V5.2 的骑手证、恢复码仅适用于旧站。'),
       note('参榜后，昵称、骑手编号、成绩和装扮会公开显示。请使用昵称，避免填写真实姓名或联系方式。'));
     const name = input('骑手昵称', 'text', me?.name || '');
     const save = button(me ? '修改昵称' : '注册并继续', null, 'pb-primary');
@@ -3793,8 +3968,9 @@ window.PRPodium=function PRPodium(el,row){
     }, field('公开昵称', name), actions(save, me && button('查看我的恢复码', showRecovery, '', 'lock')));
     panel.append(nameForm);
     if (me?.renamedAt) panel.append(note('上次改名 ' + when(me.renamedAt)));
-    const recover = el('details', 'pb-details', el('summary', '', me ? '用恢复码切换骑手' : '已有骑手？使用恢复码找回'));
-    const code = input('恢复码', 'password');
+    const recover = el('details', 'pb-details', el('summary', '', me ? '用 V5.3 恢复码切换骑手' : '已有 V5.3 骑手证？使用恢复码找回'));
+    const code = input('V5.3 恢复码', 'password');
+    code.placeholder = 'PR53-…';
     code.autocomplete = 'new-password';
     code.autocapitalize = 'none';
     const submit = button(me ? '确认切换身份' : '找回并继续', null, 'pb-primary');
@@ -3805,12 +3981,12 @@ window.PRPodium=function PRPodium(el,row){
         code.value = '';
         ui.first = false;
         go(me && !mine(me) ? {tab:'profile'} : after);
-        sheet('已找回骑手身份', el('p', 'pb-warning', '旧恢复码已失效。请查看并妥善保存新恢复码，不要转发给他人。'),
+        sheet('已找回 V5.3 骑手证', el('p', 'pb-warning', '这次使用的恢复码已失效。请妥善保存新恢复码，不要转发给他人。'),
           actions(button('查看新恢复码', showRecovery, 'pb-primary', 'lock'), button('稍后保存', hideSheet)));
       });
     }, note(me ? '切换前请保存当前骑手的恢复码。找回的骑手将获得新恢复码，旧码随即失效。' :
-      '请填写你私下保存的恢复码。恢复码只用于找回身份，请勿转发。'),
-    field('恢复码', code), actions(submit)));
+      '仅接受 PR53- 开头的完整恢复码。找回后请保存新码。'),
+    field('V5.3 恢复码', code), actions(submit)));
     recover.addEventListener('toggle', () => {
       nameForm.hidden = recover.open;
       if (!recover.open) code.value = '';
@@ -3838,12 +4014,16 @@ window.PRPodium=function PRPodium(el,row){
   }
   function shareRun(row, event) {
     if (!mine(row) || event.room) return;
-    const label = event.period ? periodName(event.period) : '历史最佳';
+    let period = event.period || 'all';
+    if (period === 'week' && fairTour(event)) period = 'week:' + row.week53;
+    if (period === 'season') period = new Date(row.finishedAt + 28800000).toISOString().slice(0,7);
+    const label = event.period ? periodName(period) : '历史最佳';
     const rank = row.rank ? '，第 ' + row.rank + ' 名' : '';
-    const result = mark(row, event.metric) + (event.metric === 'time' ? '' : ' 分');
-    sharePreview('分享我的战绩', '我在《鹈鹕飞骑》的战绩｜' + row.name + ' #' + row.id +
-      '\n' + rules(event) + ' · ' + label + '\n' + result + rank + '。来海湾一起骑！',
-      cloud.playURL + '?player=' + row.id);
+    const result = mark(row, event.metric) + (event.metric === 'time' || speed(event.metric) ? '' : units[event.metric]);
+    const url = new URL(cloud.playURL);
+    url.search = new URLSearchParams({player:row.id, group:event.group, mode:event.mode, metric:event.metric, period});
+    sharePreview('分享我的战绩', '我在《鹈鹕飞骑 V5.3》的战绩｜' + row.name + ' #' + row.id +
+      '\n' + rules(event) + ' · ' + label + '\n' + result + rank + '。来群岛一起骑！', url.href);
   }
   function report(row) {
     const reason = el('textarea');
@@ -3917,6 +4097,19 @@ window.PRPodium=function PRPodium(el,row){
   function stat(label, value) {
     return div('pb-stat', span('pb-muted', label), el('b', '', value));
   }
+  function splits(row, event) {
+    const times = Object.entries(row.times || {});
+    if (!times.length) return null;
+    const cards = times.map(([id, ms]) => {
+      const metric = 'speed:' + id;
+      const info = [span('pb-text', cloud.bossNames[id], span('pb-muted', +id >= 8 ? '隐藏首领' : '地图首领')),
+        span('pb-result', cloud.lapTime(ms))];
+      const cls = 'pb-record' + (metric === event.metric ? ' pb-current-split' : '');
+      if (event.room) return div(cls, info);
+      return button([...info, icon('next')], () => go(world({...event, metric, player:row.id, period:event.period || 'all'})), cls);
+    });
+    return div('pb-stack', el('h3', '', '本局各首领最快用时'), div('pb-grid pb-splits', cards));
+  }
   function details(row, event) {
     const skillName = (dict, id) => own(dict, id) ? dict[id] : String(id);
     const skills = list(row.skills).map(s => skillName(cloud.skills, s.id) + ' Lv.' + s.level);
@@ -3927,9 +4120,14 @@ window.PRPodium=function PRPodium(el,row){
     sheet('单局战绩', line(person, row.rank ? chip('第 ' + row.rank + ' 名') : null),
       note((event.room ? '好友房 · ' : '') + rules(event) +
         (!event.room && event.period ? ' · ' + periodName(event.period) : '') + ' ／ ' + when(row.finishedAt)),
+      fairTour(event) && note('本局使用 ' + monday(row.week53) + ' 开始的公平组航线。'),
       div('pb-stats', stat('得分', num(row.score)), stat(event.mode === 'endless' ? '生存时间' : '用时', clock(row.seconds)),
         stat('最长连击', num(row.combo)), stat('命中', num(row.hits)), stat('完美闪避', num(row.dodges)),
-        stat('击败首领', num(row.bosses)), stat('骑行距离（米）', num(row.meters))),
+        stat('击败首领', num(row.bosses)), stat('骑行距离（米）', num(row.meters)),
+        event.mode === 'endless' && stat('完成圈数', num(row.voyages)),
+        event.mode === 'endless' && stat('隐藏首领', num(row.bosses-row.voyages)),
+        event.mode === 'endless' && stat('无伤击败', num(row.flawless))),
+      event.mode === 'endless' && splits(row, event),
       el('h3', '', '本局装扮'), lookOf(row),
       skills.length > 0 && el('h3', '', '技能构筑'), skills.length > 0 && tags(skills),
       evolutions.length > 0 && el('h3', '', '进化组合'), evolutions.length > 0 && tags(evolutions, 'pb-gold'),
@@ -3975,14 +4173,26 @@ window.PRPodium=function PRPodium(el,row){
         badges.length ? tags(badges, 'pb-gold') : note('暂未获得勋章。'),
         mine(p) && actions(button('改名与恢复码', () => identity(), '', 'lock'),
           button('查看我的世界排名', () => go({...ui.world, player:p.id, page:1})))));
-      const wins = div('pb-card pb-stack', line(title('赛季奖牌'), chip(medals.length + ' 枚')));
+      const wins = div('pb-card pb-stack', line(title('赛季奖牌'), chip((data.honorCount ?? medals.length) + ' 枚')));
       if (medals.length) {
-        wins.append(div('pb-grid', medals.map(m => button([
+        const award = m => button([
           span('pb-medal', m.rank), span('pb-text', el('b', '', m.season + ' · 第 ' + m.rank + ' 名'), span('pb-muted', rules(m))),
           icon('next')
-        ], () => go(world({...m, period:m.season, player:p.id})), 'pb-honor pb-tone-' + ([1,2,3].includes(m.rank) ? m.rank : 0)))));
+        ], () => go(world({...m, period:m.season, player:p.id})), 'pb-honor pb-tone-' + m.rank);
+        const grid = div('pb-grid', medals.map(award));
+        wins.append(grid);
+        let next = data.nextHonors;
+        if (next) {
+          const more = button('查看更早的奖牌', () => perform(more,
+            () => cloud.api('/players/' + id + '/honors?page=' + next), page => {
+              grid.append(...page.honors.map(award));
+              next = page.nextHonors;
+              if (!next) more.remove();
+            }), 'pb-link');
+          wins.append(more);
+        }
       } else wins.append(note('暂未获得赛季奖牌。'));
-      const history = div('pb-stack', title('各赛程历史最佳'));
+      const history = div('pb-stack', title('各赛程历史最佳'), note('每个项目单独取最佳一局，首领极速按击杀用时从短到长排名。'));
       if (records.length) history.append(div('pb-grid', records.map(r => {
         const row = {...r, id:p.id, name:p.name};
         return button([span('pb-text', el('b', '', rules(r)), span('pb-muted', when(r.finishedAt))),
@@ -4006,31 +4216,53 @@ window.PRPodium=function PRPodium(el,row){
     }
     return box;
   }
+  function metricPicker(view, change) {
+    const selected = family(view.metric);
+    const row = div('pb-events', segments('排行指标', categories, selected, key =>
+      change({metric:key === 'speed' ? view.lastSpeed || 'speed:0' : key})));
+    if (selected === 'speed') {
+      const bosses = select({}, view.metric, '选择极速击杀对象');
+      for (const [start, end, label] of [[0,8,'地图首领'],[8,11,'隐藏首领']]) {
+        const section = el('optgroup');
+        section.label = label;
+        for (let id = start; id < end; id++) {
+          const key = 'speed:' + id;
+          section.append(new Option(cloud.bossNames[id], key, false, view.metric === key));
+        }
+        bosses.append(section);
+      }
+      bosses.addEventListener('change', () => change({metric:bosses.value, lastSpeed:bosses.value}));
+      row.append(bosses);
+    }
+    return row;
+  }
   function filters(view) {
     function change(next) {
       const updated = {...view, ...next, page:1};
+      if (speed(view.metric) && !next.lastSpeed) updated.lastSpeed = view.metric;
       if (updated.mode !== 'endless') updated.metric = 'score';
+      if (week(updated.period) && !fairTour(updated)) updated.period = 'week';
       go(updated);
     }
-    const time = select({...periods, ...(month(view.period) ? {[view.period]:periodName(view.period)} : {})},
+    const time = select({...periods, ...(month(view.period) || week(view.period) ? {[view.period]:periodName(view.period)} : {})},
       view.period, '时间范围');
     time.addEventListener('change', () => change({period:time.value}));
     const deck = div('pb-filters',
       segments('组别', groups, view.group, group => change({group})),
       segments('赛程', modes, view.mode, mode => change({mode})),
-      view.mode === 'endless' && segments('排行指标', metrics, view.metric, metric => change({metric})),
-      div('pb-period', time, round('refresh', '刷新排行榜', () => go(view, true))));
+      div('pb-period', time, round('refresh', '刷新排行榜', () => go(view, true))),
+      view.mode === 'endless' && metricPicker(view, change));
     return {deck, time};
   }
   function rowButton(row, view) {
-    const time = view.metric === 'time';
+    const byScore = view.metric === 'score';
     const badge = list(row.badges)[0];
     return button([
       span('pb-rank', row.rank),
       span('pb-rider', avatar(row), span('pb-text', span('pb-cut', row.name),
         span('pb-sub', 'Lv.' + row.level + ' · #' + row.id))),
       span('pb-extra pb-cut', badge || ''),
-      span('pb-secondary', time ? num(row.score) : clock(row.seconds)),
+      span('pb-secondary', byScore ? clock(row.seconds) : num(row.score)),
       span('pb-result', mark(row, view.metric)), icon('next')
     ], () => details(row, view), 'pb-row' + (mine(row) ? ' pb-self' : ''));
   }
@@ -4059,22 +4291,22 @@ window.PRPodium=function PRPodium(el,row){
     if (me) {
       let message = '暂无相邻名次数据';
       if (me.rank === 1) message = '暂列榜首！';
-      else if (above) {
-        const time = view.metric === 'time';
-        const gap = time ? above.seconds - me.seconds : above.score - me.score;
-        if (gap > 0) message = '距上一名还差 ' + num(gap) + (time ? ' 秒' : ' 分');
-        else if (gap === 0) message = time ? '与上一名生存时间相同' : '与上一名同分';
-      }
+      else if (above) message = gapLabel(me, above, view.metric);
       box.append(button([span('pb-big', '#' + me.rank), span('pb-result', mark(me, view.metric)), icon('next')],
         () => details(me, view), 'pb-my-run'), note(message));
       if (!view.room) box.append(button('分享我的战绩', () => shareRun(me, view), 'pb-link', 'share'));
     } else if (account) {
-      box.append(el('strong', '', '尚未上榜'), note(view.room ? '本房间还没有你的战绩。' : '你在这个榜单中还没有记录。'));
+      const hint = speed(view.metric) ? '击败' + cloud.bossNames[view.metric.slice(6)] + '后，最快用时会显示在这里。' :
+        !['time','score'].includes(view.metric) ? guidance[view.metric] :
+        view.room ? '本房间还没有你的战绩。' : '你在这个榜单中还没有记录。';
+      box.append(el('strong', '', '尚未上榜'), note(hint));
     } else {
       box.append(note('注册或找回骑手证后即可参榜，追踪自己的排名和分差。'),
         button('注册 / 找回', () => identity(), '', 'profile'));
     }
-    if (!view.room && month(view.period)) {
+    if (!view.room && week(view.period)) {
+      box.append(button('查看本周', () => go({...view, period:'week', page:1}), 'pb-primary'));
+    } else if (!view.room && month(view.period)) {
       box.append(button('查看本赛季', () => go({...view, period:'season', page:1}), 'pb-primary'));
     } else if (account) {
       if (!view.room && cloud.room) {
@@ -4106,12 +4338,15 @@ window.PRPodium=function PRPodium(el,row){
     const lead = view.page === 1 && data.rows.length;
     let subtitle = '';
     if (room) subtitle = '房间截止 ' + when(room.endsAt);
+    else if (fairTour(view) && (view.period === 'week' || week(view.period))) {
+      subtitle = monday(data.week53) + ' 起 · 北京时间周一零时换线';
+    }
     else if (view.period === 'season' && data.seasonEnd) subtitle = data.season + ' 赛季 · ' + when(data.seasonEnd) + ' 截止';
     else if (month(view.period)) subtitle = periodName(view.period);
     else if (data.now) subtitle = when(data.now) + ' 更新';
     const poster = div('pb-bay' + (lead ? '' : ' pb-compact'), beacon(),
       div('pb-caption', span('pb-kicker', (room ? '好友房' : periodName(view.period)) + '  /  ' + rules(view)),
-        el('h2', '', num(data.participants) + ' 人参赛'), note(subtitle)),
+        el('h2', '', num(data.total) + ' 人上榜'), note(subtitle)),
       lead ? podium(data.rows, view) : null);
     return div('pb-overview', poster, standing(data, view));
   }
@@ -4129,9 +4364,8 @@ window.PRPodium=function PRPodium(el,row){
       table.append(div('pb-found', line(span('', label), tools), result && rowButton(result, view)));
     }
     if (data.rows.length) {
-      const time = view.metric === 'time';
       table.append(div('pb-row pb-columns', span('', '排名'), span('', '骑手'), span('pb-extra', '勋章'),
-        span('pb-secondary', time ? '得分' : '用时'), span('', metrics[view.metric]), span('')));
+        span('pb-secondary', view.metric === 'score' ? '用时' : '得分'), span('', headings[family(view.metric)]), span('')));
       for (const row of data.rows) {
         const item = rowButton(row, view);
         if (view.jump === row.id) target = item;
@@ -4141,6 +4375,7 @@ window.PRPodium=function PRPodium(el,row){
     } else {
       table.append(empty('暂无上榜成绩', view.room ? '房间成员完成对局并同步后，成绩会出现在这里。' : '可以切换时间、组别或赛程查看其他排名。'));
     }
+    if (speed(view.metric)) box.classList.add('pb-timed');
     box.append(highlight(data, view), table);
     if (list(data.changes).length) {
       const updates = el('details', 'pb-card pb-details', el('summary', '', '榜单动态'));
@@ -4170,15 +4405,23 @@ window.PRPodium=function PRPodium(el,row){
       }
     } else {
       const controls = filters(view);
-      const archive = el('a', 'pb-link', '查看 V5.1 榜 ↗');
-      archive.href = new URL('../leaderboard-v5.1/', cloud.playURL).href;
-      archive.target = '_blank';
-      archive.rel = 'noopener noreferrer';
-      host.append(controls.deck, line(note('潮汐试炼 · 成绩按版本分开'), archive));
+      const archives = ['5.2','5.1'].map(version => {
+        const link = el('a', 'pb-link', 'V' + version + ' 榜 ↗');
+        link.href = new URL('../leaderboard-v' + version + '/', cloud.playURL).href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        return link;
+      });
+      host.append(controls.deck, line(note('群岛远征 · 各版本独立排名'), actions(...archives)));
       time = controls.time;
     }
     host.append(area);
     const {group, mode, metric, period, page, player, room} = view;
+    const guide = div('pb-rule', chip(metrics[metric]), note(guidance[family(metric)]));
+    if (group === 'fair' && mode === 'endless') {
+      guide.append(note('公平组每周使用同一条主路线。北京时间周一零时切换，周榜按开局周统计。'));
+    }
+    area.before(guide);
     const query = new URLSearchParams({group, mode, metric, period, page, size});
     if (player) query.set('player', player);
     if (room) query.set('room', room.code);
@@ -4189,11 +4432,24 @@ window.PRPodium=function PRPodium(el,row){
         const archive = new Set(list(data.seasons).filter(s => month(s) && s !== data.season));
         if (month(period)) archive.add(period);
         time.length = 3;
+        if (fairTour(view)) {
+          const lastWeek = 'week:' + (data.currentWeek - 1);
+          time.add(new Option('上周 · ' + monday(data.currentWeek - 1), lastWeek));
+          if (week(period) && period !== lastWeek) time.add(new Option(periodName(period), period));
+        }
         for (const key of [...archive].sort().reverse()) time.add(new Option(periodName(key), key));
         time.value = period;
       }
+      if (room && data.room) {
+        // 服务端房间规则优先于本机暂存的邀请摘要。
+        const current = data.room;
+        if (group !== current.group || mode !== current.mode || metric !== current.metric) {
+          return go(roomView(current, player));
+        }
+        view.room = current;
+      }
       const result = rankings(data, view, settled);
-      if (room) result.box.prepend(roomCard(room, true));
+      if (room) result.box.prepend(roomCard(view.room, true));
       area.replaceChildren(result.box);
       result.scrollToResult();
     });
@@ -4220,7 +4476,7 @@ window.PRPodium=function PRPodium(el,row){
   }
   function inviteFriends(room) {
     const url = cloud.playURL + '?room=' + encodeURIComponent(room.code);
-    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.2》参加「' + room.name + '」\n' + rules(room) +
+    sharePreview('邀请好友', '邀请你来《鹈鹕飞骑 V5.3》参加「' + room.name + '」\n' + rules(room) +
       '\n房间码 ' + room.code + ' · 截止 ' + when(room.endsAt), url, room.code);
   }
   function leaveRoom(room) {
@@ -4275,10 +4531,12 @@ window.PRPodium=function PRPodium(el,row){
     load(body, '/invite?code=' + encodeURIComponent(code), data => {
       const r = data.room;
       const panel = div('pb-card pb-pass pb-stack', span('pb-kicker', icon('lock'), '房间邀请 · ' + code), roomSummary(r));
-      if (ended(r)) panel.append(note('该房间已经结束。'));
-      else if (r.count >= r.capacity) panel.append(note('该房间已满员。'));
-      else if (!cloud.player) panel.append(note('请先注册或找回身份，再确认是否加入。'),
+      if (data.joined) panel.append(note('你已加入此房间。'),
+        button('查看房间榜', () => go(roomView(r)), 'pb-primary', 'trophy'));
+      else if (!cloud.player) panel.append(note('请先登记或找回 V5.3 骑手证，再查看参赛资格。'),
         button('注册 / 找回', () => identity(), 'pb-primary'));
+      else if (ended(r)) panel.append(note('该房间已经结束。'));
+      else if (r.count >= r.capacity) panel.append(note('该房间已满员。'));
       else {
         const join = button('确认加入并设为参赛房', () => perform(join, () => cloud.api('/join', {code}), enterRoom), 'pb-primary');
         panel.append(note('加入后可查看成员排名，并将此房间设为当前参赛房。每局只能绑定一个好友房。'),
@@ -4293,9 +4551,13 @@ window.PRPodium=function PRPodium(el,row){
     const group = select(groups, ui.world.group, '组别');
     const mode = select(modes, ui.world.mode, '赛程');
     const metric = select(metrics, ui.world.metric, '排行指标');
+    const hint = note('');
+    const describe = () => { hint.textContent = guidance[family(metric.value)]; };
+    metric.addEventListener('change', describe);
     function syncMetric() {
       metric.disabled = mode.value !== 'endless';
       if (metric.disabled) metric.value = 'score';
+      describe();
     }
     syncMetric();
     mode.addEventListener('change', syncMetric);
@@ -4316,7 +4578,7 @@ window.PRPodium=function PRPodium(el,row){
     }, field('房间名称', name),
     div('pb-form-grid', field('组别', group), field('赛程', mode), field('排行指标', metric),
       field('持续天数（1–30）', days), field('人数上限（2–50）', capacity)),
-    note('创建后即可分享邀请码。每局可同时参加一个好友房和世界榜。'), actions(submit, button('取消', hideSheet))));
+    hint, note('创建后即可分享邀请码。每局可同时参加一个好友房和世界榜。'), actions(submit, button('取消', hideSheet))));
   }
   function rooms(host, view, settled) {
     if (view.invite) return invitePreview(host, view.invite, settled);

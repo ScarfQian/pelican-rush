@@ -1,14 +1,14 @@
 ---
 layout: bay
 key: home
-title: V5.2 潮汐试炼
-description: 完成海湾委托，挑战金冠乌贼和暴怒的机械章鱼。查看鹈鹕飞骑 V5.2 成长组和公平组的本周前三名，发起好友赛，或下载单文件离线游玩。
+title: V5.3 群岛远征
+description: 骑车穿越八座岛屿，收集遗物，挑战雷霆凤凰。鹈鹕飞骑 V5.3 支持第一与第三人称、无限远征、独立公开排行和单文件离线游玩。
 ---
-<section class="hero" aria-label="鹈鹕飞骑 · 潮汐试炼">
+<section class="hero" aria-label="鹈鹕飞骑 · 群岛远征">
   <img class="coast" src="./media/hero.jpg" width="1440" height="810" fetchpriority="high" alt="戴头盔、系红围巾的鹈鹕骑着装有水炮的红色自行车，驶过海边的灯塔">
   <div class="bill">
     <h1>{% include logotype.svg %}</h1>
-    <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 横闪躲水弹，开炮打精英！</p>
+    <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 一圈一座岛，飞上天空之城！</p>
     <div class="actions">
       <a class="button yellow" href="./play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
       <a class="button" href="#glory"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v2h4v3c0 3.6-2.3 6-6 6.5A6 6 0 0 1 13 16v3h4v2H7v-2h4v-3a6 6 0 0 1-3-1.5C4.3 14 2 11.6 2 8V5h4zm0 4H4v1q0 3 2.6 4Q6 10 6 7zm12 0q0 3-.6 5Q20 11 20 8V7z"/></svg>本周前三 ↓</a>
@@ -20,9 +20,10 @@ description: 完成海湾委托，挑战金冠乌贼和暴怒的机械章鱼。�
     <input id="manual" aria-label="请手动复制游戏地址" readonly hidden>
   </div>
 </section>
+{% include islands.html %}
 <section id="glory" aria-labelledby="glory-title"><div class="wrap">
   <div class="gloryHead">
-    <div><span class="eyebrow">TIDAL TRIALS · {{ site.release }}</span><h2 id="glory-title">潮汐试炼榜</h2></div>
+    <div><span class="eyebrow">ISLAND EXPEDITION · {{ site.release }}</span><h2 id="glory-title">群岛远征榜</h2></div>
     <dl class="gloryStats">
       <div><dt>全组累计参赛人数</dt><dd id="glory-count">—</dd></div>
       <div><dt><span id="glory-season"></span>赛季倒计时</dt><dd id="glory-clock">—</dd></div>
@@ -37,7 +38,7 @@ description: 完成海湾委托，挑战金冠乌贼和暴怒的机械章鱼。�
   </div>
   <div class="gloryGrid">
     <div class="gloryRace">
-      <div class="gloryLine"><h3>本周前三名</h3><span>无限进化 · 得分榜</span></div>
+      <div class="gloryLine"><h3>本周前三名</h3><span>无限远征 · 得分榜</span></div>
       <ol id="glory-podium" aria-label="本周得分前三名" hidden></ol>
       <p class="gloryEmpty" id="glory-week-status" role="status">正在读取本周榜单…</p>
     </div>
@@ -49,7 +50,7 @@ description: 完成海湾委托，挑战金冠乌贼和暴怒的机械章鱼。�
           <button type="button" data-period="all" aria-pressed="false">历史最佳</button>
         </div>
       </div>
-      <p id="glory-scope">无限进化 · 个人本周最高分，按达成时间从近到远排列</p>
+      <p id="glory-scope">无限远征 · 个人本周最高分，按达成时间从近到远排列</p>
       <ol id="glory-changes" hidden></ol>
       <p class="gloryEmpty" id="glory-feed-status" role="status">正在读取最新纪录…</p>
     </div>
@@ -65,13 +66,13 @@ description: 完成海湾委托，挑战金冠乌贼和暴怒的机械章鱼。�
     <a class="button yellow" id="glory-world" href="./leaderboard/?tab=world&amp;group=growth&amp;period=week">去排行榜 <span aria-hidden="true">→</span></a>
     <a class="button" id="glory-rooms" href="./leaderboard/?tab=rooms">发起好友赛</a>
   </div>
-  <p class="gloryPrivacy">这里只显示 V5.2 的成绩。<a href="./leaderboard-v5.1/">查看 V5.1 排行榜</a>。首次在线游玩时，可<a id="glory-identity" href="./leaderboard/?tab=identity">设置昵称</a>参加排名，也可跳过，先玩单机。<strong>上榜后，昵称和成绩将公开显示。</strong></p>
+  <p class="gloryPrivacy">V5.3 需单独登记昵称。旧版恢复码请在原版使用。<a href="./leaderboard-v5.2/">查看 V5.2 排行榜</a> · <a href="./leaderboard-v5.1/">查看 V5.1 排行榜</a>。首次在线游玩时，可<a id="glory-identity" href="./leaderboard/?tab=identity">设置昵称</a>参加排名，也可跳过，先玩单机。<strong>上榜后，昵称和成绩将公开显示。</strong></p>
   <noscript>查看在线成绩需要启用 JavaScript。</noscript>
 </div></section>
 <section class="bayNews" id="guide"><div class="wrap">
   <div><span class="eyebrow">BAY BASE</span><h2>骑完一局，回海湾改车。</h2>
-  <p>每完成一份海湾委托得 8 枚金币，每击败一只精英得 5 枚。点结算页的船锚，花 40 枚金币做第一次强化，或攒 500 枚解锁赤焰骑士。</p>
-  <p>成长组带着强化出发。想和朋友比成绩，选同一赛程的公平挑战，双方都用基础属性，照样可以穿喜欢的皮肤。</p>
+  <p>每完成一份赛段委托得 8 枚金币，每击败一只精英得 5 枚。点结算页的船锚，花 40 枚金币做第一次强化，或攒 500 枚解锁赤焰骑士。</p>
+  <p>成长组带着强化出发。想和朋友比成绩，选同一赛程的公平挑战，双方都用基础属性，照样可以穿喜欢的皮肤。打赢每座岛的首领可以解锁对应装扮。</p>
   <a class="link" href="./design.html">查看 8 位骑手与全部强化 →</a></div>
   <div class="pass"><div class="passTop"><img src="./media/helmet.svg" alt="" width="58" height="48"> TIDAL TRIALS <strong>{{ site.release }}</strong></div>
     <dl><div><dt>永久强化</dt><dd>3 条路线 · 24 项</dd></div><div><dt>收藏</dt><dd>8 位骑手 · 24 款外观</dd></div><div><dt>骑手档案</dt><dd>100 级 · 12 枚勋章</dd></div></dl>
@@ -103,7 +104,7 @@ description: 完成海湾委托，挑战金冠乌贼和暴怒的机械章鱼。�
 <a class="button yellow" href="./play/">去选模式 <span aria-hidden="true">→</span></a>
 </div>
 <div class="routes">
-  <div><strong>∞</strong><div><h3>无限进化</h3><p>开局、每过 30 秒、每次打赢首领都能三选一。三段公路各骑 40 秒，击败机械章鱼就能带着技能进入下一圈。</p></div></div>
+  <div><strong>∞</strong><div><h3>无限远征</h3><p>开局、每过 30 秒、每次打赢首领都能三选一。三段公路各骑 40 秒，击败首领再选一件遗物。收齐三枚符文，还能去深海遗迹挑战远古海龙。</p></div></div>
   <div><strong>180<small>s</small></strong><div><h3>海湾冒险</h3><p>穿过阳光海岸、混乱港口和风暴栈桥。倒计时结束前，先打掉机械章鱼的四处关节，再瞄准双眼打断怒潮，抓住 2.4 秒易伤机会。</p></div></div>
   <div><strong>60<small>s</small></strong><div><h3>限时挑战</h3><p>从 60 秒开始倒计时。抓紧时间连射得分，捡时钟还能多争取 5 秒。叫上朋友，看看谁能在倒计时结束前拿到更高分。</p></div></div>
 </div></div></section>
@@ -127,14 +128,15 @@ description: 完成海湾委托，挑战金冠乌贼和暴怒的机械章鱼。�
 </section>
 <section class="news"><div class="wrap">
   <div><span class="eyebrow">FROM THE BAY</span><h2>海湾开发手记</h2>
-  <p>{{ site.release }}「{{ site.version_name }}」调整了火力成长、委托和计分。骑手编号沿用，榜单和好友赛分开。与朋友比赛时，请打开同一版本。</p>
+  <p>{{ site.release }}「{{ site.version_name }}」增加了八座岛屿、隐藏航线和首领用时榜。首次在同一浏览器和站点进入新版会复制旧版养成，之后分别保存。与朋友比赛时，请打开同一版本。</p>
+  <a class="link" href="./v5.2/">玩 V5.2 潮汐试炼 →</a>　<a class="link" href="./leaderboard-v5.2/">V5.2 排行榜 →</a><br>
   <a class="link" href="./v5.1/">玩 V5.1 海湾荣耀 →</a>　<a class="link" href="./leaderboard-v5.1/">V5.1 排行榜 →</a><br>
   <a class="link" href="./v5/">玩 V5 海湾传奇 →</a>　<a class="link" href="./v4/">玩原版 V4 →</a>　<a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a></div>
   <nav aria-label="开发文档">
-    <a href="./devlog.html"><b>开发日志</b>为什么加入委托和精英战 <span>↗</span></a>
-    <a href="./changes.html"><b>版本更新</b>V5.2 潮汐试炼与历次更新 <span>↗</span></a>
+    <a href="./devlog.html"><b>开发日志</b>每圈换岛，成绩如何比较 <span>↗</span></a>
+    <a href="./changes.html"><b>版本更新</b>V5.3 群岛远征与历次更新 <span>↗</span></a>
     <a href="./roadmap.html"><b>更新计划</b>目标日期与 GitHub 进度 <span>↗</span></a>
-    <a href="./design.html"><b>设计方案</b>技能进化、骑手与分组规则 <span>↗</span></a>
+    <a href="./design.html"><b>设计方案</b>首领弱点、隐藏航线与遗物 <span>↗</span></a>
   </nav>
 </div></section>
 <div class="note wrap">游戏需要支持 WebGL 的浏览器。下载的 HTML 文件在本地打开时仅支持单机游玩。养成进度保存在当前浏览器，换设备或清理网站数据前，请在海湾基地导出存档。</div>

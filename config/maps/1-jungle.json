@@ -1,0 +1,21 @@
+{
+  "id": 1,
+  "slug": "jungle",
+  "name": "翡翠雨林",
+  "stages": [
+    "丛林小径",
+    "瀑布峡谷",
+    "失落神庙"
+  ],
+  "variants": [
+    "雨季密林",
+    "黄金神庙"
+  ],
+  "risk": 2,
+  "advice": "跃过藤蔓，借跳台翻越峡谷",
+  "icon": "mountains",
+  "shade": "#08765f",
+  "tint": "#b5ec6c",
+  "coins": 10,
+  "heal": 1
+}

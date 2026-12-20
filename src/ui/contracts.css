@@ -40,6 +40,25 @@
 #place[data-lane="hold"] .bc-head{color:#ffde59}
 #place[data-lane="right"] .bc-meter i{background:var(--yellow)}
 
+/* 赛段和操作提示同列，热量、照明等状态保留数值，危险与奖励还用文字区分。 */
+#place.bay-contract[data-course="live"],
+#place.bay-contract[data-course="tour"]{width:min(15.6em,35vw)}
+#place .bc-course{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.12em .45em;
+  min-width:0;border-top:1px solid #aedff04d;padding-top:.24em;
+  font-size:.88em;line-height:1.24;color:#b5eeff;text-align:center;
+  white-space:normal;overflow-wrap:anywhere;
+}
+#place .bc-course b{font-size:.96em;white-space:nowrap;color:#fff5ae}
+#place .bc-danger,#place .bc-danger b{color:#ffb49d}
+#place .bc-reward{color:#84ffcc}
+#place .bc-trial,#place .bc-alt{color:#ffde62}
+#place .bc-alt{text-align:center;font-size:.84em}
+#place[data-course="live"]:not([hidden])~#alert{
+  top:max(26%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 6.7em));
+  white-space:normal;text-align:center;max-width:90vw;width:max-content
+}
+
 @media(max-width:740px){
   #model{max-width:29vw;flex-wrap:wrap;justify-content:center;gap:.18em .4em;padding:.34em .48em;border-radius:.9em}
   #model small{flex:0 0 100%;text-align:center;font-size:.95em}
@@ -49,6 +68,11 @@
   #place.bay-contract{width:min(12em,35vw);font-size:11px;padding:.38em .4em}
   #place .bc-head{font-size:10px}
   #place .bc-lanes b{font-size:10px}
+  #place .bc-course{font-size:10px;gap:.08em .32em}
+  #place .bc-title{display:none}
+  #place .bc-goal,#place .bc-lanes b{gap:.18em}
+  #place .bc-goal b{margin-left:.08em}
+  #place[data-course="live"]:not([hidden])~#alert{font-size:12px;max-width:94vw}
 }
 @media(max-width:390px){
   #place.bay-contract{width:34vw;gap:.24em}
@@ -63,4 +87,15 @@
   #place .bc-head{font-size:10px}
   #place .bc-lanes b{padding:.07em 0}
   #place.bay-contract:not([hidden])~#alert{top:max(28%,calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 48px))}
+  #place.bay-contract[data-course="live"]{width:min(21em,33vw)}
+  #place .bc-course{font-size:10px;padding-top:.14em}
+  #place.bay-contract[data-course="live"]:not([hidden])~#alert{
+    font-size:11px;top:calc(max(var(--edge),env(safe-area-inset-top)) + var(--size) + 69px);
+    padding:.22em .5em;max-width:70vw;
+  }
+}
+@media(max-width:345px){
+  #place .bc-goal{font-size:10px}
+  #place .bc-goal .ico:first-child{display:none}
+  #place .bc-lanes b{font-size:9px}
 }

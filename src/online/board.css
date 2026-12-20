@@ -1,4 +1,4 @@
-/* 海湾排行榜 · 全屏与独立页共享。所有样式限定在自己的对话框。 */
+/* 群岛远征排行榜 · 全屏与独立页共享。所有样式限定在自己的对话框。 */
 #prBoard {
   --pb-navy:#071e39;
   --pb-ink:#0d2b49;
@@ -297,6 +297,41 @@
 #prBoard .pb-segments { flex:1 0 auto }
 #prBoard .pb-period { flex:1 0 auto; flex-wrap:nowrap }
 #prBoard .pb-period select { flex:1 1 auto; width:auto; min-width:140px; font-weight:800 }
+#prBoard .pb-events {
+  display:flex;
+  flex:1 1 100%;
+  grid-column:1/-1;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+}
+#prBoard .pb-events .pb-segments { flex:2 1 410px; min-width:0 }
+#prBoard .pb-events .pb-btn { flex:1 1 0; min-width:0 }
+#prBoard .pb-events select { flex:1 1 245px; font-weight:800; border-color:#52cae0 }
+#prBoard .pb-rule {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  gap:4px 12px;
+  padding:10px 14px;
+  border-left:3px solid #59decc;
+  border-radius:4px 16px 16px 4px;
+  background:#0c3052;
+}
+#prBoard .pb-rule .pb-note { grid-column:2; color:#d8f1ff }
+#prBoard .pb-pass .pb-edition {
+  padding:10px 13px;
+  border-left:3px solid var(--pb-aqua);
+  background:#072943;
+  color:#cafff7;
+  border-radius:4px 12px 12px 4px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.6;
+}
+#prBoard .pb-timed .pb-result, #prBoard .pb-splits .pb-result { white-space:nowrap; letter-spacing:0 }
+#prBoard .pb-timed .pb-result, #prBoard .pb-record .pb-result { font-variant-numeric:tabular-nums }
+#prBoard .pb-events select, #prBoard .pb-period select { text-overflow:ellipsis }
 #prBoard .pb-sync {
   display:flex;
   justify-content:space-between;
@@ -605,6 +640,9 @@
 #prBoard .pb-person { padding:6px 12px 6px 7px; gap:8px; border-radius:32px }
 #prBoard .pb-person .pb-muted { flex:none }
 #prBoard .pb-record .pb-text, #prBoard .pb-honor .pb-text { flex:1 }
+#prBoard .pb-splits .pb-record { display:flex; align-items:center; text-align:left }
+#prBoard .pb-splits .pb-current-split { border-color:#ffdf61; background:#184b67 }
+#prBoard .pb-splits .pb-result, #prBoard .pb-timed .pb-step .pb-result { font-size:clamp(15px,2vw,20px) }
 #prBoard .pb-room, #prBoard .pb-room-info { display:flex; flex-direction:column; gap:10px }
 #prBoard .pb-room-info { gap:6px }
 #prBoard .pb-room > .pb-actions { margin-top:auto }
@@ -710,7 +748,7 @@
   #prBoard .pb-nav { grid-column:1/-1; grid-row:2; width:100%; margin:0 }
   #prBoard .pb-nav .pb-btn { flex:1 1 0 }
   #prBoard .pb-filters { display:grid; grid-template-columns:auto minmax(0,1fr) }
-  #prBoard .pb-period { grid-column:-2/-1 }
+  #prBoard .pb-period { grid-column:1/-1 }
   #prBoard .pb-segments .pb-btn { font-size:14px }
   #prBoard .pb-overview { grid-template-columns:1fr }
   #prBoard .pb-standing { display:grid; grid-template-columns:1fr 1fr; gap:6px 15px; align-items:center }
@@ -735,7 +773,12 @@
   #prBoard .pb-nav .pb-btn { padding-inline:2px; font-size:14px; gap:5px }
   #prBoard .pb-filters { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:6px }
   #prBoard .pb-segments:nth-child(2) { grid-column:1/-1; grid-row:2 }
-  #prBoard .pb-segments:nth-child(3) { grid-column:1/-1; grid-row:3 }
+  #prBoard .pb-events { grid-row:3; gap:6px }
+  #prBoard .pb-events .pb-btn { padding-inline:2px }
+  #prBoard .pb-rule { display:flex; flex-direction:column; align-items:flex-start; padding:8px 12px }
+  #prBoard .pb-rule .pb-note { font-size:12px }
+  #prBoard .pb-timed .pb-row .pb-result, #prBoard .pb-timed .pb-step .pb-result { font-size:clamp(12px,3.65vw,17px) }
+  #prBoard .pb-timed .pb-row { grid-template-columns:34px minmax(0,1fr) max-content 14px }
   #prBoard .pb-period { grid-column:2; grid-row:1; gap:3px }
   #prBoard .pb-period select { min-width:0; padding:7px; font-size:14px }
   #prBoard .pb-segments .pb-btn { padding-inline:4px; font-size:13px }

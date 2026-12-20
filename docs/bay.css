@@ -293,3 +293,31 @@ article .back{text-decoration:none}
  .heroTools{gap:0 1em}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 群岛航线手册 */
+.atlas53{padding-block:clamp(50px,6vw,82px)}
+.islandIntro{display:grid;grid-template-columns:1fr 1.1fr;gap:6%;align-items:center}
+.islandIntro h2{margin:0}
+#islandList{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 20px}
+#islandList button{flex:1;padding:9px 10px;white-space:nowrap;font-weight:900;font-size:15px;border:2px solid var(--navy);border-radius:10px}
+#islandList small{font:16px Lilita,sans-serif;color:var(--sea)}
+#islandList [aria-pressed=true]{background:var(--gold);box-shadow:0 4px var(--navy);transform:translateY(-3px)}
+.islandCard{margin-block:18px 0;display:grid;grid-template-columns:1fr 1.14fr;overflow:hidden;isolation:isolate;background:white;border:3px solid var(--navy);border-radius:26px;box-shadow:0 6px var(--navy)}
+.islandArt{position:relative;padding:32px clamp(20px,3vw,46px) max(170px,14vw);color:white;background:linear-gradient(155deg,#09254966,transparent 75%),linear-gradient(180deg,var(--sky) 30%,var(--glow));text-shadow:0 2px 3px #04194556}
+.islandArt h3{font-size:clamp(28px,3.9vw,65px);line-height:1.3;letter-spacing:-.045em;margin:.14em 0 .2em}
+.islandArt span{font:21px Lilita,sans-serif;letter-spacing:.05em}
+.islandArt p{font-weight:900;line-height:1.45;position:relative;z-index:1}
+.islandArt svg{display:block;position:absolute;bottom:0;left:0;width:100%;color:var(--glow)}
+.islandInfo{align-self:center;padding:clamp(24px,3vw,46px)}
+.islandInfo h3{font-size:clamp(23px,2vw,36px);line-height:1.45;margin:.18em 0 .3em}
+.islandInfo dl{display:grid;grid-template-columns:max-content 1fr;gap:0 18px;margin:16px 0;border-top:1px dashed var(--line);padding-top:12px;font-size:16px}
+.islandInfo dt{color:var(--sea);font-weight:900}
+@media(max-width:860px){
+ .islandIntro,.islandCard{grid-template-columns:1fr;gap:14px}
+ .islandCard{gap:0}
+ .islandArt{padding:24px 6% min(37vw,200px)}
+ .islandArt svg{max-width:565px;left:auto;right:0}
+ #islandList{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 5px;margin-top:20px}
+ #islandList button{padding:7px 1px;font-size:clamp(12px,3.6vw,16px)}
+ #islandList small{display:none}
+ .islandInfo dl{font-size:14px;gap:0 10px}
+}
