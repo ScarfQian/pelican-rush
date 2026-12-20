@@ -69,7 +69,7 @@ function offerSuspend56(cards){
 }
 function resumeCheckpoint56(){
   const s=readCheckpoint56();
-  if(!s||G.state!=='home')return;
+  if(!s||G.state!=='home'||!ensureRide591())return;
   $('harbor56').close();
   rushMode58=drillKit58=null;rapidStart58=!!s.game.rapid58&&!s.fair;
   weekly56=practice56=false;solo56=true;fairRide=!!s.fair;

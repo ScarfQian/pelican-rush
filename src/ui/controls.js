@@ -37,7 +37,7 @@ function setScreen(inGame){
   road.visible=rails.visible=verges.visible=!inGame;stripes.visible=false;
   menuCoast.visible=!inGame;
   bike.visible=groundShadow.visible=!inGame||game.chase;
-  renderer.shadowMap.enabled=bike.visible&&!lowGraphics;
+  if(renderer)renderer.shadowMap.enabled=bike.visible&&!lowGraphics;
 }
 let stickPointer=null,aimPointer=null,chargePointer58=null;
 let slideAim58=true;
@@ -142,7 +142,11 @@ function showDialog(kind){
   $('primary').focus({preventScroll:true});document.querySelector('.sheet').scrollTop=0;
 }
 function start(){
-  if(window.PRBoard?.isOpen())return;
+  if(window.PRBoard?.isOpen()||$('diagnosis591').open||!['home','end'].includes(G.state))return;
+  if(!ensureRide591())return;
+  try{startRide591()}catch(error){rideFailure591(error,'entry')}
+}
+function startRide591(){
   if(!$('bayAsk').open&&bayOpen)closePort();
   if($('bayAsk').open||!['home','end'].includes(G.state))return;
   eventOff();hideDialog();audioOn();clearInput();initRun();startOnline();
@@ -169,6 +173,7 @@ function pause(){
   G.state='paused';rememberRun();release();showDialog('paused');
 }
 function resume(){
+  if(contextLost||stopped){rescue591.show();return}
   if(R.cards.length){returnToDraft();return}
   if(endless)autoPicks55();
   hideDialog();G.state='race';resumeFrames();clearInput();captureMouse();audioOn();sound('tap');
@@ -181,11 +186,16 @@ function home(){
   G.super=G.special=G.air=G.charge=0;G.level=1;G.faceWin=false;G.boltFlash=0;
   bike.position.set(0,0,0);bike.rotation.set(0,0,0);groundShadow.position.set(0,0,0);
   travel=0;hideDialog();setScreen(false);$('tools').hidden=false;
+  document.body.dataset.scene591='cover';
   $('journey').hidden=true;G.map=G.variant=0;G.cycle=1;G.flying=false;G.secret='';
-  resetHazards53();setExpeditionScenery();hideRelicDrones53();
-  water.position.y=-.75;islands.position.y=0;stageFx(0);pose(0,true);
-  refreshBay();fairRide=profile.fair;showBayHome();paintGarage(profile.equipped);
-  ctx.clearRect(0,0,W,H);previewCamera();updateSun();resumeFrames();
+  resetHazards53();
+  try{
+    setExpeditionScenery();hideRelicDrones53();
+    water.position.y=-.75;islands.position.y=0;stageFx(0);
+  }catch(error){staticMenu591(error,'coast')}
+  refreshBay();fairRide=profile.fair;showBayHome();
+  try{paintGarage(profile.equipped)}catch(error){staticMenu591(error,'wardrobe')}
+  ctx?.clearRect(0,0,W,H);resumeFrames();
 }
 function endGame(result){
   if(G.state==='end')return;
@@ -227,7 +237,7 @@ document.addEventListener('pointerlockerror',()=>{
   if(game.state==='race'&&!locked())say('移动鼠标瞄准，按住左键连射',2);
 });
 window.addEventListener('keydown',e=>{
-  if(window.PRBoard?.isOpen()||$('bayAsk').open||$('harbor56').open||$('arsenal58').open||$('settingsPort57').open)return;
+  if($('diagnosis591').open||window.PRBoard?.isOpen()||$('bayAsk').open||$('harbor56').open||$('arsenal58').open||$('settingsPort57').open)return;
   if(bayOpen){if(e.code==='Escape'){e.preventDefault();closePort()}return}
   if(journeyKey53(e)||choiceKey(e))return;
   if(e.repeat&&['Space','Enter','KeyJ','KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)&&!keys.has(e.code)){e.preventDefault();return}

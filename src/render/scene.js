@@ -4,11 +4,11 @@ const world=$('world'), fx=$('fx'), ctx=fx.getContext('2d');
 const T=window.THREE;
 const renderQuery57=new URLSearchParams(location.search);
 const harborPreview57=renderQuery57.get('preview')==='1';
-const lightStart=renderQuery57.get('lite')==='1'||renderQuery57.get('quality')==='lite';
+const lightStart=rescue591.lite;
 // 官网嵌入只保留世界画布。先屏蔽启动遮罩和交互，即使 WebGL 不可用也不弹出游戏界面。
 if(harborPreview57){
   const style=document.createElement('style');
-  style.textContent='body>:not(#stage),#stage>:not(#world){display:none!important}#stage,#world{pointer-events:none!important}';
+  style.textContent='body>:not(#stage),#stage>:not(#world):not(#cover591){display:none!important}#stage,#world{pointer-events:none!important}';
   document.head.appendChild(style);
   document.body.inert=true;
   for(const type of ['keydown','keyup','pointerdown','pointerup','click','touchstart'])
@@ -94,7 +94,7 @@ const graphics57=(()=>{
     if(n<level||rate<fps)lastDrop=now;
     if(rate!==fps)p95=0;
     level=n;fps=rate;reset(now);
-    if(resize){lowGraphics=level<2;sizeWorld()}
+    if(resize){lowGraphics=level<2;if(renderer&&!contextLost)sizeWorld()}
   }
   // 读取每个原生回调，包含限帧主动略过的回调。避免将 60 Hz 屏误判为 120 Hz 下持续掉帧。
   function cadence(now){
@@ -147,7 +147,7 @@ const graphics57=(()=>{
     if(!temporary)try{localStorage.setItem(key,mode)}catch{}
     p95=0;
     apply(initial(),mode==='eco'?30:mode==='high'?native:60,performance.now());
-    if(G.state==='paused'){drawEffects(0);render()}
+    if(G.state==='paused'&&!contextLost)resize();
     return true;
   }
   function settings(container){
@@ -176,24 +176,35 @@ const graphics57=(()=>{
     return panel;
   }
   return {mode:()=>mode,setMode,targetFPS:()=>fps,quality:()=>level,sceneryQuality:()=>decor,
-    frameMS:()=>1000/fps,reset,cadence,sample,settings,recover(){
+    frameMS:()=>1000/fps,reset,cadence,sample,settings,emergency(){
+      // 只在本次打开降级，不覆盖用户在设置里保存的偏好。
+      mode='eco';level=decor=0;fps=30;p95=0;lowGraphics=true;reset();
+    },recover(){
       if(mode==='auto'||mode==='high')apply(Math.min(level,1),60,performance.now());
     }};
 })();
 function fxQuality57(){return graphics57.quality()}
 function graphicsSettings57(container){return graphics57.settings(container)}
-let lowGraphics=fxQuality57()<2,renderer;
-try{
-  renderer=new T.WebGLRenderer({canvas:world,antialias:!harborPreview57&&fxQuality57()>0,alpha:false,
-    powerPreference:harborPreview57||fxQuality57()===0?'low-power':'high-performance'});
-}catch(e){
-  $('loading').textContent='无法启动 3D 画面。请用支持 WebGL 的浏览器打开，并开启硬件加速。';
-  return;
+let lowGraphics=fxQuality57()<2,renderer=null;
+// 菜单先交给 HTML。背景或首次开赛才申请图形上下文，关闭抗锯齿重试一次。
+function createRenderer591(){
+  if(renderer)return true;
+  const attempts=fxQuality57()===0?1:2;
+  for(let i=0;i<attempts;i++){
+    try{
+      const next=new T.WebGLRenderer({canvas:world,antialias:!harborPreview57&&fxQuality57()>0,alpha:false,
+        powerPreference:harborPreview57||lowGraphics?'low-power':'high-performance'});
+      next.outputColorSpace=T.SRGBColorSpace;
+      next.shadowMap.enabled=!lowGraphics;next.shadowMap.type=T.PCFSoftShadowMap;
+      next.autoClear=false;renderer=next;
+      if(i)rescue591.note('省电 · 诊断','已用省电画质恢复 3D 画面，可以正常开赛。');
+      return true;
+    }catch(error){
+      rescue591.record('gpu',error);graphics57.emergency();
+    }
+  }
+  return false;
 }
-renderer.outputColorSpace=T.SRGBColorSpace;
-renderer.shadowMap.enabled=!lowGraphics;
-renderer.shadowMap.type=T.PCFSoftShadowMap;
-renderer.autoClear=false;
 const V=T.Vector3, TAU=Math.PI*2, PI=Math.PI, sin=Math.sin, cos=Math.cos, abs=Math.abs;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t;
 const approach=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt));

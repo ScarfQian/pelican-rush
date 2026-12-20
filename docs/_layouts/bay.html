@@ -12,8 +12,8 @@
 <meta property="og:url" content="{{ site.url }}{{ site.baseurl }}{{ page.url }}">
 <link rel="icon" href="./media/helmet.svg">
 <link rel="preload" href="./media/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./bay.css?v=5.9.0">
-{% if page.key == 'home' %}<link rel="stylesheet" href="./media/league.css?v=5.9.0">{% endif %}
+<link rel="stylesheet" href="./bay.css?v=5.9.1">
+{% if page.key == 'home' %}<link rel="stylesheet" href="./media/league.css?v=5.9.1">{% endif %}
 </head>
 <body{% if page.key == 'home' %} data-pr-page="home"{% endif %}>
 <a class="skip" href="#main">跳到正文</a>
@@ -28,7 +28,7 @@
       {% assign labels = "开发日志,版本更新,更新计划,设计方案" | split: "," %}
       {% for key in sections %}<a href="./{{ key }}.html"{% if page.key == key %} aria-current="page"{% endif %}>{{ labels[forloop.index0] }}</a>{% endfor %}
     </nav>
-    {% if page.key == 'home' %}<a class="git" href="{{ site.repo }}">GitHub <span aria-hidden="true">↗</span></a>{% else %}<a class="git yellow" href="{% if page.path contains 'design-v' %}./{{ page.path | remove: 'design-' | remove: '.md' }}/{% else %}./play/?v=5.9.0{% endif %}">进入游戏</a>{% endif %}
+    {% if page.key == 'home' %}<a class="git" href="{{ site.repo }}">GitHub <span aria-hidden="true">↗</span></a>{% else %}<a class="git yellow" href="{% if page.path contains 'design-v' %}./{{ page.path | remove: 'design-' | remove: '.md' }}/{% else %}./play/?v=5.9.1{% endif %}">进入游戏</a>{% endif %}
   </div>
 </header>
 <main id="main">
@@ -39,9 +39,9 @@
 </main>
 <footer><div class="wrap"><a class="brand" href="./"><img src="./media/helmet.svg" width="45" height="38" alt="">Pelican Rush</a>
 <small>© ScarfQian · {{ site.release }} {{ site.version_name }}</small>
-<nav aria-label="项目链接"><a href="./leaderboard/">V5.9 排行榜</a><a href="./v5.8/">V5.8 怒涛觉醒</a><a href="./leaderboard-v5.8/">V5.8 榜</a><a href="./v5.7/">V5.7 浪涌回响</a><a href="./leaderboard-v5.7/">V5.7 榜</a><a href="./v5.6/">V5.6 深潮契约</a><a href="./leaderboard-v5.6/">V5.6 榜</a><a href="./v5.5/">V5.5 极限猎手</a><a href="./leaderboard-v5.5/">V5.5 榜</a><a href="./v5.4/">V5.4 深海狂潮</a><a href="./leaderboard-v5.4/">V5.4 榜</a><a href="./v5.3/">V5.3 群岛远征</a><a href="./leaderboard-v5.3/">V5.3 榜</a><a href="./v5.2/">V5.2 潮汐试炼</a><a href="./leaderboard-v5.2/">V5.2 榜</a><a href="./v5.1/">V5.1 海湾荣耀</a><a href="./leaderboard-v5.1/">V5.1 榜</a><a href="./v5/">V5 海湾传奇</a><a href="./v4/">原版 V4</a><a href="./play/index.html" download="Pelican-Rush-{{ site.release }}.html">下载单机版</a><a href="{{ site.repo }}">GitHub ↗</a><a href="{{ site.repo }}/issues/new">反馈问题</a><a href="./media/licenses.txt">资源许可</a></nav>
+<nav aria-label="项目链接"><a href="./leaderboard/">V5.9 排行榜</a><a href="./v5.9/">V5.9.0 原版</a><a href="./v5.8/">V5.8 怒涛觉醒</a><a href="./leaderboard-v5.8/">V5.8 榜</a><a href="./v5.7/">V5.7 浪涌回响</a><a href="./leaderboard-v5.7/">V5.7 榜</a><a href="./v5.6/">V5.6 深潮契约</a><a href="./leaderboard-v5.6/">V5.6 榜</a><a href="./v5.5/">V5.5 极限猎手</a><a href="./leaderboard-v5.5/">V5.5 榜</a><a href="./v5.4/">V5.4 深海狂潮</a><a href="./leaderboard-v5.4/">V5.4 榜</a><a href="./v5.3/">V5.3 群岛远征</a><a href="./leaderboard-v5.3/">V5.3 榜</a><a href="./v5.2/">V5.2 潮汐试炼</a><a href="./leaderboard-v5.2/">V5.2 榜</a><a href="./v5.1/">V5.1 海湾荣耀</a><a href="./leaderboard-v5.1/">V5.1 榜</a><a href="./v5/">V5 海湾传奇</a><a href="./v4/">原版 V4</a><a href="./play/index.html" download="Pelican-Rush-{{ site.release }}.html">下载单机版</a><a href="{{ site.repo }}">GitHub ↗</a><a href="{{ site.repo }}/issues/new">反馈问题</a><a href="./media/licenses.txt">资源许可</a></nav>
 </div></footer>
-{% if page.key == 'home' %}<script src="./media/league.js?v=5.9.0" defer></script>{% endif %}
-<script src="./bay.js?v=5.9.0" defer></script>
+{% if page.key == 'home' %}<script src="./media/league.js?v=5.9.1" defer></script>{% endif %}
+<script src="./bay.js?v=5.9.1" defer></script>
 </body>
 </html>

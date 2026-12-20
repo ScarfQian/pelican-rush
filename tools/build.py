@@ -137,11 +137,13 @@ def assemble(data, league):
         css += '\n' + read(SOURCE / (part + '.css'))
     css += '\n' + read(SOURCE / 'expedition/choice.css') + '\n' + read(SOURCE / 'bay/hall.css')
     css += '\n' + read(SOURCE / 'ui/hud57.css') + '\n' + read(SOURCE / 'ui/port57.css') + '\n' + read(SOURCE / 'ui/surge58.css')
-    css += '\n' + read(SOURCE / 'ui/counter59.css')
+    css += '\n' + read(SOURCE / 'ui/counter59.css') + '\n' + read(SOURCE / 'ui/recovery591.css')
     js = '\n\n'.join('// --- ' + part + '.js ---\n' + read(SOURCE / (part + '.js'))
                      for part in MODULES)
     chunks = {
         'STYLE': css, 'ICONS': read(ASSETS / 'icons.svg'),
+        'BOOT': read(SOURCE / 'ui/recovery591.js'),
+        'HARBOR': base64.b64encode((ROOT / 'docs/media/hero.jpg').read_bytes()).decode('ascii'),
         'BAY': read(SOURCE / 'bay/base.html'), 'CARDS': read(SOURCE / 'ui/draft.html'), 'NOTES': read(ASSETS / 'licenses.txt'),
         'ENGINE': read(ASSETS / 'three.r160.min.js'), 'LEAGUE': league,
         'CONFIG': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c'),
@@ -151,11 +153,11 @@ def assemble(data, league):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.9.0，保留已生成的版本')
+    parser = argparse.ArgumentParser(description='打包鹈鹕飞骑 V5.9.1，保留已生成的版本')
     parser.add_argument('--check-config', action='store_true', help='只核对配置引用并退出')
     parser.add_argument('--web', action='store_true', help='核对配置并更新网站的单文件游戏')
     parser.add_argument('--publish-files', action='store_true', help='同时更新网站游戏和排行榜资源')
-    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-逆潮反击-V5.9.0.html')
+    parser.add_argument('--name', default=datetime.now().strftime('%y%m%d') + '-鹈鹕飞骑-逆潮反击-V5.9.1.html')
     args = parser.parse_args()
     rules = load_rules()
     if args.check_config or args.web:
@@ -174,7 +176,7 @@ def main():
     if Path(args.name).name != args.name or not args.name.endswith('.html'):
         parser.error('--name 仅接受 HTML 文件名')
     html = assemble(rules, league)
-    folder = ROOT / 'releases' / 'V5.9'
+    folder = ROOT / 'releases' / 'V5.9.1'
     folder.mkdir(exist_ok=True, parents=True)
     output = folder / args.name
     with output.open('x', encoding='utf-8') as stream:

@@ -1,0 +1,29 @@
+/* 首帧成功后才换成实时背景。兼容模式保留相同的菜单与存档入口。 */
+#cover591{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 48%;pointer-events:none}
+body[data-scene591=cover] #world,body[data-scene591=cover] #fx{visibility:hidden}
+body:not([data-scene591=cover]) #cover591{visibility:hidden}
+#boot{background:linear-gradient(135deg,#02294666,#042a4840);z-index:25}
+.bootCard591{display:grid;gap:15px;justify-items:center;padding:clamp(21px,4vmin,42px);background:#082c49f7;color:white;border:2px solid #77fff6;border-radius:26px;box-shadow:0 8px #041f39;max-width:min(500px,90vw)}
+#boot .bootCard591 b{font-weight:1000;font-size:clamp(26px,4vmin,38px);line-height:1.1;font-family:inherit;letter-spacing:.08em;-webkit-text-stroke:0}
+#bootInfo591{color:#9afbf9;padding:6px}
+#health591{align-self:center;min-height:36px;padding:8px 14px;line-height:1.1;background:#0d3452;color:#fff;border:2px solid #ffe65b;border-radius:30px;box-shadow:0 3px 0 #07243c;font-size:clamp(12px,1.5vmin,16px)}
+body:not([data-scene591=cover]):not([data-scene591=menu]) #health591{display:none}
+#diagnosis591{color:#0c324e;background:#fffef6;padding:0;overflow:auto;width:min(480px,92vw);max-height:88dvh;border-radius:24px;border:3px solid #0b2f4e;box-shadow:0 7px 0 #0b2f4e;overscroll-behavior:contain;touch-action:pan-y}
+#diagnosis591::backdrop{background:#031f39ac}
+#diagnosis591 form{position:relative;padding:24px;display:grid;gap:12px}
+#diagnosis591 h2,#diagnosis591 p{margin:0}
+#diagnosis591 small{font:16px var(--round);color:#076178}
+#diagClose591{position:absolute;top:12px;right:15px;font-size:26px;width:36px;height:36px;border-radius:50%;background:#d7f5f7}
+#diagHint591{font-size:15px;line-height:1.56}
+#diagText591{font:13px/1.5 monospace;background:#092e4d;color:#bdfffa;user-select:text;-webkit-user-select:text;resize:vertical;min-height:110px;height:min(23vh,172px);width:100%;padding:12px;border-radius:13px;touch-action:pan-y}
+#diagnosis591 .privacy591,#copyState591{font-size:12px;color:#456077}
+.diagActions591{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.diagActions591 button,.diagActions591 a,#openDiag591{padding:10px 14px;text-decoration:none;border:2px solid #093350;background:#e5fcff;color:#093350;border-radius:24px;box-shadow:0 2px 0 #093350}
+.diagActions591 #copy591{background:#ffdf4c}
+#openDiag591{margin:15px 0 6px}
+@media(max-aspect-ratio:1/1){
+  body[data-scene591=cover] #stage{background:linear-gradient(#0687e2,#45c9f3 39%,#2ebacf 58%,#096eac)}
+  #cover591{top:25%;height:58%;object-position:85% center;mask-image:linear-gradient(transparent,#000 16% 82%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 16% 82%,transparent)}
+  #health591{position:fixed;right:var(--edge);top:calc(var(--edge) + var(--size) + 9px);font-size:11px;padding:5px 9px;min-height:30px}
+}
+@media(max-height:460px){.bootCard591{gap:8px;padding:15px}#diagnosis591 form{padding:17px}}

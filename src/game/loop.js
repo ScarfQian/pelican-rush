@@ -91,77 +91,195 @@ function sizeWorld(){
   if(fx.height!==h)fx.height=h;
   ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
 }
-function resize(){
-  W=Math.max(1,window.innerWidth);H=Math.max(1,window.innerHeight);aspect=W/H;
-  sizeWorld();
-  view.aspect=firstCam.aspect=aspect;
-  if(game.state==='home'){previewCamera();if(bayOpen)garagePreview(portFirst,portAngle)}
-  else if(G.state==='victory'||champion){view.aspect=aspect;view.updateProjectionMatrix()}
-  else{cameraRace(0);drawEffects(0)}
-  render();
-}
-function render(){
-  renderer.clear();renderer.render(scene,view);
-  if((game.state!=='home'&&!game.chase)||(bayOpen&&portFirst)){renderer.clearDepth();renderer.render(cockpit,firstCam)}
-}
 let lastNow=0,frameId=null,nextMenu57=0,stopped=false,contextLost=false;
 let nextRace58=0,lastRaf58=0,slowest58=0;
+let still591=rescue591.safe||renderQuery57.get('quality')==='lite';
+let retried591=false,renderRetry591=false,stage591='start',restoreTimer591=0;
+let warmAllowed591=!still591&&graphics57.mode()!=='eco',firstMenu591=true;
+const scene591=kind=>{if(document.body.dataset.scene591!==kind)document.body.dataset.scene591=kind};
+function gpuLost591(){
+  // 诊断上下文失败时也要保留原始绘制异常，不能让检查本身截断恢复流程。
+  try{return !!renderer?.getContext()?.isContextLost()}catch{return false}
+}
+const graphicIssue591=()=>contextLost||gpuLost591();
+function measure591(){
+  W=Math.max(1,window.innerWidth);H=Math.max(1,window.innerHeight);aspect=W/H;
+  view.aspect=firstCam.aspect=aspect;
+}
+function stopTasks591(){
+  cancelWarm59();
+  if(frameId!==null)cancelAnimationFrame(frameId);
+  frameId=null;
+}
+function lower591(){
+  warmAllowed591=false;cancelWarm59();graphics57.emergency();bufferScale57=0;
+  if(renderer)renderer.shadowMap.enabled=false;
+}
+function staticMenu591(error,phase){
+  if(error)rescue591.record(phase,error);
+  still591=true;stopTasks591();lower591();scene591('cover');
+  rescue591.note('静态封面 · 诊断','海湾动画已暂停。菜单和存档仍然可用，开赛时会单独启用 3D 赛道。');
+}
+function noGraphics591(){
+  staticMenu591();
+  rescue591.note('3D 不可用 · 诊断','浏览器未能创建 3D 画面。可继续查看基地与存档。请重试 3D，或开启浏览器的图形加速后重新打开。');
+}
+function menuFailure591(error,phase){
+  if(graphicIssue591()){lost591();return}
+  if(retried591||still591){staticMenu591(error,phase);return}
+  rescue591.record(phase,error);
+  retried591=true;stopTasks591();lower591();scene591('cover');
+  rescue591.note('省电 · 诊断','海湾动画遇到问题，已自动降低画质。你可以继续开赛。');
+  // 下一帧单独重绘，不递归调用失败的渲染或再执行首页初始化。
+  resumeFrames();
+}
+function renderWorld591(){
+  renderer.clear();renderer.render(scene,view);
+  if((G.state!=='home'&&!G.chase)||(bayOpen&&portFirst)){
+    renderer.clearDepth();renderer.render(cockpit,firstCam);
+  }
+}
+function render(){
+  if(contextLost||stopped)return;
+  if(G.state==='home'){
+    if(still591||!renderer)return;
+    renderWorld591();scene591('menu');return;
+  }
+  // 只重画当前场景。严禁重跑 drive，否则会重复计算伤害、计时和掉落。
+  stage591='race';
+  try{renderWorld591()}
+  catch(error){
+    if(graphicIssue591()||renderRetry591)throw error;
+    renderRetry591=true;rescue591.record('race',error);lower591();sizeWorld();renderWorld591();
+    rescue591.note('省电 · 诊断','画面已按省电档恢复，比赛进度未重置。');
+  }
+  scene591('ride');
+}
+function drawMenu591(dt){
+  if(still591||contextLost)return;
+  if(!renderer&&!createRenderer591()){noGraphics591();return}
+  if(!bufferScale57){stage591='resize';measure591();sizeWorld()}
+  stage591='motion';
+  const hdt=reduced?0:dt;
+  homeT+=hdt;previewCamera();pedal(hdt,4.52,homeT,0);pose(hdt,true);
+  stage591='coast';coast(hdt*4.52,hdt,true);
+  if(bayOpen){stage591='wardrobe';garagePreview(portFirst,portAngle)}
+  stage591='menu';render();
+  if(firstMenu591){
+    firstMenu591=false;
+    if(warmAllowed591)try{warmHarbor57()}catch(error){disableWarm591(error)}
+  }
+}
+function disableWarm591(error){
+  warmAllowed591=false;cancelWarm59();rescue591.record('preload',error);
+  rescue591.note('按需加载 · 诊断','已停止预加载，进入赛道时再准备所需模型。');
+}
+function ensureRide591(){
+  cancelWarm59();renderRetry591=false;
+  if(graphicIssue591()){lost591();rescue591.show();return false}
+  try{
+    if(!renderer&&!createRenderer591()){noGraphics591();rescue591.show();return false}
+    measure591();sizeWorld();updateSun();return true;
+  }catch(error){
+    staticMenu591(error,'resize');rescue591.show();return false;
+  }
+}
+function resize(){
+  measure591();
+  if(stopped||contextLost||!renderer||G.state==='home'&&still591)return;
+  try{
+    stage591='resize';sizeWorld();
+    if(G.state==='home'){drawMenu591(0);return}
+    if(G.state==='victory'||champion)view.updateProjectionMatrix();
+    else{cameraRace(0);drawEffects(0)}
+    render();
+  }catch(error){handleFrame591(error)}
+}
 function scheduleFrame(){
-  if(frameId===null&&!stopped&&!contextLost&&!document.hidden)
+  if(frameId===null&&!stopped&&!contextLost&&!document.hidden&&!(G.state==='home'&&still591))
     frameId=requestAnimationFrame(frame);
 }
-// 开局、选卡和恢复时丢弃菜单帧，保证每次只有一个比赛回调。
 function resumeFrames(){
   if(frameId!==null)cancelAnimationFrame(frameId);
   frameId=null;lastNow=performance.now();nextMenu57=0;
   nextRace58=slowest58=0;lastRaf58=lastNow;
-  graphics57.reset(lastNow);
-  scheduleFrame();
+  graphics57.reset(lastNow);scheduleFrame();
 }
-function interrupt(message){
-  const link=$('recover');
-  const url=new URL(location.href);
-  url.searchParams.delete('go');url.searchParams.set('v','5.9.0');url.searchParams.set('quality','lite');
-  link.href=url.href;
-  if(lightStart)link.textContent='重新打开游戏';
-  link.hidden=false;
-  $('loading').textContent=message;
-  $('boot').hidden=false;
+function retryMenu591(){
+  if(G.state!=='home'||stopped)return;
+  if(contextLost){
+    if(!renderer||gpuLost591()){rescue591.show();return}
+    restore591();return;
+  }
+  retried591=true;still591=false;bufferScale57=0;
+  try{
+    drawMenu591(0);
+    if(still591){rescue591.show();return}
+    rescue591.note('','3D 菜单已恢复，可继续开赛。');resumeFrames();
+  }catch(error){staticMenu591(error,stage591);rescue591.show()}
 }
-function stopFrame(error){
-  console.error('Pelican Rush V5.9.0',error);
-  cancelWarm59();
-  stopped=true;
-  G.state='interrupted';release();
-  interrupt('画面更新中断，本局已停止。重新打开会返回主菜单，已保存的进度会保留。');
+function rideFailure591(error,phase){
+  if(graphicIssue591()){lost591();return}
+  if(G.state==='home'){menuFailure591(error,phase);return}
+  stopTasks591();rescue591.record(phase,error);
+  stopped=true;G.state='interrupted';release();
+  rescue591.fatal();
+  $('loading').textContent='比赛更新遇到异常。已保存的进度会保留，可查看诊断或用兼容模式回到菜单。';
+  rescue591.note('诊断',$('loading').textContent);
+}
+function handleFrame591(error){
+  if(G.state==='home')menuFailure591(error,stage591);
+  else rideFailure591(error,stage591);
+}
+function lost591(){
+  if(contextLost||stopped)return;
+  contextLost=true;stopTasks591();lower591();
+  rescue591.record('lost',{name:'ContextLost'});
+  if(G.state==='home')scene591('cover');
+  else if(G.state==='race')pause();
+  rescue591.note('正在恢复 · 诊断','浏览器正在重建 3D 画面，菜单和已保存的进度仍然可用。');
+  clearTimeout(restoreTimer591);
+  restoreTimer591=setTimeout(()=>{
+    if(!contextLost)return;
+    rescue591.record('wait',{name:'Timeout'});
+    rescue591.note('等待 3D · 诊断','3D 画面暂未恢复。可以等待浏览器重建，或用兼容模式重新打开。');
+    if(G.state!=='home')rescue591.show();
+  },6500);
+}
+function restore591(){
+  if(stopped||!contextLost)return;
+  clearTimeout(restoreTimer591);contextLost=false;bufferScale57=0;
+  resetDeckWarm58();graphics57.recover();
+  rescue591.note('省电 · 诊断',G.state==='paused'?'画面已恢复，确认后可继续比赛。':'3D 画面已恢复，当前使用省电画质。');
+  try{
+    if(G.state==='home')still591=false;
+    resize();resumeFrames();
+  }catch(error){stage591='restore';handleFrame591(error)}
 }
 function frame(now){
   frameId=null;
   if(document.hidden||stopped||contextLost)return;
   if(now<=lastNow){scheduleFrame();return}
-  graphics57.cadence(now);
-  if(game.state==='home'){
-    // 菜单和比赛各自保留跨帧余量。
-    const cap=bayOpen?30:reduced?12:lowGraphics?20:30;
-    const step=1000/cap;
-    if(now+.5<nextMenu57){scheduleFrame();return}
-    nextMenu57=(nextMenu57>now-step?nextMenu57:now)+step;
-  }else if(game.state==='race'){
-    // 统计原生 RAF 的最长间隔，主动跳过的帧不算卡顿。lastNow 留给原有比赛时间步。
-    const step=graphics57.frameMS();
-    slowest58=Math.max(slowest58,now-lastRaf58);lastRaf58=now;
-    if(now+.6<nextRace58){scheduleFrame();return}
-    nextRace58=(nextRace58>now-step?nextRace58:now)+step;
-  }
-  const interval=(now-lastNow)/1000,dt=Math.min(.075,interval);
-  lastNow=now;
   try{
+    stage591=G.state==='home'?'menu':'step';
+    graphics57.cadence(now);
     if(game.state==='home'){
-      const hdt=reduced?0:dt;
-      homeT+=hdt;previewCamera();pedal(hdt,4.52,homeT,0);pose(hdt,true);
-      coast(hdt*4.52,hdt,true);
-      if(bayOpen)garagePreview(portFirst,portAngle);
-      render();
+      // 菜单和比赛各自保留跨帧余量。
+      const cap=bayOpen?30:reduced?12:lowGraphics?20:30;
+      const step=1000/cap;
+      if(now+.5<nextMenu57){scheduleFrame();return}
+      nextMenu57=(nextMenu57>now-step?nextMenu57:now)+step;
+    }else if(game.state==='race'){
+      // 统计原生 RAF 的最长间隔，主动跳过的帧不算卡顿。lastNow 留给原有比赛时间步。
+      const step=graphics57.frameMS();
+      slowest58=Math.max(slowest58,now-lastRaf58);lastRaf58=now;
+      if(now+.6<nextRace58){scheduleFrame();return}
+      nextRace58=(nextRace58>now-step?nextRace58:now)+step;
+    }
+    const interval=(now-lastNow)/1000,dt=Math.min(.075,interval);
+    lastNow=now;
+    if(game.state==='home'){
+      drawMenu591(dt);
     }else if(G.state==='victory'){
       celebration(dt);render();
     }else if(game.state==='race'){
@@ -174,21 +292,15 @@ function frame(now){
       if(G.state==='race')slowest58=performance.now()-started58;
     }
   }catch(error){
-    if(!renderer.getContext().isContextLost())stopFrame(error);
+    handleFrame591(error);
     return;
   }
   if(G.state==='race'||G.state==='home'||G.state==='victory')scheduleFrame();
 }
-world.addEventListener('webglcontextlost',e=>{
-  e.preventDefault();contextLost=true;cancelWarm59();pause();
-  interrupt('3D 画面暂时中断，正在等待浏览器恢复…');
-});
-world.addEventListener('webglcontextrestored',()=>{
-  contextLost=false;bufferScale57=0;resetDeckWarm58();
-  if(stopped)return;
-  try{graphics57.recover();resize();$('boot').hidden=true;resumeFrames()}catch(error){stopFrame(error)}
-});
-window.addEventListener('resize',()=>{if(!stopped&&!contextLost)resize()});
+world.addEventListener('webglcontextlost',e=>{e.preventDefault();lost591()});
+// 引擎的恢复监听器可能后注册，等当前事件分发完再重建画面。
+world.addEventListener('webglcontextrestored',()=>setTimeout(restore591,0));
+window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelWarm59();else resumeFrames()});
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeFrames()});
 // 预热不占用比赛帧。两个候选岛轮流执行，每帧最多准备一个资源，面板先获得一次绘制机会。
@@ -204,7 +316,7 @@ function cancelWarm59(){
 }
 function queueWarm59(state,plans){
   cancelWarm59();
-  if(!plans.length||harborPreview57||stopped||document.hidden||contextLost)return;
+  if(!warmAllowed591||!renderer||!plans.length||harborPreview57||stopped||document.hidden||contextLost)return;
   const task=warmTask59={plans,frame:null,idle:null,timer:null};
   function active(){
     if(task!==warmTask59)return false;
@@ -217,7 +329,7 @@ function queueWarm59(state,plans){
     if(!deadline||deadline.didTimeout||deadline.timeRemaining()>2){
       const plan=plans.shift();
       try{if(!plan.next().done)plans.push(plan)}
-      catch(error){console.warn('预热中止，该资源将在使用时加载',error)}
+      catch(error){disableWarm591(error);return}
     }
     if(plans.length)task.frame=requestAnimationFrame(enqueue);
     else warmTask59=null;
@@ -278,8 +390,13 @@ function previewLoop57(){
   makePedestal57().position.copy(menuPalmL.position);makePedestal57().position.copy(menuPalmR.position);
   $('boot').hidden=true;
   function draw(){
-    bayAerial57(t,ratio);coastalSky57(t,t*.1);
-    renderer.clear();renderer.render(scene,view);
+    try{
+      bayAerial57(t,ratio);coastalSky57(t,t*.1);
+      renderer.clear();renderer.render(scene,view);
+      if(document.body.dataset.scene591!=='preview')document.body.dataset.scene591='preview';
+    }catch{
+      lost=true;document.body.dataset.scene591='cover';
+    }
   }
   function tick(now){
     id=null;
@@ -304,13 +421,20 @@ function previewLoop57(){
     draw();
     if(!motion.matches){last=performance.now();next=last+step;id=requestAnimationFrame(tick)}
   }
-  world.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;refresh()});
+  world.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;document.body.dataset.scene591='cover';refresh()});
   world.addEventListener('webglcontextrestored',()=>{lost=false;scale=0;refresh()});
   window.addEventListener('resize',refresh);window.addEventListener('pageshow',refresh);
   document.addEventListener('visibilitychange',refresh);motion.addEventListener?.('change',refresh);
   refresh();
 }
-modeSelect('endless');updateSound();home();pedal(0,4.52,0,0);updateSun();resize();coast(0,0,true);
-$('boot').hidden=true;
-warmHarbor57();
-launchOnline();
+measure591();modeSelect('endless');updateSound();home();
+if(still591&&$('health591').hidden)rescue591.note('静态封面 · 诊断','兼容模式已暂停菜单动画。开赛后启用省电画质的 3D 赛道。');
+rescue591.ready(()=>({
+  state:contextLost?'等待图形恢复':stopped?'对局中断':G.state==='home'?(still591?'静态主菜单':'海湾主菜单'):'比赛界面',
+  quality:({auto:'自动',eco:'省电',smooth:'流畅',hd:'高清',high:'高刷新率'})[graphics57.mode()],
+  canRetry:G.state==='home'&&(still591||contextLost),inRide:G.state!=='home'&&!stopped&&!contextLost
+}),retryMenu591);
+try{launchOnline()}catch(error){
+  rescue591.record('online',error);
+  rescue591.note('在线入口 · 诊断','在线面板暂时不可用，你仍可从主菜单进入游戏。');
+}

@@ -37,7 +37,10 @@ function showBayHome(){
     },8500);
   }
   // 首页会在 showBayHome 返回后涂一次原装色，等到本轮绘制结束再叠加荣誉涂装。
-  queueMicrotask(()=>{if(G.state==='home'&&!bayOpen)paintHonors56()});
+  queueMicrotask(()=>{
+    if(G.state!=='home'||bayOpen)return;
+    try{paintHonors56()}catch(error){staticMenu591(error,'wardrobe')}
+  });
 }
 function switchRules(fair){
   refreshBay();

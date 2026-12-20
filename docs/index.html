@@ -1,7 +1,7 @@
 ---
 layout: bay
 key: home
-title: V5.9.0 逆潮反击
+title: V5.9.1 逆潮反击
 description: 骑上单车，用水炮闯过八座岛。开局选流派，打断首领的金环攻击，把它的招式带到下一岛。支持成长、公平挑战、每周三岛与好友赛。
 ---
 <section class="hero" aria-label="鹈鹕飞骑 · 逆潮反击">
@@ -11,12 +11,12 @@ description: 骑上单车，用水炮闯过八座岛。开局选流派，打断�
     <h1>{% include logotype.svg %}</h1>
     <p class="pitch"><b>{{ site.release }} · {{ site.version_name }}</b> 破解首领的绝招，下一岛归你用。</p>
     <div class="actions">
-      <a class="button yellow" href="./play/?v=5.9.0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
+      <a class="button yellow" href="./play/?v=5.9.1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4c0-2 2-3 4-2l12 8q3 2 0 4L9 22c-2 1-4 0-4-2z"/></svg>立即开玩</a>
 
     </div>
     <div class="heroTools">
-      <a class="download" href="./play/?v=5.9.0&amp;lite=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>省电开玩</a>
-      <a class="download" href="./play/index.html?v=5.9.0" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
+      <a class="download" href="./play/?v=5.9.1&amp;safe=1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>兼容模式</a>
+      <a class="download" href="./play/index.html?v=5.9.1" download="Pelican-Rush-{{ site.release }}.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>下载单机版 · HTML</a>
       <button class="download" id="share" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12l10-6M8 12l10 6" stroke="currentColor" stroke-width="2.4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="5" r="4"/><circle cx="18" cy="19" r="4"/></svg><span aria-live="polite">分享游戏</span></button>
     </div>
     <input id="manual" aria-label="请手动复制游戏地址" readonly hidden>
@@ -27,17 +27,17 @@ description: 骑上单车，用水炮闯过八座岛。开局选流派，打断�
     <span class="eyebrow">WEEKLY TRIO</span><h2>每周三岛</h2>
     <ol id="seaRoute57">{% for island in site.data.islands %}<li hidden data-stage="{{ island.id }}" style="--buoy:{{ island.tint }}"><b>{{ island.name }}</b><span>{{ island.boss.name }}</span></li>{% endfor %}</ol>
     <small id="turn57">每周一北京时间零点换线</small>
-    <a href="./play/?v=5.9.0&amp;mode=weekly&amp;go=1">挑战本周航线 →</a>
+    <a href="./play/?v=5.9.1&amp;mode=weekly&amp;go=1">挑战本周航线 →</a>
   </div>
   <div><span class="eyebrow">HIGH TIDE</span><h2>契约榜前三</h2>
     <p>成长组 · 本周最高潮位</p><ol id="tideTop57" aria-live="polite"></ol>
     <p id="tideLoad57" role="status">可在排行榜查看本周名次。</p>
     <a href="./leaderboard/?metric=tide&amp;group=growth&amp;period=week">进入契约榜 →</a>
   </div>
-  <div><span class="eyebrow">WHAT’S NEW</span><h2>逆潮反击</h2>
-    <p>满蓄力的金环亮起时松手，打出完美重炮。打断冰原首领的金环攻击，击败它后就能选择冰鲸寒息，在下一岛冻住追兵。</p>
-    <p>想直接打后期？选巅峰挑战，从第 49 圈起步，连续打过五站就能拿到「逆潮之冠」。</p>
-    <a href="./play/?v=5.9.0&amp;mode=rush">选一条速战路线 →</a>
+  <div><span class="eyebrow">WHAT’S NEW</span><h2>打开游戏更稳了</h2>
+    <p>海湾动画出错时，游戏会降低画质。若仍无法绘制，菜单会换成静态封面，你可以照常选模式、进基地和开赛。</p>
+    <p>上次打开就遇到蓝屏？用兼容模式跳过菜单动画，开赛时再加载 3D 赛道。</p>
+    <a href="./play/?v=5.9.1&amp;safe=1">用兼容模式开玩 →</a>
   </div>
 </section>
 {% include islands.html %}
@@ -122,12 +122,12 @@ description: 骑上单车，用水炮闯过八座岛。开局选流派，打断�
 <div>
 <span class="eyebrow">CHOOSE A RIDE</span><h2>这次骑多远？</h2>
 <p>第一次玩可以先来一局 60 秒挑战。无限远征每局重新搭配技能。想分几次打完，在游戏的「远征厅」选非排位，选岛时保存，24 小时内继续。</p>
-<a class="button yellow" href="./play/?v=5.9.0">去选模式 <span aria-hidden="true">→</span></a>
+<a class="button yellow" href="./play/?v=5.9.1">去选模式 <span aria-hidden="true">→</span></a>
 </div>
 <div class="routes">
   <div><strong>∞</strong><div><h3>无限远征</h3><p>开局选一张牌，每 30 秒战力提升。补给时、首领前和战后集中选卡。每座岛的精英来袭时间不同。第 3 圈起选择是否签约。潮位越高，配合进攻的敌人越危险。</p></div></div>
-  <div><strong>3<small> 岛</small></strong><div><h3>每周三岛</h3><p>和朋友骑同一条路线，用 5 级水炮和 4 个技能槽比得分或竞速。<a href="./play/?v=5.9.0&amp;mode=weekly&amp;go=1">挑战本周路线 →</a></p></div></div>
-  <div><strong>4</strong><div><h3>深海速战</h3><p>三岛起步、深海突袭、巅峰挑战，或连战你遇见过的首领。四种赛程各记本机成绩，不上榜。<a href="./play/?v=5.9.0&amp;mode=rush">前往远征厅 →</a></p></div></div>
+  <div><strong>3<small> 岛</small></strong><div><h3>每周三岛</h3><p>和朋友骑同一条路线，用 5 级水炮和 4 个技能槽比得分或竞速。<a href="./play/?v=5.9.1&amp;mode=weekly&amp;go=1">挑战本周路线 →</a></p></div></div>
+  <div><strong>4</strong><div><h3>深海速战</h3><p>三岛起步、深海突袭、巅峰挑战，或连战你遇见过的首领。四种赛程各记本机成绩，不上榜。<a href="./play/?v=5.9.1&amp;mode=rush">前往远征厅 →</a></p></div></div>
   <div><strong>11</strong><div><h3>首领试炼</h3><p>在远征中遇见一位首领，就能从远征厅直接练习。可带入收藏的构筑。落败后打开复盘，查看最后 6 秒的动作。记录到致命招式时可以单独练这一招。</p></div></div>
   <div><strong>180<small>s</small></strong><div><h3>海湾冒险</h3><p>穿过阳光海岸、混乱港口和风暴栈桥。倒计时结束前，先打掉机械章鱼的四处关节，再瞄准双眼打断怒潮，抓住 2.4 秒易伤机会。</p></div></div>
   <div><strong>60<small>s</small></strong><div><h3>限时挑战</h3><p>从 60 秒开始倒计时。抓紧时间连射得分，捡时钟还能多争取 5 秒。叫上朋友，看看谁能在倒计时结束前拿到更高分。</p></div></div>
@@ -152,7 +152,8 @@ description: 骑上单车，用水炮闯过八座岛。开局选流派，打断�
 </section>
 <section class="news"><div class="wrap">
   <div><span class="eyebrow">FROM THE BAY</span><h2>海湾开发手记</h2>
-  <p>{{ site.release }}「{{ site.version_name }}」把战斗选择延续到下一岛。要带着刚刚夺来的巨钳冲击出发，还是保留手里的风暴羽翼？每次只能带一种，剩余次数也要算进去。</p>
+  <p>{{ site.release }} 修复了菜单画面报错后只能重开的情况。若需要反馈，在「设置 → 画面 → 启动诊断」复制摘要即可。你可以继续使用 V5.9 的养成、续玩点和排行榜。</p>
+  <a class="link" href="./v5.9/">玩 V5.9.0 原版</a>　<a class="link" href="./leaderboard/">V5.9 排行榜</a>　<a class="link" href="./play/?v=5.9.1&amp;lite=1">省电开玩</a><br>
   <a class="link" href="./v5.8/">玩 V5.8 怒涛觉醒</a>　<a class="link" href="./leaderboard-v5.8/">V5.8 排行榜</a>　<a class="link" href="./design-v5.8.html">V5.8 攻略</a><br>
   <a class="link" href="./v5.7/">玩 V5.7 浪涌回响</a>　<a class="link" href="./leaderboard-v5.7/">V5.7 排行榜</a>　<a class="link" href="./design-v5.7.html">V5.7 攻略</a><br>
   <a class="link" href="./v5.6/">玩 V5.6 深潮契约</a>　<a class="link" href="./leaderboard-v5.6/">V5.6 排行榜</a>　<a class="link" href="./design-v5.6.html">V5.6 攻略</a><br>
@@ -163,8 +164,8 @@ description: 骑上单车，用水炮闯过八座岛。开局选流派，打断�
   <a class="link" href="./v5.1/">玩 V5.1 海湾荣耀 →</a>　<a class="link" href="./leaderboard-v5.1/">V5.1 排行榜 →</a><br>
   <a class="link" href="./v5/">玩 V5 海湾传奇 →</a>　<a class="link" href="./v4/">玩原版 V4 →</a>　<a class="link" href="{{ site.repo }}/issues/new">提交反馈 ↗</a></div>
   <nav aria-label="开发文档">
-    <a href="./devlog.html"><b>开发日志</b>从一发重炮到下一岛的反击 <span>↗</span></a>
-    <a href="./changes.html"><b>版本更新</b>V5.9.0 逆潮反击 <span>↗</span></a>
+    <a href="./devlog.html"><b>开发日志</b>主菜单如何从绘制异常中恢复 <span>↗</span></a>
+    <a href="./changes.html"><b>版本更新</b>V5.9.1 稳定性修复 <span>↗</span></a>
     <a href="./roadmap.html"><b>更新计划</b>目标日期与 GitHub 进度 <span>↗</span></a>
     <a href="./design.html"><b>设计方案</b>八岛夺招与五条成长路线 <span>↗</span></a>
   </nav>

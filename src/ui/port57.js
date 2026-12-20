@@ -50,6 +50,11 @@ function openSettings57(initial='graphics'){
       // 让画质和音量调节控件在有实际宽度时创建。一次打开只初始化每页一次。
       if(!section.childElementCount){
         pages[id](section);
+        if(id==='graphics'){
+          const info=document.createElement('button');
+          info.type='button';info.id='openDiag591';info.textContent='启动诊断';
+          info.onclick=rescue591.show;section.append(info);
+        }
         if(id==='hud'){
           const motion=document.createElement('div');motion.className='layoutConfig57';
           motion.innerHTML='<strong>镜头震动</strong><div></div>';

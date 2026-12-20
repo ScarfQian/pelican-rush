@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#39bfea">
-<title>鹈鹕飞骑 V5.9.0 · 逆潮反击 | TIDAL COUNTER</title>
+<title>鹈鹕飞骑 V5.9.1 · 逆潮反击 | TIDAL COUNTER</title>
 <script>
 // 已分享的带版本官网链接继续进入相同规则，离线副本不重定向。
 const legacy59=new URLSearchParams(location.search).get('v');
@@ -22,14 +22,16 @@ if(location.pathname==='/pelican-rush/play/'&&/^5\.[78]\.0$/.test(legacy59)){
 {{STYLE}}
 </style>
 </head>
-<body>
+<body data-scene591="cover">
 {{ICONS}}
 <div id="stage">
+  <img id="cover591" alt="" src="data:image/jpeg;base64,{{HARBOR}}" draggable="false">
   <canvas id="world" tabindex="-1" aria-label="鹈鹕骑着自行车穿越群岛，射击怪物，闪避障碍并挑战各岛首领"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
 </div>
 <div id="tools" class="topRight">
   <div class="lockHint"><kbd>C</kbd> 视角　<kbd>ESC</kbd> 暂停</div>
+  <button type="button" id="health591" hidden aria-haspopup="dialog" title="打开启动诊断"></button>
   <button id="settingsOpen57" class="bubble" title="游戏设置" aria-label="游戏设置" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M6 3h4v6H6zm9 6h4v6h-4zm-7 6h4v6H8z" stroke="#fff" stroke-width=".9"/></svg></button>
   <button id="sound" class="bubble" aria-label="关闭声音" title="声音 M"><svg class="ico" aria-hidden="true"><use href="#ic-speaker-high"/></svg></button>
   <button id="full" class="bubble" aria-label="切换全屏" title="全屏 F"><svg class="ico" aria-hidden="true"><use href="#ic-arrows-out"/></svg></button>
@@ -54,7 +56,7 @@ if(location.pathname==='/pelican-rush/play/'&&/^5\.[78]\.0$/.test(legacy59)){
         <path fill="#fff" d="M363 62Q490-21 588 59Q558 39 535 39L552 44Q493 24 435 46L457 34Q410 44 363 62Z"/>
         <path d="M122 45H299L285 71H96Z" fill="#092e50" stroke="#092e50" stroke-width="12"/>
         <text id="zh" x="126" y="65" textLength="107" lengthAdjust="spacingAndGlyphs" fill="#fff" font-size="23">鹈鹕飞骑</text>
-        <text x="244" y="65" textLength="40" lengthAdjust="spacingAndGlyphs" fill="#ffeb68" font-size="20">V5.9</text>
+        <text x="239" y="65" textLength="54" lengthAdjust="spacingAndGlyphs" fill="#ffeb68" font-size="20">V5.9.1</text>
         <g stroke="#092e50" stroke-width="18" fill="#092e50"><use href="#cn57" y="10"/><use href="#cn57"/><use href="#en57" y="6"/><use href="#en57"/></g>
         <use href="#cn57" fill="#1489bc" stroke="#1489bc" stroke-width="5" y="7"/>
         <use href="#cn57" fill="url(#foam57)" stroke="url(#foam57)" stroke-width="3"/>
@@ -117,7 +119,7 @@ if(location.pathname==='/pelican-rush/play/'&&/^5\.[78]\.0$/.test(legacy59)){
   </div>
 </section>
 <dialog id="harbor56" aria-labelledby="routes56">
-  <header><div><small>TIDAL COUNTER · V5.9</small><h2 id="routes56">远征厅</h2></div><button type="button" id="back56" aria-label="关闭">×</button></header>
+  <header><div><small>TIDAL COUNTER · V5.9.1</small><h2 id="routes56">远征厅</h2></div><button type="button" id="back56" aria-label="关闭">×</button></header>
   <section id="rushPanel58">
     <div class="rushTop58"><div><small>QUICK VOYAGES</small><h3>深海速战</h3></div>
       <label>起始专精 <select id="spec58"><option value="0">毁灭重炮</option><option value="1">极光穿甲</option><option value="2">雷霆弹幕</option></select></label></div>
@@ -151,16 +153,43 @@ if(location.pathname==='/pelican-rush/play/'&&/^5\.[78]\.0$/.test(legacy59)){
 </dialog>
 {{CARDS}}
 {{BAY}}
-<div id="boot"><b>TIDAL COUNTER</b><span id="loading" role="status">正在准备 V5.9.0 逆潮反击…</span><a id="recover" hidden href="?v=5.9.0&amp;lite=1">用流畅画质重新打开</a><noscript>请先启用浏览器的 JavaScript。</noscript></div>
+<div id="boot">
+  <div class="bootCard591">
+    <b>逆潮反击</b>
+    <span id="loading" role="status">正在准备 V5.9.1 的海湾…</span>
+    <a id="recover" hidden href="?v=5.9.1&amp;safe=1">用兼容模式打开</a>
+    <button type="button" id="bootInfo591" hidden>查看启动诊断</button>
+    <noscript>请启用 JavaScript 后重新打开。</noscript>
+  </div>
+</div>
+<dialog id="diagnosis591" aria-labelledby="diagTitle591">
+  <form method="dialog">
+    <button aria-label="关闭诊断" id="diagClose591" value="close">×</button>
+    <small>PELICAN RUSH　/　V5.9.1</small>
+    <h2 id="diagTitle591">启动诊断</h2>
+    <p id="diagHint591"></p>
+    <textarea id="diagText591" readonly spellcheck="false" aria-label="诊断摘要"></textarea>
+    <p class="privacy591">只在此标签页记录最近的异常。不收集昵称、骑手证或存档，不会自动上传。</p>
+    <div class="diagActions591">
+      <button type="button" id="copy591">复制诊断</button>
+      <button type="button" id="retry591" hidden>重试 3D</button>
+      <a id="safe591" href="?v=5.9.1&amp;safe=1">兼容模式重开</a>
+    </div>
+    <span id="copyState591" role="status"></span>
+  </form>
+</dialog>
+<script>{{BOOT}}</script>
 <script type="text/plain" id="credits">{{NOTES}}</script>
 <script>{{ENGINE}}</script>
 <script>{{LEAGUE}}</script>
 <script>
 'use strict';
+try{
 (function(){
 const CONFIG={{CONFIG}};
 {{CODE}}
 })();
+}catch(error){rescue591.fatal(error)}
 </script>
 </body>
 </html>
